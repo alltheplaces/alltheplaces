@@ -10,6 +10,7 @@ class DorelanSpider(SitemapSpider, StructuredDataSpider):
     name = "dorelan"
     item_attributes = {"brand": "Dorelan", "brand_wikidata": "Q101407473"}
     sitemap_urls = ["https://www.dorelan.com/sitemap.xml"]
+    sitemap_follow = [r"www\.dorelan\.com/sitemap_pages_"]
     sitemap_rules = [(r"www\.dorelan\.com/pages/(dorelan-|miami-flagship-store|flagship-store)", "parse_sd")]
     wanted_types = ["FurnitureStore"]
 
