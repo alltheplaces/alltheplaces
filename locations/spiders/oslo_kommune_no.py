@@ -16,7 +16,7 @@ class OsloKommuneNOSpider(SitemapSpider):
     allowed_domains = ["www.oslo.kommune.no"]
     sitemap_urls = ["https://www.oslo.kommune.no/sitemap.xml"]
     sitemap_rules = [(r"/frivillighet/moteplasser/[^/]+/$", "parse_venue")]
-    item_attributes = {"operator": "Oslo kommune", "operator_wikidata": "Q585", "nsi_id": "N/A"}
+    item_attributes = {"operator": "Oslo kommune", "operator_wikidata": "Q5245991", "nsi_id": "N/A"}
 
     def parse_venue(self, response: Response) -> Iterable[Feature]:
         name = response.xpath("//h1/text()").get()
