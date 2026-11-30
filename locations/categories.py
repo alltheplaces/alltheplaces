@@ -1169,6 +1169,9 @@ class Sport(Enum):
     SKIING = "skiing"
     YOGA = "yoga"
     ARCHERY = "archery"
+    BOULES = "boules"
+    MULTI = "multi"
+    PETANQUE = "petanque"
 
 
 def add_sport(sport: Sport | Iterable[Sport], item: Feature | dict) -> None:
