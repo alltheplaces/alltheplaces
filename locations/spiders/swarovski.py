@@ -28,4 +28,5 @@ class SwarovskiSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
         item["lat"] = response.xpath("//@data-lat").get()
         item["lon"] = response.xpath("//@data-lng").get()
         item["country"] = response.xpath("//@data-country").get()
+        item.pop("state", None)  # The state field often contains the country name.
         yield item
