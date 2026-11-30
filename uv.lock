@@ -1633,16 +1633,17 @@ wheels = [
 
 [[package]]
 name = "pygeohash"
-version = "3.5.1"
+version = "3.6.0"
 source = { registry = "https://pypi.python.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d1/fe/c7ade848a10c697d48f19859ec7a71a992b5597fd6ce8d5f16ba867853d5/pygeohash-3.5.1.tar.gz", hash = "sha256:d9a6ed89cfb023e0eba041a06ed676444413450be52e6a3b2c89b4a7908673ec", size = 87349, upload-time = "2026-09-06T18:29:32.597Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/4f/dd1b7236b6d230aa7c6cbe6d6d28b76a5e8ea45082c84fb9f5284a96dbb7/pygeohash-3.6.0.tar.gz", hash = "sha256:f3a4bcb258f8626d598f723e8e42ea5501db07af37b7d8d1d9f46a310292e6a9", size = 120607, upload-time = "2026-11-23T23:54:53.83Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/29/e73a6edc75f0c9abae9736ca1d1b20af5ba65fa0ed35f78c06a6dda1d41e/pygeohash-3.5.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:0d418a3faeb52012887de1c71d92319a993e964e7541090b4c65d736223d9825", size = 46334, upload-time = "2026-09-06T18:28:38.728Z" },
-    { url = "https://files.pythonhosted.org/packages/b1/3c/c8575da2f5e05b72868a68bab971d09c502a6a36816741d0257b76b02624/pygeohash-3.5.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:a13fb55175fa9733c639f32b929a7d5262dd10d91b39da038213a527d2daca81", size = 46401, upload-time = "2026-09-06T18:28:39.985Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/b5/fea5ac76747859168b7e6c9d1a4a9f4bf69ce0fa585dd02bd6bd9acd5339/pygeohash-3.5.1-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:341a4d292b25e20659bdc77ae3268d2fe6e575a73558a51801296ebb46b40fef", size = 65781, upload-time = "2026-09-06T18:28:41.322Z" },
-    { url = "https://files.pythonhosted.org/packages/40/bf/6479f9eb3013c5a1e618e6fa5ae2b04eb1ad8db189f973a839d6bedd7c2b/pygeohash-3.5.1-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:764fd30edb5c65bb12bf3f761172f8bda139c5bed1bd91c18c3ad21b54eb6794", size = 67617, upload-time = "2026-09-06T18:28:42.791Z" },
-    { url = "https://files.pythonhosted.org/packages/39/d2/d12e8070620ab507eaab09e5f8d5cf8727083a68cdf047cb96a8ab122f2f/pygeohash-3.5.1-cp311-cp311-win32.whl", hash = "sha256:4132b8b1f67a2303a09747081331af04e9ea5bd9241f9c2c07ab095e63beea97", size = 47396, upload-time = "2026-09-06T18:28:43.953Z" },
-    { url = "https://files.pythonhosted.org/packages/60/80/78581e1c48a5a778359b7456c16b57d4092336ff7adae0ac7188ab84874f/pygeohash-3.5.1-cp311-cp311-win_amd64.whl", hash = "sha256:3940da95ec7c515010fde101d4ce88942e1ac6980ea02806ea384d2b09b5dd62", size = 48416, upload-time = "2026-09-06T18:28:45.141Z" },
+    { url = "https://files.pythonhosted.org/packages/be/50/15f15b53ad14202854d60365ce59a65599710018860fff61e76afd939cad/pygeohash-3.6.0-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:1947594557a0baedd46435fa4fba6e1a7f3d71cfd6acd552210f23345482d5d1", size = 60926, upload-time = "2026-11-23T23:53:59.322Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/42/12cdc129ed5b2e402a51cfa2def46af01c4a50e2dd7f1d9658141c8e0799/pygeohash-3.6.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:6a85f9edf0a134ae41c2c67f0d48f9408aaeaca291dba14b792cb4fee972e32a", size = 61087, upload-time = "2026-11-23T23:54:00.536Z" },
+    { url = "https://files.pythonhosted.org/packages/22/d2/965576006e787ac016d12ee518d2f9abe3cf1b1e15dc3600c8a5ca842878/pygeohash-3.6.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:e687af94647f8654c6bddd8644bd17c980fb2ce2a0f5deb0ccad3ea7630db31a", size = 88067, upload-time = "2026-11-23T23:54:01.849Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/35/869f7c02b3d53eec209b69b535541366f666b74632c779913710aef1463b/pygeohash-3.6.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3956ff30d93ed509c52684a91d072471431f514b8c344c778729755b9d150ad7", size = 89675, upload-time = "2026-11-23T23:54:02.952Z" },
+    { url = "https://files.pythonhosted.org/packages/83/00/02b9f6c2de41b9d316cbb99fddc3fbfdfa1a0a02bb3c69ff1f7c28ebcd03/pygeohash-3.6.0-cp311-cp311-win32.whl", hash = "sha256:2e4d8805601d58ade5575a7c63b515089da034eae215a682dabe8fe78fd7b9e6", size = 61474, upload-time = "2026-11-23T23:54:04.017Z" },
+    { url = "https://files.pythonhosted.org/packages/50/57/ac693385c9e3e4c0dfa3f4d137190b8072002f3e909ad3c25df7777ed545/pygeohash-3.6.0-cp311-cp311-win_amd64.whl", hash = "sha256:39be95ac88185c97da85493430f8eb68b932385d14a2e92282fbea9669c57319", size = 63093, upload-time = "2026-11-23T23:54:05.091Z" },
+    { url = "https://files.pythonhosted.org/packages/65/48/48fffc9ad75a57fbc01caab3e525f8429a160f310d564743e15fa5776564/pygeohash-3.6.0-cp311-cp311-win_arm64.whl", hash = "sha256:108e33491e03169b112a1889dd1646e4bdfafcb8620e48517c769216b83af674", size = 62905, upload-time = "2026-11-23T23:54:06.099Z" },
 ]
 
 [[package]]
