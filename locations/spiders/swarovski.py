@@ -14,7 +14,7 @@ class SwarovskiSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
     name = "swarovski"
     item_attributes = {"brand": "Swarovski", "brand_wikidata": "Q611115"}
     sitemap_urls = ["https://www.swarovski.com/sitemapindex.xml"]
-    sitemap_rules = [(r"https://www.swarovski.com/en-\w+/store/[^/]+/[^/]+$", "parse_sd")]
+    sitemap_rules = [(r"https://www.swarovski.com/en-\w+/store/(\d+)/[^/]+$", "parse_sd")]
     sitemap_follow = ["sitemap-cms"]
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
         "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 120 * 1000,
