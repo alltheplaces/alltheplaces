@@ -12,11 +12,11 @@ from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
 
-class BootsGBSpider(JSONBlobSpider, PlaywrightSpider):
+class BootsGBSpider(JSONBlobSpider):
     name = "boots_gb"
     item_attributes = {"brand": "Boots", "brand_wikidata": "Q6123139"}
     locations_key = "searchResults"
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for record in postal_regions("GB", consolidate_cities=True):
