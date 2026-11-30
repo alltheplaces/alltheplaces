@@ -15,6 +15,7 @@ class DorelanSpider(SitemapSpider, StructuredDataSpider):
     wanted_types = ["FurnitureStore"]
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
+        item["branch"] = item.pop("name").removeprefix("Dorelan ")
         item["image"] = None
         item.pop("country", None)  # source hardcodes addressCountry to IT, even for non-Italian stores
         if 6 <= item["lat"] <= 19 and 35 <= item["lon"] <= 48:  # lat/lon published swapped
