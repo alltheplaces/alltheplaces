@@ -27,4 +27,5 @@ class SwarovskiSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
         item["branch"] = item.pop("name").removeprefix("SWAROVSKI ")
         item["lat"] = response.xpath("//@data-lat").get()
         item["lon"] = response.xpath("//@data-lng").get()
+        item["country"] = response.xpath("//@data-country").get()
         yield item
