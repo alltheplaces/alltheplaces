@@ -16,7 +16,11 @@ class SwarovskiSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
     sitemap_urls = ["https://www.swarovski.com/sitemapindex.xml"]
     sitemap_rules = [(r"https://www.swarovski.com/en-\w+/store/[^/]+/[^/]+$", "parse_sd")]
     sitemap_follow = ["sitemap-cms"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
+        "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 120 * 1000,
+        "CONCURRENT_REQUESTS": 4,
+        "USER_AGENT": BROWSER_DEFAULT,
+    }
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["addr_full"] = item.pop("street_address")
