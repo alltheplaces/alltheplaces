@@ -7,8 +7,8 @@ from locations.settings import BOT_NAME
 FIREFOX_ESR_153 = "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
 FIREFOX_ESR_LATEST = FIREFOX_ESR_153
 
-FIREFOX_160 = "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0"
-FIREFOX_LATEST = FIREFOX_160
+FIREFOX_161 = "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
+FIREFOX_LATEST = FIREFOX_161
 
 CHROME_158 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
 CHROME_LATEST = CHROME_158
