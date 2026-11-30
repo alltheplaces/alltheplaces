@@ -8,12 +8,15 @@ from locations.geo import postal_regions
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
 
-class BootsGBSpider(JSONBlobSpider):
+class BootsGBSpider(JSONBlobSpider, PlaywrightSpider):
     name = "boots_gb"
     item_attributes = {"brand": "Boots", "brand_wikidata": "Q6123139"}
     locations_key = "searchResults"
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for record in postal_regions("GB", consolidate_cities=True):
