@@ -1,5 +1,6 @@
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -12,7 +13,7 @@ class FielmannDESpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [("", "parse_sd")]
 
     def post_process_item(self, item, response, ld_data):
-        item.pop("image", None)
+        item["name"] = item["image"] = None
         item["phone"] = ld_data["contactPoint"]["telephone"]
-        item["branch"] = item.pop("name").removeprefix("Fielmann - ")
+        apply_category(Categories.SHOP_OPTICIAN, item)
         yield item
