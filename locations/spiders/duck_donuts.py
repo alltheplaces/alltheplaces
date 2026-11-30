@@ -5,7 +5,6 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
 from locations.items import Feature
 
 
@@ -23,9 +22,10 @@ class DuckDonutsSpider(Spider):
             postcode = None
             if match := re.match(r"^(.*?)\s+(\d{4,7}|[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2})$", city):
                 city, postcode = match.groups()
-            item = DictParser.parse(
+            item = Feature(
                 {
-                    "name": heading,
+                    "branch": heading.partition(" - ")[2],
+                    "ref": re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-"),
                     "street_address": lines[0],
                     "city": city,
                     "postcode": postcode,
@@ -33,8 +33,5 @@ class DuckDonutsSpider(Spider):
                     "phone": card.css("a[href^='tel:']::attr(href)").get(),
                 }
             )
-            item["ref"] = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
-            item["branch"] = item.pop("name").partition(" - ")[2]
             apply_category(Categories.FAST_FOOD, item)
-            item["extras"]["cuisine"] = "donut"
             yield item

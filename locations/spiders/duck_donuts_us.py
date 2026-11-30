@@ -61,5 +61,4 @@ class DuckDonutsUSSpider(Spider):
                 item["opening_hours"] = opening_hours
 
             apply_category(Categories.FAST_FOOD, item)
-            item["extras"]["cuisine"] = "donut"
             yield item
