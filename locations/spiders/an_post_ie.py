@@ -18,6 +18,7 @@ class AnPostIESpider(Spider):
     cats = {
         "Parcel Locker": Categories.PARCEL_LOCKER,
         "Post Office": Categories.POST_OFFICE,
+        "POSTBOX": Categories.POST_BOX,
     }
 
     def parse(self, response):
