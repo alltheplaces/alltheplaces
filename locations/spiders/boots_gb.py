@@ -8,8 +8,6 @@ from locations.geo import postal_regions
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
-from locations.playwright_spider import PlaywrightSpider
-from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
 
 class BootsGBSpider(JSONBlobSpider):
