@@ -1,10 +1,8 @@
 from scrapy import FormRequest, Spider
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS, OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
-
-DAYS_FULL = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
 class AldoSpider(Spider):
@@ -36,8 +34,8 @@ class AldoSpider(Spider):
             item["branch"] = store["storeName"].removeprefix("ALDO ")
 
             oh = OpeningHours()
-            for day, day_name in zip(DAYS, DAYS_FULL):
-                hours = store["hours"][day_name]
+            for day_name, hours in store["hours"].items():
+                day = sanitise_day(day_name)
                 if not hours:
                     oh.set_closed(day)
                     continue
