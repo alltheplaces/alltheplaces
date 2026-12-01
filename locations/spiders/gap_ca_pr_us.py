@@ -1,4 +1,4 @@
-from locations.categories import Categories, Clothes, apply_clothes, apply_category
+from locations.categories import Categories, Clothes, apply_category, apply_clothes
 from locations.storefinders.rio_seo import RioSeoSpider
 
 
