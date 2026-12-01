@@ -31,7 +31,8 @@ class PalaisDesThesSpider(JSONBlobSpider):
         item.pop("state", None)
 
         hours_text = " ".join(f"{h['day_name']} {h['open_hour']} - {h['close_hour']}" for h in feature["hours"])
-        hours_text = re.sub(r"(\d{1,2})h(?!\d)", r"\1:00", hours_text).replace("h", ":")
+        hours_text = re.sub(r"(\d{1,2})h(?!\d)", r"\1:00", hours_text)
+        hours_text = re.sub(r"(\d)h", r"\1:", hours_text)
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(hours_text, days=DAYS_FR, delimiters=DELIMITERS_FR)
 
