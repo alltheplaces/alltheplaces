@@ -178,11 +178,11 @@ FR_BOXES = [
 ]
 
 
-def clean_url(url: str) -> str:
-    # The website validator rejects Punycode hosts; use the unicode form.
+def clean_url(url: str) -> str | None:
+    # Skip websites with a unicode or Punycode (xn--) host entirely.
     host = urlparse(url).hostname or ""
-    if any(part.startswith("xn--") for part in host.split(".")):
-        return url.replace(host, host.encode("ascii").decode("idna"))
+    if not url.isascii() or "xn--" in host.lower():
+        return None
     return url
 
 
@@ -234,8 +234,8 @@ class AnnuaireServicePublicFRSpider(Spider):
             if email:
                 counts[("email", email)] += 1
         for w in location["site_internet"]:
-            if w["valeur"]:
-                counts[("website", clean_url(w["valeur"]))] += 1
+            if w["valeur"] and (u := clean_url(w["valeur"])):
+                counts[("website", u)] += 1
         for fax in location["telecopie"]:
             if fax:
                 counts[("fax", fax)] += 1
@@ -323,7 +323,7 @@ class AnnuaireServicePublicFRSpider(Spider):
             item["phone"] = ";".join(phones)
         if location["adresse_courriel"]:
             item["email"] = location["adresse_courriel"][0]
-        websites = [clean_url(w["valeur"]) for w in location["site_internet"] if w["valeur"]]
+        websites = [u for w in location["site_internet"] if w["valeur"] and (u := clean_url(w["valeur"]))]
         dropped = config.get("drop_website_hosts", ())
         # website must be a single URL: prefer a non-dropped host, else the first one.
         websites = [w for w in websites if urlparse(w).hostname not in dropped] or websites
