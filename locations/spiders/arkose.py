@@ -62,12 +62,22 @@ class ArkoseSpider(scrapy.Spider):
             street, postcode, city = re.match(r"^(.*?)[,\s]+(\d{2} ?\d{3})\s+(.+)$", address.strip()).groups()
             item["street_address"], item["city"] = street, city
             item["postcode"] = postcode.replace(" ", "")
-            hours_text = " ".join(response.xpath("//p[contains(., 'Lundi')]//text()").getall())
-            hours_text = (
-                re.sub(r"(\d{1,2})h", r"\1:00", hours_text).replace("–", "-").replace(" à ", "-").replace(" : ", " ")
-            )
             oh = OpeningHours()
-            oh.add_ranges_from_string(hours_text, days=DAYS_FR)
+            segments = []
+            for line in response.xpath("//p[contains(., 'Lundi')]//text()").getall():
+                if ":" not in line:
+                    continue
+                days_part, times = line.split(":", 1)
+                times = times.strip().replace(" à ", "-").replace("–", "-")
+                times = re.sub(r"(\d{1,2})h(\d{2})\b", r"\1:\2", times)
+                times = re.sub(r"(\d{1,2})h\b", r"\1:00", times)
+                days_part = re.sub(r"week-end( & jours fériés)?", "samedi - dimanche", days_part, flags=re.I)
+                segments += [
+                    f"{day.strip().replace('–', '-')} {times}"
+                    for day in re.split(r",|&|\bet\b", days_part)
+                    if day.strip()
+                ]
+            oh.add_ranges_from_string("; ".join(segments), days=DAYS_FR)
             item["opening_hours"] = oh
         else:
             return
