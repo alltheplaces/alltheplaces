@@ -1,6 +1,7 @@
 import io
 import re
 import tarfile
+from collections import Counter
 from typing import Any, AsyncIterator, Iterable
 from urllib.parse import urlparse
 
@@ -26,6 +27,8 @@ DATASET_URL = "https://www.data.gouv.fr/api/1/datasets/r/73302880-e4df-4d4c-8676
 # - Mission locale: https://wiki.openstreetmap.org/wiki/France/Services_Publics#Mission_locale
 # - Gendarmerie nationale (brigades, PGHM, CIR):
 #   https://wiki.openstreetmap.org/wiki/France/Gendarmerie_nationale
+# - Sections with an exact dataset counterpart:
+#   https://wiki.openstreetmap.org/wiki/France/Services_Publics
 # Types whose name is "<brand> - <locality>" share BRAND_RE: the prefix is
 # the brand, the suffix after " - " the branch, and no name is set.
 BRANCH_RE = re.compile(r"^.+?\s+-\s+(?P<branch>.+)$")
@@ -39,6 +42,10 @@ GENDARMERIE = {
     "name": "Gendarmerie nationale",
     "official_name": True,
 }
+
+GOV_TAX = {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "tax"}}
+CHAMBER_OF_COMMERCE = {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "chamber_of_commerce"}}
+COURTHOUSE = {"category": Categories.COURTHOUSE}
 
 TYPES = {
     "ccas": {
@@ -95,6 +102,49 @@ TYPES = {
         "category": {"office": "police"},
         "extras": {"police:FR": "gendarmerie", "military": "office"},
     },
+    # Sections of https://wiki.openstreetmap.org/wiki/France/Services_Publics
+    # with an exact counterpart in the dataset.
+    "mairie": {"category": {"amenity": "townhall"}},
+    "epci": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "local_authority"}},
+    "cg": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "parliament", "admin_level": "6"}},
+    "cr": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "parliament", "admin_level": "4"}},
+    "prefecture": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "prefecture"}},
+    "sous_pref": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "prefecture"}},
+    "caf": {
+        "category": Categories.OFFICE_GOVERNMENT,
+        "extras": {"government": "social_welfare"},
+        "item_attributes": {"operator": "Caisse d'Allocations Familiales", "operator_wikidata": "Q1395254"},
+    },
+    "cpam": {
+        "category": Categories.OFFICE_GOVERNMENT,
+        "extras": {"government": "social_security"},
+        "item_attributes": {"operator": "Caisse Primaire d'Assurance Maladie", "operator_wikidata": "Q2110238"},
+    },
+    "urssaf": {
+        "category": Categories.OFFICE_GOVERNMENT,
+        "extras": {"government": "tax"},
+        "item_attributes": {"operator": "URSSAF", "operator_wikidata": "Q3550086"},
+    },
+    "sip": GOV_TAX,
+    "sie": GOV_TAX,
+    "centre_impots_fonciers": GOV_TAX,
+    "cci": CHAMBER_OF_COMMERCE,
+    "chambre_metier": CHAMBER_OF_COMMERCE,
+    "chambre_metier_reg": CHAMBER_OF_COMMERCE,
+    "chambre_agriculture": CHAMBER_OF_COMMERCE,
+    "cio": {"category": {"office": "educational_institution"}, "extras": {"education": "guidance_counselling"}},
+    "mjd": {
+        "category": Categories.OFFICE_GOVERNMENT,
+        "extras": {"government": "legal_outreach", "short_name": "MJD"},
+    },
+    "crc": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "audit"}},
+    "ta": COURTHOUSE,
+    "caa": COURTHOUSE,
+    "tgi": COURTHOUSE,
+    "ti": COURTHOUSE,
+    "te": COURTHOUSE,
+    "tribunal_commerce": COURTHOUSE,
+    "cour_appel": COURTHOUSE,
 }
 
 SOCIAL_PLATFORMS = {"facebook", "twitter", "x", "instagram", "linkedin", "youtube", "tiktok", "mastodon"}
@@ -125,14 +175,54 @@ class AnnuaireServicePublicFRSpider(Spider):
         yield Request(url=DATASET_URL, meta={"download_timeout": 900})
 
     def parse(self, response: Response) -> Iterable[Any]:
+        counts: Counter = Counter()
+        items = []
         with tarfile.open(fileobj=io.BytesIO(response.body), mode="r|bz2") as tar:
             member = next(m for m in tar if m.name.endswith(".json"))
             for location in ijson.items(tar.extractfile(member), "service.item"):
+                self.count_contacts(location, counts)
                 for pivot in location["pivot"]:
                     if config := TYPES.get(pivot["type_service_local"]):
                         if item := self.parse_location(location, config):
-                            yield item
+                            items.append(item)
                         break
+        for item in items:
+            self.drop_shared_contacts(item, counts)
+            yield item
+
+    def count_contacts(self, location: dict, counts: Counter) -> None:
+        for t in location["telephone"]:
+            if t["valeur"]:
+                counts[("phone", t["valeur"])] += 1
+        for email in location["adresse_courriel"]:
+            if email:
+                counts[("email", email)] += 1
+        for w in location["site_internet"]:
+            if w["valeur"]:
+                counts[("website", clean_url(w["valeur"]))] += 1
+        for fax in location["telecopie"]:
+            if fax:
+                counts[("fax", fax)] += 1
+
+    def drop_shared_contacts(self, item: Feature, counts: Counter) -> None:
+        # A contact value present on more than 20 records of the dataset is a
+        # national hotline or portal, not specific to this location: drop it.
+        if phone := item.get("phone"):
+            kept = [p for p in phone.split(";") if counts[("phone", p)] <= 20]
+            if kept:
+                item["phone"] = ";".join(kept)
+            else:
+                del item["phone"]
+        if (email := item.get("email")) and counts[("email", email)] > 20:
+            del item["email"]
+        if (website := item.get("website")) and counts[("website", website)] > 20:
+            del item["website"]
+        if fax := item["extras"].get("contact:fax"):
+            kept = [f for f in fax.split(";") if counts[("fax", f)] <= 20]
+            if kept:
+                item["extras"]["contact:fax"] = ";".join(kept)
+            else:
+                del item["extras"]["contact:fax"]
 
     def parse_location(self, location: dict, config: dict) -> Feature | None:
         # "Adresse postale" entries are PO boxes and carry no coordinates.
@@ -235,7 +325,7 @@ class AnnuaireServicePublicFRSpider(Spider):
 
 
 # TODO - other dataset types :
-#   Priority: point_justice (2524), cij (1442), epci (1253)
+#   Priority: point_justice (2524), cij (1442)
 #   Security (police, gendarmerie HQs, fire brigades): police_municipale (3607), commissariat_police
 #     (719), bureau_de_douane (169), ddpn_dipn (103), sdis (98), ber (98), gendarmerie_departementale (97),
 #     dmd (90), drddi (53), dir_pj (18), crfpn (15), sgami (10), dz_paf (8), dzpn (6), emzpn (2), paris_ppp (2),
@@ -244,37 +334,38 @@ class AnnuaireServicePublicFRSpider(Spider):
 #   du public" (data.gouv.fr), not in the annuaire: ref:FR:GendarmerieNationale, seasonal=yes (postes
 #   provisoires), emergency_phone= (PGHM). CIR opening_hours_1 (natural language) not available either.
 #   addr:full (PGHM/CIR on the wiki page) is covered by the structured address fields instead.
-#   Justice: prudhommes (216), bav (169), tgi (168), vif_tj (162), ordre_avocats (162), te (156), mjd (150), ti (125),
-#     tribunal_commerce (122), cdad (105), codefi (103), ccsf (103), conciliateur_fiscal (100),
-#     commission_conciliation (100), maison_arret (73), centre_penitentiaire (67), ddpjj (55), spip (43), aav (43), ta
-#     (40), vif_ca (37), cour_appel (37), huissiers_justice (33), centre_detention (28), tae (12), drsp (10), caa (9),
-#     drpjj (9), csl (9), esm (6), maison_centrale (5)
-#   Public finance and taxes: tresorerie (795), sip (497), sie (321), bdf (185), centre_impots_fonciers (135),
-#     hypotheque (126), dd_fip (105), paierie_departementale (73), credit_municipal (42), prs (20), sde (19), dr_fip
-#     (18), paierie_regionale (14), dcf (9)
+#   Justice: prudhommes (216), bav (169), vif_tj (162), ordre_avocats (162), cdad (105), codefi (103), ccsf (103),
+#     conciliateur_fiscal (100), commission_conciliation (100), maison_arret (73), centre_penitentiaire (67),
+#     ddpjj (55), spip (43), aav (43), vif_ca (37), huissiers_justice (33), centre_detention (28), tae (12),
+#     drsp (10), drpjj (9), csl (9), esm (6), maison_centrale (5)
+#   Public finance and taxes: tresorerie (795), bdf (185), hypotheque (126), dd_fip (105),
+#     paierie_departementale (73), credit_municipal (42), prs (20), sde (19), dr_fip (18), paierie_regionale (14),
+#     dcf (9)
 #   Social and medico-social services: clic (780), mds (531), fr_renov (464), pcb (458), pif (353),
 #     point_accueil_numerique (274), prefecture_greffe_associations (198), anah (148), accompagnement_personnes_agees
 #     (142), crib (135), cicas (115), cidf (114), ddva (106), maison_handicapees (103), adil (101), dd_femmes (97),
 #     maia (86), maison_emploi (67), agefiph (20), drva (17), dr_femmes (17)
-#   Social security and health: cpam (739), caf (468), ssti (263), msa (177), urssaf (108), samu (99), ars_antenne
-#     (96), laboratoire_departemental (82), chu (35), crpv (30), ars (20), carsat (20), rrc (16)
-#   Employment and training: cio (429), afpa (185), greta (163), droit_travail (111), suio (100), cap_emploi (96),
+#   Social security and health: ssti (263), msa (177), samu (99), ars_antenne (96), laboratoire_departemental (82),
+#     chu (35), crpv (30), ars (20), carsat (20), rrc (16)
+#   Employment and training: afpa (185), greta (163), droit_travail (111), suio (100), cap_emploi (96),
 #     apec (81), ddets (57), ddcspp (46), dronisep (27), aract (25), epide (19), arlci (18), direccte (18),
 #     mediateur_france_travail (18), apecita (16), dr_france_travail (11)
 #   Education and research: canope_atelier (102), inspection_academique (99), sdjes (97), crous (62), rectorat (45),
 #     bsn (34), espe (31), drajes (20), drari (19), cnrs (17), creps (17), inpi (13), canope_dt (12)
-#   Local authorities: mairie (35813), mda (387), md (173), cg (102), mr (63), parc_naturel_regional (58), cr (17)
+#   Local authorities: mda (387), md (173), mr (63), parc_naturel_regional (58)
 #   Environment, planning, transport: safer (99), ddt (93), caue (93), dreal_ut (90), ddpp (51), draf (30), ademe
 #     (30), drac (29), dreal (26), dml (21), onf (18), ofb (12), dir_meteo (12), did_routes (11), asn (11), urcaue
 #     (11), dir_mer (11), cerema (10), drieat_ut (8), service_navigation (7), drihl_ut (4), drihl (1), drieat (1)
-#   Consular chambers and professional orders: cci (267), chambre_agriculture (106), medecins_dpt (102),
-#     chambre_metier (102), fdc (94), fdapp (93), artisanat_dpt (93), batiment_dpt (84), chambre_notaires (45),
-#     architectes_reg (25), comptables_reg (18), medecins_reg (15), batiment_reg (14), chambre_metier_reg (14),
+#   Chambers and professional orders: medecins_dpt (102), fdc (94), fdapp (93), artisanat_dpt (93), batiment_dpt (84),
+#     chambre_notaires (45), architectes_reg (25), comptables_reg (18), medecins_reg (15), batiment_reg (14),
 #     artisanat_reg (12), veterinaire_reg (12), ctrc (11), pro_regl (9)
-#   Other administrations: sous_pref (241), prefecture (107), onac (103), ad (103), cirfa (101), cnfpt (101), cdg
-#     (97), ofii (32), plateforme_naturalisation (31), cesr (22), dr_insee (21), prefecture_region (17), crc (17),
-#     conseil_culture (3)
+#   Other administrations: onac (103), ad (103), cirfa (101), cnfpt (101), cdg (97), ofii (32),
+#     plateforme_naturalisation (31), cesr (22), dr_insee (21), prefecture_region (17), conseil_culture (3)
 #   Others (long tail): sdac (100), bibli (97), carif_oref (19), dac (13), cnra (5)
+# TODO - wiki fields needing other sources: ref:FR:franceservices (id_fs, data.gouv.fr "Liste des structures
+#   labellisées France services"), ref:UAI (CIO, éducation nationale annuaire), local_authority:FR (EPCI),
+#   townhall:type (mairie). Handled types without coordinates in the annuaire currently emit nothing:
+#   mjd, tgi, ti, te, tribunal_commerce, cour_appel.
 # TODO - dataset fields not yet used: url_service_public, code_insee_commune,
 #   telephone_accessible (LSF/LPC/TIP), service public url (like a REF:FR:)?
 # TODO handle the second file in the dataset for townall locations
