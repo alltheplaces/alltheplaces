@@ -12,6 +12,7 @@ class FielmannATSpider(SitemapSpider, StructuredDataSpider):
     name = "fielmann_at"
     item_attributes = {"brand": "Fielmann", "brand_wikidata": "Q457822"}
     sitemap_urls = ["https://www.fielmann.at/de-at/stores-details01.xml"]
+    search_for_facebook = False
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item.pop("name", None)
