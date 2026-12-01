@@ -66,9 +66,9 @@ class TousSpider(Spider):
     def parse_store(self, response: TextResponse, item: Feature, fallback: list):
         item["website"] = response.url
         if email := response.css('a[href^="mailto:"]::attr(href)').get():
-            item["email"] = email.removeprefix("mailto:").split(";")[0]
+            item["email"] = email.split(";")[0]
         if phone := response.css('a[href^="tel:"]::attr(href)').get():
-            item["phone"] = phone.removeprefix("tel:")
+            item["phone"] = phone
         elif len(fallback) > 2 and fallback[2]:
             item["phone"] = fallback[2]
         address = response.css("address.store-address").xpath("string(.)").get("").strip()
@@ -87,16 +87,16 @@ class TousSpider(Spider):
         item["addr_full"] = ", ".join(parts)
         for text in response.css(".store-details-page-store-info-text-container-text::text").getall():
             if re.search(r"\d{1,2}:\d{2}", text):
-                item["opening_hours"] = OpeningHours()
-                item["opening_hours"].add_ranges_from_string(
+                oh = OpeningHours()
+                oh.add_ranges_from_string(
                     text.strip(),
                     days=DAYS_EN | DAYS_ES,
                     delimiters=DELIMITERS_ES,
                     closed=CLOSED_EN + CLOSED_ES,
                     named_day_ranges=NAMED_DAY_RANGES_EN,
                 )
-                if not item["opening_hours"].as_opening_hours():
-                    item["opening_hours"] = None
+                if oh.as_opening_hours():
+                    item["opening_hours"] = oh
                 break
         apply_category(Categories.SHOP_JEWELRY, item)
         yield item
