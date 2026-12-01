@@ -12,6 +12,11 @@ class MattressFirmUSSpider(RioSeoSpider):
     custom_settings = {"DOWNLOAD_TIMEOUT": 60}
 
     def post_process_feature(self, feature: Feature, location: dict) -> Iterable[Feature]:
+        vendor_prefix = "https://stores.mattressfirm.com.prod.rioseo.com/"
+        if (website := feature.get("website")) and website.startswith(vendor_prefix):
+            path = website.removeprefix(vendor_prefix).rstrip("/")
+            feature["website"] = f"https://www.mattressfirm.com/en-us/stores/{path}/"
+
         if feature["name"].startswith("Mattress Firm Outlet - "):
             feature["branch"] = feature.pop("name").removeprefix("Mattress Firm Outlet - ")
             feature["name"] = "Mattress Firm Outlet"
