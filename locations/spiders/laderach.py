@@ -33,7 +33,7 @@ class LaderachSpider(scrapy.Spider):
                 " ".join(store.xpath('.//span[contains(@class, "location-address")]//text()').getall()).split()
             )
             if phone := store.xpath('.//a[starts-with(@href, "tel:")]/@href').get():
-                item["phone"] = phone.removeprefix("tel:")
+                item["phone"] = phone
             item["lat"], item["lon"] = coords[item["ref"]]
 
             if name not in ("Läderach", "Laderach"):
