@@ -10,7 +10,7 @@ from locations.items import Feature
 
 class CintasSpider(Spider):
     name = "cintas"
-    item_attributes = {"brand_wikidata": "Q1092571"}
+    item_attributes = {"brand": "Cintas", "brand_wikidata": "Q1092571", "nsi_id": "N/A"}
     allowed_domains = ["cintas.com"]
     start_urls = ["https://www.cintas.com/location-finder/GetLocationsByGeoCoordinates"]
 
@@ -34,7 +34,7 @@ class CintasSpider(Spider):
         for location in response.xpath("//li[@data-location]"):
             properties = {
                 "ref": location.xpath(".//@data-item-id").get(),
-                "name": location.xpath('.//h2[@class="locations-results__data-title"]/text()').get().strip(),
+                "branch": location.xpath('.//h2[@class="locations-results__data-title"]/text()').get(),
                 "lat": location.xpath(".//@data-lat").get(),
                 "lon": location.xpath(".//@data-lng").get(),
                 "addr_full": re.sub(
