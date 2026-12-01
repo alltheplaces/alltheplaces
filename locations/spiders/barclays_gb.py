@@ -10,7 +10,6 @@ from locations.geo import city_locations
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
-
 from locations.spiders.lloyds_bank_gb import BANKING_HUB
 
 
