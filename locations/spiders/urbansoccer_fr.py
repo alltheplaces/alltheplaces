@@ -9,13 +9,14 @@ from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
-class UrbanSoccerFRSpider(JSONBlobSpider):
+class UrbansoccerFRSpider(JSONBlobSpider):
     name = "urbansoccer_fr"
     item_attributes = {"brand": "UrbanSoccer", "brand_wikidata": "Q56318206"}
     name_is_branch = True
     start_urls = ["https://www.urbansoccer.fr/wp-json/wp/v2/centers-map"]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Request]:
+        item["branch"] = item["branch"].removeprefix("Centre de ")
         item["addr_full"] = feature["adresse"]
         item["website"] = feature["link"]
         item["phone"] = feature["telephone"] or None
