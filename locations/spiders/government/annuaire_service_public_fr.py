@@ -24,10 +24,21 @@ DATASET_URL = "https://www.data.gouv.fr/api/1/datasets/r/73302880-e4df-4d4c-8676
 # - France Services: NSI id franceservices-f941ae
 # - PMI: https://wiki.openstreetmap.org/wiki/FR:Comment_cartographier_un_(sant%C3%A9)#:~:text=PMI
 # - Mission locale: https://wiki.openstreetmap.org/wiki/France/Services_Publics#Mission_locale
-# Types whose name is "<brand> - <locality>" share BRAND_BRANCH: the prefix is
+# - Gendarmerie nationale (brigades, PGHM, CIR):
+#   https://wiki.openstreetmap.org/wiki/France/Gendarmerie_nationale
+# Types whose name is "<brand> - <locality>" share BRAND_RE: the prefix is
 # the brand, the suffix after " - " the branch, and no name is set.
 BRANCH_RE = re.compile(r"^.+?\s+-\s+(?P<branch>.+)$")
 BRAND_BRANCH = {"name": None, "nom_re": BRANCH_RE}
+
+# Every structure on the gendarmerie wiki page is operated by the Gendarmerie
+# nationale; name and official_name follow the page's tagging.
+GENDARMERIE = {
+    "item_attributes": {"operator": "Gendarmerie nationale", "operator_wikidata": "Q1422336"},
+    "extras": {"police:FR": "gendarmerie"},
+    "name": "Gendarmerie nationale",
+    "official_name": True,
+}
 
 TYPES = {
     "ccas": {
@@ -66,6 +77,23 @@ TYPES = {
         # The only telephone and website given are the national hotline (3949)
         # and francetravail.fr, shared by every office.
         "contact": False,
+    },
+    # Brigades welcoming the public, incl. motorised ones (pelotons motorisés).
+    "gendarmerie": {**GENDARMERIE, "category": Categories.POLICE},
+    "gendarmerie_moto": {**GENDARMERIE, "category": Categories.POLICE},
+    # Pelotons de gendarmerie de haute montagne.
+    "gendarmerie_montagne": {
+        **GENDARMERIE,
+        "category": {"emergency": "mountain_rescue"},
+        "nom_re": re.compile(r"^Peloton de gendarmerie de haute montagne \(PGHM\) - (?P<branch>.+)$"),
+        "official_name": "Peloton de gendarmerie de haute montagne de {branch}",
+        "short_name": "PGHM de {branch}",
+    },
+    # Centres d'information et de recrutement (CIR/CRCS).
+    "cirgn": {
+        **GENDARMERIE,
+        "category": {"office": "police"},
+        "extras": {"police:FR": "gendarmerie", "military": "office"},
     },
 }
 
@@ -137,16 +165,28 @@ class AnnuaireServicePublicFRSpider(Spider):
 
     def set_name_branch(self, item: Feature, location: dict, config: dict) -> None:
         nom = location["nom"]
+        groups = {}
         if (nom_re := config.get("nom_re")) and (match := nom_re.match(nom)):
-            item["branch"] = match.group("branch")
+            groups = match.groupdict()
+            item["branch"] = groups["branch"]
             if config.get("name") is None:
                 return
-        item["name"] = config.get("name") or nom
+        if (name := config.get("name")) is not None:
+            item["name"] = name
+        elif "branch" not in item:
+            item["name"] = nom
+        if (official_name := config.get("official_name")) is not None:
+            item.set_tag(
+                "official_name", nom if official_name is True or not groups else official_name.format(**groups)
+            )
+        if (short_name := config.get("short_name")) and groups:
+            item.set_tag("short_name", short_name.format(**groups))
 
     def strip_short_name(self, item: Feature, config: dict) -> None:
         # The short_name already carries the acronym: never leave it in
         # parentheses in a text field (URLs keep their slug untouched).
-        if short_name := config.get("extras", {}).get("short_name"):
+        short_name = item.get_tag("short_name") or config.get("extras", {}).get("short_name")
+        if short_name:
             paren = re.compile(rf"\s*\({re.escape(short_name)}\)", re.IGNORECASE)
             for field in ("name", "branch", "street_address", "city"):
                 if item.get(field):
@@ -196,11 +236,14 @@ class AnnuaireServicePublicFRSpider(Spider):
 
 # TODO - other dataset types :
 #   Priority: point_justice (2524), cij (1442), epci (1253)
-#   Security (police, gendarmerie, fire brigades): police_municipale (3607), gendarmerie (3061), commissariat_police
-#     (719), gendarmerie_moto (423), bureau_de_douane (169), ddpn_dipn (103), sdis (98), ber (98),
-#     gendarmerie_departementale (97), dmd (90), drddi (53), cirgn (28), gendarmerie_montagne (21), dir_pj (18), crfpn
-#     (15), sgami (10), dz_paf (8), dzpn (6), emzpn (2), paris_ppp (2), sz_pj (1), pp_marseille (1), sz_rt (1),
-#     paris_ppp_gesvres (1)
+#   Security (police, gendarmerie HQs, fire brigades): police_municipale (3607), commissariat_police
+#     (719), bureau_de_douane (169), ddpn_dipn (103), sdis (98), ber (98), gendarmerie_departementale (97),
+#     dmd (90), drddi (53), dir_pj (18), crfpn (15), sgami (10), dz_paf (8), dzpn (6), emzpn (2), paris_ppp (2),
+#     sz_pj (1), pp_marseille (1), sz_rt (1), paris_ppp_gesvres (1)
+# TODO - gendarmerie fields only in the separate opendata file "Liste des unités de gendarmerie accueillant
+#   du public" (data.gouv.fr), not in the annuaire: ref:FR:GendarmerieNationale, seasonal=yes (postes
+#   provisoires), emergency_phone= (PGHM). CIR opening_hours_1 (natural language) not available either.
+#   addr:full (PGHM/CIR on the wiki page) is covered by the structured address fields instead.
 #   Justice: prudhommes (216), bav (169), tgi (168), vif_tj (162), ordre_avocats (162), te (156), mjd (150), ti (125),
 #     tribunal_commerce (122), cdad (105), codefi (103), ccsf (103), conciliateur_fiscal (100),
 #     commission_conciliation (100), maison_arret (73), centre_penitentiaire (67), ddpjj (55), spip (43), aav (43), ta
