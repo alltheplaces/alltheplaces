@@ -46,7 +46,7 @@ class MontblancSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json()["data"]["publicBoutiques"]:
-            if location["type"]["defaultName"] not in ["Boutique", "Outlet"]:
+            if (location.get("type") or {}).get("defaultName") not in ["Boutique", "Outlet"]:
                 continue
 
             item = DictParser.parse(location)
