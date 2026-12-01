@@ -6,7 +6,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import DAYS, DAYS_FULL, OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -32,7 +32,7 @@ class BlueNileUSSpider(Spider):
 
         oh = OpeningHours()
         for day in data.get("openHours", []):
-            day_name = DAYS[DAYS_FULL.index(day["dayOfWeek"])]
+            day_name = sanitise_day(day["dayOfWeek"])
             if day["isOpen"]:
                 oh.add_range(
                     day_name, day["operationalHours"]["begins"], day["operationalHours"]["ends"], time_format="%I:%M %p"
