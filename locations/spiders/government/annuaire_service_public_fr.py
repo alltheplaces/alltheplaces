@@ -162,6 +162,21 @@ TYPES = {
 SOCIAL_PLATFORMS = {"facebook", "twitter", "x", "instagram", "linkedin", "youtube", "tiktok", "mastodon"}
 SOCIAL_FIELDS = {"facebook": "facebook", "twitter": "twitter", "x": "twitter"}
 
+# Generous bounding boxes (west, south, east, north) of metropolitan France
+# and each overseas territory.
+FR_BOXES = [
+    (-7.5, 41.0, 10.5, 52.0),  # métropole + Corse
+    (-63.2, 14.3, -60.5, 18.3),  # Antilles (Martinique, Guadeloupe, Saint-Martin, Saint-Barthélemy)
+    (-54.7, 2.0, -51.5, 6.0),  # Guyane
+    (55.1, -21.9, 56.3, -20.5),  # La Réunion
+    (44.9, -13.2, 45.4, -12.5),  # Mayotte
+    (-56.6, 46.6, -56.0, 47.3),  # Saint-Pierre-et-Miquelon
+    (-178.3, -14.4, -176.0, -13.0),  # Wallis-et-Futuna
+    (-155.0, -28.0, -134.0, -8.0),  # Polynésie française
+    (163.0, -23.0, 168.0, -19.5),  # Nouvelle-Calédonie
+    (45.0, -50.0, 78.0, -37.0),  # TAAF
+]
+
 
 def clean_url(url: str) -> str:
     # The website validator rejects Punycode hosts; use the unicode form.
@@ -202,6 +217,15 @@ class AnnuaireServicePublicFRSpider(Spider):
             self.drop_shared_contacts(item, counts)
             yield item
 
+    def french_coords(self, lat: float, lon: float) -> tuple[float, float] | None:
+        # Keep only points in France (incl. overseas). Some records carry
+        # swapped or sign-flipped coordinates: fix them when the corrected
+        # point is in France, drop the record otherwise.
+        for la, lo in ((lat, lon), (lon, lat), (lat, -lon)):
+            if any(w <= lo <= e and s <= la <= n for w, s, e, n in FR_BOXES):
+                return la, lo
+        return None
+
     def count_contacts(self, location: dict, counts: Counter) -> None:
         for t in location["telephone"]:
             if t["valeur"]:
@@ -239,6 +263,9 @@ class AnnuaireServicePublicFRSpider(Spider):
         if not addresses or not addresses[0].get("latitude"):
             return None
         address = addresses[0]
+        coords = self.french_coords(float(address["latitude"]), float(address["longitude"]))
+        if not coords:
+            return None
 
         item = Feature()
         item["ref"] = location["id"]
@@ -249,8 +276,7 @@ class AnnuaireServicePublicFRSpider(Spider):
         )
         item["postcode"] = address["code_postal"]
         item["city"] = address["nom_commune"]
-        item["lat"] = address["latitude"]
-        item["lon"] = address["longitude"]
+        item["lat"], item["lon"] = coords
         if location["siret"]:
             item["extras"]["ref:FR:SIRET"] = location["siret"]
         apply_category(config["category"], item)
