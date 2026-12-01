@@ -1,6 +1,5 @@
-from typing import Any, AsyncIterator
+from typing import Any
 
-from scrapy import Request
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
@@ -10,14 +9,11 @@ from locations.structured_data_spider import StructuredDataSpider
 class DavidYurmanSpider(StructuredDataSpider):
     name = "david_yurman"
     item_attributes = {"brand": "David Yurman", "brand_wikidata": "Q5241390"}
+    start_urls = [
+        "https://www.davidyurman.com/on/demandware.store/Sites-davidyurman-Site/en_US/Stores-AllStoresGrouped?jsLoad=true"
+    ]
     name_is_branch = True
     time_format = "%I:%M %p"
-
-    async def start(self) -> AsyncIterator[Any]:
-        yield Request(
-            url="https://www.davidyurman.com/on/demandware.store/Sites-davidyurman-Site/en_US/Stores-AllStoresGrouped?jsLoad=true",
-            callback=self.parse,
-        )
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for url in response.css(".boutiques-grouping .gsc-store-name-anchor::attr(href)").getall():
