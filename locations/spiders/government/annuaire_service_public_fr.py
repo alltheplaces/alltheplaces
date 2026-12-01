@@ -29,6 +29,11 @@ DATASET_URL = "https://www.data.gouv.fr/api/1/datasets/r/73302880-e4df-4d4c-8676
 #   https://wiki.openstreetmap.org/wiki/France/Gendarmerie_nationale
 # - Sections with an exact dataset counterpart:
 #   https://wiki.openstreetmap.org/wiki/France/Services_Publics
+# - Fire service HQ (SDIS état-major): office=government per
+#   https://wiki.openstreetmap.org/wiki/FR:Tag:amenity%3Dfire_station
+# - Education administrations (rectorat, DSDEN): office=government +
+#   government=education per
+#   https://wiki.openstreetmap.org/wiki/Administrations_de_l%27%C3%89ducation
 # Types whose name is "<brand> - <locality>" share BRAND_RE: the prefix is
 # the brand, the suffix after " - " the branch, and no name is set.
 BRANCH_RE = re.compile(r"^.+?\s+-\s+(?P<branch>.+)$")
@@ -145,6 +150,13 @@ TYPES = {
     "te": COURTHOUSE,
     "tribunal_commerce": COURTHOUSE,
     "cour_appel": COURTHOUSE,
+    # SDIS état-major: office=government (not amenity=fire_station) per the
+    # FR:Tag:amenity=fire_station page. operator=SDIS XX / operator:wikidata are
+    # TODO below (per-department values not all known).
+    "sdis": {"category": Categories.OFFICE_GOVERNMENT},
+    # Education administrations per Administrations_de_l'Éducation.
+    "rectorat": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "education"}},
+    "inspection_academique": {"category": Categories.OFFICE_GOVERNMENT, "extras": {"government": "education"}},
 }
 
 SOCIAL_PLATFORMS = {"facebook", "twitter", "x", "instagram", "linkedin", "youtube", "tiktok", "mastodon"}
@@ -207,22 +219,19 @@ class AnnuaireServicePublicFRSpider(Spider):
     def drop_shared_contacts(self, item: Feature, counts: Counter) -> None:
         # A contact value present on more than 20 records of the dataset is a
         # national hotline or portal, not specific to this location: drop it.
-        if phone := item.get("phone"):
-            kept = [p for p in phone.split(";") if counts[("phone", p)] <= 20]
-            if kept:
-                item["phone"] = ";".join(kept)
-            else:
-                del item["phone"]
-        if (email := item.get("email")) and counts[("email", email)] > 20:
-            del item["email"]
-        if (website := item.get("website")) and counts[("website", website)] > 20:
-            del item["website"]
-        if fax := item["extras"].get("contact:fax"):
-            kept = [f for f in fax.split(";") if counts[("fax", f)] <= 20]
-            if kept:
-                item["extras"]["contact:fax"] = ";".join(kept)
-            else:
-                del item["extras"]["contact:fax"]
+        fields = (
+            (item, "phone", "phone"),
+            (item, "email", "email"),
+            (item, "website", "website"),
+            (item["extras"], "contact:fax", "fax"),
+        )
+        for container, field, key in fields:
+            if value := container.get(field):
+                kept = [v for v in value.split(";") if counts[(key, v)] <= 20]
+                if kept:
+                    container[field] = ";".join(kept)
+                else:
+                    del container[field]
 
     def parse_location(self, location: dict, config: dict) -> Feature | None:
         # "Adresse postale" entries are PO boxes and carry no coordinates.
@@ -327,9 +336,19 @@ class AnnuaireServicePublicFRSpider(Spider):
 # TODO - other dataset types :
 #   Priority: point_justice (2524), cij (1442)
 #   Security (police, gendarmerie HQs, fire brigades): police_municipale (3607), commissariat_police
-#     (719), bureau_de_douane (169), ddpn_dipn (103), sdis (98), ber (98), gendarmerie_departementale (97),
+#     (719), bureau_de_douane (169), ddpn_dipn (103), ber (98), gendarmerie_departementale (97),
 #     dmd (90), drddi (53), dir_pj (18), crfpn (15), sgami (10), dz_paf (8), dzpn (6), emzpn (2), paris_ppp (2),
 #     sz_pj (1), pp_marseille (1), sz_rt (1), paris_ppp_gesvres (1)
+# TODO - France/Sécurité_civile and France/Protection_Civile wiki pages describe structures with no
+#   counterpart in the annuaire (zones de défense, bases hélicoptères, UIISC/ESOL, pélicandromes, AASC,
+#   FNPC/ADPC, centres de formation PC): nothing to import from this dataset.
+# TODO - pompiers (FR:Tag:amenity=fire_station): CIS/centres de secours are not in the annuaire (only SDIS
+#   états-majors, tagged office=government). operator=SDIS XX (department number) and operator:wikidata per
+#   SDIS not set: only known QIDs are Rhône Q61455835, Corse-du-Sud Q88767670, Haute-Corse Q88767749.
+#   government=fire_service subtag is still pending community approval - not applied.
+# TODO - éducation (Administrations_de_l'Éducation): ref:UAI comes from data.education.gouv.fr, not the
+#   annuaire; DSDEN short_name=DSDEN XX / old_name / alt_name need the department number; IEN circonscriptions,
+#   Canopé, INSPÉ, ENSFEA have no annuaire type or no tags on the wiki page.
 # TODO - gendarmerie fields only in the separate opendata file "Liste des unités de gendarmerie accueillant
 #   du public" (data.gouv.fr), not in the annuaire: ref:FR:GendarmerieNationale, seasonal=yes (postes
 #   provisoires), emergency_phone= (PGHM). CIR opening_hours_1 (natural language) not available either.
@@ -350,8 +369,8 @@ class AnnuaireServicePublicFRSpider(Spider):
 #   Employment and training: afpa (185), greta (163), droit_travail (111), suio (100), cap_emploi (96),
 #     apec (81), ddets (57), ddcspp (46), dronisep (27), aract (25), epide (19), arlci (18), direccte (18),
 #     mediateur_france_travail (18), apecita (16), dr_france_travail (11)
-#   Education and research: canope_atelier (102), inspection_academique (99), sdjes (97), crous (62), rectorat (45),
-#     bsn (34), espe (31), drajes (20), drari (19), cnrs (17), creps (17), inpi (13), canope_dt (12)
+#   Education and research: canope_atelier (102), sdjes (97), crous (62), bsn (34), espe (31), drajes (20),
+#     drari (19), cnrs (17), creps (17), inpi (13), canope_dt (12)
 #   Local authorities: mda (387), md (173), mr (63), parc_naturel_regional (58)
 #   Environment, planning, transport: safer (99), ddt (93), caue (93), dreal_ut (90), ddpp (51), draf (30), ademe
 #     (30), drac (29), dreal (26), dml (21), onf (18), ofb (12), dir_meteo (12), did_routes (11), asn (11), urcaue
