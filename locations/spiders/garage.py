@@ -41,18 +41,12 @@ class GarageSpider(Spider):
                 continue  # Internal warehouse and recall locations, not stores
             oh = OpeningHours()
             for day, day_name in zip(DAYS, DAYS_FULL):
-                day_name = day_name.lower()
-                if not location.get(f"c_{day_name}Open"):
+                if not (open_time := location.get(f"c_{day_name.lower()}Open")):
                     continue
-                if location[f"c_{day_name}Open"] == "CLOSED":
+                if open_time == "CLOSED":
                     oh.set_closed(day)
                 else:
-                    oh.add_range(
-                        day,
-                        location[f"c_{day_name}Open"],
-                        location[f"c_{day_name}Close"],
-                        time_format="%H:%M",
-                    )
+                    oh.add_range(day, open_time, location[f"c_{day_name.lower()}Close"])
             item["opening_hours"] = oh
             apply_category(Categories.SHOP_CLOTHES, item)
             yield item
