@@ -15,11 +15,19 @@ class MarcJacobsSpider(Spider):
     custom_settings = {"ROBOTSTXT_OBEY": False, "USER_AGENT": BROWSER_DEFAULT}
 
     def parse(self, response: TextResponse, **kwargs):
+        def text_lines(selector):
+            return [
+                line.strip()
+                for text in selector.xpath(".//text()").getall()
+                for line in text.splitlines()
+                if line.strip()
+            ]
+
         for store in response.css(".store-details"):
             item = Feature()
             item["ref"] = store.attrib["data-store-id"]
             store_type = " ".join(store.css(".store-badges.title .store-badge::text").getall()).strip()
-            item["email"] = store.css(".store-email a::attr(href)").get("").removeprefix("mailto:").strip() or None
+            item["email"] = store.css(".store-email a::attr(href)").get()
             if store_type not in ("Boutique", "Outlet", "Flag Ship") and not (
                 not store_type and item["email"] and item["email"].lower().endswith("@marcjacobs.com")
             ):
@@ -27,23 +35,13 @@ class MarcJacobsSpider(Spider):
             item["branch"] = store.css(".store-name .name::text").get("").strip().removeprefix("Marc Jacobs ") or None
             address = store.xpath('.//div[contains(@class, "store-address")]/a/span')
             if len(address) == 2:
-                street_parts = [
-                    line.strip()
-                    for t in address[0].xpath(".//text()").getall()
-                    for line in t.splitlines()
-                    if line.strip()
-                ]
+                street_parts = text_lines(address[0])
                 if len(street_parts) > 1:
                     item["street_address"] = merge_address_lines(street_parts[:-1])
                     item["city"] = street_parts[-1]
                 elif street_parts:
                     item["street_address"] = street_parts[0]
-                state_parts = [
-                    line.strip()
-                    for t in address[1].xpath(".//text()").getall()
-                    for line in t.splitlines()
-                    if line.strip()
-                ]
+                state_parts = text_lines(address[1])
                 if len(state_parts) == 2:
                     item["state"] = state_parts[0]
                     item["postcode"] = state_parts[1]
@@ -54,7 +52,7 @@ class MarcJacobsSpider(Spider):
                 item["lat"], item["lon"] = directions.split("daddr=")[1].split(",")
                 if float(item["lat"]) < 0 and float(item["lon"]) < 60:
                     item["lat"], item["lon"] = item["lon"], item["lat"]
-            item["phone"] = store.css(".store-phone a::attr(href)").get("").removeprefix("tel:") or None
+            item["phone"] = store.css(".store-phone a::attr(href)").get()
             item["website"] = response.urljoin(store.css("a.storeDetails-btn::attr(href)").get())
             oh = OpeningHours()
             for line in store.css(".store-hours .store-content p::text").getall():
