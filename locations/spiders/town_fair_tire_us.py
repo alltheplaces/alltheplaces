@@ -19,5 +19,6 @@ class TownFairTireUSSpider(CrawlSpider, StructuredDataSpider):
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["ref"] = response.url.removeprefix("https://www.townfairtire.com/store/tires/").removesuffix("/")
+        item["branch"] = response.xpath("//h1/text()").re_first(r"Town Fair Tire Of (.+?),\s*[A-Z]{2}")
         apply_category(Categories.SHOP_TYRES, item)
         yield item
