@@ -42,6 +42,9 @@ TYPES = {
         "extras": {"government": "public_service"},
         "name": "France Services",
         "nom_re": re.compile(r"^France services\b.*?\s+-\s+(?P<branch>.+)$", re.IGNORECASE),
+        # The national portal is listed first on almost every record; prefer a
+        # local page when there is one.
+        "drop_website_hosts": {"www.france-services.gouv.fr"},
     },
     "pmi": {
         **BRAND_BRANCH,
@@ -68,6 +71,14 @@ TYPES = {
 
 SOCIAL_PLATFORMS = {"facebook", "twitter", "x", "instagram", "linkedin", "youtube", "tiktok", "mastodon"}
 SOCIAL_FIELDS = {"facebook": "facebook", "twitter": "twitter", "x": "twitter"}
+
+
+def clean_url(url: str) -> str:
+    # The website validator rejects Punycode hosts; use the unicode form.
+    host = urlparse(url).hostname or ""
+    if any(part.startswith("xn--") for part in host.split(".")):
+        return url.replace(host, host.encode("ascii").decode("idna"))
+    return url
 
 
 class AnnuaireServicePublicFRSpider(Spider):
@@ -120,7 +131,7 @@ class AnnuaireServicePublicFRSpider(Spider):
             item.set_tag(key, value)
         self.strip_short_name(item, config)
         if config.get("contact", True):
-            self.set_contact(item, location)
+            self.set_contact(item, location, config)
         item["opening_hours"] = self.parse_opening_hours(location["plage_ouverture"] or [])
         return item
 
@@ -141,15 +152,18 @@ class AnnuaireServicePublicFRSpider(Spider):
                 if item.get(field):
                     item[field] = paren.sub("", item[field])
 
-    def set_contact(self, item: Feature, location: dict) -> None:
+    def set_contact(self, item: Feature, location: dict, config: dict) -> None:
         phones = [t["valeur"] for t in location["telephone"] if t["valeur"]]
         if phones:
             item["phone"] = ";".join(phones)
         if location["adresse_courriel"]:
-            item["email"] = ";".join(location["adresse_courriel"])
-        websites = [w["valeur"] for w in location["site_internet"] if w["valeur"]]
+            item["email"] = location["adresse_courriel"][0]
+        websites = [clean_url(w["valeur"]) for w in location["site_internet"] if w["valeur"]]
+        dropped = config.get("drop_website_hosts", ())
+        # website must be a single URL: prefer a non-dropped host, else the first one.
+        websites = [w for w in websites if urlparse(w).hostname not in dropped] or websites
         if websites:
-            item["website"] = ";".join(websites)
+            item["website"] = websites[0]
         if location["telecopie"]:
             item["extras"]["contact:fax"] = ";".join(location["telecopie"])
         for social in location["reseau_social"]:
