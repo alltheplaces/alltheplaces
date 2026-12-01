@@ -334,10 +334,15 @@ class AnnuaireServicePublicFRSpider(Spider):
         for social in location["reseau_social"]:
             host = urlparse(social["valeur"]).hostname or ""
             platform = host.split(".")[-2] if "." in host else host
+            value = social["valeur"]
+            if platform in ("facebook", "instagram") and "profile.php" not in value:
+                # Drop tracking query strings (?locale=..., ?__tn__=...), but
+                # keep profile.php?id=... where the query is the identifier.
+                value = value.split("?", 1)[0]
             if field := SOCIAL_FIELDS.get(platform):
-                item[field] = social["valeur"]
+                item[field] = value
             elif platform in SOCIAL_PLATFORMS:
-                item["extras"][f"contact:{platform}"] = social["valeur"]
+                item["extras"][f"contact:{platform}"] = value
 
     def parse_opening_hours(self, ranges: list[dict]) -> OpeningHours:
         oh = OpeningHours()
