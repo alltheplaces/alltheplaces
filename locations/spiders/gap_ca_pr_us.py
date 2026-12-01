@@ -6,6 +6,7 @@ class GapCAPRUSSpider(RioSeoSpider):
     name = "gap_ca_pr_us"
     item_attributes = {"brand": "Gap", "brand_wikidata": "Q420822", "extras": Categories.SHOP_CLOTHES.value}
     end_point = "https://www.gap.com/stores/maps"
+    website_root = "https://www.gap.com/stores/"
 
     def post_process_feature(self, item, location):
         item["branch"] = item.pop("name")
