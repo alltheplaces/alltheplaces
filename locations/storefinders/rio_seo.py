@@ -1,5 +1,6 @@
 from json import JSONDecodeError, loads
 from typing import Any, AsyncIterator, Iterable
+from urllib.parse import urlsplit
 
 from scrapy import Spider
 from scrapy.http import JsonRequest, TextResponse
@@ -22,6 +23,9 @@ class RioSeoSpider(Spider):
       - `template`: mandatory parameter, should be either "domain" or "search"
       - `radius`: optional parameter, default value is 20038
       - `limit`: optional parameter, default value is 10000
+      - `website_root`: optional parameter, the brand's public store pages root
+        (such as "https://www.gap.com/stores/"), used in place of the RioSEO
+        hosting domain in each store URL
     """
 
     dataset_attributes: dict = {"source": "api", "api": "rio_seo"}
@@ -30,6 +34,7 @@ class RioSeoSpider(Spider):
     limit: int = 10000
     radius: int = 20038
     template: str = "domain"
+    website_root: str | None = None
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         if self.end_point is None:
@@ -68,6 +73,8 @@ class RioSeoSpider(Spider):
             feature["image"] = location.get("location_image")
             feature["located_in"] = location.get("shopping_center_name", location.get("location_shopping_center"))
             feature["extras"]["start_date"] = location.get("opening_date", location.get("grand_opening_date"))
+            if self.website_root:
+                feature["website"] = self.website_root + urlsplit(location["url"]).path.lstrip("/")
 
             if hours := location.get("hours_sets:primary"):
                 feature["opening_hours"] = self.parse_hours(hours)
