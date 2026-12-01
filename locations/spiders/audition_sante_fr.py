@@ -6,6 +6,7 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class AuditionSanteFRSpider(SitemapSpider):
@@ -24,7 +25,13 @@ class AuditionSanteFRSpider(SitemapSpider):
         if not store:
             return
         item = DictParser.parse(store)
-        item["branch"] = item.pop("name")
+        item["street_address"] = merge_address_lines([store["addressLine1"], store["addressLine2"]])
+        item["branch"] = (
+            item.pop("name")
+            .removeprefix("Audioprothésiste ")
+            .removesuffix(" Audition Santé")
+            .removesuffix(" AuditionSanté")
+        )
         item["website"] = response.url
 
         item["opening_hours"] = OpeningHours()
