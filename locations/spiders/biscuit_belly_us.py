@@ -16,6 +16,7 @@ class BiscuitBellyUSSpider(JSONBlobSpider):
     locations_key = "data"
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["branch"] = item.pop("name")
         item["street_address"] = item.pop("addr_full")
         item["website"] = f'https://biscuitbelly.com/locations/{feature["slug"]}'
         apply_category(Categories.RESTAURANT, item)
