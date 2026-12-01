@@ -8,8 +8,8 @@ from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
-class EarlOfSandwichUSSpider(JSONBlobSpider):
-    name = "earl_of_sandwich_us"
+class EarlOfSandwichSpider(JSONBlobSpider):
+    name = "earl_of_sandwich"
     item_attributes = {"brand": "Earl of Sandwich", "brand_wikidata": "Q5326366"}
     allowed_domains = ["earlofsandwichusa.com"]
     start_urls = ["https://earlofsandwichusa.com/locations/"]
