@@ -103,17 +103,6 @@ class ChanelSpider(CamoufoxSpider):
                         oh.add_range(day, spec["opens"][:8], spec["closes"][:8], time_format="%H:%M:%S")
                 item["opening_hours"] = oh
 
-            divisions = {division["id"] for division in store["divisions"]}
-            if "FASHION" in divisions:
-                apply_category(Categories.SHOP_CLOTHES, item)
-            elif "WATCHES_AND_FINE_JEWELRY" in divisions:
-                if any(category.startswith("FINE_JEWELRY") for category in store["categories"]):
-                    apply_category(Categories.SHOP_JEWELRY, item)
-                else:
-                    apply_category(Categories.SHOP_WATCHES, item)
-            elif "FRAGRANCE_%26_BEAUTY" in divisions:
-                apply_category(Categories.SHOP_COSMETICS, item)
-            elif "EYEWEAR" in divisions:
-                apply_category(Categories.SHOP_OPTICIAN, item)
+            apply_category(Categories.SHOP_CLOTHES, item)
 
             yield item
