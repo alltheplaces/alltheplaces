@@ -30,9 +30,8 @@ class CartierSpider(CrawlSpider, StructuredDataSpider):
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def pre_process_data(self, ld_data: dict, **kwargs: Any) -> None:
-        # Split-shift hours are space-separated ("Tu 10:00-13:00 15:00-19:00") and
-        # 24-hour days are given as "Mo All Day"; split the former into one rule
-        # per range and convert the latter to an explicit range.
+        # Split-shift hours are space-separated ("Tu 10:00-13:00 15:00-19:00");
+        # split them into one rule per range and convert "Mo All Day" to a range.
         if rules := ld_data.get("openingHours"):
             if isinstance(rules, str):
                 rules = [rules]
@@ -41,8 +40,6 @@ class CartierSpider(CrawlSpider, StructuredDataSpider):
                 day, _, times = rule.partition(" ")
                 if times.lower() == "all day":
                     fixed.append(f"{day} 00:00-24:00")
-                elif times.lower() == "closed":
-                    fixed.append(rule)
                 else:
                     fixed.extend(f"{day} {time_range}" for time_range in times.split(" "))
             ld_data["openingHours"] = fixed
