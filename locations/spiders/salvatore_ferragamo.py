@@ -14,10 +14,11 @@ class SalvatoreFerragamoSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://store.ferragamo.com/sitemap/sitemap_en.xml"]
     sitemap_rules = [(r"/en/", "parse_sd")]
     wanted_types = ["ClothingStore"]
+    name_is_branch = True
+    drop_attributes = {"image"}
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        item["branch"] = item.pop("name").removeprefix("Ferragamo - ")
-        item["image"] = None
+        item["branch"] = item["branch"].removeprefix("Ferragamo - ")
 
         apply_category(Categories.SHOP_SHOES, item)
 
