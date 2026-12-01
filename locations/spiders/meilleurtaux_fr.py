@@ -20,6 +20,6 @@ class MeilleurtauxFRSpider(SitemapSpider, StructuredDataSpider):
         name = item.pop("name")
         if not name.lower().startswith("meilleurtaux"):
             return
-        item["branch"] = name[len("meilleurtaux") :].lstrip()
+        item["branch"] = name[len("meilleurtaux") :].lstrip().removesuffix(" courtier en crédit immobilier")
         apply_category(Categories.OFFICE_FINANCIAL, item)
         yield item
