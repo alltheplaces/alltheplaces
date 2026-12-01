@@ -93,7 +93,7 @@ class WesternUnionSpider(Spider):
         current_page = int(request_data["variables"]["req"]["pageNumber"])
         total_pages = response.json()["data"]["locations"]["pageCount"]
         if current_page == 1 and total_pages > 1:
-            for page_number in range(2, total_pages, 1):
+            for page_number in range(2, total_pages + 1):
                 yield self.request_page(
                     request_data["variables"]["req"]["latitude"],
                     request_data["variables"]["req"]["longitude"],
