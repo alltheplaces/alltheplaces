@@ -50,10 +50,10 @@ class GorjanaUSSpider(JSONBlobSpider):
             if day_name == "holidayHours":
                 continue
             if day.get("isClosed"):
-                oh.set_closed(day_name.title())
+                oh.set_closed(day_name)
                 continue
             for interval in day.get("openIntervals", []):
-                oh.add_range(day_name.title(), interval["start"], interval["end"])
+                oh.add_range(day_name, interval["start"], interval["end"])
         item["opening_hours"] = oh
 
         yield item
