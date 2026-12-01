@@ -15,18 +15,20 @@ class AuditionSanteFRSpider(SitemapSpider):
     sitemap_rules = [(r"/centre-auditif/[^/]+/[^/]+/[^/]+_s_\w+/$", "parse")]
 
     def parse(self, response):
-        json_data = json.loads(
+        store = json.loads(
             re.search(
                 r"storeData\":({.+?}),\"timeFormat\":",
                 response.xpath('//*[contains(text(),"storeData")]/text()').get().replace("\\", ""),
             ).group(1)
         )
-        if not json_data:
+        if not store:
             return
-        item = DictParser.parse(json_data)
+        item = DictParser.parse(store)
         item["branch"] = item.pop("name")
+        item["website"] = response.url
+
         item["opening_hours"] = OpeningHours()
-        for day in json_data["hours"]:
+        for day in store["hours"]:
             if day["isClosed"]:
                 item["opening_hours"].set_closed(day["day"])
             for interval in day["openIntervals"] or []:
