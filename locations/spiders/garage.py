@@ -31,7 +31,7 @@ class GarageSpider(Spider):
 
     def parse_locations(self, response: Response, offset: int) -> Iterable[Feature | JsonRequest]:
         token = response.request.headers["Authorization"]
-        locations = response.json()["data"]
+        locations = response.json().get("data", [])
         for location in locations:
             if location["c_brand"] != "Garage":
                 continue
