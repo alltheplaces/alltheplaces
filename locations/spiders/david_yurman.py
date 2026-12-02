@@ -12,6 +12,7 @@ class DavidYurmanSpider(StructuredDataSpider):
     start_urls = [
         "https://www.davidyurman.com/on/demandware.store/Sites-davidyurman-Site/en_US/Stores-AllStoresGrouped?jsLoad=true"
     ]
+    custom_settings = {"ROBOTSTXT_OBEY": False}
     name_is_branch = True
     time_format = "%I:%M %p"
 
