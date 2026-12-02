@@ -24,9 +24,12 @@ class GeicoSpider(SitemapSpider):
         item["email"] = response.xpath('//*[contains(@href,"mailto:")]/text()').get()
         item["ref"] = item["website"] = response.url
         extract_google_position(item, response)
-        oh = OpeningHours()
-        for day_time in response.xpath('//*[@class="gea-page_officeHours__UZ_6a"]/p'):
-            oh.add_ranges_from_string(day_time.xpath("./text()").get())
-        item["opening_hours"] = oh
+        try:
+            oh = OpeningHours()
+            for day_time in response.xpath('//*[@class="gea-page_officeHours__UZ_6a"]/p'):
+                oh.add_ranges_from_string(day_time.xpath("./text()").get())
+            item["opening_hours"] = oh
+        except:
+            pass
         apply_category(Categories.OFFICE_INSURANCE, item)
         yield item
