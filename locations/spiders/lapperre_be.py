@@ -2,6 +2,7 @@ from typing import Any, AsyncIterator, Iterable
 
 from scrapy.http import JsonRequest, TextResponse
 
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -94,4 +95,6 @@ class LapperreBESpider(JSONBlobSpider):
                 for time in rule["openIntervals"]:
                     oh.add_range(rule["day"], time["start"], time["end"])
         item["opening_hours"] = oh
+
+        apply_category(Categories.SHOP_HEARING_AIDS, item)
         yield item
