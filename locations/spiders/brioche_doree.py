@@ -9,10 +9,10 @@ from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
-class BriocheDoreeFRSpider(JSONBlobSpider):
-    name = "brioche_doree_fr"
+class BriocheDoreeSpider(JSONBlobSpider):
+    name = "brioche_doree"
     item_attributes = {"brand": "Brioche Dorée", "brand_wikidata": "Q2925606"}
-    start_urls = ["https://www.briochedoree.fr/api/stores"]
+    start_urls = ["https://www.briochedoree.com/api/stores"]
 
     locations_key = "stores"
 
