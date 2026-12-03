@@ -82,6 +82,13 @@ class LapperreBESpider(JSONBlobSpider):
         )
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["branch"] = (
+            item.pop("name")
+            .removeprefix("World of Hearing ")
+            .removeprefix("Lapperre ")
+            .removeprefix("Lappperre ")
+            .removeprefix("hoorcentrum ")
+        )
         item["lat"] = feature.get("coordinate").get("latitude")
         item["lon"] = feature.get("coordinate").get("longitude")
         item["website"] = (
