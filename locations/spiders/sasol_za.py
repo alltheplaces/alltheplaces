@@ -10,10 +10,7 @@ from locations.hours import OpeningHours
 
 class SasolZASpider(Spider):
     name = "sasol_za"
-    item_attributes = {
-        "brand": "Sasol",
-        "brand_wikidata": "Q905998",
-    }
+    item_attributes = {"brand": "Sasol", "brand_wikidata": "Q905998"}
     start_urls = ["https://locator.sasol.com/"]
 
     def parse(self, response: TextResponse) -> AsyncIterator[Any]:
@@ -28,14 +25,15 @@ class SasolZASpider(Spider):
             item = DictParser.parse(location)
             try:
                 oh = OpeningHours()
-                for day_time in location.get("regularHours"):
-                    if day_time.get("isOpen"):
-                        day = day_time.get("openDay")
-                        open_time = day_time.get("openTime")
-                        close_time = day_time.get("closeTime")
-                        if close_time == "00:00":
-                            close_time = "23:59"
-                        oh.add_range(day, open_time, close_time)
+                for rule in location.get("regularHours"):
+                    if rule["isOpen"]:
+                        oh.add_range(
+                            rule["openDay"],
+                            rule["openTime"],
+                            "23:59" if rule["closeTime"] == "00:00" else rule["closeTime"],
+                        )
+                    else:
+                        oh.set_closed(rule["openDay"])
                 item["opening_hours"] = oh
             except:
                 pass
