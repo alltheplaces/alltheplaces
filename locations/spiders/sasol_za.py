@@ -23,6 +23,7 @@ class SasolZASpider(Spider):
     def parse_locations(self, response: TextResponse) -> AsyncIterator[Any]:
         for location in response.json().get("locations"):
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name").replace("Sasol", "")
             try:
                 oh = OpeningHours()
                 for rule in location.get("regularHours"):
@@ -35,7 +36,7 @@ class SasolZASpider(Spider):
                     else:
                         oh.set_closed(rule["openDay"])
                 item["opening_hours"] = oh
-            except:
+            except Exception:
                 pass
             apply_category(Categories.FUEL_STATION, item)
             yield item
