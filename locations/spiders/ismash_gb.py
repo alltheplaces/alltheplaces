@@ -1,37 +1,25 @@
-from typing import Any
-from urllib.parse import urljoin
+import re
+from typing import Iterable
 
-from scrapy import Spider
-from scrapy.http import Response
+from scrapy.http import TextResponse
+from scrapy.linkextractors import LinkExtractor
+from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.hours import OpeningHours, day_range
+from locations.items import Feature
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class IsmashGBSpider(Spider):
+class IsmashGBSpider(CrawlSpider, StructuredDataSpider):
     name = "ismash_gb"
     item_attributes = {"brand": "iSmash", "name": "iSmash", "brand_wikidata": "Q42306824"}
-    start_urls = ["https://ismash-api.eu.assurant.com/api/stores"]
+    start_urls = ["https://www.ismash.com/pages/locations"]
+    rules = [Rule(LinkExtractor(allow=r"/pages/ismash-"), callback="parse_sd")]
+    wanted_types = ["LocalBusiness"]
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        for location in response.json():
-            if location["isStore"] != 1:
-                continue
-            item = DictParser.parse(location)
-            item["extras"]["ref:google:place_id"] = location["googleID"]
-            item["branch"] = item.pop("name", None)
-            if location["yelpID"]:
-                item["extras"]["contact:yelp"] = urljoin("https://www.yelp.co.uk/biz/", location["yelpID"])
-
-            apply_category(Categories.CRAFT_ELECTRONICS_REPAIR, item)
-
-            item["opening_hours"] = OpeningHours()
-            for day_info in ["mon_fri", "sat", "sun"]:
-                days = day_range(*day_info.split("_")) if "_" in day_info else [day_info]
-                hours_info = location.get(day_info) or ""
-                if "-" in hours_info:
-                    item["opening_hours"].add_days_range(days, *location[day_info].split("-"))
-                elif "Closed" in hours_info.title():
-                    item["opening_hours"].set_closed(days)
-            yield item
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["branch"] = item.pop("name").removeprefix("iSmash - ")
+        if lat_lon := re.search(r"https:\/\/www\.google\.com\/maps\?ll=(\d+\.\d+),(-?\d+\.\d+)", ld_data.get("hasMap")):
+            item["lat"], item["lon"] = lat_lon.groups()
+        apply_category(Categories.CRAFT_ELECTRONICS_REPAIR, item)
+        yield item
