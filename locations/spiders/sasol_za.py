@@ -29,7 +29,7 @@ class SasolZASpider(Spider):
             try:
                 oh = OpeningHours()
                 for day_time in location.get("regularHours"):
-                    if day_time.get("isOpen") == True:
+                    if day_time.get("isOpen"):
                         day = day_time.get("openDay")
                         open_time = day_time.get("openTime")
                         close_time = day_time.get("closeTime")
