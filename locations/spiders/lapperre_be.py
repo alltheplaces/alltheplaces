@@ -87,7 +87,7 @@ class LapperreBESpider(JSONBlobSpider):
         oh = OpeningHours()
         for day_time in feature.get("hours"):
             day = day_time.get("day")
-            if day_time["isClosed"] == True:
+            if day_time["isClosed"]:
                 oh.set_closed(day)
             else:
                 for time in day_time.get("openIntervals"):
