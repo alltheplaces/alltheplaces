@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy import Spider
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -25,4 +26,5 @@ class IslandsRestaurantsUSSpider(Spider):
             )
             item["website"] = restaurant.xpath(".//a/@href").get()
             item["phone"] = restaurant.xpath('.//*[@class="ilm-card-phone"]/text()').get()
+            apply_category(Categories.RESTAURANT, item)
             yield item
