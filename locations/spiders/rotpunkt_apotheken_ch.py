@@ -21,7 +21,7 @@ class RotpunktApothekenCHSpider(CrawlSpider):
         props = {
             "email": self.parse_email(response),
             "extras": {
-                "website": response.url,
+                "website": self.parse_website(response),
             },
             "image": self.parse_image(response),
             "opening_hours": self.parse_opening_hours(response),
@@ -86,4 +86,4 @@ class RotpunktApothekenCHSpider(CrawlSpider):
 
     def parse_website(self, response):
         links = [link for link in response.css(".text-link").xpath("@href").getall() if link.startswith("http")]
-        return links[1]
+        return links[-1] if len(links) > 0 else response.url
