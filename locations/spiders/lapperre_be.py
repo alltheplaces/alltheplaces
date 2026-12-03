@@ -13,11 +13,13 @@ class LapperreBESpider(JSONBlobSpider):
     locations_key = ["data", "locatableStores", "stores"]
 
     async def start(self) -> AsyncIterator[Any]:
-        data = {
-            "operationName": "LocatableStoresExtended",
-            "variables": {"region": "BE", "radius": 1000, "location": "brussel", "locale": "nl-be"},
-            "extensions": {"clientLibrary": {"name": "@apollo/client", "version": "4.1.6"}},
-            "query": """
+        yield JsonRequest(
+            url="https://www.lapperre.be/apim",
+            data={
+                "operationName": "LocatableStoresExtended",
+                "variables": {"region": "BE", "radius": 1000, "location": "brussel", "locale": "nl-be"},
+                "extensions": {"clientLibrary": {"name": "@apollo/client", "version": "4.1.6"}},
+                "query": """
     query LocatableStoresExtended(
         $region: DeviceRegion!
         $location: String
@@ -75,8 +77,8 @@ class LapperreBESpider(JSONBlobSpider):
         }
     }
     """,
-        }
-        yield JsonRequest(url="https://www.lapperre.be/apim", method="POST", data=data, callback=self.parse)
+            },
+        )
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["lat"] = feature.get("coordinate").get("latitude")
@@ -85,15 +87,11 @@ class LapperreBESpider(JSONBlobSpider):
             f'https://www.lapperre.be/nl/hoorcentrum/{item["state"].lower().replace(" ","-")}/{item["city"].lower().replace(" ","-")}/{item["street_address"].lower().replace(" ","-")}_s_{item["ref"].lower()}/'
         )
         oh = OpeningHours()
-        for day_time in feature.get("hours"):
-            day = day_time.get("day")
-            if day_time["isClosed"]:
-                oh.set_closed(day)
+        for rule in feature["hours"]:
+            if rule["isClosed"]:
+                oh.set_closed(rule["day"])
             else:
-                for time in day_time.get("openIntervals"):
-                    if time:
-                        open_time = time.get("start")
-                        close_time = time.get("end")
-                        oh.add_range(day, open_time, close_time)
+                for time in rule["openIntervals"]:
+                    oh.add_range(rule["day"], time["start"], time["end"])
         item["opening_hours"] = oh
         yield item
