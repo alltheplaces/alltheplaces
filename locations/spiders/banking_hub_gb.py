@@ -13,11 +13,7 @@ from locations.user_agents import BROWSER_DEFAULT
 
 class BankingHubGBSpider(CrawlSpider):
     name = "banking_hub_gb"
-    item_attributes = {
-        "brand": "Banking Hub",
-        "brand_wikidata": "Q131824197",
-        "operator_wikidata": "Q1783168",
-    }
+    item_attributes = {"brand": "Banking Hub", "brand_wikidata": "Q131824197"}
     start_urls = ["https://www.cashaccess.co.uk/hubs/"]
     allowed_domains = ["cashaccess.co.uk"]
     rules = [Rule(LinkExtractor(allow=r"\/hubs\/[-a-z]+\/$"), callback="parse")]
