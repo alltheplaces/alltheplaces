@@ -1,7 +1,8 @@
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Iterable
 
-from scrapy.http import JsonRequest
+from scrapy.http import JsonRequest, TextResponse
 
+from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -16,3 +17,7 @@ class MilliesGBSpider(JSONBlobSpider):
             url="https://www.milliescookies.com/api/n/locateStore",
             data={"address": "Leeds", "maxDistance": 2000, "verbosity": 3, "limit": 100},
         )
+
+    def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item.pop("website")
+        yield item
