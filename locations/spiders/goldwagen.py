@@ -12,9 +12,9 @@ class GoldwagenSpider(SitemapSpider, StructuredDataSpider):
     name = "goldwagen"
     item_attributes = {"brand": "Goldwagen", "brand_wikidata": "Q129485065"}
     sitemap_urls = ["https://www.goldwagen.com/sitemap-store-locator.xml"]
-    # sitemap_follow = ["stores-sitemap"]
     sitemap_rules = [("/store-locator/", "parse_sd")]
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["branch"] = item.pop("name").removeprefix("Goldwagen ")
         apply_category(Categories.SHOP_CAR_PARTS, item)
         yield item
