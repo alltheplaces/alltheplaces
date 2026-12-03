@@ -39,8 +39,6 @@ class PizzaExpressGBSpider(SitemapSpider, StructuredDataSpider):
 
         if response.xpath('//span[contains(text(), "no dine-in is available")]'):
             item["extras"]["takeaway"] = "only"
-            apply_category(Categories.FAST_FOOD, item)
-        else:
-            apply_category(Categories.RESTAURANT, item)
+        apply_category(Categories.RESTAURANT, item)
 
         yield item
