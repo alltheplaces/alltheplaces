@@ -14,12 +14,13 @@ class EverythingButWaterSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.everythingbutwater.com/robots.txt"]
     sitemap_rules = [(r"/store-[^/]+\.html$", "parse_sd")]
     wanted_types = ["ClothingStore"]
-    name_is_branch = True
     requires_proxy = True
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        item["branch"] = (
-            item["branch"].removeprefix("Everything But Water - ").removeprefix("Beach by Everything But Water - ")
-        )
+        if item["name"].startswith("Beach by Everything But Water - "):
+            item["branch"] = item.pop("name").removeprefix("Beach by Everything But Water - ")
+            item["name"] = "Beach by Everything But Water"
+        elif item["name"].startswith("Everything But Water - "):
+            item["branch"] = item.pop("name").removeprefix("Everything But Water - ")
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item
