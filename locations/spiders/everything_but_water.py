@@ -11,7 +11,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class EverythingButWaterSpider(SitemapSpider, StructuredDataSpider):
     name = "everything_but_water"
     item_attributes = {"brand": "Everything But Water", "brand_wikidata": "Q124069833"}
-    sitemap_urls = ["https://www.everythingbutwater.com/sitemap_2.xml"]
+    sitemap_urls = ["https://www.everythingbutwater.com/robots.txt"]
     sitemap_rules = [(r"/store-[^/]+\.html$", "parse_sd")]
     wanted_types = ["ClothingStore"]
     name_is_branch = True
