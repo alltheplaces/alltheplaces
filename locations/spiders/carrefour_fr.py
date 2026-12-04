@@ -8,12 +8,6 @@ CARREFOUR_SUPERMARKET = {
     "category": Categories.SHOP_SUPERMARKET,
 }
 
-CARREFOUR_CONVENIENCE = {
-    "brand": "Carrefour",
-    "brand_wikidata": "Q217599",
-    "category": Categories.SHOP_CONVENIENCE,
-}
-
 CARREFOUR_MARKET = {
     "brand": "Carrefour Market",
     "brand_wikidata": "Q2689639",
@@ -22,7 +16,7 @@ CARREFOUR_MARKET = {
 CARREFOUR_CONTACT = {
     "brand": "Carrefour Contact",
     "brand_wikidata": "Q2940188",
-    "category": Categories.SHOP_SUPERMARKET,
+    "category": Categories.SHOP_CONVENIENCE,
 }
 CARREFOUR_EXPRESS = {
     "brand": "Carrefour Express",
@@ -32,7 +26,7 @@ CARREFOUR_EXPRESS = {
 CARREFOUR_CITY = {
     "brand": "Carrefour City",
     "brand_wikidata": "Q2940187",
-    "category": Categories.SHOP_SUPERMARKET,
+    "category": Categories.SHOP_CONVENIENCE,
 }
 
 
@@ -45,7 +39,7 @@ class CarrefourFRSpider(WoosmapSpider):
 
     brands = {
         "MARKET": CARREFOUR_MARKET,
-        "CARREFOUR": CARREFOUR_CONVENIENCE,
+        "CARREFOUR": CARREFOUR_SUPERMARKET,
         "CARREFOUR CITY": CARREFOUR_CITY,
         "CARREFOUR CONTACT": CARREFOUR_CONTACT,
         "CARREFOUR EXPRESS": CARREFOUR_EXPRESS,
@@ -63,7 +57,7 @@ class CarrefourFRSpider(WoosmapSpider):
         "POTAGER CITY": {
             "brand": "Potager City",
             "brand_wikidata": "Q60964464",
-            "category": Categories.SHOP_CONVENIENCE,
+            "category": Categories.SHOP_GREENGROCER,
         },
     }
 
@@ -78,7 +72,8 @@ class CarrefourFRSpider(WoosmapSpider):
         elif "Station Service Carrefour" in item["name"]:
             apply_category(Categories.FUEL_STATION, item)
         else:
-            for brand in self.brands.values():
+            # Longest first, as "Carrefour" is in every brand name.
+            for brand in sorted(self.brands.values(), key=lambda brand: len(brand["brand"]), reverse=True):
                 if brand["brand"] in item["name"]:
                     item["brand"] = brand.get("brand")
                     item["brand_wikidata"] = brand.get("brand_wikidata")
