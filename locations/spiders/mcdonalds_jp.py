@@ -3,7 +3,7 @@ from typing import Any
 import scrapy
 from scrapy.http import Response
 
-from locations.categories import Categories, Extras, Drink, apply_category, apply_yes_no
+from locations.categories import Categories, Drink, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_WEEKDAY, OpeningHours
 from locations.items import Feature
 
@@ -29,7 +29,7 @@ class McdonaldsJPSpider(scrapy.Spider):
 
             item = Feature(**properties)
             apply_category(Categories.FAST_FOOD, item)
-            
+
             # Apply flags from condition_values
             condition_values = data.get("condition_values", [])
             flag_mapping = {
@@ -40,11 +40,11 @@ class McdonaldsJPSpider(scrapy.Spider):
                 13: Extras.DELIVERY,
                 15: Drink.COFFEE,
             }
-            
+
             for index, flag in flag_mapping.items():
                 if index < len(condition_values) and condition_values[index]:
                     apply_yes_no(flag, item, True)
-            
+
             yield scrapy.Request(
                 f"https://map.mcdonalds.co.jp/api/poi/{data['key']}",
                 callback=self.parse_details,
