@@ -3,6 +3,9 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Sequence
+from typing import Any, Self
+
+from scrapy import Selector
 
 DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 DAYS_FROM_SUNDAY = DAYS[-1:] + DAYS[:-1]
@@ -1195,6 +1198,11 @@ class OpeningHours:
     def __bool__(self):
         return bool(self.day_hours or self.days_closed)
 
+    def __eq__(self: Self, other: Any) -> bool:
+        if not isinstance(other, OpeningHours):
+            return NotImplemented
+        return self.as_opening_hours() == other.as_opening_hours()
+
     def add_days_range(
         self,
         days: list[str],
@@ -1850,3 +1858,96 @@ class OpeningHours:
         for result in results:
             for day in result[0]:
                 self.add_range(day, result[1], result[2], closed=closed)
+
+    def _add_sap_range(
+        self: Self,
+        *,
+        day: str,
+        open_time: str,
+        close_time: str,
+        day_priority: list[dict[str, str]] = DAYS_BY_FREQUENCY,
+    ) -> None:
+        """Helper to add a range in a SAP Commerce API format"""
+
+        def _normalize_fh(val: str) -> str:
+            """Helper if formattedHour doesn't have any trailing minutes, e.g. '9 PM'"""
+            val = val.strip().upper()
+            if ":" not in val:
+                val = val.replace(" AM", ":00 AM").replace(" PM", ":00 PM")
+            return val
+
+        for mapper in day_priority:
+            if day in mapper:
+                open_time = _normalize_fh(open_time)
+                self.add_range(
+                    day=mapper[day],
+                    open_time=open_time,
+                    close_time=_normalize_fh(close_time),
+                    time_format="%I:%M %p" if "M" in open_time else "%H:%M",
+                )
+                break
+        else:
+            logger.warning("Could not parse weekDay='%s'", day)
+
+    def add_ranges_from_sap_dict(
+        self: Self,
+        location: dict[str, Any],
+        *,
+        day_priority: list[dict[str, str]] = DAYS_BY_FREQUENCY,
+    ) -> None:
+        """
+        Parses dictionary from a SAP Commerce API call
+
+        See also: `add_ranges_from_sap_xml`
+        """
+        if (oh := location.get("openingHours")) is None or (wdol := oh.get("weekDayOpeningList")) is None:
+            logger.debug("Invalid dict given to add_ranges_from_sap_dict (openingHours/weekDayOpeningList)")
+            return
+
+        for day_entry in wdol:
+            if str(day_entry.get("closed", "")).lower() == "true":
+                continue
+            if (day := day_entry.get("weekDay")) is None:
+                logger.debug("Invalid dict given to add_ranges_from_sap_dict (weekDay)")
+                continue
+            if (open_time := day_entry.get("openingTime", {}).get("formattedHour")) is None:
+                logger.debug("Invalid dict given to add_ranges_from_sap_dict (openingTime)")
+                continue
+            if (close_time := day_entry.get("closingTime", {}).get("formattedHour")) is None:
+                logger.debug("Invalid dict given to add_ranges_from_sap_dict (closingTime)")
+                continue
+
+            self._add_sap_range(
+                day=day,
+                open_time=open_time,
+                close_time=close_time,
+                day_priority=day_priority,
+            )
+
+    def add_ranges_from_sap_xml(
+        self: Self,
+        node: Selector,
+        *,
+        day_priority: list[dict[str, str]] = DAYS_BY_FREQUENCY,
+    ) -> None:
+        """
+        Parses XML from a SAP Commerce API call
+
+        weekDayOpeningList is a Data Transfer Object (DTO) field in SAP Commerce (formerly Hybris) OCC Webservices that defines a point-of-service store's regular weekly operating hours.
+
+        When serialized as XML in the SAP Commerce Webservices API, it sits inside an <openingSchedule> object and contains individual <weekDayOpeningList> elements for each day of the week.
+        """
+        for day_entry in node.xpath(".//openingHours/weekDayOpeningList"):
+            if day_entry.xpath(".//closed/text()").get().lower() == "true":
+                continue
+            day = day_entry.xpath(".//weekDay/text()").get()
+            open_time = day_entry.xpath(".//openingTime/formattedHour/text()").get()
+            close_time = day_entry.xpath(".//closingTime/formattedHour/text()").get()
+            if day and open_time and close_time:
+                day = day.strip()
+                self._add_sap_range(
+                    day=day,
+                    open_time=open_time,
+                    close_time=close_time,
+                    day_priority=day_priority,
+                )

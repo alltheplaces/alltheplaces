@@ -64,4 +64,12 @@ class BobsDiscountFurnitureUSSpider(XMLFeedSpider):
                     close_time=close_time.strip(),
                     time_format="%I:%M %p",
                 )
+
+        new_opening_hours = OpeningHours()
+        new_opening_hours.add_ranges_from_sap_xml(node)
+
+        assert (
+            opening_hours == new_opening_hours
+        ), f"\n{node=}\n{opening_hours.as_opening_hours()=}\n{new_opening_hours.as_opening_hours()=}"
+
         return opening_hours

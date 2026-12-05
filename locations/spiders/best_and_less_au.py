@@ -33,6 +33,14 @@ class BestAndLessAUSpider(Spider):
             item["website"] = "https://www.bestandless.com.au" + quote(location["url"])
             try:
                 item["opening_hours"] = self.get_opening_hours(location)
+
+                oh = OpeningHours()
+                oh.add_ranges_from_sap_dict(location)
+
+                assert item["opening_hours"] == oh
+            except AssertionError:
+                raise
+
             except Exception as e:
                 self.logger.warning(f"Failed to parse opening hours for {response.url}, {e}")
                 self.crawler.stats.inc_value("atp/hours/failed")

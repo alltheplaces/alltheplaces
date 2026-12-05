@@ -21,6 +21,9 @@ class ArezzoBRSpider(scrapy.Spider):
             store.pop("line1")  # The more specific house number and street are collected
             item = DictParser.parse(store)
             oh = OpeningHours()
+            oh2 = OpeningHours()
+            oh2.add_ranges_from_sap_dict(store, day_priority=[DAYS_BR])
+
             item["branch"] = item.pop("name").replace("Arezzo ", "").replace("AREZZO ", "")
             for rule in store["openingHours"]["weekDayOpeningList"]:
                 if rule["closed"] != "false":
@@ -32,6 +35,9 @@ class ArezzoBRSpider(scrapy.Spider):
                         rule["closingTime"].get("formattedHour"),
                     )
             item["opening_hours"] = oh
+
+            assert oh == oh2
+
             apply_category(Categories.SHOP_SHOES, item)
             yield item
 
