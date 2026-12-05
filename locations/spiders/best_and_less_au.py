@@ -37,7 +37,7 @@ class BestAndLessAUSpider(Spider):
                 oh = OpeningHours()
                 oh.add_ranges_from_sap_dict(location)
 
-                assert item["opening_hours"] == oh
+                assert item["opening_hours"] == oh, f"orig={item['opening_hours']}, new={oh}"
             except AssertionError:
                 raise
 
