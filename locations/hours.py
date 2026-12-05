@@ -1906,10 +1906,11 @@ class OpeningHours:
             return
 
         for day_entry in wdol:
-            if str(day_entry.get("closed", "")).lower() == "true":
-                continue
             if (day := day_entry.get("weekDay")) is None:
                 logger.debug("Invalid dict given to add_ranges_from_sap_dict (weekDay)")
+                continue
+            if str(day_entry.get("closed")).lower() == "true":
+                self.set_closed(day)
                 continue
             if (open_time := day_entry.get("openingTime", {}).get("formattedHour")) is None:
                 logger.debug("Invalid dict given to add_ranges_from_sap_dict (openingTime)")
@@ -1939,9 +1940,11 @@ class OpeningHours:
         When serialized as XML in the SAP Commerce Webservices API, it sits inside an <openingSchedule> object and contains individual <weekDayOpeningList> elements for each day of the week.
         """
         for day_entry in node.xpath(".//openingHours/weekDayOpeningList"):
-            if (day_entry.xpath(".//closed/text()").get() or "true").lower() == "true":
-                continue
             day = day_entry.xpath(".//weekDay/text()").get()
+            if (day_entry.xpath(".//closed/text()").get() or "").lower() == "true":
+                if day:
+                    self.set_closed(day)
+                continue
             open_time = day_entry.xpath(".//openingTime/formattedHour/text()").get()
             close_time = day_entry.xpath(".//closingTime/formattedHour/text()").get()
             if day and open_time and close_time:

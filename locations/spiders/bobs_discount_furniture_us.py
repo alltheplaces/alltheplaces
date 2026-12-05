@@ -20,7 +20,8 @@ class BobsDiscountFurnitureUSSpider(XMLFeedSpider):
     iterator = "iternodes"
     itertag = "stores"
 
-    def parse_node(self, response: Response, node: Selector) -> Iterable[Feature]:
+    def parse_node(self, response: Response, selector: Selector) -> Iterable[Feature]:
+        node = selector  # Match upstream XMLFeedSpider keyword arguments
         if node.xpath(".//isComingSoon/text()").get() == "true":
             return
         if node.xpath(".//isStoreOpen/text()").get() == "false":

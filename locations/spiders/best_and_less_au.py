@@ -39,7 +39,7 @@ class BestAndLessAUSpider(Spider):
 
                 assert (
                     item["opening_hours"] == oh
-                ), f"orig={item['opening_hours'].as_opening_hours()}, new={oh.as_opening_hours()}"
+                ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh.as_opening_hours()}'"
             except AssertionError:
                 raise
 

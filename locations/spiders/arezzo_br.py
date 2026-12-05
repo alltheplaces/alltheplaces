@@ -36,7 +36,7 @@ class ArezzoBRSpider(scrapy.Spider):
                     )
             item["opening_hours"] = oh
 
-            assert oh == oh2
+            assert oh == oh2, f"orig='{oh.as_opening_hours()}', new='{oh2.as_opening_hours()}'"
 
             apply_category(Categories.SHOP_SHOES, item)
             yield item

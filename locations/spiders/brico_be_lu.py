@@ -36,4 +36,12 @@ class BricoBELUSpider(SitemapSpider):
                     close_time = day_time["closingTime"]["formattedHour"]
                     oh.add_range(day=day, open_time=open_time, close_time=close_time)
             item["opening_hours"] = oh
+
+            oh2 = OpeningHours()
+            oh2.add_ranges_from_sap_dict(raw_data, day_priority=[DAYS_FR])
+
+            assert (
+                item["opening_hours"] == oh
+            ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh2.as_opening_hours()}'"
+
             yield item
