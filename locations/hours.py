@@ -1938,7 +1938,7 @@ class OpeningHours:
         When serialized as XML in the SAP Commerce Webservices API, it sits inside an <openingSchedule> object and contains individual <weekDayOpeningList> elements for each day of the week.
         """
         for day_entry in node.xpath(".//openingHours/weekDayOpeningList"):
-            if day_entry.xpath(".//closed/text()").get().lower() == "true":
+            if (day_entry.xpath(".//closed/text()").get() or "true").lower() == "true":
                 continue
             day = day_entry.xpath(".//weekDay/text()").get()
             open_time = day_entry.xpath(".//openingTime/formattedHour/text()").get()
