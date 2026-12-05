@@ -20,7 +20,10 @@ class CantonBaselStadtTreesCHSpider(Spider):
         "use:openstreetmap": "yes",  # https://data-bs.ch/stata/dataspot/permalinks/20240822-osm-vektordaten.pdf
         "website": "https://data.bs.ch/explore/dataset/100052/information/",
     }
-    custom_settings = {"DOWNLOAD_TIMEOUT": 90}
+    custom_settings = {
+        "DOWNLOAD_TIMEOUT": 90,
+        "ROBOTSTXT_OBEY": False,  # There is a sitemap at https://data.bs.ch/sitemap.xml that should be examined
+    }
     start_urls = [
         "https://data.bs.ch/api/explore/v2.1/catalog/datasets/100052/exports/geojson",
     ]
