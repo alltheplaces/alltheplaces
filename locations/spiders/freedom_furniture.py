@@ -47,4 +47,11 @@ class FreedomFurnitureSpider(Spider):
                     oh.add_range(DAYS_EN[day["weekDay"]], open_time, close_time, "%I:%M %p")
                 item["opening_hours"] = oh
 
+            oh2 = OpeningHours()
+            oh2.add_ranges_from_sap_dict(location)
+
+            assert (
+                item["opening_hours"] == oh2
+            ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh2.as_opening_hours()}'"
+
             yield item
