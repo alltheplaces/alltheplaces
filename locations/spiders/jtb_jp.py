@@ -8,6 +8,8 @@ class JtbJPSpider(YextSpider):
     name = "jtb_jp"
     item_attributes = {"brand": "JTB", "brand_wikidata": "Q6109053"}
     api_key = "2a6c3717789d33b00e4a0f709595340d"
+    # Shops list the brand-wide Twitter and Instagram accounts
+    drop_attributes = {"twitter", "contact:instagram"}
 
     def make_request(self, next_offset):
         # The account also holds about 10,000 FAQ, consultant and sightseeing entities
