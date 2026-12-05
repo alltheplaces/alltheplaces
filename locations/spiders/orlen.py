@@ -79,6 +79,9 @@ class OrlenSpider(Spider):
 
     def parse_location(self, response):
         data = response.json()
+        if data["Country"] == "Niemcy" and data["BrandTypeName"] in ("Star", "ORLEN"):
+            # German stations are in star_de, which has their opening hours.
+            return
         item = DictParser.parse(data)
         if brand := self.brand_mappings.get(data["BrandTypeName"]):
             item.update(brand)
