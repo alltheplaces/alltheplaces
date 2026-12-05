@@ -44,6 +44,14 @@ class FressnapfDESpider(Spider):
                     item["opening_hours"].add_range(
                         rule["weekDayId"], rule["openingTime"]["formattedHour"], rule["closingTime"]["formattedHour"]
                     )
+
+            oh2 = OpeningHours()
+            oh2.add_ranges_from_sap_dict(location)
+
+            assert (
+                item["opening_hours"] == oh2
+            ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh2.as_opening_hours()}'"
+
             item["website"] = self.website_format.format(location.get("partForUrlGen") or item["ref"])
 
             yield from self.post_process_item(item, response, location) or []

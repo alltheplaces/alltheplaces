@@ -33,4 +33,12 @@ class SaversGBSpider(Spider):
                 open_time = day_time["openingTime"]["formattedHour"]
                 close_time = day_time["closingTime"]["formattedHour"]
                 item["opening_hours"].add_range(day=day, open_time=open_time, close_time=close_time)
+
+            oh2 = OpeningHours()
+            oh2.add_ranges_from_sap_dict(location)
+
+            assert (
+                item["opening_hours"] == oh2
+            ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh2.as_opening_hours()}'"
+
             yield item

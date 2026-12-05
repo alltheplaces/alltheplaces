@@ -55,6 +55,13 @@ class MarksCASpider(Spider):
                 time_format="%I:%M %p",
             )
 
+        oh2 = OpeningHours()
+        oh2.add_ranges_from_sap_dict(location)
+
+        assert (
+            item["opening_hours"] == oh2
+        ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh2.as_opening_hours()}'"
+
         for link in location["hreflangLinkData"]:
             if link["hreflang"] == "x-default":
                 item["website"] = urljoin("https://www.marks.com", link["href"])
