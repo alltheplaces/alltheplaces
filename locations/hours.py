@@ -1198,10 +1198,11 @@ class OpeningHours:
     def __bool__(self):
         return bool(self.day_hours or self.days_closed)
 
-    def __eq__(self: Self, other: Any) -> bool:
+    def __eq__(self: Self, other: object) -> bool:
+        """Checks equality of internal records but IGNORES 'closed' days"""
         if not isinstance(other, OpeningHours):
             return NotImplemented
-        return self.as_opening_hours() == other.as_opening_hours()
+        return self.day_hours == other.day_hours
 
     def add_days_range(
         self,
