@@ -3,7 +3,7 @@ from typing import Any
 import scrapy
 from scrapy.http import Response
 
-from locations.categories import Categories, Drink, Extras, apply_category, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_WEEKDAY, OpeningHours
 from locations.items import Feature
 
@@ -38,7 +38,6 @@ class McdonaldsJPSpider(scrapy.Spider):
                 4: Extras.BREAKFAST,
                 9: Extras.PARKING,
                 13: Extras.DELIVERY,
-                15: Drink.COFFEE,
             }
 
             for index, flag in flag_mapping.items():
