@@ -15,7 +15,8 @@ class KumonJPSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/enter/search/classroom/\d+/index\.html$", "parse_sd")]
     wanted_types = ["EducationalOrganization"]
     search_for_amenity_features = False
-    drop_attributes = {"image"}
+    # Every page carries the brand-wide logo and social accounts
+    drop_attributes = {"image", "twitter", "facebook"}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("公文式 ")
