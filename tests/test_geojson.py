@@ -38,7 +38,7 @@ def test_item_to_properties():
         "located_in:wikidata": "Q654321",
         "key1": "value1",
         "key2": "value2",
-        "ref": "123",
+        "@place_id": "123",
     }
 
     # Test that empty or null values are ignored
