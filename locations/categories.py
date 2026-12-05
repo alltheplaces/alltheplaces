@@ -1136,6 +1136,7 @@ class Sport(Enum):
     """
 
     SOCCER = "soccer"
+    FIVE_A_SIDE = "five-a-side"
     TENNIS = "tennis"
     BASKETBALL = "basketball"
     BASEBALL = "baseball"
