@@ -44,14 +44,6 @@ class BunningsSpider(SitemapSpider):
         item["extras"]["website:map"] = location.get("mapUrl")
 
         item["opening_hours"] = OpeningHours()
-
-        oh = OpeningHours()
-        oh.add_ranges_from_sap_dict(location)
-
-        assert (
-            item["opening_hours"] == oh
-        ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh.as_opening_hours()}'"
-
         for day in location["openingHours"]["weekDayOpeningList"]:
             if (
                 not day["closed"]

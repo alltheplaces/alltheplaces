@@ -62,11 +62,4 @@ class CanadianTireCASpider(SitemapSpider):
                     time_format="%I:%M %p",
                 )
 
-        oh = OpeningHours()
-        oh.add_ranges_from_sap_dict(location)
-
-        assert (
-            item["opening_hours"] == oh
-        ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh.as_opening_hours()}'"
-
         yield item
