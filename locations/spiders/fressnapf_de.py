@@ -4,7 +4,7 @@ from scrapy import Spider
 from scrapy.http import JsonRequest, Response
 
 from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
+from locations.hours import DAYS_DE, OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -46,7 +46,7 @@ class FressnapfDESpider(Spider):
                     )
 
             oh2 = OpeningHours()
-            oh2.add_ranges_from_sap_dict(location)
+            oh2.add_ranges_from_sap_dict(location, day_priority=[DAYS_DE])
 
             assert (
                 item["opening_hours"] == oh2

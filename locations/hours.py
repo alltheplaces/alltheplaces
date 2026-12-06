@@ -1885,6 +1885,7 @@ class OpeningHours:
 
     @staticmethod
     def map_day_to_english(day: str, *, day_priority: list[_DAYS_MAPPER] = DAYS_BY_FREQUENCY) -> DAYS_t | None:
+        day = day.strip().removesuffix(".")
         for mapper in day_priority:
             if day in mapper:
                 return mapper[day]
