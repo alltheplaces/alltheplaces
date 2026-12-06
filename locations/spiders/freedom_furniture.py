@@ -4,7 +4,7 @@ from scrapy import Spider
 from scrapy.http import JsonRequest
 
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_EN, OpeningHours
+from locations.hours import OpeningHours
 
 
 class FreedomFurnitureSpider(Spider):
@@ -33,25 +33,9 @@ class FreedomFurnitureSpider(Spider):
                 item["state"] = location["region"]["name"]
                 item["website"] = "https://www.freedom.com.au/store-finder/stores/" + item["ref"]
 
-            if "openingHours" in location:
-                oh = OpeningHours()
-                for day in location["openingHours"]["weekDayOpeningList"]:
-                    if day["closed"]:
-                        continue
-                    open_time = day["openingTime"]["formattedHour"].upper()
-                    if ":" not in open_time:
-                        open_time = open_time.replace(" AM", ":00 AM").replace(" PM", ":00 PM")
-                    close_time = day["closingTime"]["formattedHour"].upper()
-                    if ":" not in close_time:
-                        close_time = close_time.replace(" AM", ":00 AM").replace(" PM", ":00 PM")
-                    oh.add_range(DAYS_EN[day["weekDay"]], open_time, close_time, "%I:%M %p")
+            oh = OpeningHours()
+            oh.add_ranges_from_sap_dict(location)
+            if oh:
                 item["opening_hours"] = oh
-
-            oh2 = OpeningHours()
-            oh2.add_ranges_from_sap_dict(location)
-
-            assert (
-                item["opening_hours"] == oh2
-            ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh2.as_opening_hours()}'"
 
             yield item

@@ -4,7 +4,7 @@ from scrapy import Request
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_BR, OpeningHours, sanitise_day
+from locations.hours import DAYS_BR, OpeningHours
 
 
 class ArezzoBRSpider(scrapy.Spider):
@@ -20,24 +20,11 @@ class ArezzoBRSpider(scrapy.Spider):
             store["region"] = store["region"]["name"]
             store.pop("line1")  # The more specific house number and street are collected
             item = DictParser.parse(store)
-            oh = OpeningHours()
-            oh2 = OpeningHours()
-            oh2.add_ranges_from_sap_dict(store, day_priority=[DAYS_BR])
-
             item["branch"] = item.pop("name").replace("Arezzo ", "").replace("AREZZO ", "")
-            for rule in store["openingHours"]["weekDayOpeningList"]:
-                if rule["closed"] != "false":
-                    continue
-                if day := sanitise_day(rule["weekDay"], DAYS_BR):
-                    oh.add_range(
-                        day,
-                        rule["openingTime"].get("formattedHour"),
-                        rule["closingTime"].get("formattedHour"),
-                    )
-            item["opening_hours"] = oh
-
-            assert oh == oh2, f"orig='{oh.as_opening_hours()}', new='{oh2.as_opening_hours()}'"
-
+            oh = OpeningHours()
+            oh.add_ranges_from_sap_dict(store, day_priority=[DAYS_BR])
+            if oh:
+                item["opening_hours"] = oh
             apply_category(Categories.SHOP_SHOES, item)
             yield item
 

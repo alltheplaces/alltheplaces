@@ -67,24 +67,10 @@ class BuildersSpider(Spider):
             item["state"] = location["address"]["region"]["name"]
             item.pop("website", None)
 
-            item["opening_hours"] = OpeningHours()
-            if location_hours := location.get("openingHours"):
-                for day_hours in location_hours.get("weekDayOpeningList"):
-                    if day_hours["closed"]:
-                        continue
-                    item["opening_hours"].add_range(
-                        day_hours["weekDay"],
-                        day_hours["openingTime"]["formattedHour"],
-                        day_hours["closingTime"]["formattedHour"],
-                        "%I:%M %p",
-                    )
-
             oh = OpeningHours()
             oh.add_ranges_from_sap_dict(location)
-
-            assert (
-                item["opening_hours"] == oh
-            ), f"orig='{item['opening_hours'].as_opening_hours()}', new='{oh.as_opening_hours()}'"
+            if oh:
+                item["opening_hours"] = oh
 
             apply_category(Categories.SHOP_HARDWARE, item)
             yield item
