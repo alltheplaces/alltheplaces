@@ -62,9 +62,9 @@ class CavavinSpider(JSONBlobSpider):
             item["branch"] = re.sub(r"(?i)^The Wh?ine Shop\s*-?\s*", "", branch).strip()
         if re.match(r"(?i)^L&#039;Art du [Vv]in", feature["title"]):
             # Partner stores in Morocco operate under their own brand.
-            item["brand"] = item["name"] = "L'Art du Vin"
+            item["brand"] = "L'Art du Vin"
         else:
-            item["brand"] = item["name"] = "Cavavin"
+            item["brand"] = "Cavavin"
             item["brand_wikidata"] = "Q36017956"
         if any((feature.get(field) or "").strip() for field, _ in HOURS_FIELDS):
             item["opening_hours"] = oh = OpeningHours()
