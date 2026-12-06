@@ -20,7 +20,7 @@ class MontblancSpider(Spider):
                         id
                         latitude
                         longitude
-                        branch: defaultName
+                        defaultName
                         seoName
                         phone
                         email
@@ -55,6 +55,7 @@ class MontblancSpider(Spider):
                 continue
 
             item = DictParser.parse(location)
+            item["branch"] = location["defaultName"]
             item["city"] = None
             city = location.get("city") or {}
             item["state"] = (location.get("state") or {}).get("defaultName")
