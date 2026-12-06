@@ -17,7 +17,7 @@ class AromaJoesUSSpider(Spider):
     def parse(self, response):
         locations = json.loads(response.css("#search-location-map::attr(data-locations)").get())
         for location in locations:
-            if "hiring" in location["title"].lower():
+            if "hiring" in location["title"].lower() or "soon" in location["phone"].lower():
                 continue
             item = DictParser.parse(location["location_address"])
             item["name"] = None
