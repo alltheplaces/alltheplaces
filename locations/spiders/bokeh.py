@@ -346,5 +346,8 @@ class BokehSpider(Spider):
                 oh.add_range(day, slot["debut_apres_midi"], slot["fin_apres_midi"], time_format="%H:%M:%S")
             if weekly:
                 item["opening_hours"] = oh
-            apply_category(Categories.LIBRARY, item)
+            if "ludoth" in item["name"].lower():
+                apply_category(Categories.TOY_LIBRARY, item)
+            else:
+                apply_category(Categories.LIBRARY, item)
             yield item
