@@ -20,7 +20,8 @@ class BobsDiscountFurnitureUSSpider(XMLFeedSpider):
     iterator = "iternodes"
     itertag = "stores"
 
-    def parse_node(self, response: Response, node: Selector) -> Iterable[Feature]:
+    def parse_node(self, response: Response, selector: Selector) -> Iterable[Feature]:
+        node = selector  # Match upstream XMLFeedSpider keyword arguments
         if node.xpath(".//isComingSoon/text()").get() == "true":
             return
         if node.xpath(".//isStoreOpen/text()").get() == "false":
@@ -43,25 +44,11 @@ class BobsDiscountFurnitureUSSpider(XMLFeedSpider):
         if url_path:
             properties["website"] = "https://www.mybobs.com" + url_path.strip().split("?")[0]
 
-        properties["opening_hours"] = self.parse_opening_hours(node)
+        oh = OpeningHours()
+        oh.add_ranges_from_sap_xml(node)
+        if oh:
+            properties["opening_hours"] = oh
 
         apply_category(Categories.SHOP_FURNITURE, properties)
 
         yield Feature(**properties)
-
-    def parse_opening_hours(self, node: Selector) -> OpeningHours:
-        opening_hours = OpeningHours()
-        for day_entry in node.xpath(".//openingHours/weekDayOpeningList"):
-            if day_entry.xpath(".//closed/text()").get() == "true":
-                continue
-            day = day_entry.xpath(".//weekDay/text()").get()
-            open_time = day_entry.xpath(".//openingTime/formattedHour/text()").get()
-            close_time = day_entry.xpath(".//closingTime/formattedHour/text()").get()
-            if day and open_time and close_time:
-                opening_hours.add_range(
-                    day=day.strip()[:2],
-                    open_time=open_time.strip(),
-                    close_time=close_time.strip(),
-                    time_format="%I:%M %p",
-                )
-        return opening_hours

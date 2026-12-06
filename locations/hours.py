@@ -3,8 +3,14 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Sequence
+from typing import Any, Final, Literal, Self, TypeAlias, get_args
 
-DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+from scrapy import Selector
+
+DAYS_t = Literal["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+_DAYS_MAPPER: TypeAlias = dict[str, DAYS_t]
+_NAMED_DAYS_MAPPER: TypeAlias = dict[str, list[DAYS_t]]
+DAYS: Final[list[DAYS_t]] = list(get_args(DAYS_t))
 DAYS_FROM_SUNDAY = DAYS[-1:] + DAYS[:-1]
 DAYS_3_LETTERS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 DAYS_3_LETTERS_FROM_SUNDAY = DAYS_3_LETTERS[-1:] + DAYS_3_LETTERS[:-1]
@@ -23,7 +29,7 @@ DAYS_WEEKEND = ["Sa", "Su"]
 # The below DAYS dicts are provided to be used with sanitise_day in order for us to do best attempts at matching the
 # given day into an English 2 char day to be used inside ATP and then to be exported to OSM formatted opening hours.
 
-DAYS_AT = {
+DAYS_AT: Final[_DAYS_MAPPER] = {
     "Mo": "Mo",
     "Montag": "Mo",
     "Di": "Tu",
@@ -40,7 +46,7 @@ DAYS_AT = {
     "Sonntag": "Su",
 }
 
-DAYS_EN = {
+DAYS_EN: Final[_DAYS_MAPPER] = {
     "Monday": "Mo",
     "Mondays": "Mo",
     "Mon": "Mo",
@@ -79,7 +85,7 @@ DAYS_EN = {
     "Su": "Su",
 }
 
-DAYS_DE = {
+DAYS_DE: Final[_DAYS_MAPPER] = {
     # "Feiertag": "PH",
     "Montag": "Mo",
     "Mo": "Mo",
@@ -97,7 +103,7 @@ DAYS_DE = {
     "So": "Su",
 }
 
-DAYS_BG = {
+DAYS_BG: Final[_DAYS_MAPPER] = {
     "Понеделник": "Mo",
     "Пн": "Mo",
     "Пон": "Mo",
@@ -125,7 +131,7 @@ DAYS_BG = {
     "Нд": "Su",
 }
 
-DAYS_BR = {
+DAYS_BR: Final[_DAYS_MAPPER] = {
     "Segunda": "Mo",
     "Seg": "Mo",
     "Terça": "Tu",
@@ -143,7 +149,7 @@ DAYS_BR = {
     "Dom": "Su",
 }
 
-DAYS_CH = {
+DAYS_CH: Final[_DAYS_MAPPER] = {
     "Mo": "Mo",
     "Di": "Tu",
     "Mi": "We",
@@ -153,7 +159,7 @@ DAYS_CH = {
     "So": "Su",
 }
 
-DAYS_CN = {
+DAYS_CN: Final[_DAYS_MAPPER] = {
     # Standard Modern Chinese
     "月曜日": "Mo",
     "Yuèyàorì": "Mo",
@@ -222,7 +228,7 @@ DAYS_CN = {
     "周日": "Su",
 }
 
-DAYS_CZ = {
+DAYS_CZ: Final[_DAYS_MAPPER] = {
     "Pondělí": "Mo",
     "Po": "Mo",
     "Úterý": "Tu",
@@ -239,7 +245,7 @@ DAYS_CZ = {
     "Ne": "Su",
 }
 
-DAYS_EE = {
+DAYS_EE: Final[_DAYS_MAPPER] = {
     "Esmaspäev": "Mo",
     "Es": "Mo",
     "E": "Mo",
@@ -263,7 +269,7 @@ DAYS_EE = {
     "P": "Su",
 }
 
-DAYS_GR = {
+DAYS_GR: Final[_DAYS_MAPPER] = {
     "Δε": "Mo",
     "Δευτέρα": "Mo",
     "Τρ": "Tu",
@@ -280,7 +286,7 @@ DAYS_GR = {
     "Κυριακή": "Su",
 }
 
-DAYS_AL = {
+DAYS_AL: Final[_DAYS_MAPPER] = {
     "E Hënë": "Mo",
     "E Martë": "Tu",
     "E Mërkurë": "We",
@@ -290,7 +296,7 @@ DAYS_AL = {
     "E Diel": "Su",
 }
 
-DAYS_HR = {
+DAYS_HR: Final[_DAYS_MAPPER] = {
     "Ponedjeljak": "Mo",
     "Pon": "Mo",
     "Utorak": "Tu",
@@ -307,7 +313,7 @@ DAYS_HR = {
     "Ned": "Su",
 }
 
-DAYS_HU = {
+DAYS_HU: Final[_DAYS_MAPPER] = {
     "Hétfő": "Mo",
     "Hetfo": "Mo",
     "Hé": "Mo",
@@ -337,7 +343,7 @@ DAYS_HU = {
     "Vas": "Su",
 }
 
-DAYS_IL = {
+DAYS_IL: Final[_DAYS_MAPPER] = {
     "יום שני": "Mo",
     "יום שלישי": "Tu",
     "יום רביעי": "We",
@@ -347,7 +353,7 @@ DAYS_IL = {
     "יום ראשון": "Su",
 }
 
-DAYS_KR = {
+DAYS_KR: Final[_DAYS_MAPPER] = {
     "월요일": "Mo",
     "월": "Mo",
     "화요일": "Tu",
@@ -364,7 +370,7 @@ DAYS_KR = {
     "일": "Su",
 }
 
-DAYS_LT = {
+DAYS_LT: Final[_DAYS_MAPPER] = {
     "pirmadienis": "Mo",
     "antradienis": "Tu",
     "trečiadienis": "We",
@@ -384,7 +390,7 @@ DAYS_LT = {
     "Vii": "Su",
 }
 
-DAYS_SE = {
+DAYS_SE: Final[_DAYS_MAPPER] = {
     "Måndagar": "Mo",
     "Måndag": "Mo",
     "Månd": "Mo",
@@ -421,7 +427,7 @@ DAYS_SE = {
     "Sön": "Su",
     "Sö": "Su",
 }
-DAYS_SI = {
+DAYS_SI: Final[_DAYS_MAPPER] = {
     "Po": "Mo",
     "Pon": "Mo",
     "Ponedeljek": "Mo",
@@ -444,7 +450,7 @@ DAYS_SI = {
     "Ned": "Su",
     "Nedelja": "Su",
 }
-DAYS_IT = {
+DAYS_IT: Final[_DAYS_MAPPER] = {
     "Lunedì": "Mo",
     "Lunedi": "Mo",
     "Lun": "Mo",
@@ -487,7 +493,7 @@ DAYS_IT = {
     "Do": "Su",
     "Do.": "Su",
 }
-DAYS_FR = {
+DAYS_FR: Final[_DAYS_MAPPER] = {
     "Lu": "Mo",
     "Ma": "Tu",
     "Me": "We",
@@ -510,7 +516,7 @@ DAYS_FR = {
     "Samedi": "Sa",
     "Dimanche": "Su",
 }
-DAYS_NL = {
+DAYS_NL: Final[_DAYS_MAPPER] = {
     "Ma": "Mo",
     "Di": "Tu",
     "Wo": "We",
@@ -526,7 +532,7 @@ DAYS_NL = {
     "Zaterdag": "Sa",
     "Zondag": "Su",
 }
-DAYS_PL = {
+DAYS_PL: Final[_DAYS_MAPPER] = {
     "Pn": "Mo",
     "Po": "Mo",
     "Pon": "Mo",
@@ -566,7 +572,7 @@ DAYS_PL = {
     "Niedziela": "Su",
     "Niedziele": "Su",
 }
-DAYS_PT = {
+DAYS_PT: Final[_DAYS_MAPPER] = {
     # "Feriado": "PH",
     # "Se": "Mo",
     "Segunda": "Mo",
@@ -597,7 +603,7 @@ DAYS_PT = {
     "Dom": "Su",
     "Domingo": "Su",
 }
-DAYS_SK = {
+DAYS_SK: Final[_DAYS_MAPPER] = {
     "Po": "Mo",
     "Pondelok": "Mo",
     "Ut": "Tu",
@@ -617,7 +623,7 @@ DAYS_SK = {
     "Nedeľa": "Su",
     "Nedela": "Su",
 }
-DAYS_RU = {
+DAYS_RU: Final[_DAYS_MAPPER] = {
     "Пн": "Mo",
     "Понедельник": "Mo",
     "Вт": "Tu",
@@ -636,7 +642,7 @@ DAYS_RU = {
     "Вс": "Su",
     "Воскресенье": "Su",
 }
-DAYS_GE = {
+DAYS_GE: Final[_DAYS_MAPPER] = {
     "ორშაბათი": "Mo",
     "სამშაბათი": "Tu",
     "ოთხშაბათი": "We",
@@ -645,7 +651,7 @@ DAYS_GE = {
     "შაბათი": "Sa",
     "კვირა": "Su",
 }
-DAYS_RS = {
+DAYS_RS: Final[_DAYS_MAPPER] = {
     "Ponedeljak": "Mo",
     "Utorak": "Tu",
     "Sreda": "We",
@@ -654,7 +660,7 @@ DAYS_RS = {
     "Subota": "Sa",
     "Nedelja": "Su",
 }
-DAYS_NO = {
+DAYS_NO: Final[_DAYS_MAPPER] = {
     "Mandag": "Mo",
     "Måndag": "Mo",
     "Mandager": "Mo",
@@ -679,7 +685,7 @@ DAYS_NO = {
     "Søn": "Su",
     "Søndager": "Su",
 }
-DAYS_DK = {
+DAYS_DK: Final[_DAYS_MAPPER] = {
     "Mandag": "Mo",
     "Man": "Mo",
     "Ma": "Mo",
@@ -700,7 +706,7 @@ DAYS_DK = {
     "Søn": "Su",
     "So": "Su",
 }
-DAYS_FI = {
+DAYS_FI: Final[_DAYS_MAPPER] = {
     "Maanantai": "Mo",
     "Ma": "Mo",
     "Tiistai": "Tu",
@@ -716,7 +722,7 @@ DAYS_FI = {
     "Sunnuntai": "Su",
     "Su": "Su",
 }
-DAYS_ES = {
+DAYS_ES: Final[_DAYS_MAPPER] = {
     "Lunes": "Mo",
     "Lun": "Mo",
     "Lu": "Mo",
@@ -751,7 +757,7 @@ DAYS_ES = {
     "D": "Su",
 }
 
-DAYS_RO = {
+DAYS_RO: Final[_DAYS_MAPPER] = {
     "Luni": "Mo",
     "L": "Mo",
     "Marți": "Tu",
@@ -772,7 +778,7 @@ DAYS_RO = {
     "D": "Su",
 }
 
-DAYS_SR = {
+DAYS_SR: Final[_DAYS_MAPPER] = {
     "Pon": "Mo",
     "Ponedeljak": "Mo",
     "Ponediljak": "Mo",
@@ -802,7 +808,7 @@ DAYS_SR = {
     "Недеља": "Su",
 }
 
-DAYS_TR = {
+DAYS_TR: Final[_DAYS_MAPPER] = {
     "Pazartesi": "Mo",
     "Salı": "Tu",
     "Çarşamba": "We",
@@ -812,7 +818,7 @@ DAYS_TR = {
     "Pazar": "Su",
 }
 
-DAYS_ID = {
+DAYS_ID: Final[_DAYS_MAPPER] = {
     "Senin": "Mo",
     "Selasa": "Tu",
     "Rabu": "We",
@@ -823,7 +829,7 @@ DAYS_ID = {
     "Ahad": "Su",
 }
 
-DAYS_VN = {
+DAYS_VN: Final[_DAYS_MAPPER] = {
     "Thứ 2": "Mo",
     "Thứ 3": "Tu",
     "Thứ 4": "We",
@@ -833,7 +839,7 @@ DAYS_VN = {
     "Chủ nhật": "Su",
 }
 
-DAYS_TH = {
+DAYS_TH: Final[_DAYS_MAPPER] = {
     "วันจันทร์": "Mo",
     "จันทร์": "Mo",
     "วันอังคาร": "Tu",
@@ -845,7 +851,7 @@ DAYS_TH = {
     "วันอาทิตย์": "Su",
 }
 
-DAYS_JP = {
+DAYS_JP: Final[_DAYS_MAPPER] = {
     "月曜日": "Mo",
     "月": "Mo",
     "火曜日": "Tu",
@@ -862,7 +868,7 @@ DAYS_JP = {
     "日": "Su",
 }
 
-DAYS_IS = {
+DAYS_IS: Final[_DAYS_MAPPER] = {
     "Mán": "Mo",
     "Mánudagur": "Mo",
     "Þri": "Tu",
@@ -880,7 +886,7 @@ DAYS_IS = {
     "Sunnudagur": "Su",
 }
 
-DAYS_AR = {
+DAYS_AR: Final[_DAYS_MAPPER] = {
     "الاثنين": "Mo",
     "الإثنين": "Mo",
     "الثلاثاء": "Tu",
@@ -893,7 +899,7 @@ DAYS_AR = {
     "الاحد": "Su",
 }
 
-DAYS_UA = {
+DAYS_UA: Final[_DAYS_MAPPER] = {
     "понеділок": "Mo",
     "Понеділок": "Mo",
     "пн": "Mo",
@@ -927,7 +933,7 @@ DAYS_UA = {
 # See https://github.com/alltheplaces/alltheplaces/issues/7360
 # A list ordered by languages most frequently used for web content as of January 2024, by share of websites.
 # See WPStoreLocator for example usage.
-DAYS_BY_FREQUENCY = [
+DAYS_BY_FREQUENCY: Final[list[_DAYS_MAPPER]] = [
     DAYS_EN,
     DAYS_ES,
     DAYS_DE,
@@ -961,16 +967,16 @@ DAYS_BY_FREQUENCY = [
     DAYS_SR,
 ]
 
-NAMED_DAY_RANGES_DK = {
+NAMED_DAY_RANGES_DK: Final[_NAMED_DAYS_MAPPER] = {
     "Hverdage": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],  # Weekdays
 }
 
-NAMED_DAY_RANGES_SE = {
+NAMED_DAY_RANGES_SE: Final[_NAMED_DAYS_MAPPER] = {
     "Vardagar": ["Mo", "Tu", "We", "Th", "Fr"],  # Weekdays
     "Vardag": ["Mo", "Tu", "We", "Th", "Fr"],
 }
 
-NAMED_DAY_RANGES_EN = {
+NAMED_DAY_RANGES_EN: Final[_NAMED_DAYS_MAPPER] = {
     "Daily": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
     "All Days": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
     "Weekday": ["Mo", "Tu", "We", "Th", "Fr"],
@@ -984,7 +990,7 @@ NAMED_TIMES_EN = {
     "Midnight": ["12:00AM", "00:00"],
 }
 
-NAMED_DAY_RANGES_IT = {
+NAMED_DAY_RANGES_IT: Final[_NAMED_DAYS_MAPPER] = {
     "Ogni Giorno": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
     "Tutti I Giorni": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
     "Giorni Lavorativi": ["Mo", "Tu", "We", "Th", "Fr"],
@@ -1002,7 +1008,7 @@ NAMED_TIMES_IT = {
     "Mezzanotte": ["12:00AM", "00:00"],
 }
 
-NAMED_DAY_RANGES_RU = {
+NAMED_DAY_RANGES_RU: Final[_NAMED_DAYS_MAPPER] = {
     "Ежедневно": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],  # Daily
     "Eжедн": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],  # Daily
     "По Будням": ["Mo", "Tu", "We", "Th", "Fr"],  # Weekdays
@@ -1013,7 +1019,7 @@ NAMED_TIMES_RU = {
     "Круглосуточно": ["00:00", "23:59"],  # 24/7
 }
 
-NAMED_DAY_RANGES_KR = {
+NAMED_DAY_RANGES_KR: Final[_NAMED_DAYS_MAPPER] = {
     "연중무휴": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
     "연중무": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
     "중무휴": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
@@ -1124,7 +1130,7 @@ CLOSED_FR = ["fermée", "fermé", "fermee", "ferme"]
 logger = logging.getLogger(__name__)
 
 
-def day_range(start_day: str, end_day: str) -> list[str]:
+def day_range(start_day: DAYS_t, end_day: DAYS_t) -> list[DAYS_t]:
     start = sanitise_day(start_day)
     end = sanitise_day(end_day)
     if start is None:
@@ -1139,7 +1145,7 @@ def day_range(start_day: str, end_day: str) -> list[str]:
         return DAYS[start_ix:] + DAYS[: end_ix + 1]
 
 
-def sanitise_day(day: str, days: dict[str, str] = DAYS_EN) -> str | None:
+def sanitise_day(day: str, days: _DAYS_MAPPER = DAYS_EN) -> DAYS_t | None:
     if day is None:
         return None
 
@@ -1195,6 +1201,12 @@ class OpeningHours:
     def __bool__(self):
         return bool(self.day_hours or self.days_closed)
 
+    def __eq__(self: Self, other: object) -> bool:
+        """Checks equality of internal records but IGNORES 'closed' days"""
+        if not isinstance(other, OpeningHours):
+            return NotImplemented
+        return self.day_hours == other.day_hours
+
     def add_days_range(
         self,
         days: list[str],
@@ -1232,7 +1244,7 @@ class OpeningHours:
             day = sanitise_day(day)
 
             if day not in DAYS:
-                raise ValueError(f"day must be one of {DAYS}, not {day!r}")
+                raise ValueError(f"day must be one of {DAYS}, not {type(day).__name__}({day!r})")
             self.day_hours.pop(day, None)
             self.days_closed.add(day)
 
@@ -1275,7 +1287,11 @@ class OpeningHours:
         if isinstance(close_time, str):
             if close_time.lower() in closed:
                 return
-            if open_time in ("00:00", "0:00", "00:00:00") and close_time in ("00:00", "0:00", "00:00:00"):
+            if open_time in ("00:00", "0:00", "00:00:00") and close_time in (
+                "00:00",
+                "0:00",
+                "00:00:00",
+            ):
                 # Invalid range supplied. Probably the source data uses this
                 # notation for closed days.
                 return
@@ -1365,7 +1381,7 @@ class OpeningHours:
         return "; ".join(f"{self._format_days(days)} {hours}" for hours, days in days_by_hours.items())
 
     @staticmethod
-    def _format_days(days: list[str]) -> str:
+    def _format_days(days: list[DAYS_t]) -> str:
         """Format days in week order as OSM day runs, e.g. ["Mo", "Tu", "Th"] as "Mo-Tu,Th"."""
         runs = []
         for day in days:
@@ -1396,7 +1412,7 @@ class OpeningHours:
         return delimiter_regex
 
     @staticmethod
-    def single_days_regex(days: dict[str, str] = DAYS_EN) -> str:
+    def single_days_regex(days: _DAYS_MAPPER = DAYS_EN) -> str:
         """
         Creates a regular expression for capturing single day names
         within a string containing time information. For example, in the
@@ -1410,7 +1426,7 @@ class OpeningHours:
         return single_days_regex
 
     @staticmethod
-    def day_ranges_regex(days: dict[str, str] = DAYS_EN, delimiters: list[str] = DELIMITERS_EN) -> list[str]:
+    def day_ranges_regex(days: _DAYS_MAPPER = DAYS_EN, delimiters: list[str] = DELIMITERS_EN) -> list[str]:
         """
         Creates a list of regular expressions for capturing all
         combinations of day ranges, with wrap-around for ranges
@@ -1455,7 +1471,9 @@ class OpeningHours:
         return days_regex_parts
 
     @staticmethod
-    def named_day_ranges_regex(named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN) -> str:
+    def named_day_ranges_regex(
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
+    ) -> str:
         """
         Creates a regular expression for capturing named day ranges
         within a string containing time information. For example, in
@@ -1471,8 +1489,8 @@ class OpeningHours:
 
     @staticmethod
     def any_day_extraction_regex(
-        days: dict[str, str] = DAYS_EN,
-        named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN,
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
         delimiters: list[str] = DELIMITERS_EN,
     ) -> str:
         """
@@ -1507,7 +1525,9 @@ class OpeningHours:
 
     @staticmethod
     def replace_named_times(
-        hours_string: str, named_times: dict[str, list[str]] = NAMED_TIMES_EN, time_24h: bool = True
+        hours_string: str,
+        named_times: dict[str, list[str]] = NAMED_TIMES_EN,
+        time_24h: bool = True,
     ) -> str:
         """
         Replaces named times (e.g. Midnight) in a string with their
@@ -1564,8 +1584,8 @@ class OpeningHours:
     @staticmethod
     def hours_extraction_regex(
         time_24h: bool = True,
-        days: dict[str, str] = DAYS_EN,
-        named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN,
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
         delimiters: list[str] = DELIMITERS_EN,
     ) -> str:
         """
@@ -1603,8 +1623,8 @@ class OpeningHours:
 
     @staticmethod
     def closed_days_extraction_regex(
-        days: dict[str, str] = DAYS_EN,
-        named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN,
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
         delimiters: list[str] = DELIMITERS_EN,
         closed: list[str] = CLOSED_EN,
     ) -> str:
@@ -1636,11 +1656,10 @@ class OpeningHours:
     @staticmethod
     def days_in_day_range(
         day_range: list[str],
-        days: dict[str, str] = DAYS_EN,
-        named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN,
-    ) -> list[str]:
-        """ """
-        day_list = []
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
+    ) -> list[DAYS_t]:
+        day_list: list[DAYS_t] = []
         if len(day_range) == 1 or days[day_range[0].title()] == days[day_range[1].title()]:
             if day_range[0].title() in named_day_ranges.keys():
                 day_list = named_day_ranges[day_range[0].title()]
@@ -1658,8 +1677,8 @@ class OpeningHours:
     @staticmethod
     def extract_hours_from_string(
         ranges_string: str,
-        days: dict[str, str] = DAYS_EN,
-        named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN,
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
         named_times: dict[str, list[str]] = NAMED_TIMES_EN,
         delimiters: list[str] = DELIMITERS_EN,
         closed: list[str] = CLOSED_EN,
@@ -1692,13 +1711,22 @@ class OpeningHours:
         """
         # Create regular expressions for extracting opening time information from a string.
         hours_extraction_regex_24h = OpeningHours.hours_extraction_regex(
-            time_24h=True, days=days, named_day_ranges=named_day_ranges, delimiters=delimiters
+            time_24h=True,
+            days=days,
+            named_day_ranges=named_day_ranges,
+            delimiters=delimiters,
         )
         hours_extraction_regex_12h = OpeningHours.hours_extraction_regex(
-            time_24h=False, days=days, named_day_ranges=named_day_ranges, delimiters=delimiters
+            time_24h=False,
+            days=days,
+            named_day_ranges=named_day_ranges,
+            delimiters=delimiters,
         )
         closed_days_extraction_regex = OpeningHours.closed_days_extraction_regex(
-            days=days, named_day_ranges=named_day_ranges, delimiters=delimiters, closed=closed
+            days=days,
+            named_day_ranges=named_day_ranges,
+            delimiters=delimiters,
+            closed=closed,
         )
 
         # Replace named times in source ranges string (e.g. midnight -> 00:00).
@@ -1752,7 +1780,11 @@ class OpeningHours:
                     if not time_range[3]:
                         time_end_minute = "00"
                     results.append(
-                        (days_in_range, f"{time_range[0]}:{time_start_minute}", f"{time_range[2]}:{time_end_minute}")
+                        (
+                            days_in_range,
+                            f"{time_range[0]}:{time_start_minute}",
+                            f"{time_range[2]}:{time_end_minute}",
+                        )
                     )
         elif len(results_12h) > 0:
             # Parse 12h opening hour information.
@@ -1812,8 +1844,8 @@ class OpeningHours:
     def add_ranges_from_string(
         self,
         ranges_string: str,
-        days: dict[str, str] = DAYS_EN,
-        named_day_ranges: dict[str, list[str]] = NAMED_DAY_RANGES_EN,
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
         named_times: dict[str, list[str]] = NAMED_TIMES_EN,
         delimiters: list[str] = DELIMITERS_EN,
         closed: list[str] = CLOSED_EN,
@@ -1850,3 +1882,106 @@ class OpeningHours:
         for result in results:
             for day in result[0]:
                 self.add_range(day, result[1], result[2], closed=closed)
+
+    @staticmethod
+    def map_day_to_english(day: str, *, day_priority: list[_DAYS_MAPPER] = DAYS_BY_FREQUENCY) -> DAYS_t | None:
+        day = day.strip().removesuffix(".")
+        for mapper in day_priority:
+            if day in mapper:
+                return mapper[day]
+        return None
+
+    def _add_sap_range(
+        self: Self,
+        *,
+        day: str,
+        open_time: str,
+        close_time: str,
+        day_priority: list[_DAYS_MAPPER] = DAYS_BY_FREQUENCY,
+    ) -> None:
+        """Helper to add a range in a SAP Commerce API format"""
+
+        def _normalize_fh(val: str) -> str:
+            """Helper if formattedHour doesn't have any trailing minutes, e.g. '9 PM'"""
+            val = val.strip().upper()
+            if ":" not in val:
+                val = val.replace(" AM", ":00 AM").replace(" PM", ":00 PM")
+            return val
+
+        if mapped_day := self.map_day_to_english(day, day_priority=day_priority):
+            open_time = _normalize_fh(open_time)
+            self.add_range(
+                day=mapped_day,
+                open_time=open_time,
+                close_time=_normalize_fh(close_time),
+                time_format="%I:%M %p" if "M" in open_time else "%H:%M",
+            )
+        else:
+            logger.warning("Could not parse weekDay='%s'", day)
+
+    def add_ranges_from_sap_dict(
+        self: Self,
+        location: dict[str, Any],
+        *,
+        day_priority: list[_DAYS_MAPPER] = DAYS_BY_FREQUENCY,
+    ) -> None:
+        """
+        Parses dictionary from a SAP Commerce API call
+
+        See also: `add_ranges_from_sap_xml`
+        """
+        if (oh := location.get("openingHours")) is None or (wdol := oh.get("weekDayOpeningList")) is None:
+            logger.debug("Invalid dict given to add_ranges_from_sap_dict (openingHours/weekDayOpeningList)")
+            return
+
+        for day_entry in wdol:
+            if (day := day_entry.get("weekDay")) is None:
+                logger.debug("Invalid dict given to add_ranges_from_sap_dict (weekDay)")
+                continue
+            if str(day_entry.get("closed")).lower() == "true":
+                if mapped_day := self.map_day_to_english(day, day_priority=day_priority):
+                    self.set_closed(mapped_day)
+                continue
+            if (open_time := day_entry.get("openingTime", {}).get("formattedHour")) is None:
+                logger.debug("Invalid dict given to add_ranges_from_sap_dict (openingTime)")
+                continue
+            if (close_time := day_entry.get("closingTime", {}).get("formattedHour")) is None:
+                logger.debug("Invalid dict given to add_ranges_from_sap_dict (closingTime)")
+                continue
+
+            self._add_sap_range(
+                day=day,
+                open_time=open_time,
+                close_time=close_time,
+                day_priority=day_priority,
+            )
+
+    def add_ranges_from_sap_xml(
+        self: Self,
+        node: Selector,
+        *,
+        day_priority: list[_DAYS_MAPPER] = DAYS_BY_FREQUENCY,
+    ) -> None:
+        """
+        Parses XML from a SAP Commerce API call
+
+        weekDayOpeningList is a Data Transfer Object (DTO) field in SAP Commerce (formerly Hybris) OCC Webservices that defines a point-of-service store's regular weekly operating hours.
+
+        When serialized as XML in the SAP Commerce Webservices API, it sits inside an <openingSchedule> object and contains individual <weekDayOpeningList> elements for each day of the week.
+        """
+        for day_entry in node.xpath(".//openingHours/weekDayOpeningList"):
+            day = day_entry.xpath(".//weekDay/text()").get()
+            if (day_entry.xpath(".//closed/text()").get() or "").lower() == "true":
+                if day is not None and (mapped_day := self.map_day_to_english(day, day_priority=day_priority)):
+                    self.set_closed(mapped_day)
+                continue
+            open_time = day_entry.xpath(".//openingTime/formattedHour/text()").get()
+            close_time = day_entry.xpath(".//closingTime/formattedHour/text()").get()
+            if day and open_time and close_time:
+                day = day.strip()
+                self._add_sap_range(
+                    day=day,
+                    open_time=open_time,
+                    close_time=close_time,
+                    day_priority=day_priority,
+                )
