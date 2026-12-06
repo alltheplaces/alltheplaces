@@ -45,7 +45,7 @@ class GyomuSuperJPSpider(Spider):
 
         address_nodes = response.xpath(
             '//div[@id="shop_list"]/div[p[@class="shop_info_midashi" and normalize-space()="住所"]]/p[2]'
-            '//text()[not(ancestor::rt or ancestor::rp)]'
+            "//text()[not(ancestor::rt or ancestor::rp)]"
         ).getall()
         address = unicodedata.normalize("NFKC", "".join(address_nodes)).strip()
         if match := POSTCODE_RE.match(address):
