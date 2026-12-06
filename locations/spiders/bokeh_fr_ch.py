@@ -10,8 +10,8 @@ from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
-class BokehSpider(Spider):
-    name = "bokeh"
+class BokehFRCHSpider(Spider):
+    name = "bokeh_fr_ch"
     # https://www.afi-sa.fr/bokeh_logiciel_portail_bibliotheques
     # https://wiki.bokeh-library-portal.org/index.php?title=Export_des_biblioth%C3%A8ques_en_json
     # Domain list gathered from reverse-IP lookups of the AFI server 195.154.54.74
