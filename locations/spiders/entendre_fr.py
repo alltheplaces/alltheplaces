@@ -16,14 +16,16 @@ TIME_RANGE = r"\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}"
 
 class EntendreFRSpider(SitemapSpider):
     name = "entendre_fr"
-    item_attributes = {"brand": "Entendre", "brand_wikidata": "Q132101015", "name": "Entendre"}
+    item_attributes = {"brand": "Entendre", "brand_wikidata": "Q132101015"}
     sitemap_urls = ["https://www.entendre.com/robots.txt"]
     sitemap_rules = [(r"/trouver_centre/centre-", "parse")]
 
     def parse(self, response: TextResponse) -> Iterable[Feature]:
         item = Feature()
         item["ref"] = response.url.rstrip("/").rsplit("/", 1)[-1]
-        item["branch"] = response.css("h1 span.link::text").get()
+        branch = response.css("h1 span.link::text").get()
+        if branch:
+            item["branch"] = branch.capitalize()
         item["website"] = response.url
         item["phone"] = response.css("a.tel-centre::attr(href)").get()
         item["email"] = response.css("a.email-centre::attr(href)").get()
