@@ -12,6 +12,7 @@ EXCLUDED_NETWORKS = {
     "ChargePoint Network",  # chargepoint
     "Electrify America",  # electrify_america_us
     "FLO",  # flo_ca_us
+    "FPLEV",  # fpl_evolution_us
     "IONNA",  # ionna_us
     "RED_E",  # red_e
     "RIVIAN_ADVENTURE",  # rivian_us
@@ -33,7 +34,6 @@ NETWORK_BRANDS = {
     "EVGATEWAY": {"brand": "EvGateway", "brand_wikidata": "Q127869937"},
     "FCN": {"brand": "Francis Energy", "brand_wikidata": "Q123565578"},
     "FORD_CHARGE": {"brand": "Ford", "brand_wikidata": "Q44294"},
-    "FPLEV": {"brand": "FPL EVolution", "brand_wikidata": "Q138574160"},
     "GRAVITI_ENERGY": {"brand": "Graviti Energy", "brand_wikidata": "Q134591515"},
     "KWIK_CHARGE": {"brand": "Kwik Trip", "brand_wikidata": "Q6450420"},
     "LOOP": {"brand": "Loop", "brand_wikidata": "Q135741953"},
