@@ -5,6 +5,7 @@ from typing import Iterable
 from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
@@ -21,4 +22,5 @@ class HardeesUSSpider(SitemapSpider, StructuredDataSpider):
         item.pop("name", None)
         if ref := re.search(r"\bHardee's\s+(\d+)\b", response.text):
             item["ref"] = ref.group(1)
+        apply_category(Categories.FAST_FOOD, item)
         yield item
