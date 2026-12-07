@@ -32,13 +32,13 @@ class TullysCoffeeJPSpider(CrawlSpider, StructuredDataSpider):
         item["branch"] = item.pop("name").removeprefix("タリーズコーヒー").strip()
 
         oh = OpeningHours()
-        for line in response.xpath('//div[@class="business-hour__detail"]/span/text()').getall():
+        for line in response.css(".business-hour__detail span::text").getall():
             day, hours = line.split()
             if "～" in hours:
                 oh.add_range(DAYS_JP[day], *hours.split("～"))
         item["opening_hours"] = oh
 
-        for payment in response.xpath('//div[@class="logo-section__item__name"]/text()').getall():
+        for payment in response.css(".logo-section__item__name::text").getall():
             if tag := PAYMENT_METHODS.get(payment.strip()):
                 apply_yes_no(tag, item, True)
 
