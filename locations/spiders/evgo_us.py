@@ -10,7 +10,7 @@ from locations.google_url import extract_google_position
 from locations.items import Feature
 from locations.user_agents import BROWSER_DEFAULT
 
-REF = re.compile(r"-(\d+)/?$")
+REF = re.compile(r"/(\d+)/?$")
 ADDR = re.compile(r"EVgo EV Charging Station in (.+?)\s*\|")
 STALLS = re.compile(r"There are (\d+) electric vehicle stalls")
 H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL)
