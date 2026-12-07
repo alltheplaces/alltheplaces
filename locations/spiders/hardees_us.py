@@ -1,8 +1,11 @@
 import html
 import re
+from typing import Iterable
 
+from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
+from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -11,9 +14,8 @@ class HardeesUSSpider(SitemapSpider, StructuredDataSpider):
     item_attributes = {"brand": "Hardee's", "brand_wikidata": "Q1585088"}
     sitemap_urls = ["https://locations.hardees.com/sitemap.xml"]
     sitemap_rules = [(r"com/\w\w/[^/]+/[^/]+/$", "parse")]
-    wanted_types = ["LocalBusiness"]
 
-    def post_process_item(self, item, response, ld_data, **kwargs):
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["street_address"] = html.unescape(item["street_address"])
         item["city"] = html.unescape(item["city"])
         if ref := re.search(r" (\d+)$", item.pop("name")):
