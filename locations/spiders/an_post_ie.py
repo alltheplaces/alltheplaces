@@ -6,6 +6,7 @@ from scrapy.http import JsonRequest
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.spiders.central_england_cooperative import set_operator
 
@@ -48,11 +49,20 @@ class AnPostIESpider(Spider):
             )
             item["postcode"] = location["EirCode"]
             item["website"] = urljoin("https://www.anpost.com/Store-Locator/", location["NameURL"])
-            item["extras"]["collection_times"] = location["LastTimeOfPosting"]
 
             if cat := self.cats.get(location["Type"]):
                 apply_category(cat, item)
                 set_operator(self.AN_POST, item)
+                if cat == Categories.POST_OFFICE:
+                    # A bare time means every day in OSM, so name the days the office is open.
+                    oh = OpeningHours()
+                    oh.add_ranges_from_string(location["OpeningHours"])
+                    open_days = [day for day in DAYS if oh.day_hours.get(day)]
+                    if open_days and location["LastTimeOfPosting"]:
+                        days = OpeningHours._format_days(open_days)
+                        item["extras"]["collection_times"] = f"{days} {location['LastTimeOfPosting']}"
+                else:
+                    item["extras"]["collection_times"] = location["LastTimeOfPosting"]
             elif location["Type"].upper() == "POSTPOINT":
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
