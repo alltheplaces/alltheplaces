@@ -39,9 +39,15 @@ class ShimanoSpider(Spider):
             item = DictParser.parse(feature)
             item["ref"] = f"{feature['EP1_ID']}-{response.meta['api']}"
             item["name"] = feature["DealerName"]
-            if (website := item.get("website")) and not website.startswith("http"):
-                if "." in website:
-                    item["website"] = "https://" + website
+            if website := item.get("website"):
+                website = website.rstrip(".")
+                if not website.startswith("http"):
+                    if "." in website:
+                        website = "https://" + website
+                    else:
+                        website = None
+                if website:
+                    item["website"] = website
                 else:
                     item.pop("website")
             if item.get("state") and item.get("country") not in ("US", "CA"):
