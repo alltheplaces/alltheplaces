@@ -11,6 +11,7 @@ EXCLUDED_NETWORKS = {
     "Blink Network",  # blink
     "ChargePoint Network",  # chargepoint
     "Electrify America",  # electrify_america_us
+    "EVCS",  # evcs_us
     "FLO",  # flo_ca_us
     "FPLEV",  # fpl_evolution_us
     "IONNA",  # ionna_us
@@ -30,7 +31,6 @@ NETWORK_BRANDS = {
     "CHARGESMART_EV": {"brand": "ChargeSmart", "brand_wikidata": "Q140026497"},
     "CIRCLE_K": {"brand": "Circle K", "brand_wikidata": "Q3268010"},
     "EV Connect": {"brand": "EV Connect", "brand_wikidata": "Q126652985"},
-    "EVCS": {"brand": "EVCS", "brand_wikidata": "Q117302781"},
     "EVGATEWAY": {"brand": "EvGateway", "brand_wikidata": "Q127869937"},
     "FCN": {"brand": "Francis Energy", "brand_wikidata": "Q123565578"},
     "FORD_CHARGE": {"brand": "Ford", "brand_wikidata": "Q44294"},
