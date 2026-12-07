@@ -40,6 +40,9 @@ def parse_site(url: str, page: str) -> dict[str, Any] | None:
         if len(parts) >= 4:
             site["street_address"], site["city"] = parts[0], parts[1]
             site["state"] = parts[2].split()[0]
+        elif len(parts) == 3:
+            site["street_address"], site["city"] = parts[0], parts[1]
+            site["state"], site["postcode"] = parts[2].split()
 
     if found := STALLS.search(page):
         site["capacity"] = found.group(1)
@@ -62,7 +65,7 @@ class EvgoUSSpider(SitemapSpider):
             return
 
         item = Feature()
-        for field in ("ref", "website", "addr_full", "street_address", "city", "state"):
+        for field in ("ref", "website", "addr_full", "street_address", "city", "state", "postcode"):
             item[field] = site.get(field)
         item["branch"] = site.get("name")
         if capacity := site.get("capacity"):
