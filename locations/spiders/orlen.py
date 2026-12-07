@@ -142,7 +142,10 @@ class OrlenSpider(Spider):
                 item["opening_hours"] = OpeningHours()
                 item["opening_hours"].add_days_range(DAYS, match.group(1) + ":00", match.group(2) + ":00")
 
-        if len(gas_names) > 0 or len(cards_names) == 0:
+        if "ładowa" in data["Name"].lower():
+            # "Ładowarka ORLEN" and "HUB ładowania ORLEN" are chargers with no fuel listed
+            apply_category(Categories.CHARGING_STATION, item)
+        elif len(gas_names) > 0 or len(cards_names) == 0:
             # note that some listed locations are not providing any fuel
             # but also, some places are not having any detail provided at all
             # in such cases lets assume that these are fuel stations
