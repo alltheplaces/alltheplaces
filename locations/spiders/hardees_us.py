@@ -18,6 +18,7 @@ class HardeesUSSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["street_address"] = html.unescape(item["street_address"])
         item["city"] = html.unescape(item["city"])
-        if ref := re.search(r" (\d+)$", item.pop("name")):
+        item.pop("name", None)
+        if ref := re.search(r"\bHardee's\s+(\d+)\b", response.text):
             item["ref"] = ref.group(1)
         yield item
