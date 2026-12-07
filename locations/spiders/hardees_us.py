@@ -15,6 +15,7 @@ class HardeesUSSpider(SitemapSpider, StructuredDataSpider):
     item_attributes = {"brand": "Hardee's", "brand_wikidata": "Q1585088"}
     sitemap_urls = ["https://locations.hardees.com/sitemap.xml"]
     sitemap_rules = [(r"com/\w\w/[^/]+/[^/]+/$", "parse")]
+    drop_attributes = {"facebook", "twitter"}
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["street_address"] = html.unescape(item["street_address"])
