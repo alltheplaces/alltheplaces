@@ -4,10 +4,20 @@ from scrapy.http import Response
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import DAYS_JP, OpeningHours
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
+
+PAYMENT_METHODS = {
+    "PayPay": PaymentMethods.PAYPAY,
+    "メルペイ": PaymentMethods.MERPAY,
+    "WeChat Pay": PaymentMethods.WECHAT,
+    "Alipay": PaymentMethods.ALIPAY,
+    "au PAY": PaymentMethods.AU_PAY,
+    "d払い": PaymentMethods.D_BARAI,
+    "楽天ペイ": PaymentMethods.RAKUTEN_PAY,
+}
 
 
 class TullysCoffeeJPSpider(CrawlSpider, StructuredDataSpider):
@@ -27,6 +37,10 @@ class TullysCoffeeJPSpider(CrawlSpider, StructuredDataSpider):
             if "～" in hours:
                 oh.add_range(DAYS_JP[day], *hours.split("～"))
         item["opening_hours"] = oh
+
+        for payment in response.xpath('//div[@class="logo-section__item__name"]/text()').getall():
+            if tag := PAYMENT_METHODS.get(payment.strip()):
+                apply_yes_no(tag, item, True)
 
         apply_category(Categories.COFFEE_SHOP, item)
         yield item
