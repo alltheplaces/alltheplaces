@@ -9,7 +9,7 @@ dependencies = [
     "brotli",
     "chompjs",
     "cryptography",
-    "duckdb==2.0.0",
+    "duckdb==2.0.1",
     "geonamescache",
     "geopandas",
     "ijson",
