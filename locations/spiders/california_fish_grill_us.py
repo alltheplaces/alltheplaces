@@ -10,13 +10,6 @@ from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
-STREET_RE = re.compile(
-    r"^(.*?(?:Ave\.?|Blvd\.?|St\.?|Dr\.?|Rd\.?|Parkway|Pkwy|Way|Ct\.?|Ln\.?|Plaza|Pike|Street|Road|"
-    r"Highway|Ctr\.?|Circle|Drive|Avenue|Boulevard)(?:\s+[NSEW]\.?)?"
-    r"(?:,?\s+(?:Suite|Ste\.?|Unit)\s*#?\s*[\w-]+|,?\s+#[\w-]+|,?\s+&\s*\d+){0,2}),?\s+(.+)$"
-)
-STATE_RE = re.compile(r"^(.*?),?\s+([A-Z]{2})\s+(\d{5})$")
-
 
 class CaliforniaFishGrillUSSpider(Spider):
     name = "california_fish_grill_us"
@@ -36,22 +29,31 @@ class CaliforniaFishGrillUSSpider(Spider):
             item["phone"] = location["Phone_number"].removeprefix("Phone:")
             item["image"] = response.urljoin(location["Image"])
 
-            lines = [line.strip() for line in re.split(r"[\n|]", unescape(location["Locality"])) if line.strip()]
+            lines = [
+                line.strip() for line in unescape(location["Locality"]).replace("|", "\n").split("\n") if line.strip()
+            ]
             item["addr_full"] = merge_address_lines(lines)
             if len(lines) > 1:
-                city_state = STATE_RE.match(lines[-1])
                 item["street_address"] = merge_address_lines(lines[:-1])
-                item["city"] = city_state.group(1)
-                item["state"] = city_state.group(2)
-                item["postcode"] = city_state.group(3)
+                city, _, state_zip = lines[-1].rpartition(",")
+                state_postcode = state_zip.split()
+                if len(state_postcode) == 2:
+                    item["city"] = city.strip()
+                    item["state"] = state_postcode[0]
+                    item["postcode"] = state_postcode[1]
             else:
-                state_match = STATE_RE.match(lines[0])
-                item["state"] = state_match.group(2)
-                item["postcode"] = state_match.group(3)
-                street_match = STREET_RE.match(state_match.group(1))
-                if street_match:
-                    item["street_address"] = street_match.group(1)
-                    item["city"] = street_match.group(2)
+                parts = lines[0].rsplit(None, 2)
+                if len(parts) == 3:
+                    remainder, state, postcode = parts
+                    item["state"] = state
+                    item["postcode"] = postcode
+                    remainder = remainder.rstrip(",")
+                    if "," in remainder:
+                        street, _, city = remainder.rpartition(",")
+                        city = city.strip()
+                        if city and not any(char.isdigit() for char in city):
+                            item["street_address"] = merge_address_lines([street])
+                            item["city"] = city
 
             hours_text = " ".join(Selector(text=location["Street_add"]).xpath("//text()").getall())
             item["opening_hours"] = OpeningHours()
