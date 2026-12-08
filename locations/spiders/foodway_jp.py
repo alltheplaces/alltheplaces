@@ -59,6 +59,8 @@ class FoodwayJPSpider(CanlySpider):
         for cms_item in cms_item_values:
             content = cms_item["content"]
             match content["title"]:
+                case "店舗画像":
+                    item["image"] = content["urlTextImage"]["items"][0]["img"]
                 case "駐車場":
                     for entry in content["textArea"]["items"]:
                         if (parking := entry["text"].lstrip()).startswith(("有", "無")):
