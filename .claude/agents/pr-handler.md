@@ -55,6 +55,8 @@ Read `.claude/REVIEW_RULES.md` then check:
 - `timeout` with 0 items = investigate before deciding
 - `success` with warnings = read the warning details
 - Item count much lower than prior runs = possible bot-blocking, investigate
+- Item count lower than the PR title's count is NOT a blocker on its own: the CI run is time-limited and often stops partway. Check whether the bot reports a timeout first. Only investigate if the run finished without timing out and still disagrees, or shows 0 items.
+- Before anything else, check whether the change has already landed on master (`git log origin/master --since="14 days ago" -- <changed files>`); if so, report SUPERSEDED.
 
 **Code checks:**
 - `.get()` return used without None guard before a method call (e.g. `.get("name").removesuffix(...)`)

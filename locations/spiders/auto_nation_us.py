@@ -1,8 +1,9 @@
 import re
-from typing import Iterable
+from typing import AsyncIterator, Iterable
 from urllib.parse import urljoin
 
 from chompjs import chompjs
+from scrapy import Request
 from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
@@ -17,9 +18,14 @@ class AutoNationUSSpider(JSONBlobSpider, PlaywrightSpider):
     name = "auto_nation_us"
     allowed_domains = ["autonation.com"]
     item_attributes = {"brand": "AutoNation", "brand_wikidata": "Q784804"}
-    # Any dealer page like https://www.autonation.com/dealers/land-rover-bethesda contains this "StoreDetailsPage/main-*.js" file, which holds the list of all dealers
-    start_urls = ["https://www.autonation.com/dealers/public/dist/StoreDetailsPage/main-2ZVLGVZJ.js"]
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 180 * 1000}
+
+    async def start(self) -> AsyncIterator[Request]:
+        # Any dealer page loads a "StoreDetailsPage/main-*.js" bundle, which holds the list of all dealers
+        yield Request("https://www.autonation.com/dealers/land-rover-bethesda", callback=self.parse_dealer_page)
+
+    def parse_dealer_page(self, response: TextResponse) -> Iterable[Request]:
+        yield response.follow(response.xpath('//script/@src[contains(., "StoreDetailsPage/main-")]').get())
 
     def extract_json(self, response: TextResponse) -> dict | list[dict]:
         return chompjs.parse_js_object(
