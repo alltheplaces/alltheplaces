@@ -21,7 +21,9 @@ class SatsudoraJPSpider(CanlySpider):
             return
 
         labels = {label["label"] for label in feature["checkBoxLabel"]["checkBoxLabel"]["items"] if label["checked"]}
-        if "調剤薬局" in labels:
+        if "ドラッグストア" in labels:
+            apply_category(Categories.SHOP_CHEMIST, item)
+        elif "調剤薬局" in labels:
             apply_category(Categories.PHARMACY, item)
         else:
             apply_category(Categories.SHOP_CHEMIST, item)
@@ -44,7 +46,7 @@ class SatsudoraJPSpider(CanlySpider):
             composite = content.get("checkBoxComposite")
             if composite is None:
                 continue
-            keyword = content["keyword"]
+            keyword = content.get("keyword")
             for service in composite["items"]:
                 if not service["checked"]:
                     continue
