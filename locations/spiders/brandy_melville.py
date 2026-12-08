@@ -15,7 +15,11 @@ class BrandyMelvilleSpider(Spider):
     start_urls = ["https://locations.brandymelville.com/"]
 
     def parse(self, response):
-        data = json.loads(re.search(r'locations\s*=\s*({.*}),\s*isInitialLoad ',response.xpath('//*[contains(text(),"locations")]').get()).group(1))
+        data = json.loads(
+            re.search(
+                r"locations\s*=\s*({.*}),\s*isInitialLoad ", response.xpath('//*[contains(text(),"locations")]').get()
+            ).group(1)
+        )
         geonames = GeonamesCache()
         countries = geonames.get_countries_by_names()
         states = geonames.get_us_states_by_names()
