@@ -44,7 +44,7 @@ class SatsudoraJPSpider(CanlySpider):
             composite = content.get("checkBoxComposite")
             if composite is None:
                 continue
-            keyword = composite["keyword"]
+            keyword = content["keyword"]
             for service in composite["items"]:
                 if not service["checked"]:
                     continue

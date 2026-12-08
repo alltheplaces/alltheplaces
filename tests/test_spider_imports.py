@@ -38,8 +38,8 @@ def test_satsudora_classification_and_services():
     cms_item_values = [
         {
             "content": {
+                "keyword": "shop_service",
                 "checkBoxComposite": {
-                    "keyword": "shop_service",
                     "items": [
                         {"text": "第一類医薬品（於 併設調剤薬局）", "checked": True},
                         {"text": "駐車場", "checked": True},
@@ -51,8 +51,8 @@ def test_satsudora_classification_and_services():
         },
         {
             "content": {
+                "keyword": "goods",
                 "checkBoxComposite": {
-                    "keyword": "goods",
                     "items": [
                         {"text": "酒", "checked": True},
                         {"text": "タバコ", "checked": True},
@@ -86,8 +86,8 @@ def test_satsudora_classification_and_services():
     pharmacy_services = [
         {
             "content": {
+                "keyword": "pharmacy_service",
                 "checkBoxComposite": {
-                    "keyword": "pharmacy_service",
                     "items": [
                         {"text": "駐車場", "checked": True},
                         {"text": "車椅子での来店", "checked": True},
