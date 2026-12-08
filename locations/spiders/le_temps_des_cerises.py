@@ -41,5 +41,5 @@ class LeTempsDesCerisesSpider(JSONBlobSpider):
     def parse_store(self, response: TextResponse) -> Iterable[Feature]:
         item = response.meta["item"]
         if ld_item := LinkedDataParser.parse(response, "LocalBusiness"):
-            item["opening_hours"] = ld_item["opening_hours"]
+            item["opening_hours"] = ld_item.get("opening_hours")
         yield item
