@@ -1,13 +1,11 @@
-from typing import Any, Iterable
+from typing import Iterable
 
-import chompjs
 from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class IslandsRestaurantsUSSpider(Spider):
@@ -16,37 +14,17 @@ class IslandsRestaurantsUSSpider(Spider):
     allowed_domains = ["www.islandsrestaurants.com"]
     start_urls = ["https://www.islandsrestaurants.com/locations/"]
 
-    def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
-        config = chompjs.parse_js_object(response.text.split("storeLocatorConfig(", 1)[1])
-
-        for location in config["locations"]:
-            item = DictParser.parse(location)
-            item["ref"] = location["slug"]
-            item["branch"] = location["name"]
-            item["name"] = None
-            # DictParser also picks up the preformatted "address" string and
-            # the street on their own; street_address alone is enough.
-            item.pop("addr_full", None)
-            item["street"] = None
-            item["street_address"] = location.get("street")
-            item["phone"] = location.get("phone_number")
-            item["website"] = response.urljoin(location["url"])
-
-            item["opening_hours"] = self.parse_opening_hours(location.get("structured_hours") or {})
-
+    def parse(self, response: Response) -> Iterable[Feature]:
+        for restaurant in response.xpath('//*[@class="ilm-location-list"]/li'):
+            item = Feature()
+            item["branch"] = restaurant.xpath(".//@data-title").get()
+            item["lat"] = restaurant.xpath(".//@data-lat").get()
+            item["lon"] = restaurant.xpath(".//@data-lng").get()
+            item["ref"] = restaurant.xpath(".//@data-id").get()
+            item["addr_full"] = merge_address_lines(
+                restaurant.xpath('.//*[@class="ilm-card-address ilm-new-tab"]').xpath("normalize-space()").getall()
+            )
+            item["website"] = restaurant.xpath(".//a/@href").get()
+            item["phone"] = restaurant.xpath('.//*[@class="ilm-card-phone"]/text()').get()
             apply_category(Categories.RESTAURANT, item)
-            item["extras"]["cuisine"] = "burger"
-
             yield item
-
-    @staticmethod
-    def parse_opening_hours(structured_hours: dict) -> OpeningHours | None:
-        """Each day holds a list of {"open_time": "11:00:00", "close_time": "21:00:00"}."""
-        oh = OpeningHours()
-
-        for day, periods in structured_hours.items():
-            for period in periods or []:
-                if (opens := period.get("open_time")) and (closes := period.get("close_time")):
-                    oh.add_range(day.title()[:2], opens[:5], closes[:5])
-
-        return oh if oh else None
