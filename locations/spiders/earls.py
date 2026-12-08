@@ -30,6 +30,8 @@ class EarlsSpider(scrapy.Spider):
             item["website"] = response.urljoin("/locations/{}/".format(store["slug"]))
             item["lat"] = store["lat"]
             item["lon"] = store["long"]
+            if float(item["lon"]) > 0:
+                item["lon"] = -float(item["lon"])
             apply_category(Categories.RESTAURANT, item)
             item["extras"]["cuisine"] = "american"
             yield item
