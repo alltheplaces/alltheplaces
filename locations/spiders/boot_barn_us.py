@@ -5,6 +5,7 @@ from scrapy.spiders import SitemapSpider
 
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class BootBarnUSSpider(SitemapSpider):
@@ -12,7 +13,12 @@ class BootBarnUSSpider(SitemapSpider):
     item_attributes = {"brand": "Boot Barn", "brand_wikidata": "Q109825187"}
     allowed_domains = ["www.bootbarn.com"]
     sitemap_urls = ["https://www.bootbarn.com/sitemap-store-sitemap.xml"]
-    custom_settings = {"ROBOTSTXT_OBEY": False, "DOWNLOAD_DELAY": 3, "CONCURRENT_REQUESTS": 1}
+    custom_settings = {
+        "ROBOTSTXT_OBEY": False,
+        "DOWNLOAD_DELAY": 6,
+        "CONCURRENT_REQUESTS": 1,
+        "USER_AGENT": BROWSER_DEFAULT,
+    }
     requires_proxy = True
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -37,7 +43,7 @@ class BootBarnUSSpider(SitemapSpider):
             day = day_span.xpath("normalize-space(text())").get().replace(":", "")
 
             time = " ".join(day_span.xpath("following-sibling::span[1]").xpath("normalize-space(.)").get().split())
-            open_time, close_time = time.split(" - ")
+            open_time, close_time = time.replace("*", "").split(" - ")
             oh.add_range(day, open_time.strip(), close_time.strip(), "%I:%M%p")
             item["opening_hours"] = oh
 
