@@ -6,8 +6,11 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_WEEKDAY, DAYS_WEEKEND, OpeningHours
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
+# Readings leave out the office type: "本町支店（ホンマチ）" is ほんまちしてん.
+OFFICE_TYPE_READINGS = {"支店": "シテン", "出張所": "シュッチョウジョ"}
 ATM_DAYS = {"平日": DAYS_WEEKDAY, "土日祝": DAYS_WEEKEND, "土曜": ["Sa"], "日祝": ["Su"]}
 FACILITIES = {
     "駐車場あり": Extras.PARKING,
@@ -23,7 +26,18 @@ class IyoBankJPSpider(CanlySpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         # Names end with their reading in katakana: "本町支店（ホンマチ）".
-        item["branch"] = re.sub(r"（[ァ-ヶー・　]+）$", "", feature["nameKanji"])
+        name = feature["nameKanji"]
+        if reading := re.search(r"（([ァ-ヶー・　]+)）$", name):
+            item["branch"] = name[: reading.start()]
+            kana = reading[1]
+            for office_type, office_type_reading in OFFICE_TYPE_READINGS.items():
+                if item["branch"].endswith(office_type):
+                    kana += office_type_reading
+            # SMARTplus names keep a note on the branch they replaced, "（立花支店）", which the reading skips.
+            if "（" not in item["branch"]:
+                item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(kana)
+        else:
+            item["branch"] = name
         item["website"] = f"https://map.iyobank.co.jp/detail/{feature['storeCode']}/"
         if feature["brand"]["name"] == "ATM":
             apply_category(Categories.ATM, item)
