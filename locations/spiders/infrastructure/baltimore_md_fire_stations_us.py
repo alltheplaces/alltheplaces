@@ -22,8 +22,11 @@ class BaltimoreMDFireStationsUS(ArcGISFeatureServerSpider):
         "zipcode",
     ]
     item_attributes: ClassVar[dict[str, str]] = {
+        "brand": "Baltimore City Fire Department",
+        "brand_wikidata": "Q4852814",
         "operator": "Baltimore City Fire Department",
         "operator_wikidata": "Q4852814",
+        "country": "US",
     }
     host: ClassVar[str] = "services1.arcgis.com"
     context_path: ClassVar[str] = "UWYHeuuJISiGmgXx/arcgis"
@@ -50,7 +53,6 @@ class BaltimoreMDFireStationsUS(ArcGISFeatureServerSpider):
         item["ref"] = str(feature["OBJECTID"])
 
         # Fixed values:
-        item["country"] = "US"
         if item["facebook"] is None or not item["facebook"].strip():
             item["facebook"] = "https://www.facebook.com/BaltimoreFire/"
         if item["twitter"] is None or not item["twitter"].strip():
