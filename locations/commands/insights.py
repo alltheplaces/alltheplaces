@@ -261,7 +261,7 @@ class InsightsCommand(ScrapyCommand):
             brand = get_brand_name(properties)
             r = lookup_code(brand_wikidata)
 
-            if nsi_id := properties.get("@nsi_id"):
+            if nsi_id := properties.get("@nsi_id") or properties.get("nsi_id"):
                 # If we have found the brand in NSI then show the NSI brand name in the
                 # output JSON to help highlight where a spider brand name differs from
                 # the NSI brand name.
@@ -306,13 +306,15 @@ class InsightsCommand(ScrapyCommand):
         for feature in iter_features(args, opts.filter_spiders):
             properties = feature["properties"]
 
-            if "@nsi_id" not in properties:
+            nsi_id = properties.get("@nsi_id") or properties.get("nsi_id")
+
+            if not nsi_id:
                 continue
-            if properties["@nsi_id"] not in nsi_items:
-                print("No NSI preset with ID", properties["@nsi_id"])
+            if nsi_id not in nsi_items:
+                print("No NSI preset with ID", nsi_id)
                 continue
 
-            match = nsi_items[properties["@nsi_id"]]
+            match = nsi_items[nsi_id]
             for key, value in match["tags"].items():
                 if properties.get(key) != value and not any(
                     re.match(pat, key) for pat in match.get("preserveTags", [])
