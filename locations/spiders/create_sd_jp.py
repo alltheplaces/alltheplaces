@@ -36,7 +36,6 @@ class CreateSdJPSpider(CanlySpider):
             apply_yes_no(Extras.DISPENSING, item, True)
         else:
             item["brand"], item["brand_wikidata"] = "クリエイトSD", "Q117337754"
-            # Cremo is the group's cosmetics-led drugstore format.
             item["name"] = "Cremo" if name.startswith("Cremo") else "クリエイトSD"
             branch = name
             for prefix in ("クリエイトS・D", "クリエイトＳ・Ｄ", "Cremo"):
