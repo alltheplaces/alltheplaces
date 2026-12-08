@@ -19,6 +19,7 @@ DAY_RE = re.compile(r"\b(" + "|".join(sorted(DAY_WORDS, key=len, reverse=True)) 
 TIME_RE = re.compile(r"(\d{1,2})(?:\s*[:.;]\s*(\d{2}))?\s*(am|pm|m\b)?")
 TIME = r"\d{1,2}(?:\s*[:.;]\s*\d{2})?\s*(?:am|pm|m\b)?"
 LUNCH_RE = re.compile(rf"almuerzo\s*(?:entre|de)\s*({TIME})\s*(?:y|a)\s*({TIME})")
+SERPOST = {"operator": "Serpost", "operator_wikidata": "Q19521863"}
 
 
 def clean(value: str | None) -> str | None:
@@ -28,7 +29,6 @@ def clean(value: str | None) -> str | None:
 
 class SerpostPESpider(Spider):
     name = "serpost_pe"
-    item_attributes = {"operator": "Serpost", "operator_wikidata": "Q19521863"}
     allowed_domains = ["www.serpost.com.pe"]
     # The office map on serpost.com.pe ("Red de oficinas") loads every point from this endpoint.
     start_urls = ["https://www.serpost.com.pe/Cliente/RedOficina/GetOficinas"]
@@ -74,6 +74,7 @@ class SerpostPESpider(Spider):
                 email = clean(office["PCORREOELECTRONICO"])
                 if email and email.lower().endswith("@serpost.com.pe"):
                     item["email"] = email
+                item.update(SERPOST)
                 apply_category(Categories.POST_OFFICE, item)
             elif kind == "REPRESENTANTE":
                 # Third-party agents: copy shops (T-Copia), travel agencies, rural "Tambo" service centres.
@@ -84,6 +85,8 @@ class SerpostPESpider(Spider):
                 item["branch"] = branch
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = SERPOST["operator"]
+                item["extras"]["post_office:brand:wikidata"] = SERPOST["operator_wikidata"]
             else:
                 self.logger.warning("Unknown office type %s", kind)
                 continue
