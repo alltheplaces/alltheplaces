@@ -66,14 +66,16 @@ class StockistSpider(Spider):
                             )
 
     def parse_search_config(self, response: TextResponse) -> Iterable[JsonRequest]:
-        config = parse_js_object(response.text.split("(", 1)[1].split(");", 1)[0])
+        config = parse_js_object(
+            response.text.split("_stockistConfigCallback_", 1)[1].split("(", 1)[1].rsplit(");", 1)[0]
+        )
         self.max_distance = config["max_distance"]
         yield JsonRequest(
             url=f"https://stockist.co/api/v1/{self.key}/locations/overview.js", callback=self.parse_geohashes
         )
 
     def parse_geohashes(self, response: TextResponse) -> Iterable[JsonRequest]:
-        self.coordinates_pending = [pygeohash.decode(geohash[:-1]) for geohash in response.json()["i"]]
+        self.coordinates_pending = [pygeohash.decode(geohash.split(":")[0]) for geohash in response.json()["i"]]
         if len(self.coordinates_pending) > 0:
             yield from self.make_next_search_request()
 

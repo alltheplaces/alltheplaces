@@ -1,18 +1,42 @@
-from typing import Iterable
+import json
+from typing import Any
 
+from scrapy import Spider
+from scrapy.http import Response
+
+from locations.categories import Categories, apply_category
+from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
-from locations.storefinders.rio_seo import RioSeoSpider
 
 
-class SunAutoServiceUSSpider(RioSeoSpider):
+class SunAutoServiceUSSpider(Spider):
     name = "sun_auto_service_us"
     item_attributes = {"brand": "Sun Auto Service", "brand_wikidata": "Q118383798"}
-    end_point = "https://maps.locations.sun.auto.prod.rioseo.com"
-    template = "search"
+    start_urls = ["https://www.sun.auto/locations"]
 
-    def post_process_feature(self, feature: Feature, location: dict) -> Iterable[Feature]:
-        feature["branch"] = location["location_display_name"].removeprefix("{} ".format(location["location_name"]))
-        feature["website"] = feature["website"].replace(
-            "https://locations.sun.auto.prod.rioseo.com/", "https://locations.sun.auto.prod.rioseo.com/sunauto/"
-        )
-        yield feature
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        for location in response.xpath('//*[@class="store-card"]'):
+            item = Feature()
+            item["ref"] = location.xpath('.//*[@class="store-card-fid"]/text()').get("").removeprefix("Store No. ")
+            item["name"] = location.xpath("@data-store-name").get()
+            item["branch"] = location.xpath("@data-city").get()
+            item["street_address"] = location.xpath("@data-street").get()
+            item["city"] = location.xpath("@data-city").get()
+            item["state"] = location.xpath("@data-state").get()
+            item["postcode"] = location.xpath("@data-zip").get()
+            item["lat"] = location.xpath("@data-lat").get()
+            item["lon"] = location.xpath("@data-lng").get()
+            item["website"] = location.xpath('.//*[@class="store-card-title"]/a/@href').get()
+            item["phone"] = location.xpath('.//a[@class="store-card-phone-link"]/@href').get("").removeprefix("tel:")
+
+            item["opening_hours"] = OpeningHours()
+            for day, hours in zip(["Su"] + DAYS[:6], json.loads(location.xpath(".//@data-store-hours").get("[]"))):
+                if hours:
+                    item["opening_hours"].add_range(
+                        day, *(f"{minutes // 60:02}:{minutes % 60:02}" for minutes in hours)
+                    )
+                else:
+                    item["opening_hours"].set_closed(day)
+
+            apply_category(Categories.SHOP_CAR_REPAIR, item)
+            yield item
