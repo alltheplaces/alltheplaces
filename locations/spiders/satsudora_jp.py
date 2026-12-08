@@ -20,11 +20,7 @@ class SatsudoraJPSpider(CanlySpider):
         if feature["openStatus"] != "IS_ALREADY_OPEN":
             return
 
-        labels = {
-            label["label"]
-            for label in feature["checkBoxLabel"]["checkBoxLabel"]["items"]
-            if label["checked"]
-        }
+        labels = {label["label"] for label in feature["checkBoxLabel"]["checkBoxLabel"]["items"] if label["checked"]}
         if "調剤薬局" in labels:
             apply_category(Categories.PHARMACY, item)
         else:
