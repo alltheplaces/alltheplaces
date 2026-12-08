@@ -57,6 +57,8 @@ Each GeoJSON feature will have a `properties` object with as many of the followi
 
 All translatable property values are supplied in the primary local language and are UTF-8 strings. For example, `name` or `branch` for a feature in Japan will typically be Japanese UTF-8 encoded text (ISO 639-1 alpha-2 code of "ja"). Address fields are also typically supplied in the primary local language. If other translations are available for a property value, the translated property values are supplied as [extra fields](#extras). Continuing the example of a feature in Japan, if an English translation for `name` or `branch` is additionally available, it will be present as `name:en` or `branch:en` as an [extra field](#extras). Language code suffixes are lower case ISO 639-1 alpha-2 codes.
 
+The `@` prefix on property names indicate that those properties are All the Places-specific and should be filtered out or processed further when inter-operating with other systems.
+
 ### Addresses
 
 All the Places uses a simplified model of [OpenStreetMap's `addr:*` properties](https://wiki.openstreetmap.org/wiki/Key:addr:*). Around the world, address information is written in a wide variety of ways. All the Places does not attempt to model every type of written address and instead typically expects users of All the Places data to self-interpret address information provided by sources (typically as a single Unicode string).
