@@ -13,15 +13,15 @@ def test_item_to_properties():
     item["ref"] = "a"
     item["name"] = ""
 
-    assert item_to_properties(item) == {"@place_id": "a"}
+    assert item_to_properties(item) == {"@place_id": "a", "ref": "a"}
 
     item["extras"]["b"] = "b"
 
-    assert item_to_properties(item) == {"@place_id": "a", "b": "b"}
+    assert item_to_properties(item) == {"@place_id": "a", "ref": "a", "b": "b"}
 
     item["extras"]["b"] = ""
 
-    assert item_to_properties(item) == {"@place_id": "a"}
+    assert item_to_properties(item) == {"@place_id": "a", "ref": "a"}
 
 
 def test_none_values():
@@ -72,7 +72,12 @@ def test_item_socials():
     set_social_media(item, SocialMedia.INSTAGRAM, "abc")
     assert item["extras"]["contact:instagram"] == "abc"
 
-    assert item_to_properties(item) == {"@place_id": "a", "contact:facebook": "abc", "contact:instagram": "abc"}
+    assert item_to_properties(item) == {
+        "@place_id": "a",
+        "ref": "a",
+        "contact:facebook": "abc",
+        "contact:instagram": "abc",
+    }
 
 
 def test_geoparquet_exporter_with_file_path():
