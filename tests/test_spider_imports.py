@@ -46,7 +46,7 @@ def test_satsudora_classification_and_services():
                         {"text": "手ぶら便対応※道内定額配送サービス", "checked": True},
                         {"text": "コピー機", "checked": True},
                     ],
-                }
+                },
             }
         },
         {
@@ -57,7 +57,7 @@ def test_satsudora_classification_and_services():
                         {"text": "酒", "checked": True},
                         {"text": "タバコ", "checked": True},
                     ],
-                }
+                },
             }
         },
     ]
@@ -93,7 +93,7 @@ def test_satsudora_classification_and_services():
                         {"text": "車椅子での来店", "checked": True},
                         {"text": "在宅訪問", "checked": True},
                     ],
-                }
+                },
             }
         }
     ]
