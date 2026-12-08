@@ -22,8 +22,7 @@ class BaltimoreMDFireStationsUS(ArcGISFeatureServerSpider):
         "zipcode",
     ]
     item_attributes: ClassVar[dict[str, str]] = {
-        "brand": "Baltimore City Fire Department",
-        "brand_wikidata": "Q4852814",
+        "nsi_id": "Baltimore City Fire Department",
         "operator": "Baltimore City Fire Department",
         "operator_wikidata": "Q4852814",
         "country": "US",
