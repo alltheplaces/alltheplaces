@@ -1,60 +1,107 @@
-import json
+from typing import Any, AsyncIterator, Iterable
 
-from scrapy.spiders import SitemapSpider
+from scrapy.http import JsonRequest, TextResponse
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import Feature
+from locations.json_blob_spider import JSONBlobSpider
 
 
-class LapperreBESpider(SitemapSpider):
+class LapperreBESpider(JSONBlobSpider):
     name = "lapperre_be"
     item_attributes = {"brand": "Lapperre", "brand_wikidata": "Q126195805"}
-    sitemap_urls = ["https://shops.lapperre.be/sitemap.xml"]
-    sitemap_rules = [
-        (r"https://www\.lapperre\.be/nl/hoorcentrum/.+/.+/.+", "parse"),
-    ]
+    locations_key = ["data", "locatableStores", "stores"]
 
-    def parse(self, response, **kwargs):
-        script = response.xpath('//script[@id="__NEXT_DATA__"]/text()').get()
-        if not script:
-            return
-        data = json.loads(script)
-        store = self._find_store(data)
-        if not store:
-            return
+    async def start(self) -> AsyncIterator[Any]:
+        yield JsonRequest(
+            url="https://www.lapperre.be/apim",
+            data={
+                "operationName": "LocatableStoresExtended",
+                "variables": {"region": "BE", "radius": 1000, "location": "brussel", "locale": "nl-be"},
+                "extensions": {"clientLibrary": {"name": "@apollo/client", "version": "4.1.6"}},
+                "query": """
+    query LocatableStoresExtended(
+        $region: DeviceRegion!
+        $location: String
+        $radius: Int
+        $locale: String
+    ) {
+        locatableStores(
+            region: $region
+            location: $location
+            radius: $radius
+            locale: $locale
+        ) {
+            searchCenter {
+                latitude
+                longitude
+            }
 
-        store["location"] = store.get("coordinate")
-        item = DictParser.parse(store)
-        item["email"] = (store.get("emails") or [None])[0]
-        item["street_address"] = store.get("addressLine1")
-        item["website"] = response.url
-        item["opening_hours"] = self.parse_hours(store.get("hours"))
+            stores {
+                id
+                name
+                addressLine1
+                addressLine2
+                phone
+                city
+                region
+                postalCode
+
+                coordinate {
+                    latitude
+                    longitude
+                }
+
+                distanceKilometers
+                reservationUrl
+                timezone
+
+                hours {
+                    day
+                    isClosed
+                    openIntervals {
+                        start
+                        end
+                    }
+                }
+
+                holidayHours {
+                    day
+                    isClosed
+                    openIntervals {
+                        start
+                        end
+                    }
+                }
+            }
+        }
+    }
+    """,
+            },
+        )
+
+    def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["branch"] = (
+            item.pop("name")
+            .removeprefix("World of Hearing ")
+            .removeprefix("Lapperre ")
+            .removeprefix("Lappperre ")
+            .removeprefix("hoorcentrum ")
+        )
+        item["lat"] = feature.get("coordinate").get("latitude")
+        item["lon"] = feature.get("coordinate").get("longitude")
+        item["website"] = (
+            f'https://www.lapperre.be/nl/hoorcentrum/{item["state"].lower().replace(" ","-")}/{item["city"].lower().replace(" ","-")}/{item["street_address"].lower().replace(" ","-")}_s_{item["ref"].lower()}/'
+        )
+        oh = OpeningHours()
+        for rule in feature["hours"]:
+            if rule["isClosed"]:
+                oh.set_closed(rule["day"])
+            else:
+                for time in rule["openIntervals"]:
+                    oh.add_range(rule["day"], time["start"], time["end"])
+        item["opening_hours"] = oh
 
         apply_category(Categories.SHOP_HEARING_AIDS, item)
         yield item
-
-    @staticmethod
-    def parse_hours(hours: list | None) -> OpeningHours | None:
-        if not hours:
-            return None
-        oh = OpeningHours()
-        try:
-            for day_hours in hours:
-                if day_hours.get("isClosed"):
-                    continue
-                for interval in day_hours.get("openIntervals") or []:
-                    oh.add_range(day_hours.get("day"), interval["start"], interval["end"])
-        except (KeyError, TypeError):
-            return None
-        return oh
-
-    @staticmethod
-    def _find_store(data: dict) -> dict | None:
-        components = data.get("props", {}).get("pageProps", {}).get("data", {}).get("components", [])
-        for component in components:
-            for slide in component.get("slides") or []:
-                store = (slide.get("storeConfig") or {}).get("storeData")
-                if store and "coordinate" in store:
-                    return store
-        return None

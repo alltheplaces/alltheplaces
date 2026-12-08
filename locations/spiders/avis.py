@@ -1,7 +1,11 @@
+from typing import Iterable
+
+from scrapy import Request
+from scrapy.http import Response, TextResponse
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.hours import OpeningHours
+from locations.items import Feature, set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -11,20 +15,25 @@ class AvisSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.avis.com/sitemap.xml"]
     sitemap_rules = [(r"https://www.avis.com/en/locations/[^/]+/[^/]+/[^/]+/[^/]+(?:/[^/]+)?$", "parse_sd")]
     wanted_types = ["AutoRental"]
+    drop_attributes = {"image", "twitter"}
 
-    def post_process_item(self, item, response, ld_data, **kwargs):
-        if item.get("name"):
-            item["branch"] = item.pop("name").removeprefix("Avis ")
-        item.pop("facebook", None)
-        item.pop("twitter", None)
-        item.pop("image", None)
-        oh = OpeningHours()
-        for day_time in ld_data["openingHours"]:
-            if "24 hrs" in day_time:
-                item["opening_hours"] = "24/7"
-            else:
-                oh.add_ranges_from_string(day_time)
-                item["opening_hours"] = oh
+    def _parse_sitemap(self, response: Response) -> Iterable[Request]:
+        for request in super()._parse_sitemap(response):
+            # Pages that return 5xx to Scrapy but work in a browser (likely bot detection)
+            request.meta["handle_httpstatus_list"] = [500, 502, 503]
+            # response already has data, so don't retry
+            request.meta["dont_retry"] = True
+            yield request
+
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        # Collect locationId as ref
+        item["ref"] = response.url.strip("/").split("#")[0].rsplit("/", 1)[-1]
+        item.pop("name", None)
+        item["branch"] = response.xpath('//*[@data-testid="location-list-view-item-heading"]/text()').get("").title()
+        if "Closed " in item["branch"].title():
+            item["branch"] = None
+            set_closed(item)
+
         apply_category(Categories.CAR_RENTAL, item)
 
         yield item

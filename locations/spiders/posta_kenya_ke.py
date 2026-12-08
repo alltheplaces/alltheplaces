@@ -10,7 +10,7 @@ from locations.storefinders.agile_store_locator import AgileStoreLocatorSpider
 
 class PostaKenyaKESpider(AgileStoreLocatorSpider):
     name = "posta_kenya_ke"
-    item_attributes = {"operator": "Posta Kenya", "operator_wikidata": "Q7233983"}
+    item_attributes = {"brand": "Posta Kenya", "brand_wikidata": "Q7233983"}
     allowed_domains = ["posta.co.ke"]  # https://posta.co.ke/post-offices/
 
     def parse(self, response: TextResponse) -> Iterable[Feature]:

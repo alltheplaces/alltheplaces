@@ -5,18 +5,8 @@ from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
-from locations.hours import OpeningHours
+from locations.hours import DAYS_DE, OpeningHours
 from locations.items import Feature
-
-DAY_MAPPING = {
-    "mo": "Mo",
-    "di": "Tu",
-    "mi": "We",
-    "do": "Th",
-    "fr": "Fr",
-    "sa": "Sa",
-    "so": "Su",
-}
 
 # The embedded JSON blob uses explicit JS escapes (\uXXXX, \xXX, \n, \", \/, \\)
 # but emits non-ASCII characters as raw UTF-8 bytes. The ``unicode-escape`` codec
@@ -57,17 +47,14 @@ class CommerzbankDESpider(CrawlSpider):
 
     def parse_hours(self, store_info) -> OpeningHours:
         opening_hours = OpeningHours()
-        for day in DAY_MAPPING:
-            try:
-                if open_t := store_info.get(f"{day}MorgenVon"):
-                    opening_hours.add_range(
-                        day=DAY_MAPPING[day],
-                        open_time=open_t,
-                        close_time=store_info[f"{day}MorgenBis"],
-                        time_format="%H:%M",
-                    )
-            except (KeyError, ValueError):
-                pass
+        for day in ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"):
+            for interval in ("Morgen", "Nachmi"):
+                prefix = f"{day.lower()}{interval}"
+                if (open_time := store_info.get(f"{prefix}Von")) and (close_time := store_info.get(f"{prefix}Bis")):
+                    try:
+                        opening_hours.add_range(DAYS_DE[day], open_time, close_time)
+                    except ValueError:
+                        pass
         return opening_hours
 
     def parse_details(self, response):
@@ -93,14 +80,7 @@ class CommerzbankDESpider(CrawlSpider):
                     "lon": float(branch["position"][1]),
                     "phone": branch.get("telefon", ""),
                     "website": response.url,
-                    "extras": {
-                        "fax": branch.get("telefax", ""),
-                        "barriere_type": branch.get("barriereTyp", ""),
-                        "cash_register": branch.get("kasse", ""),
-                        "vault": branch.get("vault", ""),
-                        "cashback": branch.get("cashback", ""),
-                        "cashgroup": branch.get("cashgroup", ""),
-                    },
+                    "extras": {"fax": branch.get("telefax", "")},
                 }
 
                 properties["opening_hours"] = self.parse_hours(branch)
