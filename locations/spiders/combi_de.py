@@ -20,7 +20,9 @@ class CombiDESpider(JSONBlobSpider):
         return chompjs.parse_js_object(markets_javascript)
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["street_address"] = item.pop("street")
         item["website"] = response.urljoin(item["website"])
+        item["name"] = None
         item["branch"] = feature["shortName"]
         oh = OpeningHours()
         for weekday, intervals in feature["openingHoursJs"].items():
