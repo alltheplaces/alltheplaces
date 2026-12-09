@@ -19,13 +19,13 @@ class TomatoBankJPSpider(MapionSpider):
     website_template = "https://sasp.mapion.co.jp/b/tomatobank/info/{}/"
 
     def post_process_item(self, item: Feature, poi: dict, response: Response) -> Iterable[Feature]:
+        # Shared ATMs run by other banks, which the store finder also lists (some without an address)
+        if "他の金融機関が管理する" in poi.get("shop_info1", ""):
+            return
         address = poi["full_address"].strip()
         # Branches that work from another branch's office,
         # e.g. "岡山県井原市井原町296-1（井原支店内）"
         if re.search(r"（[^）]*支店内）$", address):
-            return
-        # Shared ATMs run by other banks, which the store finder also lists
-        if "他の金融機関が管理する" in poi.get("shop_info1", ""):
             return
 
         item["name"] = self.item_attributes["brand"]
