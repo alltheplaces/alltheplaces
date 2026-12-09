@@ -6,7 +6,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class RedCrabJuicySeafoodUSSpider(SitemapSpider, StructuredDataSpider):
     name = "red_crab_juicy_seafood_us"
-    item_attributes = {"brand": "Red Crab Juicy Seafood"}
+    item_attributes = {"brand": "Red Crab Juicy Seafood", "name": "Red Crab Juicy Seafood"}
     sitemap_urls = ["https://redcrabseafood.com/location-sitemap.xml"]
     sitemap_rules = [(r"/locations/[^/]+/$", "parse_sd")]
     drop_attributes = {"facebook", "twitter"}
