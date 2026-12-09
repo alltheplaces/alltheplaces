@@ -25,7 +25,7 @@ class QuiznosSpider(scrapy.Spider):
                     continue
                 if start_time == end_time == "Open 24 Hours":
                     start_time = end_time = "12:00 AM"
-                hours.add_range(day[:2].capitalize(), start_time, end_time, "%I:%M %p")
+                hours.add_range(day[:2].capitalize(), start_time, end_time, ["%I:%M %p", "%I%p"])
 
             properties = {
                 "lat": store["latitude"],
