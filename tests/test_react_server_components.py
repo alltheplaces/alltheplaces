@@ -16,3 +16,8 @@ def test_parse_rsc():
         (1, {"x": "No preceding newline"}),
         (0, array.array("B", b"Byte array")),
     ]
+
+
+def test_parse_rsc_next_js_partial_marker():
+    assert list(parse_rsc(b'#1:"$Sreact.fragment"\n0:["x"]\n')) == [(1, "$Sreact.fragment"), (0, ["x"])]
+    assert list(parse_rsc(b'~0:["x"]\n')) == [(0, ["x"])]
