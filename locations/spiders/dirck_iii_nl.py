@@ -1,44 +1,55 @@
-from typing import Iterable
+import json
+from typing import Any, AsyncIterator, Iterable
 
-from scrapy import Selector
+from scrapy import Request, Selector
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_NL, OpeningHours
 from locations.items import Feature
-from locations.json_blob_spider import JSONBlobSpider
-from locations.pipelines.address_clean_up import clean_address
+from locations.storefinders.amasty_store_locator import AmastyStoreLocatorSpider
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class DirckIiiNLSpider(JSONBlobSpider):
+class DirckIiiNLSpider(AmastyStoreLocatorSpider):
     name = "dirck_iii_nl"
     item_attributes = {"brand": "Dirck III", "brand_wikidata": "Q109188079"}
-    allowed_domains = ["www.dirckiii.nl"]
-    start_urls = ["https://www.dirckiii.nl/storelocator/index/ajax/"]
-    locations_key = "data"
+    start_urls = ["https://www.dirckiii.nl/winkels"]
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
-    def post_process_item(self, item: Feature, response: Response, location: dict) -> Iterable[Feature]:
-        if not location.get("is_active"):
-            return
+    async def start(self) -> AsyncIterator[Request]:
+        yield Request(self.start_urls[0])
 
-        item["ref"] = location.get("storelocator_id")
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        locations = response.xpath('//script[contains(text(), "jsonLocations")]/text()').re_first(
+            r"jsonLocations: ({.+}),"
+        )
+        yield from self.parse_features(json.loads(locations)["items"])
+
+    def post_process_item(self, item: Feature, feature: dict, popup_html: Selector) -> Iterable[Request]:
         item["branch"] = item.pop("name")
-        item["email"] = None
+        for line in popup_html.xpath('//div[@class="amlocator-info-popup"]/text()').getall():
+            label, _, value = line.strip().partition(": ")
+            if label == "Adres":
+                item["street_address"] = value
+            elif label == "Postcode":
+                item["postcode"] = value
+            elif label == "Plaats":
+                item["city"] = value
+        # The opening hours and phone number are on the store page
+        yield Request(item["website"], callback=self.parse_store, cb_kwargs={"item": item})
 
-        item["street_address"] = clean_address(location.get("address")[1:])
-
+    def parse_store(self, response: Response, item: Feature) -> Iterable[Feature]:
+        item["phone"] = response.xpath('//a[starts-with(@href, "tel:")]/@href').get()
         item["opening_hours"] = OpeningHours()
-        if html := location.get("storetime"):
-            for row in Selector(text=html).xpath("//p"):
-                day = row.xpath('.//span[contains(@class, "day")]/text()').get("").strip()
-                time_str = row.xpath('.//span[contains(@class, "open-time")]/text()').get()
-
-                if day in DAYS_NL and time_str and " - " in time_str:
-                    open_t, close_t = time_str.split(" - ", 1)
-                    item["opening_hours"].add_range(DAYS_NL[day], open_t.strip(), close_t.strip())
-
+        for row in response.xpath('//div[contains(@class, "amlocator-row")]'):
+            day = DAYS_NL.get(row.xpath('normalize-space(.//span[contains(@class, "-day")])').get())
+            times = row.xpath('normalize-space(.//span[contains(@class, "-time")])').get()
+            if not day:
+                continue
+            if " - " in times:
+                item["opening_hours"].add_range(day, *times.split(" - ", 1))
+            else:
+                item["opening_hours"].set_closed(day)
         apply_category(Categories.SHOP_ALCOHOL, item)
-
         yield item
