@@ -6,7 +6,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class IservicesSpider(SitemapSpider, StructuredDataSpider):
     name = "iservices"
-    item_attributes = {"brand": "iServices", "brand_wikidata": "Q142414959"}
+    item_attributes = {"brand": "iServices", "brand_wikidata": "Q142414959", "name": "iServices"}
     sitemap_urls = [
         f"https://{domain}/feed/sitemap/sitemap-geral.xml"
         for domain in [
