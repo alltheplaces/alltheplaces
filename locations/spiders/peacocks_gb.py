@@ -17,19 +17,9 @@ class PeacocksGBSpider(Spider):
             item["website"] = store["storeDetailsURL"]
             item["branch"] = item.pop("name").removeprefix("PEACOCKS ")
 
-            item["opening_hours"] = self.parse_opening_hours(Selector(text=store["storeHours"]))
+            item["opening_hours"] = OpeningHours()
+            item["opening_hours"].add_ranges_from_string(
+                " ".join(Selector(text=store["storeHours"]).xpath('//*[@class="store-hours"]//td/text()').getall())
+            )
 
             yield item
-
-    def parse_opening_hours(self, sel: Selector) -> OpeningHours:
-        oh = OpeningHours()
-        columns = iter(sel.xpath('//*[@class="store-hours"]//td/text()'))
-        for r in columns:
-            day = r.get().rstrip(":")
-            time = next(columns).get()
-            if time == "CLOSED":
-                oh.set_closed(day)
-            else:
-                start_time, end_time = time.replace(":", ".").split("-")
-                oh.add_range(day, start_time.strip(), end_time.strip(), time_format="%I.%M%p")
-        return oh
