@@ -13,8 +13,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class SocoocFRSpider(Spider):
     name = "socooc_fr"
-    # NSI does not cover the overseas stores, so the name is set here too
-    item_attributes = {"brand": "SoCoo'c", "brand_wikidata": "Q62783840", "name": "SoCoo'c"}
+    item_attributes = {"brand": "SoCoo'c", "brand_wikidata": "Q62783840"}
     api_requested = False
 
     async def start(self) -> AsyncIterator[Request]:
