@@ -24,6 +24,8 @@ class GitemFRSpider(UberallSpider):
             item["branch"] = item.pop("name")
         if not location["identifier"].isdigit():
             item["extras"]["alt_name"] = location["identifier"]
+        if item.get("image"):
+            item["image"] = item["image"].replace("thumb_", "")
         item["website"] = (
             f"https://www.gitem.fr/nos-magasins.html/l/{slug(location['city'])}/{slug(location['streetAndNumber'])}/{location['id']}"
         )
