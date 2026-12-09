@@ -1,3 +1,5 @@
+import re
+import unicodedata
 from typing import Iterable
 
 from scrapy.http import TextResponse
@@ -17,5 +19,19 @@ class GitemFRSpider(UberallSpider):
             item["branch"] = item.pop("name")
         if not location["identifier"].isdigit():
             item["extras"]["alt_name"] = location["identifier"]
+        slug = lambda s: re.sub(
+            r"-+",
+            "-",
+            re.sub(
+                r"[^a-z0-9']+",
+                "-",
+                unicodedata.normalize("NFKD", s.lower().replace("œ", "oe").replace("æ", "ae").replace("’", "'"))
+                .encode("ascii", "ignore")
+                .decode(),
+            ),
+        ).strip("-")
+        item["website"] = (
+            f"https://www.gitem.fr/nos-magasins.html/l/{slug(location['city'])}/{slug(location['streetAndNumber'])}/{location['id']}"
+        )
         apply_category(Categories.SHOP_ELECTRONICS, item)
         yield item
