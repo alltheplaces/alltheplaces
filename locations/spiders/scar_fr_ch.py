@@ -18,7 +18,6 @@ class ScarFRCHSpider(JSONBlobSpider):
 
     def pre_process_data(self, feature: dict) -> None:
         address = feature["address"]
-        feature["ref"] = feature["reference"]
         feature["name"] = feature["companyName"]
         feature["lat"] = address["position"]["coordinates"][1]
         feature["lon"] = address["position"]["coordinates"][0]
@@ -42,6 +41,7 @@ class ScarFRCHSpider(JSONBlobSpider):
 
     def post_process_item(self, item, response, feature):
         apply_category(Categories.SHOP_AGRARIAN, item)
+        item["ref"] = response.urljoin(feature["link"])
         metiers = {m["name"] for m in feature["customFields"].get("metiers") or []}
         agrarian = []
         if metiers & {"agriculture", "motoculture"}:
