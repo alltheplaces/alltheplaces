@@ -26,10 +26,10 @@ DETAIL_FLAGS = {
 }
 
 
-class ShoesIslandJPSpider(CanlySpider):
-    name = "shoes_island_jp"
+class ShoesILandJPSpider(CanlySpider):
+    name = "shoes_i_land_jp"
     api_endpoint = "https://api.site.can-ly.com/v2/directories/44/shops/search"
-    item_attributes = {"brand": "シューズ愛ランド", "name": "シューズ愛ランド"}
+    item_attributes = {"brand": "シューズ愛ランド", "brand_wikidata": "Q27017145", "name": "シューズ愛ランド"}
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         # The directory also lists one Skechers outlet, which the skechers spider covers.
