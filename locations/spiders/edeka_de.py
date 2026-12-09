@@ -1,15 +1,6 @@
-import re
-from typing import Any
 
-import scrapy
-from scrapy import Request
-from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
-from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
-from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 
