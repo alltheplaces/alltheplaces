@@ -9,6 +9,11 @@ from locations.items import Feature
 from locations.storefinders.uberall import UberallSpider
 
 
+def slug(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text.lower().replace("œ", "oe").replace("æ", "ae").replace("’", "'"))
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9']+", "-", text.encode("ascii", "ignore").decode())).strip("-")
+
+
 class GitemFRSpider(UberallSpider):
     name = "gitem_fr"
     item_attributes = {"brand": "Gitem", "brand_wikidata": "Q3107853"}
@@ -19,17 +24,6 @@ class GitemFRSpider(UberallSpider):
             item["branch"] = item.pop("name")
         if not location["identifier"].isdigit():
             item["extras"]["alt_name"] = location["identifier"]
-        slug = lambda s: re.sub(
-            r"-+",
-            "-",
-            re.sub(
-                r"[^a-z0-9']+",
-                "-",
-                unicodedata.normalize("NFKD", s.lower().replace("œ", "oe").replace("æ", "ae").replace("’", "'"))
-                .encode("ascii", "ignore")
-                .decode(),
-            ),
-        ).strip("-")
         item["website"] = (
             f"https://www.gitem.fr/nos-magasins.html/l/{slug(location['city'])}/{slug(location['streetAndNumber'])}/{location['id']}"
         )
