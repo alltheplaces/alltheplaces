@@ -8,14 +8,16 @@ class MarcheAuxAffairesFRBESpider(JSONBlobSpider):
 
     def post_process_item(self, item, response, feature):
         item["ref"] = str(feature["id_store"])
-        brand = feature["name"]
-        item["name"] = f"{feature['city'].strip()} - {brand}" if brand else feature["city"].strip()
+        item["branch"] = feature["city"].strip()
         country = {"France": "FR", "Belgium": "BE", "Guadeloupe": "FR"}.get(feature.get("country"))
         item["country"] = country or ("FR" if len(feature["postcode"]) == 5 else "BE")
+        brand = feature["name"]
         if not brand or "MARCH" in brand.upper():
             item["brand"] = "Marché aux Affaires"
             item["brand_wikidata"] = "Q105030094"
         else:
-            item["operator"] = brand
+            item["brand"] = brand
+        if item.get("brand") and item.get("branch"):
+            item.pop("name", None)
         apply_category(Categories.SHOP_VARIETY_STORE, item)
         yield item
