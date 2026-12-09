@@ -1,13 +1,12 @@
-from locations.categories import Categories, apply_category
 from typing import Iterable
 
 import chompjs
-from locations.json_blob_spider import JSONBlobSpider
-
 from scrapy.http import TextResponse
 
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.json_blob_spider import JSONBlobSpider
 
 
 class CombiDESpider(JSONBlobSpider):
