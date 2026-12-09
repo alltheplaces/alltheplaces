@@ -15,7 +15,7 @@ class MarcheAuxAffairesFRBESpider(JSONBlobSpider):
         if not brand or "MARCH" in brand.upper():
             item["brand"] = "Marché aux Affaires"
             item["brand_wikidata"] = "Q105030094"
-            apply_category(Categories.SHOP_VARIETY_STORE, item)
         else:
             item["operator"] = brand
+        apply_category(Categories.SHOP_VARIETY_STORE, item)
         yield item
