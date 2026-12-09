@@ -8,7 +8,7 @@ from locations.pipelines.address_clean_up import clean_address
 
 class LolasCupcakesGBSpider(Spider):
     name = "lolas_cupcakes_gb"
-    item_attributes = {"brand": "Lola's Cupcakes", "brand_wikidata": "Q114853535"}
+    item_attributes = {"brand": "Lola's Cupcakes", "brand_wikidata": "Q114853535", "name": "Lola's Cupcakes"}
     start_urls = ["https://www.lolas.co.uk/pages/stores"]
 
     def parse(self, response):
