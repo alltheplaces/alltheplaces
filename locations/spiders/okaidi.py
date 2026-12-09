@@ -4,10 +4,12 @@ import json
 import re
 from collections import defaultdict
 from typing import Any, Iterable
+from urllib.parse import urlparse
 
 from scrapy.http import FormRequest, Request, Response
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature, set_closed
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -15,10 +17,16 @@ from locations.searchable_points import get_searchable_points_path
 from locations.user_agents import FIREFOX_LATEST
 
 
-class OkaidiFRSpider(SitemapSpider):
-    name = "okaidi_fr"
+class OkaidiSpider(SitemapSpider):
+    name = "okaidi"
     item_attributes = {"brand": "Okaïdi", "brand_wikidata": "Q3350027"}
-    sitemap_urls = ["https://www.okaidi.fr/sitemap-stores.xml"]
+    sitemap_urls = [
+        "https://www.okaidi.fr/sitemap-stores.xml",
+        "https://www.okaidi.it/sitemap-stores.xml",
+        "https://www.okaidi.es/sitemap-stores.xml",
+        "https://nl.okaidi.be/sitemap-stores.xml",
+        "https://fr.okaidi.ch/sitemap-stores.xml",
+    ]
     custom_settings = {
         # Akamai returns 403 without these two headers, and to Firefox 140 (BROWSER_DEFAULT as of 2026-10).
         "DEFAULT_REQUEST_HEADERS": {
@@ -48,13 +56,18 @@ class OkaidiFRSpider(SitemapSpider):
         return name.replace(" ", "")
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature | Request]:
+        host = urlparse(response.url).netloc
         if response.status == 200:
             if isinstance(shop := self.extract_shops(response), dict):
-                yield self.parse_shop(shop)
+                yield self.parse_shop(shop, host)
             return
         location = response.headers.get("Location") or b""
         if not location.endswith(b"/Shop/LocateShop"):
             yield response.follow(location.decode(), self.parse)
+            return
+        if host != "www.okaidi.fr":
+            # The oxybul.com store finder only returns French shops.
+            self.crawler.stats.inc_value(f"atp/{self.name}/city_redirect_unresolved")
             return
         # oxybul.com serves the same store finder, and its robots.txt allows it.
         slug = response.url.rsplit("/", 1)[-1]
@@ -75,18 +88,18 @@ class OkaidiFRSpider(SitemapSpider):
         for shop in self.extract_shops(response) or []:
             # Results include nearby shops of other cities and countries.
             if shop.get("SeName") == slug:
-                yield self.parse_shop(shop)
+                yield self.parse_shop(shop, "www.okaidi.fr")
 
     def extract_shops(self, response: Response) -> Any:
         if match := re.search(r"var DataStore = ", response.text):
             return json.JSONDecoder().raw_decode(response.text, match.end())[0].get("ShopsResult")
         return None
 
-    def parse_shop(self, shop: dict) -> Feature:
+    def parse_shop(self, shop: dict, host: str) -> Feature:
         item = Feature()
         item["ref"] = shop["ShopCode"]
         item["branch"] = shop["Name"]
-        item["website"] = f"https://www.okaidi.fr/Shop/{shop['SeName']}/{shop['Id']}"
+        item["website"] = f"https://{host}/Shop/{shop['SeName']}/{shop['Id']}"
         item["lat"] = shop.get("Latitude")
         item["lon"] = shop.get("Longitude")
         # Address1 is the brand and shop name; Address3 mostly names the shopping centre.
@@ -107,4 +120,5 @@ class OkaidiFRSpider(SitemapSpider):
 
         if shop.get("IsActive") is False:
             set_closed(item)
+        apply_category(Categories.SHOP_CLOTHES, item)
         return item
