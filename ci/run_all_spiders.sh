@@ -91,6 +91,11 @@ fi
 (>&2 echo "Repairing any GeoJSON output left incomplete by a killed spider")
 uv run python ci/repair_truncated_geojson.py --directory "${SPIDER_RUN_DIR}/output"
 
+# Fill in housenumber and street for features that only have a combined street address.
+# This must happen before the pmtiles and parquet are built from the output.
+(>&2 echo "Parsing street addresses with libpostal")
+uv run python -m ci.libpostal_addresses --directory "${SPIDER_RUN_DIR}/output" --stats-directory "${SPIDER_RUN_DIR}/stats"
+
 OUTPUT_LINECOUNT=$(cat "${SPIDER_RUN_DIR}"/output/*.geojson | wc -l | tr -d ' ')
 (>&2 echo "Generated ${OUTPUT_LINECOUNT} lines")
 
