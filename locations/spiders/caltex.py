@@ -63,6 +63,7 @@ class CaltexSpider(Spider):
                 continue
 
             item = DictParser.parse(location)
+            item["street_address"] = item.pop("street")
 
             if location.get("fuelsName"):
                 apply_yes_no(
@@ -77,9 +78,12 @@ class CaltexSpider(Spider):
                         )
                     )
                     or "Platinum 98 with Techron" in location["fuelsName"],
-                    False,
                 )
-                apply_yes_no(Fuel.OCTANE_97, item, "Premium 97" in location["fuelsName"], False)
+                apply_yes_no(
+                    Fuel.OCTANE_97,
+                    item,
+                    "Premium 97" in location["fuelsName"],
+                )
                 apply_yes_no(
                     Fuel.OCTANE_95,
                     item,
@@ -90,22 +94,18 @@ class CaltexSpider(Spider):
                     or "Premium 95 with Techron" in location["fuelsName"]
                     or "Techron Gasohol95" in location["fuelsName"]
                     or "Techron Gold95" in location["fuelsName"],
-                    False,
                 )
-                apply_yes_no(Fuel.OCTANE_92, item, "Regular 92 with Techron" in location["fuelsName"], False)
+                apply_yes_no(Fuel.OCTANE_92, item, "Regular 92 with Techron" in location["fuelsName"])
                 apply_yes_no(
                     Fuel.OCTANE_91,
                     item,
                     "Unleaded 91" in location["fuelsName"]
                     or "Silver with Techron" in location["fuelsName"]
                     or "Techron Gasohol91" in location["fuelsName"],
-                    False,
                 )
-                apply_yes_no(Fuel.E10, item, "Unleaded E10" in location["fuelsName"], False)
-                apply_yes_no(Fuel.E20, item, "Gasohol E20" in location["fuelsName"], False)
-                apply_yes_no(
-                    Fuel.LPG, item, "LPG" in location["fuelsName"] or "AutoGas" in location["fuelsName"], False
-                )
+                apply_yes_no(Fuel.E10, item, "Unleaded E10" in location["fuelsName"])
+                apply_yes_no(Fuel.E20, item, "Gasohol E20" in location["fuelsName"])
+                apply_yes_no(Fuel.LPG, item, "LPG" in location["fuelsName"] or "AutoGas" in location["fuelsName"])
                 apply_yes_no(
                     Fuel.DIESEL,
                     item,
@@ -119,16 +119,14 @@ class CaltexSpider(Spider):
                     or "Techron D Diesel B10" in location["fuelsName"]
                     or "Techron D Diesel B20" in location["fuelsName"]
                     or "Techron D Power Diesel" in location["fuelsName"],
-                    False,
                 )
                 apply_yes_no(
                     Fuel.ENGINE_OIL,
                     item,
                     "Havoline Engine Oil" in location["fuelsName"] or "Delo Diesel Engine Oil" in location["fuelsName"],
-                    False,
                 )
-                apply_yes_no(Fuel.ADBLUE, item, "Bulk AdBlue" in location["fuelsName"], False)
-                apply_yes_no(Fuel.KEROSENE, item, "Kerosene" in location["fuelsName"], False)
+                apply_yes_no(Fuel.ADBLUE, item, "Bulk AdBlue" in location["fuelsName"])
+                apply_yes_no(Fuel.KEROSENE, item, "Kerosene" in location["fuelsName"])
 
             if "/au/" in response.url:
                 # Other countries use different wording that is not handled here.
