@@ -1,9 +1,7 @@
-from locations.hours import DAYS_EN
-from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
+from locations.storefinders.uberall import UberallSpider
 
 
-class XtramartUSSpider(WPStoreLocatorSpider):
+class XtramartUSSpider(UberallSpider):
     name = "xtramart_us"
     item_attributes = {"brand": "XtraMart", "brand_wikidata": "Q119586946"}
-    allowed_domains = ["xtramart.com"]
-    days = DAYS_EN
+    key = "2x16cWCMQlofTBOi3CnPe0a1vd15b1"

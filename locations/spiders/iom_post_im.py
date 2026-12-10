@@ -1,19 +1,20 @@
-import json
 import re
-from html import unescape
 from itertools import groupby
-from typing import Any
+from typing import Any, AsyncIterator
 
-from scrapy import Spider
-from scrapy.http import FormRequest, Response
+from scrapy import Request, Spider
+from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
-from locations.hours import DAYS, DAYS_3_LETTERS, DAYS_EN, OpeningHours, day_range
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.hours import DAYS, DAYS_3_LETTERS, DAYS_EN, day_range
 from locations.items import Feature
+
+IOM_POST = {"operator": "Isle of Man Post Office", "operator_wikidata": "Q3432267"}
+POSTCODE = re.compile(r"\bIM\d{1,2}\s*\d[A-Z]{2}\b")
 
 
 def days_of(text: str) -> list[str]:
-    # "Mon - Fri", "Monday - Sunday", "Sat", "Sunday"
+    # "Mon - Fri", "Monday - Sunday", "Tues - Fri", "Sat", "Sunday"
     names = [DAYS_EN[d.title()] for d in re.findall(rf"\b({'|'.join(DAYS_3_LETTERS)})[a-z]*", text, re.I)]
     if len(names) >= 2 and "-" in text:
         return day_range(names[0], names[1])
@@ -22,64 +23,82 @@ def days_of(text: str) -> list[str]:
 
 class IomPostIMSpider(Spider):
     name = "iom_post_im"
-    item_attributes = {"operator": "Isle of Man Post Office", "operator_wikidata": "Q3432267"}
     allowed_domains = ["www.iompost.com"]
-    # The services finder embeds every post box as a JS array (markerNodes); post offices are a
-    # separate layer (service 23) loaded by getServiceNodes.php.
-    start_urls = ["https://www.iompost.com/tools-forms/post-office-services-finder/"]
+    # The site's "touch points": mostly post boxes, then counters, parcel collection points and lockers.
+    FIELDS = ["Name", "TouchPointType", "Location", "AdditionalInformation", "Description"]
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        nodes = re.search(r"var\s+markerNodes\s*=\s*\[(.*?)\];", response.text, re.DOTALL).group(1)
-        for node in re.findall(r"\{(.*?)\}", nodes, re.DOTALL):
-            fields = dict(re.findall(r"(\w+)\s*:\s*'((?:[^'\\]|\\.)*)'", node))
-            name = unescape(fields.get("name", "")).strip()
-            if not name or "parcel box" in name.lower():
-                continue
-            item = self.base_item(name, fields.get("lat"), fields.get("lng"))
-            item["extras"]["description"] = name.title() if name.isupper() else name
-            if collection_times := self.parse_collection_times(unescape(fields.get("collection", ""))):
-                item["extras"]["collection_times"] = collection_times
-            apply_category(Categories.POST_BOX, item)
-            yield item
-        yield FormRequest(
-            "https://www.iompost.com/assets/ajax/getServiceNodes.php",
-            formdata={"service": "23"},
-            callback=self.parse_offices,
+    def make_request(self, page: int) -> Request:
+        fields = "&".join(f"fields%5B{i}%5D={field}" for i, field in enumerate(self.FIELDS))
+        return Request(
+            f"https://www.iompost.com/api/customer-touch-points?{fields}&pagination%5Bpage%5D={page}&pagination%5BpageSize%5D=100",
         )
 
-    def parse_offices(self, response: Response) -> Any:
-        for office in json.loads(response.text):
-            name = unescape(office["name"]).strip()
-            item = self.base_item(name, office["lat"], office["lng"])
-            item["branch"] = re.sub(r"\s*Post Office$", "", name)
-            text = re.sub(r"<br\s*/?>", "\n", unescape(office.get("collection") or ""))
-            text = re.sub(r"<[^>]+>", "", text)
-            # "09.00 - 12.30 & 13.30 - 17.30" -> "09:00 - 12:30, 13:30 - 17:30"
-            hours = re.sub(r"(\d)\.(\d{2})", r"\1:\2", text)
-            hours = re.sub(r"(\d)\s*&\s*(\d)", r"\1, \2", hours)
-            item["opening_hours"] = OpeningHours()
-            item["opening_hours"].add_ranges_from_string(hours)
-            if m := re.search(r"(IM\d{1,2}\s*\d[A-Z]{2})", text):
-                item["postcode"] = m.group(1)
-            apply_category(Categories.POST_OFFICE, item)
-            yield item
+    async def start(self) -> AsyncIterator[Any]:
+        yield self.make_request(1)
 
-    @staticmethod
-    def base_item(name: str, lat: str, lon: str) -> Feature:
+    def parse(self, response: Response) -> Any:
+        for location in response.json()["data"]:
+            if item := self.parse_location(location):
+                yield item
+        pagination = response.json()["meta"]["pagination"]
+        if pagination["page"] < pagination["pageCount"]:
+            yield self.make_request(pagination["page"] + 1)
+
+    def parse_location(self, location: dict) -> Feature | None:
+        kind = location.get("TouchPointType")
+        name = (location.get("Name") or "").strip()
+        information = location.get("AdditionalInformation") or ""
+
         item = Feature()
-        item["lat"], item["lon"] = str(lat).strip(" ,"), str(lon).strip(" ,")
-        # No ids in the source: name plus rounded position.
-        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-        item["ref"] = f"{slug}-{float(item['lat']):.4f},{float(item['lon']):.4f}"
+        item["ref"] = str(location["id"])
+        if geometry := (location.get("Location") or {}).get("geometry"):
+            item["lon"], item["lat"] = geometry["coordinates"]
+        if m := POSTCODE.search(f"{location.get('Description') or ''}\n{information}"):
+            item["postcode"] = m.group(0)
+
+        if kind in ("Postbox", "Parcel Postbox"):
+            apply_category(Categories.POST_BOX, item)
+            item.update(IOM_POST)
+            # Post boxes are named by where they stand: "BALDRINE MER STATION, BALDRINE".
+            item["extras"]["description"] = name.title() if name.isupper() else name
+            if collection_times := self.parse_collection_times(information):
+                item["extras"]["collection_times"] = collection_times
+            apply_yes_no(Extras.PARCEL_MAIL_IN, item, kind == "Parcel Postbox")
+        elif kind in ("Isle of Man Post Office Counter", "Head Office"):
+            apply_category(Categories.POST_OFFICE, item)
+            item.update(IOM_POST)
+            item["branch"] = re.sub(r"\s*Post Office$", "", name)
+        elif kind == "Isle of Man Post Office Delivery Office":
+            apply_category(Categories.POST_DEPOT, item)
+            item.update(IOM_POST)
+            item["name"] = name
+        elif kind == "Parcel Collection Point":
+            # A collection counter inside a shop or garage run by someone else.
+            apply_category(Categories.GENERIC_POI, item)
+            item["name"] = name
+            item["extras"]["post_office"] = "post_partner"
+            item["extras"]["post_office:brand"] = IOM_POST["operator"]
+            item["extras"]["post_office:brand:wikidata"] = IOM_POST["operator_wikidata"]
+            apply_yes_no(Extras.PARCEL_PICKUP, item, True)
+        elif kind == "Kiosk":
+            # Self-service "Scan & Drop" lockers.
+            apply_category(Categories.PARCEL_LOCKER, item)
+            item.update(IOM_POST)
+            item["name"] = name
+            apply_yes_no(Extras.PARCEL_MAIL_IN, item, True)
+        else:
+            self.crawler.stats.inc_value(f"atp/iom_post_im/unknown_type/{kind}")
+            return None
         return item
 
     @staticmethod
     def parse_collection_times(text: str) -> str:
+        # "Collection Times:\nMon - Fri: 17:00\nSat: 11:00" -> "Mo-Fr 17:00; Sa 11:00"
         times = {}
-        for line in re.split(r"<br\s*/?>|\n", text):
-            for t in re.findall(r"\d{1,2}:\d{2}", line):
+        for line in text.splitlines():
+            for hour, minute in re.findall(r"\b(\d{1,2})[:.](\d{2})\b", line):
                 for day in days_of(line):
-                    times.setdefault(day, set()).add(t.zfill(5))
+                    times.setdefault(day, set()).add(f"{int(hour):02d}:{minute}")
         by_day = {day: ",".join(sorted(v)) for day, v in times.items()}
         out = []
         for time, days in groupby(DAYS, key=by_day.get):

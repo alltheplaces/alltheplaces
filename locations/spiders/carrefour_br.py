@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator
 
 from scrapy import Spider
@@ -14,10 +15,17 @@ BRANDS = {
     "drogaria": ("Carrefour Drogaria", "", Categories.PHARMACY),
     "posto": ("Carrefour Posto", "", Categories.FUEL_STATION),
 }
+# Not in NSI, so the name is not filled in.
+BRANDS_NOT_IN_NSI = ["bairro", "drogaria", "posto"]
+# "Carrefour Hiper - Pinheiro", "Express Moema", "Drogaria Juiz De Fora"
+BRANCH_PREFIX = re.compile(
+    r"^(?:Carrefour\s+)?(?:Hiper|Bairro|Market|Express|Drogaria|Posto|BIG)?[\s-]*", re.IGNORECASE
+)
 
 
 class CarrefourBRSpider(Spider):
     name = "carrefour_br"
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(
@@ -47,13 +55,17 @@ class CarrefourBRSpider(Spider):
             store["lat"] = round(int(lat) * (10 ** (-(len(lat) - 2))), 9) * (-1) if lat else None
             store["lon"] = round(int(lon) * (10 ** (-(len(lon) - 2))), 9) * (-1) if lon else None
             item = DictParser.parse(store)
+            name = item.pop("name", None) or ""
+            item["branch"] = BRANCH_PREFIX.sub("", name) or None
             brand_type = store.get("tipo")
             if not brand_type:
                 for key in BRANDS:
-                    if key in item["name"].lower():
+                    if key in name.lower():
                         brand_type = key
                         break
             item["brand"], item["brand_wikidata"], category = BRANDS.get(brand_type, ("", "", None))
+            if brand_type in BRANDS_NOT_IN_NSI:
+                item["name"] = item["brand"]
             if category is not None:
                 apply_category(category, item)
             yield item

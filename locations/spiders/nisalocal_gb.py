@@ -2,6 +2,7 @@ from typing import Iterable
 
 from locations.categories import Categories, Extras, PaymentMethods, apply_category, apply_yes_no
 from locations.items import Feature
+from locations.spiders.royal_mail_gb import POST_OFFICE
 from locations.storefinders.yext_search import YextSearchSpider
 
 
@@ -39,6 +40,8 @@ class NisalocalGBSpider(YextSearchSpider):
         apply_yes_no("paypoint", item, "PayPoint" in services)
         if "PostOffice" in services:
             item["extras"]["post_office"] = "post_partner"
+            item["extras"]["post_office:brand"] = POST_OFFICE["brand"]
+            item["extras"]["post_office:brand:wikidata"] = POST_OFFICE["brand_wikidata"]
 
         # The storefinder only reads the standard paymentOptions field
         payment_methods = {p.lower().replace(" ", "") for p in profile.get("c_pagesPaymentMethods") or []}

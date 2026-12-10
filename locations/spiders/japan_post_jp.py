@@ -17,6 +17,7 @@ class JapanPostJPSpider(EMapSpider):
     name = "japan_post_jp"
     map_id = "search"
     host = "map.japanpost.jp"
+    requires_proxy = True
 
     def make_request(
         self,
@@ -176,7 +177,7 @@ class JapanPostJPSpider(EMapSpider):
         item["addr_full"] = addr_full
         if icon in ("01", "02"):
             apply_category(Categories.POST_OFFICE, item)
-            item.update({"brand": "日本郵便", "brand_wikidata": "Q11509260"})
+            item.update({"operator": "日本郵便", "operator_wikidata": "Q11509260"})
             item["name"] = name
         elif icon == "05":
             apply_category(Categories.OFFICE_INSURANCE, item)

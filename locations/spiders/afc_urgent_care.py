@@ -26,6 +26,10 @@ class AfcUrgentCareSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         if not item.get("street_address"):
             return  # Skip state-level placeholder entries
+        if "staging" in item["website"]:
+            return  # Stale CMS copies of clinics that have their own page
+        if item["website"].endswith("-test/"):
+            item["website"] = None
 
         if hours := feature.get("hours_of_operation"):
             item["opening_hours"] = OpeningHours()
