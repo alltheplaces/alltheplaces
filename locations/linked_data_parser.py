@@ -297,11 +297,14 @@ class LinkedDataParser:
                 return LinkedDataParser.get_clean(obj, real_key)
 
     @staticmethod
-    def check_type(type: str, wanted_type: str, default: bool = True) -> bool:
+    def check_type(type: str | list[str], wanted_type: str, default: bool = True) -> bool:
         if default and type is None:
             return True
 
-        return LinkedDataParser.clean_type(type) == wanted_type.lower()
+        if not isinstance(type, list):
+            type = [type]
+
+        return wanted_type.lower() in [LinkedDataParser.clean_type(t) for t in type]
 
     @staticmethod
     def clean_type(type: str) -> str:
