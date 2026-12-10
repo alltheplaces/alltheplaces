@@ -49,9 +49,6 @@ class MattressWarehouseUSSpider(CrawlSpider):
                 for day, time in location["hours"].items():
                     if time is None:
                         continue
-                    day = day
-                    open_time = time["start"]
-                    close_time = time["end"]
-                    oh.add_range(day, open_time, close_time)
+                    oh.add_range(day, time["start"], time["end"])
                 item["opening_hours"] = oh
                 yield item
