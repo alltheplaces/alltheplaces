@@ -9,12 +9,18 @@ from scrapy.http import JsonRequest, Response
 from locations.categories import Categories, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.geo import point_locations
+from locations.licenses import Licenses
 from locations.spiders.q8_italia import Q8ItaliaSpider
 
 
 class GovOsservaprezziCarburantiITSpider(Spider):
     name = "gov_osservaprezzi_carburanti_it"
-    dataset_attributes = {"source": "api", "api": "carburanti.mise.gov.it"}
+    dataset_attributes = Licenses.IT_IODL2.value | {
+        "attribution:name": "Ministero delle Imprese e del Made in Italy",
+        "attribution:website": "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti",
+        "source": "api",
+        "api": "carburanti.mise.gov.it",
+    }
 
     FUELS = {
         "GPL": Fuel.LPG,

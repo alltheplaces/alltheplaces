@@ -1,10 +1,11 @@
+import math
 from typing import Any, AsyncIterator
 
 from scrapy.http import JsonRequest, TextResponse
 
 from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
-from locations.geo import city_locations
+from locations.geo import city_locations, country_iseadgg_centroids
 from locations.hours import OpeningHours
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
@@ -15,17 +16,24 @@ class CaseysGeneralStoreUSSpider(PlaywrightSpider):
     item_attributes = {"brand": "Casey's General Store", "brand_wikidata": "Q2940968"}
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
 
-    async def start(self) -> AsyncIterator[Any]:
-        url = "https://www.caseys.com/api/graphql"
+    # A search returns the nearest stores within about 50 km, capped at 15. A 48 km grid reaches every store
+    # unless a search hits the cap, so around those searches the nearby towns are searched as well.
+    max_results = 15
+    search_radius_km = 50
 
-        for city in city_locations("US", 10000):
-            payload = {
-                "operationName": "GetStoresByFilters",
-                "variables": {
-                    "input": {"latitude": f"{city['latitude']}", "longitude": f"{city['longitude']}"},
-                },
-                "extensions": {"clientLibrary": {"name": "@apollo/client", "version": "4.2.3"}},
-                "query": """query GetStoresByFilters($input: StoresByCoordinateInput!) {
+    async def start(self) -> AsyncIterator[Any]:
+        self.cities = [(float(c["latitude"]), float(c["longitude"])) for c in city_locations("US", 10000)]
+        for lat, lon in country_iseadgg_centroids("US", 48):
+            yield self.make_request(lat, lon)
+
+    def make_request(self, lat: float, lon: float) -> JsonRequest:
+        payload = {
+            "operationName": "GetStoresByFilters",
+            "variables": {
+                "input": {"latitude": f"{lat}", "longitude": f"{lon}"},
+            },
+            "extensions": {"clientLibrary": {"name": "@apollo/client", "version": "4.2.3"}},
+            "query": """query GetStoresByFilters($input: StoresByCoordinateInput!) {
               storesByCoordinate(input: $input) {
                 store {
                   name
@@ -72,12 +80,17 @@ class CaseysGeneralStoreUSSpider(PlaywrightSpider):
                 }
               }
             }""",
-            }
+        }
 
-            yield JsonRequest(url=url, data=payload)
+        return JsonRequest(url="https://www.caseys.com/api/graphql", data=payload, cb_kwargs={"point": (lat, lon)})
 
-    def parse(self, response: TextResponse, **kwargs):
-        for location in response.json()["data"]["storesByCoordinate"]:
+    def parse(self, response: TextResponse, point: tuple[float, float], **kwargs):
+        locations = response.json()["data"]["storesByCoordinate"]
+        if len(locations) >= self.max_results:
+            for city in self.cities:
+                if self.distance_km(point, city) <= self.search_radius_km:
+                    yield self.make_request(*city)
+        for location in locations:
             location.update(location.pop("store"))
             item = DictParser.parse(location)
             item["ref"] = item.pop("name")
@@ -129,6 +142,10 @@ class CaseysGeneralStoreUSSpider(PlaywrightSpider):
 
                 apply_category(Categories.SHOP_CONVENIENCE, store)
                 yield store
+
+    @staticmethod
+    def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+        return 6371 * math.hypot(math.radians(b[0] - a[0]), math.radians(b[1] - a[1]) * math.cos(math.radians(a[0])))
 
     def parse_departments(self, amenity_groups: list[dict]) -> dict:
         result = {}

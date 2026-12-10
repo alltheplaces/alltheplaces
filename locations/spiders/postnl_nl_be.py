@@ -124,5 +124,10 @@ class PostnlNLBESpider(Spider):
     def format_collection_times(entity: dict) -> str | None:
         empty_service = next((s for s in entity.get("services", []) if s.get("name") == "empty"), None)
         items = (empty_service or {}).get("items") or {}
-        parts = [f"{day} {', '.join(times)}" for day, times in items.items() if times]
+        # Day keys are one Dutch day ("Ma") or a range ("Ma t/m Za").
+        parts = [
+            f"{'-'.join(DAYS_NL[day] for day in days.split(' t/m '))} {','.join(times)}"
+            for days, times in items.items()
+            if times
+        ]
         return "; ".join(parts) or None

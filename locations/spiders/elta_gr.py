@@ -8,10 +8,11 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
+ELTA = {"operator": "Ελληνικά Ταχυδρομεία", "operator_wikidata": "Q1275135"}
+
 
 class EltaGRSpider(Spider):
     name = "elta_gr"
-    item_attributes = {"operator": "Ελληνικά Ταχυδρομεία", "operator_wikidata": "Q1275135"}
     allowed_domains = ["philotelismos.gr"]
     # The branch finder on elta.gr queries this endpoint; a 1,500 km radius from central Greece returns
     # every branch, agency and courier outlet in one response.
@@ -19,7 +20,7 @@ class EltaGRSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for branch in response.json():
-            if branch["active"] != "1":
+            if branch["active"] != 1:
                 continue  # closed; rel_store points at the branch that replaced it
             name = branch["branches"].strip()
             kind = (re.search(r"\(([^)]+)\)\s*$", name) or [None, ""])[1]
@@ -44,7 +45,10 @@ class EltaGRSpider(Spider):
             if agency:
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = ELTA["operator"]
+                item["extras"]["post_office:brand:wikidata"] = ELTA["operator_wikidata"]
             else:
+                item.update(ELTA)
                 apply_category(Categories.POST_OFFICE, item)
             yield item
 

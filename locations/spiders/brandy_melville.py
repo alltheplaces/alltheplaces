@@ -1,4 +1,5 @@
 import json
+import re
 
 from geonamescache import GeonamesCache
 from scrapy import Spider
@@ -14,15 +15,16 @@ class BrandyMelvilleSpider(Spider):
     start_urls = ["https://locations.brandymelville.com/"]
 
     def parse(self, response):
-        script = response.xpath("//script[contains(text(), 'locations =')]/text()").get()
-        script = script[script.find("locations =") :].removeprefix("locations =").strip()
-        script = script[: script.find("};") + 1]
-
+        data = json.loads(
+            re.search(
+                r"locations\s*=\s*({.*}),\s*isInitialLoad ", response.xpath('//*[contains(text(),"locations")]').get()
+            ).group(1)
+        )
         geonames = GeonamesCache()
         countries = geonames.get_countries_by_names()
         states = geonames.get_us_states_by_names()
 
-        for region, subregions in json.loads(script)["data"].items():
+        for region, subregions in data["data"].items():
             for subregion, locations in subregions.items():
                 for location in locations:
                     item = Feature()
