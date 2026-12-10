@@ -4,14 +4,15 @@ from typing import AsyncIterator
 from scrapy import Request, Spider
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.structured_data_spider import clean_facebook, clean_instagram, clean_twitter
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class RayWhiteAUNZSpider(Spider):
-    name = "ray_white_au_nz"
+class RayWhiteSpider(Spider):
+    name = "ray_white"
     item_attributes = {"brand": "Ray White", "brand_wikidata": "Q81077729"}
 
     async def start(self) -> AsyncIterator[Request]:
@@ -31,6 +32,7 @@ class RayWhiteAUNZSpider(Spider):
             item = DictParser.parse(location["value"])
             item["street_address"] = merge_address_lines([item.pop("housenumber"), item.pop("street")])
             item["housenumber"] = location["value"]["address"].get("unitNumber")
+            apply_category(Categories.OFFICE_ESTATE_AGENT, item)
             if location["value"]["address"].get("location"):
                 item["lat"] = location["value"]["address"].get("location").get("lat")
                 item["lon"] = location["value"]["address"].get("location").get("lon")
