@@ -17,9 +17,11 @@ class PeacocksGBSpider(Spider):
             item["website"] = store["storeDetailsURL"]
             item["branch"] = item.pop("name").removeprefix("PEACOCKS ")
 
-            item["opening_hours"] = OpeningHours()
-            item["opening_hours"].add_ranges_from_string(
-                " ".join(Selector(text=store["storeHours"]).xpath('//*[@class="store-hours"]//td/text()').getall())
-            )
+            cells = Selector(text=store["storeHours"]).xpath('//*[@class="store-hours"]//td/text()').getall()
+            oh = OpeningHours()
+            oh.add_ranges_from_string(" ".join(cells))
+            # A day it can't read (8.330AM) would otherwise read as closed
+            if len(oh.day_hours) + len(oh.days_closed) == len(cells) // 2:
+                item["opening_hours"] = oh
 
             yield item
