@@ -21,13 +21,15 @@ class HyundaiHUSpider(JSONBlobSpider):
         item["branch"] = item.pop("name")["rendered"]
         item["addr_full"] = acf["address"]
         item["lat"] = acf["latitude"]
-        item["lon"] = acf["longitude"]
+        # One dealer's longitude has a trailing comma, e.g. "21.5976919,".
+        item["lon"] = acf["longitude"].rstrip(",")
         item["website"] = feature["link"]
         hours = {}
         for element in acf["data_elements"]:
             match element["acf_fc_layout"]:
-                case "phone" | "dealer-phone":
-                    item["phone"] = element["phone_number"]
+                case "phone" | "dealer-phone" if not item.get("phone"):
+                    # Keep the first number; some carry a note, e.g. "+36 82 526 250 (Központi)".
+                    item["phone"] = element["phone_number"].split(" (")[0]
                 case "email" | "dealer-email":
                     item["email"] = element["email_address"]
                 case "opening_hours":
