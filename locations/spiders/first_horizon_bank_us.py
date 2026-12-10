@@ -6,11 +6,13 @@ from scrapy.http import FormRequest, Response
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_EN, OpeningHours, day_range
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class FirstHorizonBankUSSpider(Spider):
     name = "first_horizon_bank_us"
     item_attributes = {"brand": "First Horizon Bank", "brand_wikidata": "Q5453875"}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     async def start(self) -> AsyncIterator[FormRequest]:
         yield FormRequest(

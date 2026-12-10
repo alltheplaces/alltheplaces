@@ -80,10 +80,7 @@ class OpendatasoftExploreSpider(Spider):
                     )
                     continue
                 output_field_names.append(field_name)
-            output_fields = ""
-            for output_field_name in output_field_names:
-                output_fields = "{},{}".format(output_fields, quote_plus(output_field_name))
-            url_parameters = f"?select={output_fields}"
+            url_parameters = "?select={}".format(",".join(map(quote_plus, output_field_names)))
 
         self.logger.info(
             "Exporting and downloading requested dataset `{}`. This may take a few minutes to complete.".format(

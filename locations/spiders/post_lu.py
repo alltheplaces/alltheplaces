@@ -8,10 +8,11 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
+POST_LU = {"operator": "POST Luxembourg", "operator_wikidata": "Q1570910"}
+
 
 class PostLUSpider(Spider):
     name = "post_lu"
-    item_attributes = {"operator": "POST Luxembourg", "operator_wikidata": "Q1570910"}
     allowed_domains = ["www.post.lu", "api.post.lu"]
     # The post.lu finders read their API base URL and public client id from this config.
     start_urls = ["https://www.post.lu/ng-conf/sales-points-babel-web.json"]
@@ -45,6 +46,7 @@ class PostLUSpider(Spider):
                     collection_times.append(f"{days[0]}-{days[-1]} {time}" if len(days) > 1 else f"{days[0]} {time}")
             if collection_times:
                 item["extras"]["collection_times"] = "; ".join(collection_times)
+            item.update(POST_LU)
             apply_category(Categories.POST_BOX, item)
             yield item
 
@@ -57,6 +59,7 @@ class PostLUSpider(Spider):
                     item["ref"] = point["id"]
                     item["branch"] = point["name"].removeprefix("Bureau de poste ").strip()
                     item["opening_hours"] = self.parse_hours(point.get("openingTime") or [])
+                    item.update(POST_LU)
                     apply_category(Categories.POST_OFFICE, item)
                     yield item
                 elif point["type"] == "POST_POINT":
@@ -64,6 +67,8 @@ class PostLUSpider(Spider):
                     item["ref"] = point["id"]
                     item["name"] = point["name"]
                     item["extras"]["post_office"] = "post_partner"
+                    item["extras"]["post_office:brand"] = POST_LU["operator"]
+                    item["extras"]["post_office:brand:wikidata"] = POST_LU["operator_wikidata"]
                     apply_category(Categories.GENERIC_POI, item)
                     yield item
         # The groups list is paged: "count" is the total, "first" the offset of this page.

@@ -47,6 +47,7 @@ class Categories(Enum):
     RAILWAY_SUBWAY_ENTRANCE = {"railway": "subway_entrance"}
 
     AMUSEMENT_ARCADE = {"leisure": "amusement_arcade"}
+    AMUSEMENT_ARCADE_LASER_TAG = {"leisure": "amusement_arcade", "sport": "laser_tag"}
     BOWLING = {"leisure": "bowling_alley"}
     GYM = {"leisure": "fitness_centre"}
     SAUNA = {"leisure": "sauna"}
@@ -80,6 +81,7 @@ class Categories(Enum):
     CRAFT_TAILOR = {"craft": "tailor"}
     CRAFT_UPHOLSTERER = {"craft": "upholsterer"}
     CRAFT_WATCHMAKER = {"craft": "watchmaker"}
+    CRAFT_WINDOW_CONSTRUCTION = {"craft": "window_construction"}
     CRAFT_WINERY = {"craft": "winery"}
 
     DARK_STORE_GROCERY = {"dark_store": "grocery"}
@@ -282,6 +284,7 @@ class Categories(Enum):
     SHOP_WINDOW_BLIND = {"shop": "window_blind"}
     SHOP_WINE = {"shop": "wine"}
 
+    OFFICE_ACCOUNTANT = {"office": "accountant"}
     OFFICE_ARCHITECT = {"office": "architect"}
     OFFICE_ASSOCIATION = {"office": "association"}
     OFFICE_COMPANY = {"office": "company"}
@@ -369,6 +372,7 @@ class Categories(Enum):
     DENTIST = {"amenity": "dentist"}
     DIALYSIS = {"healthcare": "dialysis"}
     DISASTER_HELP_POINT = {"emergency": "disaster_help_point"}
+    DOCTOR = {"amenity": "doctors"}
     DOCTOR_GP = {"amenity": "doctors", "healthcare:speciality": "community"}
     DRINKING_WATER = {"amenity": "drinking_water"}
     DOG_BOWL_FOUNTAIN = {"amenity": "drinking_water", "fountain": "dog_bowl"}
@@ -452,6 +456,7 @@ class Categories(Enum):
     AMENITY_BOAT_RENTAL = {"amenity": "boat_rental"}
     AMENITY_STUDIO = {"amenity": "studio"}
     TOOL_LIBRARY = {"amenity": "tool_library"}
+    TOY_LIBRARY = {"amenity": "toy_library"}
     VACCINATION_CENTRE = {"healthcare": "vaccination_centre"}
     VENDING_MACHINE = {"amenity": "vending_machine"}
     VETERINARY = {"amenity": "veterinary"}
@@ -1094,6 +1099,7 @@ class Vending(Enum):
     COIN_CHANGE_MACHINE = "coin_change_machine"
     DRINKS = "drinks"
     FOOD = "food"
+    ICE_CUBES = "ice_cubes"
     KEYS = "key"
     LAUNDRY = "laundry"
     PARKING_TICKETS = "parking_tickets"
@@ -1133,6 +1139,7 @@ class Sport(Enum):
     """
 
     SOCCER = "soccer"
+    FIVE_A_SIDE = "five-a-side"
     TENNIS = "tennis"
     BASKETBALL = "basketball"
     BASEBALL = "baseball"
@@ -1169,6 +1176,9 @@ class Sport(Enum):
     SKIING = "skiing"
     YOGA = "yoga"
     ARCHERY = "archery"
+    BOULES = "boules"
+    MULTI = "multi"
+    PETANQUE = "petanque"
 
 
 def add_sport(sport: Sport | Iterable[Sport], item: Feature | dict) -> None:
