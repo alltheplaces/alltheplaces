@@ -12,7 +12,7 @@ from locations.items import Feature
 
 class GeorgianPostGESpider(Spider):
     name = "georgian_post_ge"
-    item_attributes = {"operator": "შპს საქართველოს ფოსტა", "operator_wikidata": "Q12869041"}
+    OPERATOR = {"operator": "შპს საქართველოს ფოსტა", "operator_wikidata": "Q12869041"}
     allowed_domains = ["gpost.ge"]
     # The page lists Tbilisi; the rest of the country comes from the same search form with the "region" option.
     start_urls = ["https://gpost.ge/help/offices"]
@@ -51,7 +51,10 @@ class GeorgianPostGESpider(Spider):
             if "external-offices" in point["url"]:
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = "საქართველოს ფოსტა"
+                item["extras"]["post_office:brand:wikidata"] = self.OPERATOR["operator_wikidata"]
             else:
+                item.update(self.OPERATOR)
                 apply_category(Categories.POST_OFFICE, item)
             yield item
 

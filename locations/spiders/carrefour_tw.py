@@ -13,14 +13,14 @@ class CarrefourTWSpider(Spider):
     name = "carrefour_tw"
     start_urls = ["https://www.uni-prosperity.com.tw/console/api/v1/stores?page_size=all"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
+    # The site answers 403 to requests from outside Taiwan.
+    requires_proxy = "TW"
 
     brands = {
-        "量販": {
-            "brand": "家樂福",
-            "brand_wikidata": "Q136774386",
-            "category": Categories.SHOP_SUPERMARKET,
-        },  # "Mass sales" (bad translation but as there are fewer of this type, it is probably the hypermarket brand)
-        "超市": {"brand": "家樂福超市", "brand_wikidata": "Q136774386", "category": Categories.SHOP_SUPERMARKET},
+        # Hypermarkets
+        "量販": {"brand": "萬家福", "brand_wikidata": "Q136774386", "category": Categories.SHOP_SUPERMARKET},
+        # Supermarkets
+        "超市": {"brand": "樂家康", "brand_wikidata": "Q140398878", "category": Categories.SHOP_SUPERMARKET},
     }
 
     async def start(self) -> AsyncIterator[JsonRequest]:
@@ -38,10 +38,7 @@ class CarrefourTWSpider(Spider):
             item["branch"] = item.pop("name")
             parse_brand_and_category_from_mapping(item, location["store_type_name"], self.brands)
             item["phone"] = location["contact_tel"].replace("、", "; ")
-            item["website"] = item["extras"]["website:en"] = (
-                "https://www.carrefour.com.tw/store-info-en/?store={}".format(location["name"])
-            )
-            item["extras"]["website:zh"] = "https://www.carrefour.com.tw/store-info/?store={}".format(location["name"])
+            item["website"] = "https://www.uni-prosperity.com.tw/store-info/?store={}".format(location["name"])
 
             item["opening_hours"] = OpeningHours()
             if location["is24h"]:

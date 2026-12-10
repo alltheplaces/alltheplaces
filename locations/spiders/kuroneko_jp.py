@@ -49,8 +49,8 @@ class KuronekoJPSpider(Spider):
                 branch = re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", store["shop_nm"])
                 apply_category(Categories.POST_OFFICE, item)
                 item["branch"] = branch
-                item["name"] = item["brand"] = "ヤマト運輸"
-                item["brand_wikidata"] = "Q6584353"
+                item["name"] = item["operator"] = "ヤマト運輸"
+                item["operator_wikidata"] = "Q6584353"
                 item.set_tag("post_office:parcel_pickup", "yes")
 
             else:
