@@ -47,6 +47,8 @@ class MattressWarehouseUSSpider(CrawlSpider):
                     item.update(self.BRANDS["mattress_warehouse"])
                 oh = OpeningHours()
                 for day, time in location["hours"].items():
+                    if time is None:
+                        continue
                     day = day
                     open_time = time["start"]
                     close_time = time["end"]
