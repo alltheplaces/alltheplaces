@@ -10,7 +10,7 @@ from locations.storefinders.canly import CanlySpider
 
 class SmartExchangeJPSpider(CanlySpider):
     name = "smart_exchange_jp"
-    item_attributes = {"brand": "SMART EXCHANGE", "brand_wikidata": "Q142435351", "name": "SMART EXCHANGE"}
+    item_attributes = {"brand": "Smart Exchange", "brand_wikidata": "Q142435351", "name": "Smart Exchange"}
     api_endpoint = "https://api.site.can-ly.com/v2/directories/173/shops/search"
     # Every machine lists the company's customer support number.
     drop_attributes = {"phone"}
