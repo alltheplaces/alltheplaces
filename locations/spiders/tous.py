@@ -2,7 +2,7 @@ import json
 import re
 from urllib.parse import parse_qs, urlparse
 
-from scrapy import Selector, Spider
+from scrapy import FormRequest, Selector, Spider
 from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
@@ -44,7 +44,24 @@ class TousSpider(Spider):
     ]
 
     def parse(self, response: TextResponse, **kwargs):
-        for location in json.loads(response.css("[data-locations]::attr(data-locations)").get()):
+        yield from self.parse_locations(response, response.css("[data-locations]::attr(data-locations)").get())
+        # Countries without their own market site are only reachable through the store finder API.
+        if response.url == "https://www.tous.com/es-es/stores":
+            markets = {url.split("/")[3].split("-")[0].upper() for url in self.start_urls}
+            for country in response.xpath('//select[@id="store-locator-form-country"]/option/@value').getall():
+                if country not in markets:
+                    yield FormRequest(
+                        "https://www.tous.com/on/demandware.store/Sites-tous_eu-Site/es_ES/Stores-FindAPIStores",
+                        formdata={"countryCode": country, "haveStores": "true"},
+                        callback=self.parse_country,
+                        cb_kwargs={"country": country},
+                    )
+
+    def parse_country(self, response: TextResponse, country: str):
+        yield from self.parse_locations(response, response.json()["locations"], country)
+
+    def parse_locations(self, response: TextResponse, locations: str, country: str | None = None):
+        for location in json.loads(locations):
             if any(excluded in location["name"].lower() for excluded in EXCLUDED_NAMES):
                 continue
             info = Selector(text=location["infoWindowHtml"])
@@ -53,6 +70,8 @@ class TousSpider(Spider):
             item["ref"] = parse_qs(urlparse(detail_url).query)["storeId"][0]
             item["lat"] = location["latitude"]
             item["lon"] = location["longitude"]
+            if country:
+                item["country"] = country
             branch = re.sub(r"^\d+\s+", "", location["name"].strip())
             for prefix in ("TOUS ", "CASA TOUS ", "CASATOUS "):
                 branch = branch.removeprefix(prefix)
@@ -76,7 +95,8 @@ class TousSpider(Spider):
             address = fallback[1]
         parts = [part.strip() for part in address.split(",")]
         if re.fullmatch(r"[A-Z]{2}", parts[-1]):
-            item["country"] = parts.pop()
+            # es-es pages end every address in "ES", whatever the store's country.
+            item.setdefault("country", parts.pop())
             item["city"] = parts.pop()
             if parts and (match := re.fullmatch(r"([A-Z]{2}) (\d{5}(?:-\d{4})?)", parts[-1])):
                 item["state"] = match.group(1)

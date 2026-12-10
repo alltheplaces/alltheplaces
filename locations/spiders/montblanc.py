@@ -1,4 +1,5 @@
 from typing import Any, AsyncIterator
+from urllib.parse import quote
 
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
@@ -19,11 +20,15 @@ class MontblancSpider(Spider):
                         id
                         latitude
                         longitude
-                        branch: defaultName
+                        defaultName
+                        seoName
                         phone
                         email
                         fax
                         city {
+                            continent {
+                                defaultName
+                            }
                             country {
                                 defaultName
                             }
@@ -50,9 +55,15 @@ class MontblancSpider(Spider):
                 continue
 
             item = DictParser.parse(location)
+            item["branch"] = location["defaultName"]
             item["city"] = None
+            city = location.get("city") or {}
             item["state"] = (location.get("state") or {}).get("defaultName")
-            item["country"] = ((location.get("city") or {}).get("country") or {}).get("defaultName")
-            item["website"] = "https://stores.montblanc.com/boutique/{}".format(location["id"])
+            item["country"] = (city.get("country") or {}).get("defaultName")
+            continent = quote((city.get("continent") or {}).get("defaultName", ""))
+            country = quote((city.get("country") or {}).get("defaultName", ""))
+            item["website"] = "https://stores.montblanc.com/storelocator/{}/{}/{}".format(
+                continent, country, location["seoName"]
+            )
 
             yield item

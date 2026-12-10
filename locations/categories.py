@@ -284,6 +284,7 @@ class Categories(Enum):
     SHOP_WINDOW_BLIND = {"shop": "window_blind"}
     SHOP_WINE = {"shop": "wine"}
 
+    OFFICE_ACCOUNTANT = {"office": "accountant"}
     OFFICE_ARCHITECT = {"office": "architect"}
     OFFICE_ASSOCIATION = {"office": "association"}
     OFFICE_COMPANY = {"office": "company"}
@@ -455,6 +456,7 @@ class Categories(Enum):
     AMENITY_BOAT_RENTAL = {"amenity": "boat_rental"}
     AMENITY_STUDIO = {"amenity": "studio"}
     TOOL_LIBRARY = {"amenity": "tool_library"}
+    TOY_LIBRARY = {"amenity": "toy_library"}
     VACCINATION_CENTRE = {"healthcare": "vaccination_centre"}
     VENDING_MACHINE = {"amenity": "vending_machine"}
     VETERINARY = {"amenity": "veterinary"}
@@ -1097,6 +1099,7 @@ class Vending(Enum):
     COIN_CHANGE_MACHINE = "coin_change_machine"
     DRINKS = "drinks"
     FOOD = "food"
+    ICE_CUBES = "ice_cubes"
     KEYS = "key"
     LAUNDRY = "laundry"
     PARKING_TICKETS = "parking_tickets"
