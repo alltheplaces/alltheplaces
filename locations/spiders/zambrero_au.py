@@ -21,7 +21,7 @@ class ZambreroAUSpider(Spider):
     def parse_location_list(self, response):
         location_urls = response.xpath('//div[@data-location-id]//a[@title="Order & Store Info"]/@href').getall()
         for location_url in location_urls:
-            yield Request(url=location_url, callback=self.parse_location)
+            yield response.follow(location_url, callback=self.parse_location)
 
     def parse_location(self, response):
         properties = {
@@ -32,14 +32,15 @@ class ZambreroAUSpider(Spider):
             "addr_full": clean_address(
                 " ".join(response.xpath('//div[@data-location-id]//span[contains(@class, "address")]/text()').getall())
             ),
-            "phone": response.xpath('//a[contains(@class, "phone")]/@href').get().replace("tel:", ""),
-            "email": response.xpath('//a[contains(@href, "mailto:")]/@href').get().replace("mailto:", ""),
+            "phone": response.xpath('//a[contains(@class, "phone")]/@href').get(),
+            "email": response.xpath('//a[contains(@href, "mailto:")]/@href').get(),
             "website": response.url,
             "opening_hours": OpeningHours(),
         }
         if "Temporarily Closed" in properties["branch"]:
             return
-        if properties["phone"] == "0":
+        # "0", or the Sydney head office number in place of the store's own
+        if properties["phone"] in ("0", "tel:(02) 9212 2166"):
             properties.pop("phone")
 
         hours_text = re.sub(

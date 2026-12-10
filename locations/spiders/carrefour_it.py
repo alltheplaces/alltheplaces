@@ -1,6 +1,7 @@
 from locations.hours import CLOSED_IT, DAYS_IT, OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.carrefour_fr import (
+    CARREFOUR_CONTACT,
     CARREFOUR_EXPRESS,
     CARREFOUR_MARKET,
     CARREFOUR_SUPERMARKET,
@@ -17,10 +18,10 @@ class CarrefourITSpider(JSONBlobSpider):
         "iper": CARREFOUR_SUPERMARKET,
         "market": CARREFOUR_MARKET,
         "express": CARREFOUR_EXPRESS,
+        "contact": CARREFOUR_CONTACT,
     }
 
     def post_process_item(self, item, response, location):
-        item["name"] = location["Insegna"] + " " + location["Descrizione"]
         item["street_address"] = location["Indirizzo"]
         item["city"] = location["Citta"]
         item["state"] = location["Provincia"]
