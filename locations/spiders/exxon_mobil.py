@@ -50,7 +50,7 @@ class ExxonMobilSpider(SitemapSpider, PlaywrightSpider):
         "USER_AGENT": BROWSER_DEFAULT,
         "RETRY_HTTP_CODES": [403],  # Sometimes server blocks and sometimes allows
         "RETRY_TIMES": 5,
-        "CONCURRENT_REQUESTS": 1,
+        "CONCURRENT_REQUESTS": 4,
     }
 
     brands = {

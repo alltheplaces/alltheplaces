@@ -15,14 +15,13 @@ class PoltronesofaSpider(Spider):
     start_urls = ["https://www.poltronesofa.com/api/stores?locale=fr-FR&limit=1000"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        for store in response.json()["stores"]["data"]:
-            location = store["attributes"]
+        for location in response.json()["stores"]:
             # The store finder only shows stores with Google Business Profile data
             if not location["GMBtitle"] or location["GMBstoreStatus"] == "Fermé définitivement":
                 continue
 
             item = Feature()
-            item["ref"] = store["id"]
+            item["ref"] = location["codiceNegozi"]
             item["branch"] = location["GMBtitle"]
             item["lat"] = location["GMBlatitude"]
             item["lon"] = location["GMBlongitude"]

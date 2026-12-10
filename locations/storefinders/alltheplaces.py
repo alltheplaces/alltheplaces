@@ -23,7 +23,9 @@ class AllThePlacesSpider(Spider):
                 if value := properties.pop(json_key, None):
                     item[atp_key] = value
 
-            item["ref"] = properties.pop("ref", None)
+            item["ref"] = (
+                properties.pop("@place_id", None) if properties.get("@place_id") else properties.pop("ref", None)
+            )
             item["geometry"] = feature.get("geometry", {})
             item["extras"] = properties
 

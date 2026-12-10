@@ -25,7 +25,7 @@ class PizzaHutVNSpider(Spider):
         timestamp = int(time.time() * 1000)
         device_uid = uuid4()
 
-        auth_data = {"app_code": "REDWEB_DI1rpn3vHlyp", "access_key": "9GQ3cVW5Vqq4", "secret_key": "1YWkf7Rh0oJB"}
+        auth_data = {"app_code": "REDWEB_DI1rpn4wHlyp", "access_key": "9GQ3dUW5Vqq4", "secret_key": "1YWrf8Rh0oJB"}
 
         query_string = f"TimeStamp={timestamp}&DeviceUID={device_uid}&AppCode={auth_data['app_code']}&AccessKey={auth_data['access_key']}&Method=GET&url=/STORE/GETALLSTORELIST&Body="
 
