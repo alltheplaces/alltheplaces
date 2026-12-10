@@ -22,6 +22,7 @@ class CharleysPhillySteaksSpider(SitemapSpider, StructuredDataSpider, Playwright
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["image"] = None
         if item.get("name"):
             item["branch"] = html.unescape(item.pop("name"))
         item["website"] = response.url.split("?", 1)[0]
