@@ -10,6 +10,7 @@ from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.user_agents import BROWSER_DEFAULT
 
 # La-Z-Boy's store finder (https://www.la-z-boy.com/storeLocator/storeLocator.jsp)
 # lists three kinds of location: La-Z-Boy branded "Furniture Galleries"
@@ -28,7 +29,7 @@ class LaZBoySpider(PlaywrightSpider):
     name = "la_z_boy"
     item_attributes = {"brand": "La-Z-Boy", "brand_wikidata": "Q6391583"}
     start_urls = ["https://www.la-z-boy.com/img/storepages.xml"]
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": BROWSER_DEFAULT}
     requires_proxy = True
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Request]:
