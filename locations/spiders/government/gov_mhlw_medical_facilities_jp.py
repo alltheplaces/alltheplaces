@@ -156,6 +156,8 @@ class GovMhlwMedicalFacilitiesJPSpider(Spider):
     name = "gov_mhlw_medical_facilities_jp"
     start_urls = ["https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html"]
     allowed_domains = ["www.mhlw.go.jp"]
+    # The clinic and dental zip files take longer than the default 15 seconds to download.
+    custom_settings = {"DOWNLOAD_TIMEOUT": 60}
     dataset_attributes = {
         "attribution": "required",
         "attribution:name:ja": "厚生労働省 医療情報ネット",
@@ -278,12 +280,16 @@ def clean(value: str | None) -> str | None:
 def clean_website(value: str | None) -> str | None:
     if not (value := clean(value)):
         return None
-    if re.fullmatch(r"https?://\S+", value):
-        return value
-    # Fix typos such as "http//", "htt://" and "//www", and bare domains.
-    if m := re.fullmatch(r"(?:(https?|htt)?:?//)?([\w-]+(?:\.[\w-]+)+(?:[/?#]\S*)?)", value, flags=re.ASCII):
-        return f"{'https' if m.group(1) == 'https' else 'http'}://{m.group(2)}"
-    return None
+    # Fix typos such as "http//", "htt://", "///www", "co,jp", "..com" and "www.", and bare domains.
+    if not (m := re.fullmatch(r"(?:(https?|htt)?:?/+)?([\w.,-]+)([/?#]\S*)?", value)):
+        return None
+    try:
+        host = re.sub(r"\.+", ".", m.group(2).replace(",", ".")).strip(".").lower().encode("idna").decode("idna")
+    except UnicodeError:
+        return None
+    if not re.fullmatch(r"(?:[^\W_]+(?:-+[^\W_]+)*\.)+[^\W\d_]{2,}", host):
+        return None
+    return f"{'https' if m.group(1) == 'https' else 'http'}://{host}{m.group(3) or ''}"
 
 
 def set_beds(item: Feature, row: dict) -> bool:
