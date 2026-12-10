@@ -5,7 +5,7 @@ from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -34,6 +34,11 @@ class PizzaExpressGBSpider(SitemapSpider, StructuredDataSpider):
         apply_yes_no(Extras.DELIVERY, item, "Delivery" in facilities)
         apply_yes_no(Extras.TAKEAWAY, item, "Collection" in facilities)
 
+        if response.xpath('//span[contains(text(), "is permanently closed")]'):
+            set_closed(item)
+
+        if response.xpath('//span[contains(text(), "no dine-in is available")]'):
+            item["extras"]["takeaway"] = "only"
         apply_category(Categories.RESTAURANT, item)
 
         yield item

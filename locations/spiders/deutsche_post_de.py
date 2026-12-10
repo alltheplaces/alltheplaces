@@ -130,6 +130,8 @@ class DeutschePostDESpider(Spider):
                     item["extras"]["collection_times"] = collection_times
         elif location["locationType"] == "PAKETSHOP":
             item["extras"]["post_office"] = "post_partner"
+            item["extras"]["post_office:brand"] = "DHL"
+            item["extras"]["post_office:brand:wikidata"] = "Q489815"
             apply_category(Categories.GENERIC_POI, item)
         else:
             item["extras"]["type"] = location["locationType"]
