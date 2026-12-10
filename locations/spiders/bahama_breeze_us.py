@@ -13,6 +13,7 @@ class BahamaBreezeUSSpider(Spider):
     name = "bahama_breeze_us"
     item_attributes = {"brand": "Bahama Breeze", "brand_wikidata": "Q4842316"}
     allowed_domains = ["bahamabreeze.com"]
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(
