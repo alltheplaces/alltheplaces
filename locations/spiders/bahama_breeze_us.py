@@ -19,6 +19,15 @@ class BahamaBreezeUSSpider(Spider):
             url="https://www.bahamabreeze.com/locations-sitemap.xml",
             callback=self.parse_sitemap,
         )
+        # The Orlando airport unit is missing from the sitemap
+        yield JsonRequest(
+            url="https://www.bahamabreeze.com/api/restaurants/10065",
+            headers={"X-Source-Channel": "WEB"},
+            meta={
+                "website": "https://www.bahamabreeze.com/locations/fl/orlando/orlando-international-airport-mco/10065"
+            },
+            callback=self.parse_restaurant,
+        )
 
     def parse_sitemap(self, response: TextResponse) -> Iterable[JsonRequest]:
         for url in response.xpath("//*[local-name()='loc']/text()").getall():
@@ -32,6 +41,8 @@ class BahamaBreezeUSSpider(Spider):
     def parse_restaurant(self, response: TextResponse) -> Iterable[Feature]:
         location = response.json()["restaurant"]
         item = DictParser.parse(location["contactDetail"]["address"])
+        if location["restaurantNumber"] == 10065:  # this unit's coordinates are published swapped
+            item["lat"], item["lon"] = item["lon"], item["lat"]
         item["ref"] = location["restaurantNumber"]
         item["branch"] = location["restaurantName"]
         item["street_address"] = location["contactDetail"]["address"]["street1"]
