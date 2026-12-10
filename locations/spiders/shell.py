@@ -80,13 +80,26 @@ class ShellSpider(GeoMeSpider):
         apply_yes_no(Fuel.LH2, item, "hydrogen" in fuels)
         apply_yes_no(Fuel.LNG, item, "lng" in fuels)
         apply_yes_no(Fuel.LPG, item, "autogas_lpg" in fuels)
-        # Definition of low-octane varies by country; 92 is most common
-        apply_yes_no(Fuel.OCTANE_92, item, "low_octane_gasoline" in fuels)
-        # Definition of mid-octane varies by country; 95 is most common
-        apply_yes_no(Fuel.OCTANE_95, item, any("midgrade_gasoline" in f for f in fuels) or "unleaded_super" in fuels)
-        # The US region seems to also use 'premium_gasoline' to refer to non-diesel gas products
-        apply_yes_no(Fuel.OCTANE_98, item, any("98" in f for f in fuels) or "premium_gasoline" in fuels)
-        apply_yes_no(Fuel.OCTANE_100, item, "super_premium_gasoline" in fuels)
+        if location["country_code"] == "US":
+            # US grades are AKI, not RON: Regular 87, Midgrade 89, V-Power NiTRO+ Premium 93
+            apply_yes_no(Fuel.OCTANE_87, item, "low_octane_gasoline" in fuels)
+            apply_yes_no(Fuel.OCTANE_89, item, "midgrade_gasoline" in fuels)
+            apply_yes_no(Fuel.OCTANE_93, item, "premium_gasoline" in fuels)
+        elif location["country_code"] == "CA":
+            # Canadian grades are AKI: Bronze 87, Silver 89, V-Power NiTRO+ 91, V-Power NiTRO+ 93
+            apply_yes_no(Fuel.OCTANE_87, item, "low_octane_gasoline" in fuels)
+            apply_yes_no(Fuel.OCTANE_89, item, "midgrade_gasoline" in fuels)
+            apply_yes_no(Fuel.OCTANE_91, item, "premium_gasoline" in fuels)
+            apply_yes_no(Fuel.OCTANE_93, item, "super_premium_gasoline" in fuels)
+        else:
+            # Definition of low-octane varies by country; 92 is most common
+            apply_yes_no(Fuel.OCTANE_92, item, "low_octane_gasoline" in fuels)
+            # Definition of mid-octane varies by country; 95 is most common
+            apply_yes_no(
+                Fuel.OCTANE_95, item, any("midgrade_gasoline" in f for f in fuels) or "unleaded_super" in fuels
+            )
+            apply_yes_no(Fuel.OCTANE_98, item, any("98" in f for f in fuels) or "premium_gasoline" in fuels)
+            apply_yes_no(Fuel.OCTANE_100, item, "super_premium_gasoline" in fuels)
         apply_yes_no(Fuel.ENGINE_OIL, item, "oil_and_lubricants" in amenities)
         apply_yes_no(PaymentMethods.VISA, item, "credit_card_visa" in amenities)
         apply_yes_no(PaymentMethods.MASTER_CARD, item, "credit_card_mastercard" in amenities)
