@@ -10,7 +10,6 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class CleorFRSpider(JSONBlobSpider):
     name = "cleor_fr"
-    item_attributes = {"brand": "Cleor", "brand_wikidata": "Q128779240"}
     custom_settings = {"ROBOTSTXT_OBEY": False}
     start_urls = ["https://www.cleor.com/rest/cart/locate-stores/0"]
     locations_key = "stores"
@@ -18,6 +17,9 @@ class CleorFRSpider(JSONBlobSpider):
     drop_attributes = {"state"}
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        if "CLEOR" in feature["name"]:
+            item["brand"] = "Cleor"
+            item["brand_wikidata"] = "Q128779240"
         oh = OpeningHours()
         for opening in feature["payload"]["openings"]:
             for day_number, day in opening["days"].items():
