@@ -1,3 +1,5 @@
+import base64
+
 import chompjs
 from scrapy import Request
 from scrapy.spiders import SitemapSpider
@@ -32,4 +34,12 @@ class SkimiumSpider(SitemapSpider, StructuredDataSpider):
         # only kept for Skimium's own shops.
         if "skimium" not in (item.get("name") or "").lower():
             item.pop("website", None)
+        # The media-resize path embeds the original object key in base64; drop
+        # generic placeholder images (media-gallery/.../context/default-shop.jpg)
+        image = item.get("image", "")
+        if "/media-resize/" in image:
+            payload = image.rsplit("/media-resize/", 1)[1]
+            decoded = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+            if b"/context/" in decoded.replace(b"\\/", b"/"):
+                item.pop("image", None)
         yield item
