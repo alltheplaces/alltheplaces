@@ -12,8 +12,6 @@ from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
 
-PARTNER_BRANDS = ("Expert & Manager",)
-
 
 class InteractionInterimFRSpider(JSONBlobSpider):
     name = "interaction_interim_fr"
@@ -46,7 +44,7 @@ class InteractionInterimFRSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict, **kwargs: Any) -> Iterable[Feature]:
         apply_category(Categories.OFFICE_EMPLOYMENT_AGENCY, item)
         name = item.pop("name")
-        if feature.get("email", "").endswith("@expert-manager.fr") or any(name.startswith(b) for b in PARTNER_BRANDS):
+        if feature.get("email", "").endswith("@expert-manager.fr") or name.startswith("Expert & Manager"):
             item["brand"] = "Expert & Manager"
             item["name"] = "Expert & Manager"
             item["branch"] = re.split(r"\s+-\s+", name, maxsplit=1)[-1]
