@@ -53,6 +53,11 @@ class BastideFRSpider(Spider):
             item["country"] = address.get("countryCode")
             item["phone"] = store["card"].get("phone")
             item["email"] = store["card"].get("email")
+            if item["email"] and item["email"].lower() in (
+                "contact+location@bastide-medical.fr",
+                "logistique-achats@bastide-dordogne.fr",
+            ):
+                item["email"] = None
             if visuals := store["common"].get("visuals"):
                 item["image"] = visuals[0]["original"]
 
