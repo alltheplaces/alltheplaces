@@ -40,8 +40,8 @@ class DParkingJPSpider(JSONBlobSpider):
         item["postcode"] = feature["所在地_郵便番号"]
         item["state"] = feature["所在地_都道府県"]
         item["city"] = feature["所在地_市区町村"]
-        item["lat"] = feature["緯度"]
-        item["lon"] = feature["経度"]
+        item["lat"] = feature["緯度"] or None
+        item["lon"] = feature["経度"] or None
 
         if cars:
             apply_category(Categories.PARKING, item)
