@@ -11,22 +11,8 @@ from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.user_agents import BROWSER_DEFAULT
 
-DAYS_FR_PLURAL = DAYS_FR | {
-    "lundis": "Mo",
-    "mardis": "Tu",
-    "mercredis": "We",
-    "jeudis": "Th",
-    "vendredis": "Fr",
-    "samedis": "Sa",
-    "dimanches": "Su",
-    "Lundis": "Mo",
-    "Mardis": "Tu",
-    "Mercredis": "We",
-    "Jeudis": "Th",
-    "Vendredis": "Fr",
-    "Samedis": "Sa",
-    "Dimanches": "Su",
-}
+DAYS_FR_PLURAL = DAYS_FR | {k + "s": v for k, v in DAYS_FR.items() if len(k) >= 5}
+HOURS_KWARGS = {"days": DAYS_FR_PLURAL, "delimiters": DELIMITERS_FR, "closed": CLOSED_FR}
 FRENCH_MONTHS = re.compile(
     r"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre", re.I
 )
@@ -78,8 +64,7 @@ class FitecoFRSpider(scrapy.Spider):
 
         address_lines = [line.strip() for line in response.css("p.adresse ::text").getall() if line.strip()]
         if address_lines:
-            postcode_city = address_lines[-1]
-            if postcode_match := re.match(r"^(\d{5})\s+(.*)$", postcode_city):
+            if postcode_match := re.match(r"^(\d{5})\s+(.*)$", address_lines[-1]):
                 item["postcode"] = postcode_match.group(1)
                 item["city"] = postcode_match.group(2).strip()
                 address_lines = address_lines[:-1]
@@ -104,8 +89,7 @@ class FitecoFRSpider(scrapy.Spider):
 
     def parse_hours(self, hours_text: str) -> OpeningHours:
         oh = OpeningHours()
-        hours_text = re.sub(r"(\d)h(\d)", r"\1:\2", hours_text)
-        hours_text = re.sub(r"(\d)h(?![\d:])", r"\1:00", hours_text)
+        hours_text = re.sub(r"(\d)h(\d{0,2})", lambda m: f"{m.group(1)}:{m.group(2) or '00'}", hours_text)
         hours_text = hours_text.replace("sans interruption", " ")
         hours_text = re.sub(r"\bet\b", ",", hours_text)
         hours_text = re.sub(r"\bde\s+(?=\d{1,2}:)", "", hours_text)
@@ -121,13 +105,6 @@ class FitecoFRSpider(scrapy.Spider):
             pieces = [
                 re.sub(r"^(Les|Le|La|Du|Des)\s+", "", p.strip(), flags=re.I) for p in days_part.split(",") if p.strip()
             ]
-            if len(pieces) > 1 and all(FRENCH_DAY.search(p) for p in pieces):
-                for piece in pieces:
-                    oh.add_ranges_from_string(
-                        f"{piece} : {times}", days=DAYS_FR_PLURAL, delimiters=DELIMITERS_FR, closed=CLOSED_FR
-                    )
-            else:
-                oh.add_ranges_from_string(
-                    f"{days_part} : {times}", days=DAYS_FR_PLURAL, delimiters=DELIMITERS_FR, closed=CLOSED_FR
-                )
+            for piece in pieces if len(pieces) > 1 and all(FRENCH_DAY.search(p) for p in pieces) else [days_part]:
+                oh.add_ranges_from_string(f"{piece} : {times}", **HOURS_KWARGS)
         return oh
