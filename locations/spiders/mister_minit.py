@@ -7,8 +7,8 @@ from locations.hours import OpeningHours
 from locations.items import Feature
 
 
-class MisterMinitEUSpider(SitemapSpider):
-    name = "mister_minit_eu"
+class MisterMinitSpider(SitemapSpider):
+    name = "mister_minit"
     item_attributes = {"brand": "Mister Minit", "brand_wikidata": "Q1939269"}
     allowed_domains = ["misterminit.eu"]
     sitemap_urls = ["https://misterminit.eu/sitemap.xml"]
