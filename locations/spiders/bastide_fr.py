@@ -59,12 +59,17 @@ class BastideFRSpider(Spider):
             oh = OpeningHours()
             for rule in store["hours"]["openingHours"]:
                 day = DAYS[(rule["num"] - 1) % 7]
-                sessions = [(rule.get("amBegin"), rule.get("amEnd")), (rule.get("pmBegin"), rule.get("pmEnd"))]
-                if not any(any(session) for session in sessions):
+                am = (rule.get("amBegin"), rule.get("amEnd"))
+                pm = (rule.get("pmBegin"), rule.get("pmEnd"))
+                if all(t in (None, "", "00:00") for t in (*am, *pm)):
                     oh.set_closed(day)
-                for open_time, close_time in sessions:
-                    if open_time and close_time:
-                        oh.add_range(day, open_time, close_time)
+                elif am[0] and not am[1] and not pm[0] and pm[1]:
+                    # continuous day stored as amBegin..pmEnd with empty amEnd/pmBegin
+                    oh.add_range(day, am[0], pm[1])
+                else:
+                    for begin, end in (am, pm):
+                        if begin and end:
+                            oh.add_range(day, begin, end)
             item["opening_hours"] = oh
 
             apply_category(Categories.SHOP_MEDICAL_SUPPLY, item)
