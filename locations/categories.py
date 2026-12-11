@@ -455,7 +455,6 @@ class Categories(Enum):
     THEATRE = {"amenity": "theatre"}
     AMENITY_BOAT_RENTAL = {"amenity": "boat_rental"}
     AMENITY_STUDIO = {"amenity": "studio"}
-    SKI_RENTAL = {"amenity": "ski_rental", "shop": "sports", "sport": "ski;snowboard"}
     TOOL_LIBRARY = {"amenity": "tool_library"}
     TOY_LIBRARY = {"amenity": "toy_library"}
     VACCINATION_CENTRE = {"healthcare": "vaccination_centre"}
