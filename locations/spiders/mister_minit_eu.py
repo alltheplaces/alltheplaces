@@ -1,3 +1,5 @@
+from urllib.parse import unquote
+
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
@@ -23,6 +25,11 @@ class MisterMinitEUSpider(SitemapSpider):
         item["city"] = response.xpath("//span[@itemprop='addressLocality']/text()").get()
         item["phone"] = response.xpath("//a[@itemprop='telephone']/@href").get()
         item["website"] = response.url
+        for image in response.css("img.lazyload::attr(data-src)").getall():
+            image = unquote(image.removeprefix("https://cdn-misterminit-eu.cloud.glue.be/")).split("?", 1)[0]
+            if "/volumes/general/" in image and "default-shop-photo" not in image and "/services/" not in image:
+                item["image"] = image
+                break
         oh = OpeningHours()
         for hours in response.xpath("//meta[@itemprop='openingHours']/@content").getall():
             oh.add_ranges_from_string(hours.replace("|", " "))
