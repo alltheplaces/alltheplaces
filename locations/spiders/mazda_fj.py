@@ -22,7 +22,9 @@ class MazdaFJSpider(Spider):
             item["ref"] = f"{location['slug']}_{location['type']}"
             item["name"] = location["title"]
             item["street_address"] = merge_address_lines([location.get("addressOne"), location.get("addressTwo")])
-            item["phone"] = location.get("phone")
+            if phone := location.get("phone"):
+                # Source lists multiple numbers; keep the first for valid phone parsing
+                item["phone"] = phone.split(",", 1)[0].strip()
             item["email"] = location.get("email")
             item["lat"] = location.get("lat")
             item["lon"] = location.get("lng")
