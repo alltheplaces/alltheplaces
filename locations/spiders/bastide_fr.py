@@ -34,6 +34,7 @@ class BastideFRSpider(Spider):
                 },
                 "dataSets": "coordinates,address,card,allow,hours",
                 "URLFormats": "canonical",
+                "visualFormats": "original",
                 "pagination": "0,5000",
             },
         )
@@ -53,6 +54,8 @@ class BastideFRSpider(Spider):
             item["country"] = address.get("countryCode")
             item["phone"] = store["card"].get("phone")
             item["email"] = store["card"].get("email")
+            if visuals := store["common"].get("visuals"):
+                item["image"] = visuals[0]["original"]
 
             oh = OpeningHours()
             for rule in store["hours"]["openingHours"]:
