@@ -13,7 +13,6 @@ class BastideFRSpider(Spider):
     item_attributes = {
         "brand": "Bastide le confort médical",
         "brand_wikidata": "Q2887693",
-        "name": "Bastide",
     }
     custom_settings = {"ROBOTSTXT_OBEY": False}
 
