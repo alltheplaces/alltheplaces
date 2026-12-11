@@ -29,7 +29,7 @@ class CafeRioUSSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
         for location in response.json()["pageContent"]:
-            if "Lab" in location["enterpriseUnitName"]:
+            if location["referenceId"] in ("9997", "9999", "99992"):  # Corporate test labs, not restaurants
                 continue
             item = DictParser.parse(location)
             item["ref"] = location["referenceId"]
