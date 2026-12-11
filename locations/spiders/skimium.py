@@ -18,4 +18,8 @@ class SkimiumSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item, response, ld_data):
         apply_category(Categories.SKI_RENTAL, item)
+        # Partner shops have no website of their own; the skimium.fr page is
+        # only kept for Skimium's own shops.
+        if "skimium" not in (item.get("name") or "").lower():
+            item.pop("website", None)
         yield item
