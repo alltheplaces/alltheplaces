@@ -1,3 +1,6 @@
+# Store pages publish base weekly hours plus seasonal rules (validFrom/validThrough,
+# e.g. winter Sat/Sun 08:00-19:30 without lunch break). Only the base weekly hours are
+# kept: OSM opening_hours cannot express date ranges, so seasonal variants are dropped.
 from typing import Any
 
 from scrapy.http import Response
