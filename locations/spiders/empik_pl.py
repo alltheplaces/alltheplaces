@@ -26,7 +26,6 @@ class EmpikPLSpider(Spider):
         data = json.loads(response.text)
         for shop in data:
             properties = DictParser.parse(shop)
-            properties["email"] = properties["email"].strip()
             properties["phone"] = shop["phone"] or shop["cellPhone"]
             properties["website"] = "https://www.empik.com" + shop["storePage"]
             properties.pop("name", None)

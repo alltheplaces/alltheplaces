@@ -26,6 +26,11 @@ COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 RUN uv sync --frozen
 
+# libpostal data for ci/libpostal_addresses.py
+ENV LIBPOSTAL_DATA_DIR=/opt/libpostal_data
+COPY ci/download_libpostal_data.sh ci/download_libpostal_data.sh
+RUN ./ci/download_libpostal_data.sh
+
 RUN uv run playwright install-deps \
  && uv run playwright install firefox
 
