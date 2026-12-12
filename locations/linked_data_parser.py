@@ -3,11 +3,12 @@ import logging
 import re
 import traceback
 from json import JSONDecodeError
+from typing import TYPE_CHECKING
 
 import json5
 from chompjs import parse_js_object
 
-from locations.hours import OpeningHours, day_range, sanitise_day
+from locations.hours import DAYS, OpeningHours, day_range, sanitise_day
 from locations.items import Feature, SocialMedia, set_social_media
 
 logger = logging.getLogger(__name__)
@@ -229,6 +230,9 @@ class LinkedDataParser:
 
             if "-" in days:
                 start_day, end_day = days.split("-")
+                if TYPE_CHECKING:
+                    assert start_day in DAYS
+                    assert end_day in DAYS
 
                 for day in day_range(start_day, end_day):
                     oh.add_range(day, start_time, end_time, time_format)

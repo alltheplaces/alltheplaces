@@ -47,9 +47,8 @@ class MattressWarehouseUSSpider(CrawlSpider):
                     item.update(self.BRANDS["mattress_warehouse"])
                 oh = OpeningHours()
                 for day, time in location["hours"].items():
-                    day = day
-                    open_time = time["start"]
-                    close_time = time["end"]
-                    oh.add_range(day, open_time, close_time)
+                    if time is None:
+                        continue
+                    oh.add_range(day, time["start"], time["end"])
                 item["opening_hours"] = oh
                 yield item

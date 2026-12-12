@@ -4,7 +4,7 @@ from scrapy import Spider
 from scrapy.http import JsonRequest, Response
 
 from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
+from locations.hours import DAYS_DE, OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -36,14 +36,10 @@ class FressnapfDESpider(Spider):
             item["street_address"] = merge_address_lines(
                 [location["address"].get("line1"), location["address"].get("line2")]
             )
-            item["opening_hours"] = OpeningHours()
-            for rule in location.get("openingHours", {}).get("weekDayOpeningList", []):
-                if rule["closed"] is True:
-                    item["opening_hours"].set_closed(rule["weekDayId"])
-                else:
-                    item["opening_hours"].add_range(
-                        rule["weekDayId"], rule["openingTime"]["formattedHour"], rule["closingTime"]["formattedHour"]
-                    )
+            oh = OpeningHours()
+            oh.add_ranges_from_sap_dict(location, day_priority=[DAYS_DE])
+            if oh:
+                item["opening_hours"] = oh
             item["website"] = self.website_format.format(location.get("partForUrlGen") or item["ref"])
 
             yield from self.post_process_item(item, response, location) or []

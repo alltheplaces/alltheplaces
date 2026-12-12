@@ -47,7 +47,7 @@ class CarglassBESpider(WoosmapSpider):
             if localised["localizedCity"]["nl"] != localised["localizedCity"]["fr"]:
                 item["extras"][f"addr:city:{code}"] = localised["localizedCity"][code]
             if localised["localizedAddress"]["nl"] != localised["localizedAddress"]["fr"]:
-                item["extras"][f"addr:street_address:{code}"] = localised["localizedAddress"][code]
+                item["extras"][f"@addr:street_address:{code}"] = localised["localizedAddress"][code]
 
         apply_category(Categories.SHOP_CAR_REPAIR, item)
         apply_yes_no(Extras.VEHICLE_WINDSCREEN_REPLACEMENT_SERVICES, item, True)
