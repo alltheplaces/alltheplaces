@@ -26,7 +26,7 @@ class LegendsBarbersSpider(Spider):
             item["branch"] = item.pop("name", None)
             item["phone"] = None
             if coords := location.get("coordinates"):
-                item["lat"], item["lon"] = coords.split(", ")
+                item["lat"], item["lon"] = coords.split(",")
 
             apply_category(Categories.SHOP_HAIRDRESSER, item)
             yield item

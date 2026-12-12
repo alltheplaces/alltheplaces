@@ -1,3 +1,4 @@
+import json
 from typing import AsyncIterator
 from urllib.parse import urljoin
 
@@ -36,7 +37,10 @@ class GnpITSpider(Spider):
             item["website"] = urljoin("https://www.nordpetroli.it/distributori/", location["slug"])
 
             item["opening_hours"] = OpeningHours()
-            for rule in location["opening"]:
+            opening = location["opening"]
+            if isinstance(opening, str):  # one station has the JSON text "[{}]"
+                opening = json.loads(opening)
+            for rule in opening:
                 day = sanitise_day(rule.get("day"), DAYS_IT)
                 if not day:
                     continue

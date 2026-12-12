@@ -102,6 +102,7 @@ dependencies = [
     { name = "geopandas" },
     { name = "ijson" },
     { name = "json5" },
+    { name = "libpypostal" },
     { name = "openpyxl" },
     { name = "pdfplumber" },
     { name = "phonenumbers" },
@@ -156,6 +157,7 @@ requires-dist = [
     { name = "geopandas" },
     { name = "ijson" },
     { name = "json5" },
+    { name = "libpypostal", specifier = ">=0.0.7" },
     { name = "openpyxl" },
     { name = "pdfplumber" },
     { name = "phonenumbers" },
@@ -1089,6 +1091,18 @@ source = { registry = "https://pypi.python.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e0/7e/b6a0efe4fee11e9742c1baaedf7c574084238a70b03c1d8eb2761383848f/language_tags-1.2.0.tar.gz", hash = "sha256:e934acba3e3dc85f867703eca421847a9ab7b7679b11b5d5cfd096febbf8bde6", size = 207901, upload-time = "2023-01-11T18:38:07.893Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b0/42/327554649ed2dd5ce59d3f5da176c7be20f9352c7c6c51597293660b7b08/language_tags-1.2.0-py3-none-any.whl", hash = "sha256:d815604622242fdfbbfd747b40c31213617fd03734a267f2e39ee4bd73c88722", size = 213449, upload-time = "2023-01-11T18:38:05.692Z" },
+]
+
+[[package]]
+name = "libpypostal"
+version = "0.0.7"
+source = { registry = "https://pypi.python.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/31/cf/dc42c62c634f13508ab3650f9020538131d9136df86a57794eacfd6a335f/libpypostal-0.0.7.tar.gz", hash = "sha256:2d1be63d16cb9970f6ac2ebaabe4158ff8f1008fe84cdf60c3f72b8320df066d", size = 50936, upload-time = "2026-09-19T00:44:48.302Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7a/7b/14639acc274f360d266c9a5c6b9a04e72bf484deb5a018461c615be61aa6/libpypostal-0.0.7-cp311-cp311-macosx_10_15_x86_64.whl", hash = "sha256:83140580c1045d26c0a639386effc71af608a57efcbfd18d8f42d63ce575d11b", size = 1114096, upload-time = "2026-09-19T00:44:19.823Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/99/15aa421fcd22066ce45de63a437bd6897393ddc25a1a63786319eca33a00/libpypostal-0.0.7-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:1201b06a840f0c5e97ffdc721dbd01967c433ac15e324795e846a49e0e8d4852", size = 1083859, upload-time = "2026-09-19T00:44:21.477Z" },
+    { url = "https://files.pythonhosted.org/packages/54/16/f21f818ef5e30e7df360094f41682a7715011e79c6c425488e77e1b8a602/libpypostal-0.0.7-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:95d0297e83b4bff22e146fc26da8f804aa7f9b95f44ab2379309d22bd5d41e67", size = 2149965, upload-time = "2026-09-19T00:44:23.073Z" },
+    { url = "https://files.pythonhosted.org/packages/59/02/89edb29abe8b3a1a9568300977416380e1e8e6b425044cbdeecb6fbf1bf9/libpypostal-0.0.7-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c63d75de4640b933368f1c229e28c4197f49a37cb9d317ae6605a78dd2146b8b", size = 2140131, upload-time = "2026-09-19T00:44:25.163Z" },
 ]
 
 [[package]]
