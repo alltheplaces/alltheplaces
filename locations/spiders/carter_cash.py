@@ -11,6 +11,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class CarterCashSpider(SitemapSpider, StructuredDataSpider):
     name = "carter_cash"
     item_attributes = {"brand": "Carter-Cash", "brand_wikidata": "Q141690954"}
+    # HTML pages and sitemaps are behind a Cloudflare managed challenge (403 without a browser/proxy)
     requires_proxy = True
     sitemap_urls = [
         "https://www.carter-cash.com/sitemap/fr/sitemap-index.xml",
