@@ -3,6 +3,7 @@ version: 0.2
 env:
   variables:
     S3_BUCKET: alltheplaces.openaddresses.io
+    LIBPOSTAL_DATA_DIR: /root/.cache/libpostal_data
     R2_BUCKET: alltheplaces-openaddresses-io
   secrets-manager:
     ZYTE_API_KEY: "alltheplaces:ZYTE_API_KEY"
@@ -20,6 +21,7 @@ phases:
   pre_build:
     commands:
       - uv sync --cache-dir /root/.cache/uv
+      - ./ci/download_libpostal_data.sh
   build:
     commands:
       - /bin/bash ci/run_pr_spiders.sh
@@ -31,3 +33,4 @@ cache:
   key: python-uv-$(codebuild-hash-files uv.lock)
   paths:
     - /root/.cache/uv/**/*
+    - /root/.cache/libpostal_data/**/*
