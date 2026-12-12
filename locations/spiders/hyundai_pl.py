@@ -13,4 +13,5 @@ class HyundaiPLSpider(HyundaiGBSpider):
     def extract_json(self, response: Response) -> list:
         js_blob = response.xpath('//div[@data-js-module="dealer-locator"]/@data-js-content').get()
         json_dict = loads(js_blob)
-        return json_dict["dealers"]["pl"]
+        # A few dealers have no id of any kind, so there is no stable ref for them
+        return [dealer for dealer in json_dict["dealers"]["pl"] if dealer["id"]]
