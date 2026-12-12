@@ -7,6 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class SalaunHolidaysFRSpider(CrawlSpider, StructuredDataSpider):
     name = "salaun_holidays_fr"
+    requires_proxy = True
     allowed_domains = ["agences.salaun-holidays.com"]
     start_urls = ["https://agences.salaun-holidays.com/fr"]
     wanted_types = ["TravelAgency"]
