@@ -25,15 +25,12 @@ class BoloDaMadreBRSpider(Spider):
             address_hours = location.xpath("div[@class='address-hours']/p/text()").getall()
 
             oh = OpeningHours()
-            oh.add_ranges_from_string(address_hours[3], days=DAYS_PT, delimiters=DELIMITERS_PT)
-            if 4 in address_hours:
-                oh.add_ranges_from_string(address_hours[4], days=DAYS_PT, delimiters=DELIMITERS_PT)
-            if 5 in address_hours:
-                oh.add_ranges_from_string(address_hours[5], days=DAYS_PT, delimiters=DELIMITERS_PT)
+            for hours in address_hours[3:]:
+                oh.add_ranges_from_string(hours, days=DAYS_PT, delimiters=DELIMITERS_PT)
 
             yield Feature(
                 {
-                    "ref": name,
+                    "ref": address_hours[0],
                     "name": name,
                     "addr_full": clean_address([address_hours[0], address_hours[1]]),
                     "phone": location.xpath("p/span[@class='whats-phone']/a/text()").get(),

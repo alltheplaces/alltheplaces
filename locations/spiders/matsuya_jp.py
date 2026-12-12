@@ -15,11 +15,10 @@ class MatsuyaJPSpider(LocationCloudSpider):
     api_endpoint = "https://pkg.navitime.co.jp/matsuyafoods/api/proxy2/shop/list"
     website_formatter = "https://pkg.navitime.co.jp/matsuyafoods/spot/detail?code={}"
 
+    def include_location(self, location: dict) -> bool:
+        return "併設" not in location.get("name", "")  # removes locations with multiple brands
+
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
-
-        if "併設" in source_feature.get("name"):  # removes locations with multiple brands
-            return
-
         match source_feature["categories"][0]["code"]:
             case "0101":
                 item["branch"] = source_feature.get("name").removeprefix("松屋 ")
