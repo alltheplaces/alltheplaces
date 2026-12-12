@@ -22,6 +22,9 @@ class ComptoirDeLOursFRSpider(Spider):
             item["street_address"] = item.pop("addr_full")
             if item.get("website") and not item["website"].startswith("http"):
                 item["website"] = "https://" + item["website"]
+            # National brand page repeated on most locations, not branch-specific
+            if item.get("facebook") == "https://www.facebook.com/ComptoirdeloursNational":
+                item.pop("facebook")
             name = item.pop("name")
             if match := re.match(r"(?i)Comptoir de l'Ours\s*-?\s*(.+)", name):
                 item["branch"] = match.group(1)
