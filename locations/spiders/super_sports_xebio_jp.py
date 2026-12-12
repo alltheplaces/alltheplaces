@@ -15,7 +15,7 @@ class SuperSportsXebioJPSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://store.supersports.com/sitemap.xml"]
     sitemap_rules = [(r"^https://store\.supersports\.com/n?\d+$", "parse_sd")]
     wanted_types = ["SportingGoodsStore"]
-    drop_attributes = {"facebook", "image"}
+    drop_attributes = {"email", "facebook", "image"}
 
     def pre_process_data(self, ld_data: dict, **kwargs) -> None:
         # Coordinates and phone sit in the nested "location" Place
