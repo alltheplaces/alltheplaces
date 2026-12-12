@@ -122,3 +122,30 @@ def test_all_zeros():
     item, pipeline, spider = get_objects("(000) 000-00-00", "US")
     pipeline.process_item(item)
     assert not item.get("phone")
+
+
+def test_french_special_rate_numbers_stay_national():
+    for raw, country, expected in [
+        ("0 820 123 456", "FR", "0 820 12 34 56"),
+        ("0800123456", "FR", "0 800 12 34 56"),
+        ("0899 12 34 56", "FR", "0 899 12 34 56"),
+        ("0809 12 34 56", "FR", "0 809 12 34 56"),
+        ("+33 820 12 34 56", "FR", "0 820 12 34 56"),
+        ("+33 820 12 34 56", None, "0 820 12 34 56"),
+        ("+33 820 12 34 56", "BE", "0 820 12 34 56"),
+        ("0 820 12 34 56", "FR", "0 820 12 34 56"),
+        ("01 42 68 53 00", "FR", "+33 1 42 68 53 00"),
+        ("06 12 34 56 78", "FR", "+33 6 12 34 56 78"),
+        ("0800 123 4567", "GB", "+44 800 123 4567"),
+    ]:
+        item, pipeline, spider = get_objects(raw, country)
+        pipeline.process_item(item)
+        assert item.get("phone") == expected, raw
+
+
+def test_french_special_rate_numbers_in_extras_and_lists():
+    item, pipeline, spider = get_objects("01 42 68 53 00; 0 820 12 34 56", "FR")
+    item["extras"] = {"fax": "0 825 12 34 56", "operator:phone": "0 800 12 34 56", "email": "a@b.fr"}
+    pipeline.process_item(item)
+    assert item["phone"] == "+33 1 42 68 53 00;0 820 12 34 56"
+    assert item["extras"] == {"fax": "0 825 12 34 56", "operator:phone": "0 800 12 34 56", "email": "a@b.fr"}
