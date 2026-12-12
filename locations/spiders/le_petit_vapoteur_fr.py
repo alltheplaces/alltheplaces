@@ -4,16 +4,18 @@ from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.structured_data_spider import StructuredDataSpider
 
 
-class LePetitVapoteurFRSpider(CrawlSpider, StructuredDataSpider):
+class LePetitVapoteurFRSpider(CrawlSpider, StructuredDataSpider, PlaywrightSpider):
     name = "le_petit_vapoteur_fr"
     item_attributes = {"brand": "Le Petit Vapoteur", "brand_wikidata": "Q86665222"}
-    requires_proxy = True
     allowed_domains = ["www.lepetitvapoteur.com"]
     start_urls = ["https://www.lepetitvapoteur.com/fr/magasins"]
     rules = [Rule(LinkExtractor(allow=r"/fr/content/(\d+)"), callback="parse_sd", follow=True)]
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
 
     def pre_process_data(self, ld_data, **kwargs):
         if hours := ld_data.get("openingHours"):
