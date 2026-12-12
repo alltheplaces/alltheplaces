@@ -6,6 +6,7 @@ from scrapy.http import JsonRequest, Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed
 from locations.spiders.mcdonalds import McdonaldsSpider
 
 
@@ -46,6 +47,9 @@ class McdonaldsLatinAmericaSpider(Spider):
 
             item = DictParser.parse(location)
             item["ref"] = location["code"]
+            if item["name"].upper().startswith(("FECHADA ", "FECHADO ")):
+                item["name"] = item["name"][len("FECHADA ") :]
+                set_closed(item)
             if location["country"] in ["AR", "PR"]:
                 item["street_address"] = location["address"]
                 item.pop("street_address", None)
