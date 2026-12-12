@@ -14,6 +14,7 @@ class SherpaFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.sherpa.net/sitemap.xml"]
     sitemap_rules = [(r"/magasins/", "parse_sd")]
     wanted_types = ["GroceryStore"]
+    requires_proxy = True
 
     def pre_process_data(self, ld_data: dict, **kwargs: Any) -> None:
         # Drop seasonal rules (validFrom/validThrough), keep the base weekly hours
