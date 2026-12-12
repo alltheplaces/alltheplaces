@@ -25,5 +25,9 @@ class SherpaFRSpider(SitemapSpider, StructuredDataSpider):
         ]
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> Any:
+        # Brand-level social accounts shared by most stores, not branch-specific
+        if item.get("facebook") == "https://www.facebook.com/sherpa.supermarche":
+            item["facebook"] = None
+        item["twitter"] = None
         apply_category(Categories.SHOP_CONVENIENCE, item)
         yield item
