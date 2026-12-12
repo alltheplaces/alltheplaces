@@ -22,6 +22,12 @@ class LouisVuittonSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         item["branch"] = re.sub(r"^Louis Vuitton\s*", "", item.pop("name"), flags=re.IGNORECASE).strip()
 
+        if item.get("website") and not item["website"].startswith("http"):
+            item["website"] = response.url
+
+        if item.get("image") and not item["image"].startswith("http"):
+            item["image"] = None
+
         apply_category(Categories.SHOP_CLOTHES, item)
 
         yield item

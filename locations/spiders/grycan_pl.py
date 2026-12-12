@@ -15,6 +15,7 @@ class GrycanPLSpider(WpGoMapsSpider):
 
         if custom_field_data == []:
             yield item
+            return
 
         if "Telefon" in custom_field_data.keys():
             item["phone"] = custom_field_data["Telefon"]
