@@ -12,6 +12,11 @@ class LazeoFRBELUSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"lazeo\.com/centres/lazeo-", "parse")]
     wanted_types = [["Organization", "Place"]]
     name_is_branch = True
+    # The site publishes Hasselt's coordinates for these two centres; exclude them until fixed upstream
+    blacklisted_urls = {
+        "https://www.lazeo.com/centres/lazeo-anvers/",
+        "https://www.lazeo.com/centres/lazeo-liege/",
+    }
 
     def iter_linked_data(self, response):
         # The location node references its PostalAddress by @id; inline it so parse_ld sees the full address
@@ -27,6 +32,8 @@ class LazeoFRBELUSpider(SitemapSpider, StructuredDataSpider):
             yield ld_obj
 
     def post_process_item(self, item, response, ld_data):
+        if response.url in self.blacklisted_urls:
+            return
         apply_category(Categories.SHOP_BEAUTY_LASER_HAIR_REMOVAL, item)
         oh = item["opening_hours"]
         for rule in ld_data.get("openingHoursSpecification") or []:
