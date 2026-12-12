@@ -284,6 +284,7 @@ class Categories(Enum):
     SHOP_WINDOW_BLIND = {"shop": "window_blind"}
     SHOP_WINE = {"shop": "wine"}
 
+    OFFICE_ACCOUNTANT = {"office": "accountant"}
     OFFICE_ARCHITECT = {"office": "architect"}
     OFFICE_ASSOCIATION = {"office": "association"}
     OFFICE_COMPANY = {"office": "company"}
