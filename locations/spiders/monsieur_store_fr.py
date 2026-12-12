@@ -6,6 +6,7 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
 from locations.items import Feature
+from locations.linked_data_parser import LinkedDataParser
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -28,6 +29,11 @@ class MonsieurStoreFRSpider(SitemapSpider):
         item["addr_full"] = merge_address_lines(response.xpath('//*[@class="store-header__address"]//text()').getall())
         item["ref"] = item["website"] = response.url
         item["phone"] = response.xpath('//*[contains(@href,"tel:")]//@href').get()
+
+        ld_data = LinkedDataParser.find_linked_data(response, "LocalBusiness")
+        if geo := ld_data.get("geo", {}):
+            item["lat"] = LinkedDataParser.clean_float(geo.get("latitude"))
+            item["lon"] = LinkedDataParser.clean_float(geo.get("longitude"))
 
         oh = OpeningHours()
         for day_time in response.xpath('//*[@class="store-header__schedule"]//li'):
