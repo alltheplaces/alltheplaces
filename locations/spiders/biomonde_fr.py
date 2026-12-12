@@ -28,4 +28,6 @@ class BiomondeFRSpider(SitemapSpider, StructuredDataSpider):
             )
             if "@" not in website and "login" not in parsed.path and not is_homepage:
                 item["website"] = website
+        if item.get("facebook") == "https://www.facebook.com/biomondecooperative":
+            item["facebook"] = None
         yield item
