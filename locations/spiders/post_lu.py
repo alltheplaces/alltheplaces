@@ -9,6 +9,7 @@ from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
 POST_LU = {"operator": "POST Luxembourg", "operator_wikidata": "Q1570910"}
+PACKUP = {"brand": "POST Luxembourg", "brand_wikidata": "Q1570910", "name": "PackUp", **POST_LU}
 
 
 class PostLUSpider(Spider):
@@ -70,6 +71,14 @@ class PostLUSpider(Spider):
                     item["extras"]["post_office:brand"] = POST_LU["operator"]
                     item["extras"]["post_office:brand:wikidata"] = POST_LU["operator_wikidata"]
                     apply_category(Categories.GENERIC_POI, item)
+                    yield item
+                elif point["type"] in ("PACKUP_24_24", "PACKUP_POINT"):
+                    # PACKUP_POINT lockers stand inside a shop or petrol station and follow its hours.
+                    item = self.base_item(point)
+                    item["ref"] = point["id"]
+                    item["opening_hours"] = self.parse_hours(point["openingTime"])
+                    item.update(PACKUP)
+                    apply_category(Categories.PARCEL_LOCKER, item)
                     yield item
         # The groups list is paged: "count" is the total, "first" the offset of this page.
         fetched = page.get("first", 0) + len(page["data"])
