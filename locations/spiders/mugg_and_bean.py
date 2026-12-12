@@ -38,6 +38,8 @@ class MuggAndBeanSpider(SitemapSpider, StructuredDataSpider):
                 oh.add_range(day=day, open_time="00:00", close_time="24:00")
             elif time == "Closed":
                 oh.set_closed(day)
+            elif "Unknown" in time:
+                continue
             else:
                 open_time, close_time = time.split(" | ")
                 oh.add_range(day=day, open_time=open_time, close_time=close_time, time_format="%I:%M %p")
