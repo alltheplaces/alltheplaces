@@ -38,7 +38,7 @@ class HyundaiNZSpider(JSONBlobSpider):
                 service_feature["ref"] = service_feature["ref"] + "_Service"
                 yield item
                 yield service_feature
-            elif feature["Type"][0] in ["Service only agents", "Service only"]:
+            elif feature["Type"][0] in ["Service only agents", "Service Only Agents", "Service only"]:
                 apply_category(Categories.SHOP_CAR_REPAIR, item)
                 item["ref"] = item["ref"] + "_Service"
                 yield item
