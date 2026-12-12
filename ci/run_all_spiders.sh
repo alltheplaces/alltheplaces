@@ -73,8 +73,10 @@ else
     }' EXIT
 fi
 
+(>&2 echo "Host: $(nproc) CPUs,$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2), memory.max $(cat /sys/fs/cgroup/memory.max 2>/dev/null)")
 (>&2 echo "Running ${SPIDER_COUNT} spiders ${PARALLELISM} at a time")
 xargs -P "${PARALLELISM}" -a "${SPIDER_RUN_DIR}/commands.txt" -I CMD sh -c "CMD || true"
+(>&2 echo "cgroup memory events: $(tr '\n' ' ' < /sys/fs/cgroup/memory.events 2>/dev/null)")
 
 retval=$?
 if [ ! $retval -eq 0 ]; then
@@ -90,6 +92,11 @@ fi
 # batch below. Repair before anything downstream consumes these files.
 (>&2 echo "Repairing any GeoJSON output left incomplete by a killed spider")
 uv run python ci/repair_truncated_geojson.py --directory "${SPIDER_RUN_DIR}/output"
+
+# Fill in housenumber and street for features that only have a combined street address.
+# This must happen before the pmtiles and parquet are built from the output.
+(>&2 echo "Parsing street addresses with libpostal")
+uv run python -m ci.libpostal_addresses --directory "${SPIDER_RUN_DIR}/output" --stats-directory "${SPIDER_RUN_DIR}/stats"
 
 OUTPUT_LINECOUNT=$(cat "${SPIDER_RUN_DIR}"/output/*.geojson | wc -l | tr -d ' ')
 (>&2 echo "Generated ${OUTPUT_LINECOUNT} lines")
