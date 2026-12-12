@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Iterable
 
 from scrapy import Request
@@ -5,7 +6,7 @@ from scrapy.http import Response, TextResponse
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature, set_closed
+from locations.items import Feature, set_closed, set_temporarily_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -29,10 +30,15 @@ class AvisSpider(SitemapSpider, StructuredDataSpider):
         # Collect locationId as ref
         item["ref"] = response.url.strip("/").split("#")[0].rsplit("/", 1)[-1]
         item.pop("name", None)
-        item["branch"] = response.xpath('//*[@data-testid="location-list-view-item-heading"]/text()').get("").title()
-        if "Closed " in item["branch"].title():
-            item["branch"] = None
+        heading = response.xpath('//*[@data-testid="location-list-view-item-heading"]/text()').get("").title()
+        if heading in ("Closed", "Perm Closed"):
             set_closed(item)
+        elif heading == "Temp Closed":
+            set_temporarily_closed(item)
+        elif heading.startswith("Closing "):
+            set_closed(item, datetime.strptime(heading, "Closing %B %d, %Y"))
+        else:
+            item["branch"] = heading
 
         apply_category(Categories.CAR_RENTAL, item)
 
