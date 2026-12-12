@@ -1,7 +1,9 @@
+import re
+
 from scrapy import Spider
 
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 
 
 class KendraScottUSSpider(Spider):
@@ -15,6 +17,9 @@ class KendraScottUSSpider(Spider):
             item["lat"] = el.xpath("@data-storelat").get()
             item["lon"] = el.xpath("@data-storelong").get()
             item["branch"] = "".join(el.xpath("*//div[@class='store-name']//text()").getall()).strip().title()
+            if m := re.match(r"Permanently\s+Closed\s*[-:]\s*", item["branch"]):
+                item["branch"] = item["branch"][m.end() :]
+                set_closed(item)
             item["addr_full"] = el.xpath("*//p[@class='store-address']/text()").get()
 
             urlpath = el.xpath("*//div[@class='action-btns']/a/@href").get()
