@@ -1,3 +1,4 @@
+import re
 from typing import Any, Iterable
 
 import chompjs
@@ -5,7 +6,7 @@ from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -17,6 +18,9 @@ class CaptainDUSSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> Iterable[Feature]:
         item["ref"] = response.url
+        if "permanently closed" in item["name"].lower():
+            item["name"] = re.sub(r"\s*-?\s*permanently closed", "", item["name"], flags=re.IGNORECASE)
+            set_closed(item)
         for block in response.xpath('//script[@type="application/ld+json"]/text()').getall():
             if geo := chompjs.parse_js_object(block).get("credentialSubject", {}).get("geo"):
                 item["lat"] = geo.get("latitude")
