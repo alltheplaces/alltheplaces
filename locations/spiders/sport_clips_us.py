@@ -1,10 +1,14 @@
+import re
+from typing import Any
+
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from locations.open_graph_spider import OpenGraphSpider
+from locations.categories import Categories, apply_category
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class SportClipsUSSpider(CrawlSpider, OpenGraphSpider):
+class SportClipsUSSpider(CrawlSpider, StructuredDataSpider):
     name = "sport_clips_us"
     item_attributes = {"brand": "Sport Clips", "brand_wikidata": "Q7579310"}
     allowed_domains = ["sportclips.com"]
@@ -12,9 +16,12 @@ class SportClipsUSSpider(CrawlSpider, OpenGraphSpider):
     rules = [
         Rule(LinkExtractor(allow=[r"/states/[\w-]+$"]), follow=True),
         Rule(LinkExtractor(allow=[r"/states/[\w-]+/[\w-]+$"]), follow=True),
-        Rule(LinkExtractor(allow=[r"/us-[a-z]{2}-[\w-]+-[a-z]{2}\d+"]), callback="parse_og"),
+        Rule(LinkExtractor(allow=[r"/us-[a-z]{2}-[\w-]+-[a-z]{2}\d+"]), callback="parse_sd"),
     ]
 
-    def post_process_item(self, item, response, **kwargs):
-        item["branch"] = item.pop("name").removeprefix("Haircuts for Men | Sport Clips Haircuts Of ")
+    drop_attributes = ["contact:twitter"]
+
+    def post_process_item(self, item: Any, response: Any, ld_data: dict, **kwargs: Any) -> Any:
+        item["branch"] = re.sub(r"^Sport Clips Haircuts? (?:of |at )?", "", item.pop("name"))
+        apply_category(Categories.SHOP_HAIRDRESSER, item)
         yield item

@@ -4,7 +4,7 @@ The output of the periodic run of all spiders posted on https://www.alltheplaces
 
 ## Identifier
 
-Each GeoJSON feature will have an `id` field. The ID is a hash based on the `ref` and `@spider` fields and *should be* consistent between builds.
+Each GeoJSON feature will have an `id` field. The ID is a hash based on the `@place_id` and `@spider` fields and *should be* consistent between builds.
 
 Data consumers might use the `id` field to determine if new objects show up or disappear between builds. Occasionally, the authors of spiders will change the spider name or the website we spider will change the identifiers used for the store. In these cases, the ID field in our output will change dramatically. At this time, we don't make an attempt to link the old and new IDs. Also, in some cases a spider author is unable to find a stable identifier for an item and each run will get a unique identifier.
 
@@ -20,9 +20,10 @@ Each GeoJSON feature will have a `properties` object with as many of the followi
 
 | Name                  | Description |
 |-----------------------|---|
-| `ref`                 | A unique identifier for this feature inside this spider. The code that generates the output will remove duplicates based on the value of this key. It forms part of the feature [`id`](#identifier).
+| `@place_id`           | A unique identifier for this feature inside this spider. The code that generates the output will remove duplicates based on the value of this key. It forms part of the feature [`id`](#identifier).
 | `@spider`             | The name of the spider that produced this feature. It is [specified in each spider](https://github.com/alltheplaces/alltheplaces/blob/11d9be56515ef0f6419e001b1950f69d28d4f400/locations/spiders/apple.py#L9), so it isn't necessarily related to the file name/class name of the spider, for example [99_bikes_au](https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/99_bikes_au.py)
 | `@source_uri`         | A URI describing where this feature was obtained. This is not guaranteed to be viewable in a web browser.
+| `@nsi_id`             | The [Name Suggestion Index](https://nsi.guide/) (NSI) ID for the feature. NSI IDs aren't stable, so you may require [old NSI data](https://github.com/osmlab/name-suggestion-index/tags) if you are working with old ATP data.
 | `branch`              | This is often the location specific part of a chain location's name, like the name of the mall or city it is in, without the brand name included. Additive to name, not a substring of the name.
 | `name`                | The name of the feature. Ideally the fascia, however this is often a combination of the brand and the branch.
 | **Brand**             | _Information about the brand for the feature._
@@ -32,11 +33,12 @@ Each GeoJSON feature will have a `properties` object with as many of the followi
 | `operator`            | The name of the operator of the feature. See the [OpenStreetMap Wiki](https://wiki.openstreetmap.org/wiki/Key:operator) for more details about the difference between `brand` and `operator`.
 | `operator:wikidata`   | The [Wikidata](https://www.wikidata.org/wiki/Wikidata:Main_Page) [item ID](https://www.wikidata.org/wiki/Help:Items) for the operator of the feature. This is a machine-readable identifier counterpart for the human-readable `operator` above.
 | **Address**           | _Information about the address of the feature._ See further discussion [below](#addresses) for detailed description.
-| `addr:full`           | The full address of a feature in one line of Unicode text as provided by source data. Usually this follows the format of `addr:street_address addr:city addr:state addr:postcode` but the format is source and country-specific.
+| `addr:full`           | The full address of a feature in one line of Unicode text as provided by source data. Usually this follows the format of `@addr:street_address addr:city addr:state addr:postcode` but the format is source and country-specific.
 | `addr:housenumber`    | The house number part of the address. Despite "number" in this property name, values are not limited to numerals and may contain any Unicode characters (an example being "2A").
 | `addr:unit`           | The sub-address part of the address. Examples include "Unit 12" or "Suite 320".
 | `addr:street`         | The street name part of the address, including any street type applicable (such as "Road" or "Street").
-| `addr:street_address` | The street address. Typically used when it's not practical to reliably split apart properties such as `addr:unit`, `addr:floor`, `addr:housenumber`, `addr:street`.
+| `@addr:street_address`| The street address. Typically used when it's not practical to reliably split apart properties such as `addr:unit`, `addr:floor`, `addr:housenumber`, `addr:street`.
+| `@addr:parsed_by`     | Present with the value `libpostal` when `addr:housenumber`, `addr:street` (and possibly `addr:unit`) were not provided by the source but were extracted from `@addr:street_address` by [libpostal](https://github.com/openvenues/libpostal) after the spider ran. These values are machine-parsed and may be wrong, particularly for unusual address formats. Features where the source provided these fields never have this property.
 | `addr:city`           | The lowest level administrative subdivision (city, town, suburb or similar) which source data provides for an address.
 | `addr:state`          | The first level administrative subdivision (state, province or similar) of an address. Typically the subdivision level which [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) attemps to model but where [territorial disputes](https://en.wikipedia.org/wiki/List_of_territorial_disputes) apply, the convention used by source data will be adhered to (typically de-facto recognition of territory) in preference to whatever territory is modelled by ISO 3166-2. Users of All the Places data may wish to ignore `addr:state` and instead determine tertitorial control using [point-in-polygon (PIP)](https://en.wikipedia.org/wiki/Point_in_polygon) techniques with user choice of territory polygons.
 | `addr:postcode`       | The postcode part of the address.
@@ -52,10 +54,11 @@ Each GeoJSON feature will have a `properties` object with as many of the followi
 | `image`               | A URL of an image for the feature. We try to make this specific to the feature and not generic for the brand that is operating the feature.
 | `located_in`          | The name of the feature that this feature is located in.
 | `located_in:wikidata` | The [Wikidata](https://www.wikidata.org/wiki/Wikidata:Main_Page) [item ID](https://www.wikidata.org/wiki/Help:Items) for the brand or chain of the feature that this feature is located in. This is a machine-readable identifier counterpart for the human-readable `located_in` above.
-| `nsi_id`              | The [Name Suggestion Index](https://nsi.guide/) (NSI) ID for the feature. NSI IDs aren't stable, so you may require [old NSI data](https://github.com/osmlab/name-suggestion-index/tags) if you are working with old ATP data.
 | `end_date`            | `end_date=yes` is applied when given location is closed at unknown date and can be assumed to not operate right now, `end_date` may also have values in year-month-day format, including future dates for planned closures. If the POI has been deleted entirely in the source data, ATP will stop returning the former POI.
 
 All translatable property values are supplied in the primary local language and are UTF-8 strings. For example, `name` or `branch` for a feature in Japan will typically be Japanese UTF-8 encoded text (ISO 639-1 alpha-2 code of "ja"). Address fields are also typically supplied in the primary local language. If other translations are available for a property value, the translated property values are supplied as [extra fields](#extras). Continuing the example of a feature in Japan, if an English translation for `name` or `branch` is additionally available, it will be present as `name:en` or `branch:en` as an [extra field](#extras). Language code suffixes are lower case ISO 639-1 alpha-2 codes.
+
+The `@` prefix on property names indicate that those properties are All the Places-specific and should be filtered out or processed further when inter-operating with other systems.
 
 ### Addresses
 
