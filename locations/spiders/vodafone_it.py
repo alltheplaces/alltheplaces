@@ -1,6 +1,6 @@
 from typing import Iterable
 
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.spiders.vodafone_de import VODAFONE_SHARED_ATTRIBUTES
 from locations.storefinders.yext_answers import YextAnswersSpider
 
@@ -17,4 +17,7 @@ class VodafoneITSpider(YextAnswersSpider):
         if location.get("c_storeType") != "Vodafone Store":
             return None
         item["branch"] = item.pop("name").removeprefix("Vodafone Store").strip(" |")
+        if item["branch"].upper().endswith("CHIUSO"):
+            item["branch"] = item["branch"][: -len("CHIUSO")].strip(" -")
+            set_closed(item)
         yield item
