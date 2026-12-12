@@ -76,6 +76,7 @@ class Categories(Enum):
     CRAFT_KEY_CUTTER = {"craft": "key_cutter"}
     CRAFT_LOCKSMITH = {"craft": "locksmith"}
     CRAFT_PLUMBER = {"craft": "plumber"}
+    CRAFT_ROOFER = {"craft": "roofer"}
     CRAFT_SHOEMAKER = {"craft": "shoemaker"}
     CRAFT_SIGNMAKER = {"craft": "signmaker"}
     CRAFT_TAILOR = {"craft": "tailor"}
