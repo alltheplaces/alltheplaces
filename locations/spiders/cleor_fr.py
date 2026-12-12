@@ -10,6 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class CleorFRSpider(JSONBlobSpider):
     name = "cleor_fr"
+    requires_proxy = True  # Cloudflare blocks datacenter IPs with 403 on the /rest/ endpoint
     custom_settings = {"ROBOTSTXT_OBEY": False}
     start_urls = ["https://www.cleor.com/rest/cart/locate-stores/0"]
     locations_key = "stores"
