@@ -75,10 +75,9 @@ class LePainQuotidienSpider(Spider):
             item["country"] = location["regionCode"]
             item["geometry"] = location["latlng"]
             item["street_address"] = merge_address_lines(location["addressLines"])
-            # Note: Doesn't work for Mexico (slug missing)
             if location["regionCode"] in COUNTRY_TO_LANGUAGE:
                 item["website"] = (
-                    f"https://www.lepainquotidien.com/{location['regionCode'].lower()}/{COUNTRY_TO_LANGUAGE[location['regionCode']]}/locations/{quote(location['slug'])}/{quote(location['addressLines'][0].replace(' ', '-'))}"
+                    f"https://www.lepainquotidien.com/{location['regionCode'].lower()}/{COUNTRY_TO_LANGUAGE[location['regionCode']]}/stores/{quote(location['slug'])}"
                 )
             else:
                 self.logger.warning(f"Unknown language for country={location['regionCode']}")
