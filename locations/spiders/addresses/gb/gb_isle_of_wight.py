@@ -1,32 +1,27 @@
 import re
-from typing import Any, Self
 
-from scrapy.crawler import Crawler
+from locations.spiders.addresses.gb.uprn_enhancer_spider import UprnEnhancerSpider
 
-from locations.items import Feature
-from locations.licenses import Licenses
-from locations.pipelines.address_clean_up import merge_address_lines
-from locations.spiders.addresses.gb.owen_base_spider import OwenBaseSpider
+# https://www.whatdotheyknow.com/request/current_list_of_assigned_council
+# https://www.whatdotheyknow.com/request/os_communications
+# https://www.owenboswarva.com/blog/post-addr38.htm
 
 
-class GbIsleOfWightSpider(OwenBaseSpider):
-    # name = "gb_isle_of_wight"
-    dataset_attributes = Licenses.GB_OGLv3.value | {
-        "attribution:name": "Contains public sector information licensed under the Open Government Licence v3.0."  # address strings
-        + " Contains OS data © Crown copyright and database right 2025."  # OS Open UPRN, coords
-        + " Contains Royal Mail data © Royal Mail copyright and Database right."  # Postcodes
-        + " Contains GeoPlace data © Local Government Information House Limited copyright and database right."
-        + " Office for National Statistics licensed under the Open Government Licence v.3.0."
-    }
+class GbIsleOfWightSpider(UprnEnhancerSpider):
+    name = "gb_isle_of_wight"
+    item_attributes = {"extras": {"addr:county": "Isle Of Wight"}}
 
-    drive_id = "1S4cnJIkelcmqwJwok5yDzw8O1T-ltMXY"
-    csv_filename = "ISLE_OF_WIGHT_CTBANDS_ONSUD_202512.csv"
+    start_urls = [
+        "https://www.whatdotheyknow.com/request/os_communications/response/3617963/attach/3/Copy%20of%20iw26%206%2044136%20002.xlsx?cookie_passthrough=1"
+    ]
 
-    @classmethod
-    def from_crawler(cls, crawler: Crawler, *args: Any, **kwargs: Any) -> Self:
-        spider = super().from_crawler(crawler, *args, **kwargs)
-        spider._re = re.compile(
-            r"^(.+?)(?:, ({}))?, ({})$".format(
+    ref_column = "Property UPRN"
+    uprn_column = "Property UPRN"
+    address_columns = ["Property Address"]
+
+    def get_regex(self) -> re.Pattern | None:
+        return re.compile(
+            r"^(?P<street_address>.+?)(?:, (?P<suburb>{}))?, (?P<city>{})(?:, Isle Of Wight)?$".format(
                 "|".join(
                     [
                         "Alverstone",
@@ -40,6 +35,7 @@ class GbIsleOfWightSpider(OwenBaseSpider):
                         "Bonchurch",
                         "Bouldnor",
                         "Brading",
+                        "Branstone",
                         "Brighstone",
                         "Brook",
                         "Calbourne",
@@ -87,7 +83,6 @@ class GbIsleOfWightSpider(OwenBaseSpider):
                 "|".join(
                     [
                         "Bembridge",
-                        "Branstone",
                         "Cowes",
                         "East Cowes",
                         "Freshwater",
@@ -103,24 +98,3 @@ class GbIsleOfWightSpider(OwenBaseSpider):
                 ),
             )
         )
-        return spider
-
-    def parse_row(self, item: Feature, addr: dict):
-        addr_str = merge_address_lines([addr["ADDR"]]).removesuffix(", Isle Of Wight")
-        if addr_str.endswith(", Chillerton") or addr_str.endswith(", Shalfleet"):
-            addr_str += ", Newport"
-        elif addr_str.endswith(", Whitwell") or addr_str.endswith(", Niton"):
-            addr_str += ", Ventnor"
-        elif addr_str.endswith(", Gurnard"):
-            addr_str += ", Cowes"
-        elif addr_str.endswith(", Lake"):
-            addr_str += ", Sandown"
-        elif addr_str.endswith(", Totland"):
-            addr_str = addr_str.replace(", Totland", ", Totland Bay")
-
-        if m := self._re.match(addr_str):
-            item["street_address"], item["extras"]["addr:suburb"], item["city"] = m.groups()
-        else:
-            item["addr_full"] = addr_str
-
-        item["extras"]["addr:county"] = "Isle of Wight"
