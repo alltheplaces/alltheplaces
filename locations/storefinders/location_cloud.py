@@ -29,6 +29,8 @@ class LocationCloudSpider(Spider):
         data = response.json()  # ty: ignore[missing-attribute]
 
         for location in data["items"]:
+            if not self.include_location(location):
+                continue
             item = Feature()
             if self.website_formatter:
                 item["website"] = self.website_formatter.format(location["code"])
@@ -56,6 +58,10 @@ class LocationCloudSpider(Spider):
     def _parse_detail_page(self, response: Response, item: Feature, source_feature: dict) -> Iterable[Feature]:
         for parsed in self.parse_detail_page(response, item, source_feature):
             yield from self.post_process_feature(parsed, source_feature)
+
+    def include_location(self, location: dict) -> bool:
+        """Override to skip a location before its detail page is requested."""
+        return True
 
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         """Override with any pre-processing on the item."""
