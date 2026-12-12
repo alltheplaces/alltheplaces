@@ -8,6 +8,7 @@ from locations.storefinders.woosmap import WoosmapSpider
 class CarterCashSpider(WoosmapSpider):
     name = "carter_cash"
     item_attributes = {"brand": "Carter-Cash", "brand_wikidata": "Q141690954"}
+    requires_proxy = True
 
     key = "woos-23ece6bb-46e6-3ddd-ac2f-10533960565b"
     origin = "https://www.carter-cash.com"
