@@ -20,10 +20,11 @@ class AeonBankJPSpider(LocationCloudSpider):
     api_endpoint = "https://map.aeonbank.co.jp/aeonbank/api/proxy2/shop/list"
     website_formatter = "https://map.aeonbank.co.jp/aeonbank/spot/detail?code={}"
 
-    def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
-        if source_feature.get("categories") and source_feature["categories"][0]["code"] == "10":
-            return
+    def include_location(self, location: dict) -> bool:
+        # Mizuho Bank locations
+        return not (location.get("categories") and location["categories"][0]["code"] == "10")
 
+    def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         # e.g. "イオン銀行<br>マリンピア店" or "イオン羽生店出張所"
         item["branch"] = source_feature["name"].split("<br>")[-1].removesuffix("出張所")
         if ruby := source_feature.get("ruby"):

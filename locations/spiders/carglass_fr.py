@@ -1,28 +1,35 @@
+import json
+
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.structured_data_spider import StructuredDataSpider
+from locations.dict_parser import DictParser
+from locations.hours import OpeningHours
 
 
-class CarglassFRSpider(SitemapSpider, StructuredDataSpider):
+class CarglassFRSpider(SitemapSpider):
     name = "carglass_fr"
     item_attributes = {"brand": "Carglass", "brand_wikidata": "Q1035997"}
     sitemap_urls = ["https://www.carglass.fr/centre/sitemap.xml"]
-    wanted_types = ["AutoRepair"]
-    drop_attributes = ["facebook", "phone", "twitter"]
+    drop_attributes = {"phone"}
 
-    def post_process_item(self, item, response, ld_data, **kwargs):
-        # drop duplicate item containing no information
-        if not ld_data.get("geo"):
-            return
+    def parse(self, response):
+        state = json.loads(response.xpath('//script[@id="ng-state"]/text()').get())
+        branch = next(value for key, value in state.items() if key.startswith("branch-"))
         # drop locations that inside norauto car repair shops, the brand of these shops is norauto and already collected by norauto_fr spider
-        if item.get("street_address") and item["street_address"].lower() == "norauto":
+        if branch["addressLine1"].lower() == "norauto":
             return
 
-        item["branch"] = (
-            (item.pop("name") or "")
-            .removeprefix("Carglass® ")
-            .removesuffix(" Réparation et remplacement de pare-brise")
-        )
+        item = DictParser.parse(branch)
+        item["ref"] = branch["foBranchId"]
+        item["branch"] = item.pop("name")
+        item["street_address"] = branch["addressLine1"]
+        item["website"] = response.url
+        item["opening_hours"] = OpeningHours()
+        for day in branch["openingTime"]:
+            if not day["timeRange"]:
+                item["opening_hours"].set_closed(day["weekdayLabel"])
+            for time_range in day["timeRange"]:
+                item["opening_hours"].add_range(day["weekdayLabel"], time_range["start"], time_range["end"])
         apply_category(Categories.SHOP_CAR_REPAIR, item)
         yield item
