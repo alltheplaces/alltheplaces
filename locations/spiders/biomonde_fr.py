@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
@@ -15,4 +17,15 @@ class BiomondeFRSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item, response, ld_data, **kwargs):
         apply_category(Categories.SHOP_SUPERMARKET, item)
         item["extras"]["organic"] = "only"
+        if website := response.xpath(
+            '//div[contains(concat(" ", normalize-space(@class), " "), " b-infos__action ")]'
+            '[.//i[contains(concat(" ", normalize-space(@class), " "), " icon-globe ")]]'
+            '//a[contains(concat(" ", normalize-space(@class), " "), " b-infos__action-label ")]/@href'
+        ).get():
+            parsed = urlparse(website)
+            is_homepage = parsed.path in ("", "/") and parsed.netloc.endswith(
+                ("biomonde.fr", "facebook.com", "x.com", "twitter.com", "instagram.com")
+            )
+            if "@" not in website and "login" not in parsed.path and not is_homepage:
+                item["website"] = website
         yield item
