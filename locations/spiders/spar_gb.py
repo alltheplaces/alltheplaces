@@ -7,6 +7,7 @@ from twisted.python.failure import Failure
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import clean_address
+from locations.spiders.royal_mail_gb import POST_OFFICE
 from locations.spiders.spar_aspiag import SPAR_SHARED_ATTRIBUTES
 
 API_URL = "https://www.spar.co.uk/umbraco/api/storelocationapi/stores"
@@ -102,6 +103,8 @@ class SparGBSpider(scrapy.Spider):
             apply_yes_no(Extras.CAR_WASH, item, "Car Wash" in services)
             if "Post Office" in services:
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = POST_OFFICE["brand"]
+                item["extras"]["post_office:brand:wikidata"] = POST_OFFICE["brand_wikidata"]
 
             apply_category(Categories.SHOP_CONVENIENCE, item)
 
