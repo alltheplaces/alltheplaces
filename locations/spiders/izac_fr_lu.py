@@ -100,13 +100,13 @@ class IzacFRLUSpider(JSONBlobSpider):
                         entry,
                     )
                     day = PAGE_DAY_MAP[m.group(1)]
-                    times = m.group(2).replace("–", "-").replace("—", "-")
+                    times = m.group(2).replace("–", "-").replace("—", "-").replace("p.m.", "pm").replace("a.m.", "am")
                     if "fermé" in times.lower() or "closed" in times.lower():
                         oh.set_closed(day)
                         continue
                     for part in re.split(r"[/|;]", times):
                         open_time, close_time = part.replace(" ", "").split("-")
-                        oh.add_range(day, open_time, close_time)
+                        oh.add_range(day, open_time, close_time, time_format=["%H:%M", "%I:%M%p"])
         if oh.day_hours or oh.days_closed:
             item["opening_hours"] = oh
         yield item
