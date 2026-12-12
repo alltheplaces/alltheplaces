@@ -20,7 +20,6 @@ class CaffeNeroSpider(Spider):
         "https://www.caffenero.com/se/stores",
         "https://www.caffenero.com/tr/stores",
         "https://www.caffenero.com/ae/stores",
-        "https://www.caffenero.com/uk/stores",
         "https://www.caffenero.com/us/stores",
     ]
     custom_settings = {"ROBOTSTXT_OBEY": False}
