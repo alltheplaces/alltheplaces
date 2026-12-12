@@ -222,6 +222,11 @@ do
         HAD_TIMEOUT=true
     fi
 
+    # Same post-processing step the weekly run applies; never fail the PR check on it
+    uv run python -m ci.libpostal_addresses \
+        --geojson "${OUTFILE}" --ndgeojson "${NDGEOJSON}" --stats "${STATSFILE}" \
+        || (>&2 echo "libpostal address parsing failed for ${spider}")
+
     upload_file "${LOGFILE}" "ci/${CODEBUILD_BUILD_ID}/${SPIDER_NAME}/log.txt"
 
     LOGFILE_URL="https://alltheplaces-data.openaddresses.io/ci/${CODEBUILD_BUILD_ID}/${SPIDER_NAME}/log.txt"
@@ -304,6 +309,13 @@ do
                 STATS_ERRORS="${STATS_ERRORS}<li>🚨 Website is invalid on ${invalid_website} items</li>"
             fi
 
+            # Note items whose housenumber and street were extracted from the street address by libpostal
+            libpostal_parsed=$(jq '."atp/address/libpostal/parsed" // 0' "${STATSFILE}")
+            if [ $libpostal_parsed -gt 0 ]; then
+                libpostal_candidates=$(jq '."atp/address/libpostal/candidates" // 0' "${STATSFILE}")
+                STATS_WARNINGS="${STATS_WARNINGS}<li>ℹ️ libpostal extracted housenumber/street for ${libpostal_parsed} of ${libpostal_candidates} items that only had a street address (marked <code>@addr:parsed_by</code>)</li>"
+            fi
+
             # Warn if items were fetched using Zyte
             zyte_fetched=$(jq '."scrapy-zyte-api/success" // 0' "${STATSFILE}")
             if [ $zyte_fetched -gt 0 ]; then
@@ -318,7 +330,7 @@ do
             fi
 
             # Warn if items with a brand or operator Wikidata ID were not matched to an NSI entry
-            missing_nsi_id=$(jq '.features | map(.properties | select((."brand:wikidata" or ."operator:wikidata") and .nsi_id == null)) | length' "${OUTFILE}")
+            missing_nsi_id=$(jq '.features | map(.properties | select((."brand:wikidata" or ."operator:wikidata") and ."@nsi_id" == null)) | length' "${OUTFILE}")
             if [ "${missing_nsi_id}" -gt 0 ]; then
                 nsi_reasons=$(jq --raw-output 'to_entries | map(select(.key | startswith("atp/nsi/") and (startswith("atp/nsi/match_") | not))) | map("\(.key | ltrimstr("atp/nsi/")): \(.value)") | join(", ")' "${STATSFILE}")
                 STATS_WARNINGS="${STATS_WARNINGS}<li>⚠️ NSI ID is missing on ${missing_nsi_id} items with a brand or operator Wikidata ID (${nsi_reasons})</li>"
