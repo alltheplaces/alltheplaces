@@ -1,7 +1,5 @@
 from typing import Iterable
 
-import reverse_geocoder
-
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.storefinders.woosmap import WoosmapSpider
@@ -13,17 +11,12 @@ class CarterCashSpider(WoosmapSpider):
 
     key = "woos-23ece6bb-46e6-3ddd-ac2f-10533960565b"
     origin = "https://www.carter-cash.com"
+    # Test entries present in the Woosmap backend: "chez cashy", "Test TURIN", "Magasin test compteurs", "fdfsdfs"
+    test_store_ids = {"546", "705", "777", "845"}
 
     def parse_item(self, item: Feature, feature: dict) -> Iterable[Feature]:
         properties = feature["properties"]
-        if properties["user_properties"]["state"] != "open":
-            return
-        lon, lat = feature["geometry"]["coordinates"]
-        # Drop test entries whose point contradicts the claimed country
-        if (
-            reverse_geocoder.get((lat, lon), mode=1, verbose=False)["cc"].lower()
-            != properties["address"]["country_code"].lower()
-        ):
+        if properties["user_properties"]["state"] != "open" or properties["store_id"] in self.test_store_ids:
             return
         item["branch"] = item.pop("name")
         apply_category(Categories.SHOP_CAR_PARTS, item)
