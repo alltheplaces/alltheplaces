@@ -1,24 +1,38 @@
 from typing import Iterable
 
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
+
 from locations.categories import Categories, apply_category
 from locations.items import Feature
-from locations.storefinders.woosmap import WoosmapSpider
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class CarterCashSpider(WoosmapSpider):
+class CarterCashSpider(SitemapSpider, StructuredDataSpider):
     name = "carter_cash"
     item_attributes = {"brand": "Carter-Cash", "brand_wikidata": "Q141690954"}
     requires_proxy = True
+    sitemap_urls = [
+        "https://www.carter-cash.com/sitemap/fr/sitemap-index.xml",
+        "https://www.carter-cash.es/sitemap/es/sitemap-index.xml",
+        "https://www.carter-cash.it/sitemap/it/sitemap-index.xml",
+    ]
+    wanted_types = ["LocalBusiness"]
 
-    key = "woos-23ece6bb-46e6-3ddd-ac2f-10533960565b"
-    origin = "https://www.carter-cash.com"
-    # Test entries present in the Woosmap backend: "chez cashy", "Test TURIN", "Magasin test compteurs", "fdfsdfs"
-    test_store_ids = {"546", "705", "777", "845"}
+    def sitemap_filter(self, entries: Iterable[dict]) -> Iterable[dict]:
+        for entry in entries:
+            if "/magasins/" in entry["loc"] and entry["loc"].split("/magasins/")[1]:
+                yield entry
 
-    def parse_item(self, item: Feature, feature: dict) -> Iterable[Feature]:
-        properties = feature["properties"]
-        if properties["user_properties"]["state"] != "open" or properties["store_id"] in self.test_store_ids:
-            return
-        item["branch"] = item.pop("name")
+    def pre_process_data(self, ld_data: dict, **kwargs) -> None:
+        # addressRegion holds a country code and streetAddress is broken ("fr"); the real street is in the HTML
+        ld_data.get("address", {}).pop("addressRegion", None)
+        ld_data.get("address", {}).pop("streetAddress", None)
+
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["ref"] = response.css("body::attr(data-algolia-store-code)").get()
+        item["branch"] = item.pop("name").removeprefix("Carter-Cash ")
+        if street := response.xpath('//p[@class="address"]/text()[1]').get():
+            item["street_address"] = " ".join(street.split())
         apply_category(Categories.SHOP_CAR_PARTS, item)
         yield item
