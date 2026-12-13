@@ -3,14 +3,14 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, PaymentMethods, Vending, add_vending, apply_category, apply_yes_no
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.storefinders.arcgis_feature_server import ArcGISFeatureServerSpider
 
 
-class CityOfSydneyParkingSpacesAUSpider(ArcGISFeatureServerSpider):
-    name = "city_of_sydney_parking_spaces_au"
+class CityOfSydneyParkingMetersAUSpider(ArcGISFeatureServerSpider):
+    name = "city_of_sydney_parking_meters_au"
     item_attributes = {"operator": "City of Sydney", "operator_wikidata": "Q56477532", "state": "NSW"}
     host = "utility.arcgis.com"
     context_path = "usrsvcs/servers/71bb12507a3240c4b12e7fbba5be58e1"
@@ -28,10 +28,14 @@ class CityOfSydneyParkingSpacesAUSpider(ArcGISFeatureServerSpider):
     # flake8: noqa: C901
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["Meter_ID"]
-        apply_category(Categories.PARKING, item)
-        item["extras"]["parking"] = "street_side"
-        if capacity := feature.get("ApproxPaySpaces"):
-            item["extras"]["capacity"] = int(capacity)
+        apply_category(Categories.VENDING_MACHINE, item)
+        add_vending(Vending.PARKING_TICKETS, item)
+        for field, payment in [
+            ("CoinPaymentAccepted", PaymentMethods.COINS),
+            ("CreditCardPaymentAccepted", PaymentMethods.CREDIT_CARDS),
+            ("PhonePaymentAccepted", PaymentMethods.APP),
+        ]:
+            apply_yes_no(payment, item, feature[field] not in (None, "", "0"))
 
         hours_by_max_stay = {}
         hours_fee_applicable = OpeningHours()
