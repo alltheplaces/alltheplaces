@@ -4,12 +4,21 @@ from collections.abc import AsyncIterator, Iterable
 from scrapy import Request, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, PaymentMethods, Sells, apply_category, apply_yes_no
 from locations.google_url import extract_google_position
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
+from locations.name_suggestion_index import NSI
+from locations.pipelines.apply_nsi_categories import ApplyNSICategoriesPipeline
 
 HOURS_RE = re.compile(r"(\d{1,2})[:：](\d{2})\s*[～〜~\-]\s*(\d{1,2})[:：](\d{2})")
+# Card icons, keyed by image file name (the alt text has typos such as "MASATER")
+PAYMENT_ICONS = {
+    "img/detail_visa.png": PaymentMethods.VISA,
+    "img/detail_master.png": PaymentMethods.MASTER_CARD,
+    "img/detail_jcb.png": PaymentMethods.JCB,
+}
 
 
 class GyomuSuperJPSpider(Spider):
@@ -34,6 +43,14 @@ class GyomuSuperJPSpider(Spider):
         item["ref"] = response.url.split("sh_id=")[1]
         item["website"] = response.url
         item["branch"] = response.xpath('//div[@class="bread_cramb"]/text()[last()]').get().strip(" >　")
+        kana = response.xpath('//div[@class="tboxright"]/p[@class="left"]/ruby/rt/text()').get()
+        if item["branch"].startswith("ユーパレット"):
+            # NSI limits this entry to Nagano, but the items carry no prefecture to match it by
+            nsi_entry = next(e for e in NSI().iter_nsi("Q105687460") if e["id"] == "youpalette-7ef8c9")
+            ApplyNSICategoriesPipeline.apply_nsi_tags(nsi_entry, item)
+            item["branch"] = item["branch"].removeprefix("ユーパレット")
+            kana = kana.removeprefix("ユーパレット")
+        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(kana)
         item["postcode"] = fields["住所"].xpath("text()").get().strip().removeprefix("〒")
         item["addr_full"] = fields["住所"].xpath("ruby/text()").get()
         item["phone"] = fields["TEL"].xpath("normalize-space()").get()
@@ -46,6 +63,12 @@ class GyomuSuperJPSpider(Spider):
         elif m := HOURS_RE.search(hours_text):
             item["opening_hours"] = OpeningHours()
             item["opening_hours"].add_days_range(DAYS, f"{m.group(1)}:{m.group(2)}", f"{m.group(3)}:{m.group(4)}")
+
+        apply_yes_no(Extras.PARKING, item, fields["駐車場"].xpath("normalize-space()").get() == "有")
+        apply_yes_no(Sells.ALCOHOL, item, bool(response.xpath('//ul[contains(@class, "info_icon")]//img[@alt="酒"]')))
+        icons = response.xpath('//div[contains(@class, "shop_info_credit")]//img/@src').getall()
+        for icon, payment in PAYMENT_ICONS.items():
+            apply_yes_no(payment, item, icon in icons)
 
         apply_category(Categories.SHOP_SUPERMARKET, item)
         yield item
