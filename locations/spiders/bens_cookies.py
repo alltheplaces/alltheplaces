@@ -20,7 +20,7 @@ class BensCookiesSpider(SitemapSpider):
         item["ref"] = item["website"] = response.url
         item["lat"] = response.xpath("//@data-lat").get()
         item["lon"] = response.xpath("//@data-lng").get()
-        apply_category(Categories.SHOP_CONFECTIONERY, item)
+        apply_category(Categories.SHOP_PASTRY, item)
 
         try:
             item["opening_hours"] = self.parse_opening_hours(response)
