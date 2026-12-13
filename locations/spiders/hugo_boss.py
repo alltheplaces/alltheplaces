@@ -8,6 +8,15 @@ from locations.categories import Clothes, apply_clothes
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 
+# Countries with their own section on www.hugoboss.com. Other countries
+# either redirect to a separate domain or have no section, so they keep
+# the US store page.
+LOCAL_SITES = {
+    "AD", "AT", "AU", "BE", "BH", "CA", "CH", "DE", "DK", "EG", "ES", "FI", "FR", "GB", "GR", "HK", "ID", "IE",
+    "IT", "JP", "KR", "KW", "MO", "MX", "MY", "NL", "OM", "PH", "PL", "PT", "QA", "SA", "SE", "SG", "TH", "TR",
+    "TW", "UA", "US", "VN",
+}  # fmt: skip
+
 
 class HugoBossSpider(Spider):
     name = "hugo_boss"
@@ -24,8 +33,12 @@ class HugoBossSpider(Spider):
     def parse(self, response):
         for location in response.json()["data"]:
             item = DictParser.parse(location)
-            item["website"] = "https://www.hugoboss.com/us/storedetail?storeid=" + location["id"]
-            item["email"] = location.get("c_ContactEmail")
+            country = location.get("country_code") or ""
+            site = "us"
+            if country in LOCAL_SITES:
+                site = "uk" if country == "GB" else country.lower()
+            item["website"] = "https://www.hugoboss.com/{}/storedetail?storeid={}".format(site, location["id"])
+            item["email"] = location.get("c_contactEmail")
 
             if location.get("store_hours"):
                 opening_hours = loads(location["store_hours"])
