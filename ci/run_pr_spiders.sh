@@ -223,9 +223,9 @@ do
     fi
 
     # Same post-processing step the weekly run applies; never fail the PR check on it
-    uv run python -m ci.libpostal_addresses \
+    uv run python -m ci.parse_street_addresses \
         --geojson "${OUTFILE}" --ndgeojson "${NDGEOJSON}" --stats "${STATSFILE}" \
-        || (>&2 echo "libpostal address parsing failed for ${spider}")
+        || (>&2 echo "address parsing failed for ${spider}")
 
     upload_file "${LOGFILE}" "ci/${CODEBUILD_BUILD_ID}/${SPIDER_NAME}/log.txt"
 
@@ -309,11 +309,11 @@ do
                 STATS_ERRORS="${STATS_ERRORS}<li>🚨 Website is invalid on ${invalid_website} items</li>"
             fi
 
-            # Note items whose housenumber and street were extracted from the street address by libpostal
-            libpostal_parsed=$(jq '."atp/address/libpostal/parsed" // 0' "${STATSFILE}")
-            if [ $libpostal_parsed -gt 0 ]; then
-                libpostal_candidates=$(jq '."atp/address/libpostal/candidates" // 0' "${STATSFILE}")
-                STATS_WARNINGS="${STATS_WARNINGS}<li>ℹ️ libpostal extracted housenumber/street for ${libpostal_parsed} of ${libpostal_candidates} items that only had a street address (marked <code>@addr:parsed_by</code>)</li>"
+            # Note items whose housenumber and street were extracted from the street address by addressparser
+            parsed_addresses=$(jq '."atp/address/addressparser/parsed" // 0' "${STATSFILE}")
+            if [ $parsed_addresses -gt 0 ]; then
+                candidate_addresses=$(jq '."atp/address/addressparser/candidates" // 0' "${STATSFILE}")
+                STATS_WARNINGS="${STATS_WARNINGS}<li>ℹ️ addressparser extracted housenumber/street for ${parsed_addresses} of ${candidate_addresses} items that only had a street address (marked <code>@addr:parsed_by</code>)</li>"
             fi
 
             # Warn if items were fetched using Zyte

@@ -2,14 +2,13 @@
 Fill in addr:housenumber and addr:street for features that only have a combined street address.
 
 Runs over finished spider output (GeoJSON and ndgeojson), before the pmtiles and parquet are built.
-Features that get values this way are marked with "@addr:parsed_by": "libpostal" and are counted in the
-spider's stats file. Does nothing if LIBPOSTAL_DATA_DIR is not set, so PR CI and local runs without the
-~1.3 GB libpostal parser data are unaffected.
+Features that get values this way are marked with "@addr:parsed_by": "addressparser" and are counted in the
+spider's stats file. Does nothing if ADDRESSPARSER_DATA_DIR is not set, so PR CI and local runs without the
+address parser model are unaffected.
 """
 
 import json
 import os
-import re
 import sys
 from argparse import ArgumentParser
 from functools import lru_cache
@@ -17,40 +16,39 @@ from pathlib import Path
 
 from locations.pipelines.address_clean_up import is_primarily_cjk
 
-# Components that can appear in a street address line. Anything else (city, postcode, po_box, house, ...)
-# means the string isn't a plain street address and the parse is not trusted.
-STREET_LINE_COMPONENTS = {"house_number", "road", "unit", "level", "staircase", "entrance"}
+# Components that can appear in a street address line. Anything else (city, postcode, ...) means the string
+# isn't a plain street address and the parse is not trusted.
+STREET_LINE_COMPONENTS = {"house_number", "street", "unit"}
 
-PARSED_BY = "libpostal"
+PARSED_BY = "addressparser"
+
+
+@lru_cache(maxsize=1)
+def get_parser():
+    from addressparser_native import Parser
+
+    return Parser(os.path.join(os.environ["ADDRESSPARSER_DATA_DIR"], "model.bin"))
 
 
 @lru_cache(maxsize=1_000_000)
-def parse_street_address(street_address: str, country: str | None) -> dict[str, str] | None:
-    from libpypostal.parser import parse_address
-
+def parse_street_address(street_address: str) -> dict[str, str] | None:
     if is_primarily_cjk(street_address):
         return None
 
     components = {}
-    for component, values in parse_address(
-        street_address, merge_multiple_matches=False, country_code=country.lower() if country else None
-    ).items():
-        if component.value not in STREET_LINE_COMPONENTS or len(values) != 1:
+    for label, value in get_parser().parse(street_address):
+        if label not in STREET_LINE_COMPONENTS or label in components:
             return None
-        # libpostal lowercases its output, so take the original spelling from the source string
-        match = re.search(re.escape(values[0]), street_address, re.IGNORECASE)
-        if not match:
-            return None
-        components[component.value] = match.group(0)
+        components[label] = value
 
     # "Unit 4/12 Smith Street" parses as house number "Unit 4/12"
-    if "road" not in components or " " in components.get("house_number", ""):
+    if "street" not in components or " " in components.get("house_number", ""):
         return None
 
     return {
-        key: components[component]
-        for component, key in (("house_number", "addr:housenumber"), ("road", "addr:street"), ("unit", "addr:unit"))
-        if component in components
+        key: components[label]
+        for label, key in (("house_number", "addr:housenumber"), ("street", "addr:street"), ("unit", "addr:unit"))
+        if label in components
     }
 
 
@@ -59,7 +57,7 @@ def process_feature(feature: dict) -> bool:
     street_address = props.get("@addr:street_address")
     if not street_address or props.get("addr:housenumber") or props.get("addr:street"):
         return False
-    if not (parsed := parse_street_address(street_address, props.get("addr:country"))):
+    if not (parsed := parse_street_address(street_address)):
         return False
     props.update(parsed)
     props["@addr:parsed_by"] = PARSED_BY
@@ -94,8 +92,8 @@ def process_file(path: Path) -> tuple[int, int]:
 
 def update_stats(stats_path: Path, candidates: int, parsed: int) -> None:
     stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
-    stats["atp/address/libpostal/candidates"] = candidates
-    stats["atp/address/libpostal/parsed"] = parsed
+    stats["atp/address/addressparser/candidates"] = candidates
+    stats["atp/address/addressparser/parsed"] = parsed
     stats_path.write_text(json.dumps(stats, indent=1, sort_keys=True))
 
 
@@ -105,11 +103,11 @@ def main() -> None:
     ap.add_argument("--stats-directory", type=Path, help="With --directory: where <name>.json stats files are")
     ap.add_argument("--geojson", type=Path)
     ap.add_argument("--ndgeojson", type=Path)
-    ap.add_argument("--stats", type=Path, help="Stats file to add atp/address/libpostal/* counts to")
+    ap.add_argument("--stats", type=Path, help="Stats file to add atp/address/addressparser/* counts to")
     args = ap.parse_args()
 
-    if not os.environ.get("LIBPOSTAL_DATA_DIR"):
-        sys.stderr.write("LIBPOSTAL_DATA_DIR is not set, skipping libpostal address parsing\n")
+    if not os.environ.get("ADDRESSPARSER_DATA_DIR"):
+        sys.stderr.write("ADDRESSPARSER_DATA_DIR is not set, skipping address parsing\n")
         return
 
     jobs = []
