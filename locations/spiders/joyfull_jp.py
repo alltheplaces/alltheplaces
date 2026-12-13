@@ -5,7 +5,7 @@ from datetime import date
 from scrapy import Request, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
 
 # Other formats of the chain, written before the branch name.
@@ -41,6 +41,12 @@ class JoyfullJPSpider(Spider):
             item["addr_full"] = shop.xpath("@data-shop-address").get()
             item["lat"] = shop.xpath("@data-latitude").get()
             item["lon"] = shop.xpath("@data-longitude").get()
+            # Service ids: 1 parking, 4 takeaway, 9 free Wi-Fi, 10/11 delivery via Uber Eats/出前館
+            services = shop.xpath("@data-service-ids").get().split(",")
+            apply_yes_no(Extras.PARKING, item, "1" in services)
+            apply_yes_no(Extras.TAKEAWAY, item, "4" in services)
+            apply_yes_no(Extras.WIFI, item, "9" in services)
+            apply_yes_no(Extras.DELIVERY, item, "10" in services or "11" in services)
             apply_category(Categories.RESTAURANT, item)
             yield item
 
