@@ -159,6 +159,9 @@ class LukoilSpider(Spider):
                 self.logger.warning(f"Skipping dead Teboil FI ghost: {poi.get('GasStationId')}")
                 self.crawler.stats.inc_value("atp/lukoil/skipped/teboil_fi")
                 return
+            # Turkish addresses are transliterated into Cyrillic here; the lukoil_tr spider has them in Turkish.
+            if poi["Company"]["Name"] == "ЛУКОЙЛ Евразия Петрол А.Ш." or (poi["StationNumber"] or "").startswith("TR-"):
+                return
             item = DictParser.parse(poi)
             item["ref"] = poi.get("GasStationId")
             item["image"] = poi.get("StationPhotoUrl")
