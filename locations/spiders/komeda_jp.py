@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from scrapy import Request, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.categories import Categories, Extras, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
@@ -21,6 +21,9 @@ BRANDS = {
     10: ("ジェリコ堂", None, Categories.SHOP_CONFECTIONERY),
     11: ("米屋の太郎", None, Categories.SHOP_CONFECTIONERY),
 }
+
+# "207-1" smoking option ids: all seats non-smoking, smoking booth, heated-tobacco room, smoking room, all seats smoking
+SMOKING = {60: "no", 61: "isolated", 63: "isolated", 64: "isolated", 65: "isolated", 66: "yes"}
 
 
 class KomedaJPSpider(Spider):
@@ -75,6 +78,15 @@ class KomedaJPSpider(Spider):
         apply_category(category, item)
         apply_yes_no(Extras.WIFI, item, shop["has_wifi"])
         apply_yes_no(Extras.TAKEAWAY, item, shop["has_takeout"])
+        apply_yes_no(Extras.PARKING, item, shop["has_parking"])
+        apply_yes_no(Extras.DELIVERY, item, bool(shop["shared_deliveries"]))
+
+        details = {detail["id"]: detail["values"] for detail in shop["details"]}
+        for value in details.get("207-1", []):
+            item["extras"]["smoking"] = SMOKING[value]
+        apply_yes_no(Extras.TOILETS_WHEELCHAIR, item, 58 in details.get("207-2", []))
+        apply_yes_no(Extras.BABY_CHANGING_TABLE, item, 59 in details.get("207-2", []))
+        apply_yes_no(PaymentMethods.CREDIT_CARDS, item, 20 in details.get("207-4", []))
         yield item
 
     @staticmethod
