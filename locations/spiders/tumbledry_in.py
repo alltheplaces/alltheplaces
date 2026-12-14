@@ -12,6 +12,7 @@ class TumbledryINSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://tumbledry.in/sitemap_index.xml"]
     sitemap_follow = [r"stores-sitemap"]
     sitemap_rules = [(r"/store-locations/[^/]+/$", "parse_sd")]
+    drop_attributes = {"phone"}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         item["branch"] = item.pop("name").removeprefix("Tumbledry Laundry & Dry Clean Store - ")
