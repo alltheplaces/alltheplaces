@@ -168,7 +168,9 @@ class AccorSpider(WoosmapSpider):
 
     def parse_hotel_page(self, response: Response, item: Feature):
         if ld := LinkedDataParser.find_linked_data(response, "Hotel"):
-            if phone := LinkedDataParser.get_case_insensitive(ld, "telephone"):
+            phone = LinkedDataParser.get_case_insensitive(ld, "telephone")
+            # Skip French premium-rate 089x lines, used by ibis budget and hotelF1 hotels
+            if phone and not phone.startswith("+3389"):
                 item["phone"] = phone
             if email := LinkedDataParser.get_case_insensitive(ld, "email"):
                 item["email"] = email
