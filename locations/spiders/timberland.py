@@ -18,6 +18,9 @@ class TimberlandSpider(Where2GetItSpider):
         item["name"] = re.sub(r" {2,}", " ", item["name"])
         item["lat"] = location.get("latitude")
         item["lon"] = location.get("longitude")
+        if location["country"] != "US" or location["icon"] == "default":
+            # Only Timberland's own US stores have a page; other URLs redirect to the locator home page
+            item["website"] = None
         hours_string = ""
         for day in list(zip(["m", "t", "w", "thu", "f", "sa", "su"], DAYS)):
             if location.get(day[0]):
