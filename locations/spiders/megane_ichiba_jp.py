@@ -19,7 +19,7 @@ FLAGS = {
 
 class MeganeIchibaJPSpider(LocationCloudSpider):
     name = "megane_ichiba_jp"
-    item_attributes = {"brand": "眼鏡市場", "name": "眼鏡市場"}
+    item_attributes = {"brand": "眼鏡市場", "brand_wikidata": "Q11343506", "name": "眼鏡市場"}
     api_endpoint = "https://shop.meganeichiba.jp/meganeichiba/api/proxy2/shop/list"
     additional_args = "&add=detail"
     website_formatter = "https://shop.meganeichiba.jp/meganeichiba/spot/detail?code={}"
