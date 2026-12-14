@@ -10,8 +10,8 @@ from locations.hours import DAYS_FR, OpeningHours, sanitise_day
 from locations.items import Feature
 
 
-class ComptoirDeLoursFRSpider(Spider):
-    name = "comptoir_de_lours_fr"
+class ComptoirDeLOursFRSpider(Spider):
+    name = "comptoir_de_l_ours_fr"
     item_attributes = {"brand": "Comptoir de l'Ours", "brand_wikidata": "Q142533829"}
     start_urls = ["https://sl-front.proguscommerce.com/api/locations?shopId=4626"]
 
