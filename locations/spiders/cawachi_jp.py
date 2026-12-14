@@ -20,7 +20,7 @@ CATEGORY = {
 # prefixStoreName -> brand_wikidata (only カワチ薬品 has a QID)
 WIKIDATA = {"カワチ薬品": "Q11295397"}
 
-# subStore businessTypeName -> ref suffix / website pharmacy flag
+# subStore businessTypeName -> ref suffix
 SUB_REF = {"薬局": "pharmacy", "介護施設": "care"}
 
 STORE_URL = "https://www.cawachi.co.jp/customer/store/shop.html?storeCode={}"
@@ -74,13 +74,32 @@ class CawachiJPSpider(Spider):
             yield JsonRequest(url=response.urljoin(match.group(1)), callback=self.parse)
 
     def parse(self, response: Response) -> Iterable[Feature]:
-        """Yield a POI per top-level store and per nested sub-store."""
+        """Yield a POI per top-level store and per nested sub-store.
+
+        An in-store pharmacy is merged into its drugstore instead of being a POI of its own.
+        """
         stores = response.json()["result"]["rows"]
         for store in stores:
-            yield from self.parse_store(store)
             parent_code = store["storeCode"]
+            pharmacy = None
             for sub in store.get("subStores") or []:
-                yield from self.parse_store(sub, parent_code)
+                if sub["businessTypeName"] == "薬局" and pharmacy is None:
+                    pharmacy = sub
+                else:
+                    yield from self.parse_store(sub, parent_code)
+            for item in self.parse_store(store):
+                if pharmacy is not None:
+                    self.add_pharmacy(item, pharmacy)
+                yield item
+
+    def add_pharmacy(self, item: Feature, pharmacy: dict) -> None:
+        """Tag a drugstore with the dispensing pharmacy inside it."""
+        apply_category(Categories.PHARMACY, item)
+        item["extras"]["dispensing"] = "yes"
+        if hours := self.parse_hours(pharmacy.get("salesTime"), pharmacy.get("regularHoliday")):
+            item["extras"]["opening_hours:pharmacy"] = hours
+        if tel := pharmacy.get("tel"):
+            item["extras"]["phone:pharmacy"] = f"+81 {tel.removeprefix('0')}"
 
     def parse_store(self, store: dict, parent_code: str | None = None) -> Iterable[Feature]:
         """Map one store record onto a Feature item."""
@@ -116,10 +135,7 @@ class CawachiJPSpider(Spider):
 
         if parent_code is not None:
             item["ref"] = f"{parent_code}-{SUB_REF.get(business_type, 'sub')}"
-            if business_type == "薬局":
-                item["website"] = STORE_URL.format(parent_code) + "&pharmacy=1"
-            else:
-                item["website"] = STORE_URL.format(parent_code)
+            item["website"] = STORE_URL.format(parent_code)
         else:
             item["ref"] = store["storeCode"]
             item["website"] = STORE_URL.format(store["storeCode"])
