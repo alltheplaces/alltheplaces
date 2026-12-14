@@ -23,6 +23,8 @@ class MobilierDeFranceFRSpider(CrawlSpider, StructuredDataSpider):
         item["branch"] = item.pop("name").removeprefix("Mobilier de France").split(",")[0].strip() or item["city"]
         if not item.get("phone"):
             item.pop("phone", None)
+        # The JSON-LD openingHoursSpecification flattens split sessions into a single range;
+        # the on-page hours table has the real detailed hours (e.g. lunch break).
         hours = "; ".join(
             " ".join(cell.strip().rstrip(" :") for cell in row.css("td::text").getall())
             for row in response.css("table.tab_horaires tr")
