@@ -11,6 +11,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class MiamiGrillUSSpider(JSONBlobSpider):
     name = "miami_grill_us"
     item_attributes = {"brand": "Miami Grill", "brand_wikidata": "Q6827420"}
+    requires_proxy = True
     start_urls = ["https://mymiamigrill.com/wp-json/miamigrill-locations/v1/locations"]
     name_is_branch = True
 
