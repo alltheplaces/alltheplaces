@@ -43,7 +43,10 @@ class NikeSpider(Spider):
             item["opening_hours"] = self.parse_opening_hours(DictParser.get_nested_key(store, "regularHours"))
 
             if re.match(r"^[A-Za-z0-9_-]+$", store["slug"]):
-                item["website"] = "https://www.nike.com/retail/s/" + store["slug"]
+                country = store["address"]["iso2Country"]
+                # No country path for the US; countries with their own site (e.g. nike.ae) redirect it to their home page
+                path = "" if country in ("US", "AE", "SA", "CL", "CN") else country.lower() + "/"
+                item["website"] = f"https://www.nike.com/{path}retail/s/{store['slug']}"
             else:
                 item["website"] = None
 
