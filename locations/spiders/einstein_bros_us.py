@@ -4,7 +4,7 @@ from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Extras, apply_yes_no
-from locations.items import Feature, set_closed, set_temporarily_closed
+from locations.items import Feature, set_closed, set_planned, set_temporarily_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -27,6 +27,9 @@ class EinsteinBrosUSSpider(SitemapSpider, StructuredDataSpider):
         elif branch.startswith("Temporarily Closed - "):
             branch = branch.removeprefix("Temporarily Closed - ")
             set_temporarily_closed(item)
+        elif branch.startswith("**Coming Soon!** "):
+            branch = branch.removeprefix("**Coming Soon!** ")
+            set_planned(item)
         item["branch"] = branch
         yield item
 
