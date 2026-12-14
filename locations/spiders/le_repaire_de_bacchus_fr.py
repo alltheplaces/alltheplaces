@@ -40,7 +40,6 @@ class LeRepaireDeBacchusFRSpider(Spider):
     def parse_marker(self, response: Response, post: dict, point: dict, **kwargs: Any) -> Any:
         item = Feature()
         item["ref"] = str(post["id"])
-        item["website"] = post["link"]
         item["branch"] = re.sub(r"\s+", " ", post["title"]["rendered"]).removeprefix("Le Repaire de Bacchus").strip()
         if point:
             item["lat"], item["lon"] = point["lat"], point["lng"]
