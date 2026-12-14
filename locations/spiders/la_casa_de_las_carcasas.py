@@ -5,13 +5,21 @@ from locations.items import Feature
 from locations.storefinders.storemapper import StoremapperSpider
 
 
-class LaCasaDeLasCarcasasESSpider(StoremapperSpider):
-    name = "la_casa_de_las_carcasas_es"
-    item_attributes = {"brand": "La Casa de las Carcasas", "brand_wikidata": "Q127275290"}
+class LaCasaDeLasCarcasasSpider(StoremapperSpider):
+    name = "la_casa_de_las_carcasas"
+    item_attributes = {
+        "brand": "La Casa de las Carcasas",
+        "brand_wikidata": "Q127275290",
+        "name": "La Casa de las Carcasas",
+    }
     company_id = "33747-4AsOaVgWvn2ItT2p"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name").replace("LA CASA DE LAS CARCASAS ", "")
+        store_name = location["name"]
+        if store_name.lower().startswith("la casa de las carcasas"):
+            item.pop("name", None)
+            if branch := store_name[len("la casa de las carcasas") :].strip(" -"):
+                item["branch"] = branch
         oh = OpeningHours()
         for day_time in location.get("store_business_hours"):
             open_time = day_time.get("open_time")
