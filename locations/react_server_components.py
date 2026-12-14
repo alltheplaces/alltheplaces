@@ -15,6 +15,10 @@ def parse_rsc(data_raw: Iterable[int]) -> Iterator[tuple[int, Any]]:
     machine, and only returns JSON objects instead of fully deserializing.
     """
     data = iter(data_raw)
+    # Next.js with Cache Components prepends "#" (complete) or "~" (partial) to RSC responses; it isn't Flight data
+    first = next(data, None)
+    if first is not None and first not in b"#~":
+        data = itertools.chain([first], data)
     while True:
         row_id_str = bytes(itertools.takewhile(lambda c: c != ord(":"), data))
         if len(row_id_str) == 0:
