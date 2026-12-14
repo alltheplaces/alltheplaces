@@ -77,15 +77,15 @@ class DeichmannSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         brand_attributes = response.meta["brand_attributes"]
-        item.update(brand_attributes)
         ref = feature.get("referenceKey")
         if not ref or not feature.get("isActive"):
             return
         item["ref"] = ref
         if name := item.pop("name", None):
             item["branch"] = name.removesuffix(f" - {ref}")
+        item.update(brand_attributes)
         item["phone"] = (feature.get("customData") or {}).get("storePhoneNumber")
-        item["website"] = f"{item['website']}/{response.meta['context']}/storefinder/{ref}"
+        item["website"] = f"{brand_attributes['website']}/{response.meta['context']}/storefinder/{ref}"
 
         opening_times = feature.get("openingTimes") or {}
         if any(opening_times.get(day.lower()) for day in DAYS_3_LETTERS):
