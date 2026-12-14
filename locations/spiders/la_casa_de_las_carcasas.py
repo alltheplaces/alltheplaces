@@ -1,5 +1,6 @@
 from typing import Iterable
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.storefinders.storemapper import StoremapperSpider
@@ -11,6 +12,7 @@ class LaCasaDeLasCarcasasSpider(StoremapperSpider):
     company_id = "33747-4AsOaVgWvn2ItT2p"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
+        apply_category(Categories.SHOP_MOBILE_PHONE_ACCESSORIES, item)
         store_name = location["name"]
         if store_name.lower().startswith("la casa de las carcasas"):
             if branch := store_name[len("la casa de las carcasas") :].strip(" -"):
