@@ -24,18 +24,6 @@ class DeichmannSpider(JSONBlobSpider):
         "name": "Dosenbach",
         "website": "https://www.dosenbach.ch",
     }
-    VANHAREN_BE = {
-        "brand": "vanHaren",
-        "brand_wikidata": "Q62390668",
-        "name": "vanHaren",
-        "website": "https://www.vanharen.be",
-    }
-    VANHAREN_NL = {
-        "brand": "vanHaren",
-        "brand_wikidata": "Q62390668",
-        "name": "vanHaren",
-        "website": "https://www.vanharen.nl",
-    }
     # Storefront context, Scayle shop ID, shared attributes
     SHOPS = {
         "bg-bg": (10004, DEICHMANN),
@@ -52,8 +40,6 @@ class DeichmannSpider(JSONBlobSpider):
         "hu-hu": (10079, DEICHMANN),
         "it-it": (10007, DEICHMANN),
         "lt-lt": (10038, DEICHMANN),
-        "nl-be": (10096, VANHAREN_BE),
-        "nl-nl": (10094, VANHAREN_NL),
         "pl-pl": (10035, DEICHMANN),
         "pt-pt": (10006, DEICHMANN),
         "ro-ro": (10003, DEICHMANN),
