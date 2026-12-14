@@ -30,7 +30,10 @@ class SuperSportsXebioJPSpider(SitemapSpider, StructuredDataSpider):
 
         oh = OpeningHours()
         for row in response.xpath('//div[@class="HoursTable-row"]'):
-            day = DAYS_JP[row.xpath('./span[@class="HoursTable-day"]/text()').get()]
+            day_text = row.xpath('./span[@class="HoursTable-day"]/text()').get()
+            if day_text not in DAYS_JP:  # one-off dated rows (e.g. "12/18/2026") in a second table
+                continue
+            day = DAYS_JP[day_text]
             for interval in row.xpath('.//span[@class="HoursTable-interval"]/text()').getall():
                 if "～" in interval:
                     oh.add_range(day, *interval.split("～"))
