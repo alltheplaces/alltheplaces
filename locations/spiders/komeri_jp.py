@@ -25,7 +25,7 @@ class KomeriJPSpider(Spider):
     def parse_city(self, response: Response) -> Iterable[Request]:
         for store in response.css(".table-store-select"):
             # Komeri Reform counters share the address of the home centre they sit in
-            if store.css("h3::text").get().startswith("コメリリフォーム"):
+            if store.xpath('h3[starts-with(., "コメリリフォーム")]'):
                 continue
             yield response.follow(store.css('a[href*="storeDetail.aspx"]::attr(href)').get(), callback=self.parse_store)
 
