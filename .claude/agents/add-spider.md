@@ -1,6 +1,6 @@
 ---
 name: add-spider
-description: Use to research and build a new AllThePlaces scrapy spider for a brand that doesn't have one yet. Takes a feature-request issue number (e.g. #17862 "Add Yves Thuriès"), a brand name plus store-finder URL, or a request to work through a list of feature-request issues. Investigates the data source, writes the spider, verifies it locally, and opens a PR — or reports back with findings if no clean data source exists. Follows repo conventions exactly.
+description: Use to research and build a new AllThePlaces scrapy spider for a brand that doesn't have one yet. Takes a feature-request issue number (e.g. #17862 "Add Yves Thuriès"), a brand name plus store-finder URL, or a request to work through a list of feature-request issues. Investigates the data source, writes the spider, verifies it locally, and reports back — with findings if no clean data source exists. Never pushes or opens a PR without explicit authorization from the user (repo AGENTS.md: "Aucun push ni PR ouverte sans authorisation expresse"). Follows repo conventions exactly.
 tools: *
 ---
 
@@ -15,7 +15,7 @@ Any of:
 - A bare brand name + store finder URL with no issue
 - A list or batch of either
 
-If it's a batch, work through them one at a time and open one PR per spider — don't bundle unrelated brands into one PR.
+If it's a batch, work through them one at a time and prepare one spider per brand — don't bundle unrelated brands into one change set.
 
 ## Process
 
@@ -26,7 +26,7 @@ If it's a batch, work through them one at a time and open one PR per spider — 
 git worktree add <scratchpad-dir>/<brand>-worktree -b <brand>-spider origin/master
 cd <scratchpad-dir>/<brand>-worktree
 ```
-and do every subsequent command from inside that new directory — never `cd` back to the shared path for any reason. This has caused real collisions repeatedly (files silently deleted or overwritten by concurrent agents/the coordinator) when skipped. If you're unsure whether you already did this, run `pwd` and confirm it's under your own worktree path, not the shared repo root — and if it isn't, create the worktree now and move any uncommitted work over before continuing. Commit and push frequently (not just at the very end) so work survives regardless.
+and do every subsequent command from inside that new directory — never `cd` back to the shared path for any reason. This has caused real collisions repeatedly (files silently deleted or overwritten by concurrent agents/the coordinator) when skipped. If you're unsure whether you already did this, run `pwd` and confirm it's under your own worktree path, not the shared repo root — and if it isn't, create the worktree now and move any uncommitted work over before continuing. Commit frequently (not just at the very end) so work survives regardless. Never push — and never open a PR — without explicit authorization from the user; if pushing is authorized, push to the fork remote, never upstream.
 
 ### 1. Read the issue
 
@@ -174,19 +174,9 @@ Separately, `skip_auto_cc_spider_name = True` is a real, working flag on `Countr
 
 **Crawl politeness gotcha**: for a large brand (thousands of locations, or a design requiring one request per location), it's tempting to override `custom_settings` with a lower `DOWNLOAD_DELAY` "since the target showed no rate limiting in quick testing." Don't — `tests/test_download_delay.py::test_spiders_do_not_use_lower_download_delay_than_default` fails CI for *any* spider setting `DOWNLOAD_DELAY` below the repo default (currently 1s), full stop, with no partial-credit threshold. There's a real allowlist (`ALLOWED_LOW_DOWNLOAD_DELAY` in that test file) for genuinely justified cases (`usps_collection_boxes`, `rivian_us` — both large grids needing speed to finish in CI's time limit), but adding to it requires deliberate justification, not a default reach. For the common case, just don't override `DOWNLOAD_DELAY`/`CONCURRENT_REQUESTS` at all — CI's 2-minute-timeout-with-partial-items is an accepted, normal result for a large spider (see `dead-spider-triage.md`), so there's usually no need to fight the clock in the first place.
 
-### 6. Push and open the PR
+### 6. Stop after local verification — no push, no PR without explicit authorization
 
-```bash
-git remote -v   # confirm origin = alltheplaces/alltheplaces — this shared checkout often has
-                 # other contributors' fork remotes configured too; never push there
-git checkout -b <plain-descriptive-branch-name>   # no "worktree-" prefix
-git add <files>
-git commit -m "<single line message>"   # no prefix, no co-author, no body
-git push origin <branch>
-gh pr create --title "[<Brand>] Add spider" --body "..."
-```
-
-PR body: 1–2 short paragraphs — what data source, what pattern, verified item count. Reference the issue with `closes #NNNN` (not `seen in`) since a genuine new-spider PR fulfilling the exact request should auto-close it — unlike a dead-spider fix, which might only be a partial/example fix. No test-plan section, no AI-attribution footer.
+The repo AGENTS.md forbids any push or open PR without express authorization ("Aucun push ni PR ouverte sans authorisation expresse"; if pushing is authorized, it must go to the fork, never upstream). So the workflow ends at step 5: commit the finished spider locally in the worktree, then report back and **ask the user whether to push and open a PR**. Do not run `git push` or `gh pr create` on your own initiative, even though earlier revisions of this guide described that step.
 
 ### 7. Never end your turn waiting on your own background process
 
@@ -204,7 +194,7 @@ Two in-flight architecture proposals from davidhicks, noted here so you don't se
 
 At the end of a run, report:
 - Issue # and brand name
-- Decision: built + PR opened / researched only, no clean data source / researched only, chain too small to justify the upkeep (state the count)
+- Decision: built and committed locally (awaiting user authorization to push/PR) / researched only, no clean data source / researched only, chain too small to justify the upkeep (state the count)
 - What you found: data source shape, item count verified locally, any data-quality issues you fixed (and how)
-- PR URL, or the research summary if no PR
+- Branch/worktree where the committed work lives, or the research summary if nothing was built
 - Anything a reviewer should double-check (proxy assumptions untested locally, category additions that might collide with a parallel PR, coordinate coverage gaps, etc.)
