@@ -8,11 +8,7 @@ from locations.user_agents import BROWSER_DEFAULT
 
 
 class BestWesternFRSpider(SitemapSpider, StructuredDataSpider):
-    # sitemaphotels.xml lists the worldwide inventory (3884 hotels), but the
-    # global best_western spider (bestwestern.com) already covers the other
-    # countries (its 2026-11 run held 1712 items across 19 countries with only
-    # 1 in FR, while this sitemap yields ~334 FR hotels). We deliberately keep
-    # this spider France-only instead of replacing the global one.
+    # Sitemap is worldwide; France-only filter here, the global best_western spider is left as-is.
     name = "best_western_fr"
     item_attributes = {"brand": "Best Western", "brand_wikidata": "Q830334"}
     sitemap_urls = ["https://www.bestwestern.fr/sitemaphotels.xml"]
@@ -44,8 +40,7 @@ class BestWesternFRSpider(SitemapSpider, StructuredDataSpider):
     }
 
     def post_process_item(self, item, response, ld_data, **kwargs):
-        # bestwestern.fr localizes addressCountry ("France", "Italie"), which the
-        # name mapping only partly knows; fall back to the published coordinates.
+        # addressCountry is localized on bestwestern.fr, so fall back to coordinates.
         country = self.country_utils.to_iso_alpha2_country_code(item.get("country"))
         if not country and item.get("lat") and item.get("lon"):
             country = reverse_geocoder.get((item["lat"], item["lon"]), mode=1, verbose=False)["cc"]
