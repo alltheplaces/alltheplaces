@@ -21,7 +21,6 @@ class SuzukiMotorcyclesAUSpider(JSONBlobSpider):
         return features
 
     def post_process_item(self, item, response, feature):
-        item["street_address"] = item.pop("addr_full")
         apply_category(Categories.SHOP_MOTORCYCLE, item)
         if feature["services"] and "Service" in feature["services"].split(","):
             apply_yes_no(Extras.MOTORCYCLE_REPAIR, item, True)
