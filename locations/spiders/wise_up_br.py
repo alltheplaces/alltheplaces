@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator
 
 from scrapy import Spider
@@ -5,6 +6,7 @@ from scrapy.http import JsonRequest
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.items import set_planned
 
 
 class WiseUpBRSpider(Spider):
@@ -26,6 +28,9 @@ class WiseUpBRSpider(Spider):
         for school in response.json():
             item = DictParser.parse(school)
             item["branch"] = item.pop("name")
+            item["branch"], planned = re.subn(r"\W+em breve$", "", item["branch"], flags=re.I)
+            if planned:
+                set_planned(item)
             item["street_address"] = school.get("addressLine")
             item["housenumber"] = school.get("addressNumber")
             apply_category(Categories.LANGUAGE_SCHOOL, item)
