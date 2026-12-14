@@ -1,4 +1,4 @@
-from typing import Iterable
+from typing import Any, Iterable
 
 import scrapy
 from scrapy.http import TextResponse
@@ -15,8 +15,9 @@ class EasyHotelSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.easyhotel.com/sitemap.xml"]
     sitemap_rules = [(r"https:\/\/www\.easyhotel\.com\/hotels\/[^/]+/[^/]+$", "parse")]
     wanted_types = ["Hotel"]
+    requires_proxy = True
 
-    def parse(self, response: TextResponse, **kwargs):
+    def parse(self, response: TextResponse, **kwargs: Any) -> Any:
         for link in response.xpath('//*[@data-test-id="hotel-card"]/@href').getall():
             yield scrapy.Request(url=response.urljoin(link), callback=self.parse_sd)
 
