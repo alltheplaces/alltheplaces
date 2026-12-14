@@ -29,7 +29,7 @@ class InditexSpider(PlaywrightSpider):
         "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 180 * 1000,
         "ROBOTSTXT_OBEY": False,
         "USER_AGENT": BROWSER_DEFAULT,
-        "CONCURRENT_REQUESTS": 1,
+        "CONCURRENT_REQUESTS": 4,
         "DOWNLOAD_DELAY": 5,
     }
 
