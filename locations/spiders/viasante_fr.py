@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import TextResponse
@@ -34,7 +35,12 @@ class ViasanteFRSpider(SitemapSpider, StructuredDataSpider):
             item["name"] = item["brand"]
         else:
             item["name"] = self.item_attributes["brand"]
-        item["branch"] = item["branch"].removeprefix("VIASANTÉ Mutuelle").removeprefix("AG2R LA MONDIALE").strip(" -–")
+        # The JSON-LD name keeps HTML entities (e.g. &#8211;) until a later pipeline unescapes them.
+        item["branch"] = re.sub(
+            r"^(?:&#\d+;|[\s\-–—:])+",
+            "",
+            item["branch"].removeprefix("VIASANTÉ Mutuelle").removeprefix("AG2R LA MONDIALE"),
+        )
 
         apply_category(Categories.OFFICE_INSURANCE, item)
         yield item
