@@ -1,31 +1,31 @@
+import json
+from typing import Any
+
 import scrapy
+from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS, OpeningHours
+from locations.hours import OpeningHours
 from locations.items import Feature
 
 
 class DaRUSpider(scrapy.Spider):
     name = "da_ru"
     item_attributes = {"brand": "ДА!", "brand_wikidata": "Q127829045"}
-    start_urls = ["https://market-da.ru/shops/ajaxmap.html"]
+    start_urls = ["https://market-da.ru/shops/"]
 
-    def parse(self, response):
-        for poi in response.json()["markers"]:
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        for location in json.loads(response.xpath("//@data-map-points").get()):
             item = Feature()
-            item["ref"] = poi["id"]
-            item["lon"] = poi["lat"]
-            item["lat"] = poi["lon"]
-            # City names in nazvadr are inconsistent, sometimes it's a city name, sometimes it's a district name.
-            item["addr_full"] = "".join(filter(None, [poi.get("cname"), poi.get("nazvadr")]))
+            item["ref"] = location["id"]
+            item["lon"], item["lat"] = location["coordinates"]
+            card = location["card"]
+            # City names are inconsistent, sometimes it's a city name, sometimes it's a district name.
+            item["addr_full"] = ", ".join(filter(None, [card.get("city"), card.get("address")]))
             try:
-                oh = OpeningHours()
-                hours = poi.get("vrrab")
-                if hours := poi.get("vrrab"):
-                    hours = hours.replace("с", "").replace(".", ":").strip()
-                    open, close = hours.split(" до ")
-                    oh.add_days_range(DAYS, open.strip(), close.strip())
-                item["opening_hours"] = oh
+                if hours := card.get("schedule"):
+                    item["opening_hours"] = OpeningHours()
+                    item["opening_hours"].add_ranges_from_string(f"Mo-Su {hours}")
             except Exception as e:
                 self.logger.warning(f"Failed to parse hours': {e}")
                 self.crawler.stats.inc_value(f"atp/{self.name}/hours/failed")
