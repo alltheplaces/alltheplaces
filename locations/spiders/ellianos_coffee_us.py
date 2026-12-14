@@ -14,5 +14,7 @@ class EllianosCoffeeUSSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item.pop("name")
+        if item.get("website") and not item["website"].startswith("http"):
+            item["website"] = "https://" + item["website"]
         apply_category(Categories.CAFE, item)
         yield item
