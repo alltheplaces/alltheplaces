@@ -2,6 +2,7 @@ from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
+from locations.country_utils import get_locale
 from locations.google_url import extract_google_position
 from locations.structured_data_spider import StructuredDataSpider
 
@@ -15,5 +16,10 @@ class RomantikHotelsAndRestaurantsSpider(CrawlSpider, StructuredDataSpider):
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["branch"] = item.pop("name").replace("Romantik ", "")
         extract_google_position(item, response)
+        if locale := get_locale(item["country"]):
+            language = locale.split("-")[0]
+            item["website"] = (
+                response.xpath(f'//link[@rel="alternate"][@hreflang="{language}"]/@href').get() or item["website"]
+            )
         apply_category(Categories.HOTEL, item)
         yield item
