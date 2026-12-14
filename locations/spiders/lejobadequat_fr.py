@@ -36,7 +36,12 @@ class LejobadequatFRSpider(Spider):
         item["lat"] = position.get("lat")
         item["lon"] = position.get("lng")
         item["website"] = response.url
-        item["branch"] = response.css(".encart_title_adresse h1::text").get("").strip()
+        item["branch"] = re.sub(
+            r"^Adéquat Intérim & Recrutement\s+",
+            "",
+            response.css(".encart_title_adresse h1::text").get("").strip(),
+            flags=re.IGNORECASE,
+        )
 
         address = " ".join(response.css(".adresse_agence ::text").getall()).replace("\xa0", " ")
         address = re.sub(r"\s+", " ", address).strip()
