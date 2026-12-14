@@ -64,14 +64,17 @@ class PopeyesSpider(Spider):
                         }
                     }
                     """},
+                cb_kwargs={"country": country},
             )
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
+    def parse(self, response: Response, country: str, **kwargs: Any) -> Any:
         for location in response.json()["data"]["allRestaurants"]:
             if "Partner" in location.get("addr_full", "").title():  # Not a Popeyes branded location
                 continue
             item = DictParser.parse(location)
-            item["website"] = urljoin("https://www.popeyes.com/store-locator/store/", item["ref"])
+            if country == "us":
+                # popeyes.com only has pages for US restaurants; other countries get its home page
+                item["website"] = urljoin("https://www.popeyes.com/restaurants/", item["ref"])
             item["extras"]["check_date"] = location["check_date"]
             item["operator"] = location["operator"]
             item["addr_full"] = location["addr_full"]
