@@ -7,6 +7,7 @@ from scrapy.http import Request
 
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_3_LETTERS_FROM_SUNDAY, OpeningHours
+from locations.items import set_planned
 
 
 class YogurtlandSpider(Spider):
@@ -38,6 +39,9 @@ class YogurtlandSpider(Spider):
 
             item = DictParser.parse(loc)
             item["branch"] = item.pop("name")
+            if is_coming_soon:
+                item["branch"] = re.sub(r"\s*-\s*COMING SOON$", "", item["branch"], flags=re.IGNORECASE)
+                set_planned(item)
             item["street_address"] = item.pop("addr_full")
             item["website"] = f"https://www.yogurtland.com/locations/view/{loc['id']}"
             item["image"] = location["Image"]["uri"]
