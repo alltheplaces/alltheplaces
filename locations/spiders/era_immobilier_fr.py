@@ -16,8 +16,6 @@ class EraImmobilierFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/agence-immobiliere-[^/]+-(\d+)$", "parse_sd")]
     wanted_types = ["RealEstateAgent"]
     time_format = "%H:%M:%S"
-    name_is_branch = True
-    # Pages without their own image/Facebook fall back to the national brand logo/footer link.
     search_for_image = False
     search_for_facebook = False
 
