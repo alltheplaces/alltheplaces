@@ -15,9 +15,9 @@ class LocakaseFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/garde-meuble-[^/]+/box-stockage-[^/]+$", "parse_sd")]
     wanted_types = ["SelfStorage"]
     drop_attributes = {"image"}
+    name_is_branch = True
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["ref"] = item["website"] = ld_data["url"]
-        item["branch"] = item.pop("name")
         apply_category(Categories.SHOP_STORAGE_RENTAL, item)
         yield item
