@@ -55,6 +55,7 @@ class LejobadequatFRSpider(Spider):
             item["extras"]["ref:google:place_id"] = place_id
 
         oh = OpeningHours()
+        has_open_range = False
         for row in response.css(".agenceDetail_horaires:not(.hide_desktop) table tr"):
             day = DAYS_FR.get(row.css("td:first-child::text").get("").strip())
             if not day:
@@ -65,7 +66,9 @@ class LejobadequatFRSpider(Spider):
                 continue
             for start, end in re.findall(r"(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})", times):
                 oh.add_range(day, start, end)
-        item["opening_hours"] = oh
+                has_open_range = True
+        if has_open_range:
+            item["opening_hours"] = oh
 
         apply_category(Categories.OFFICE_EMPLOYMENT_AGENCY, item)
         yield item
