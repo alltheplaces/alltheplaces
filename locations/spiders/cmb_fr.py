@@ -14,6 +14,7 @@ class CmbFRSpider(StructuredDataSpider):
     allowed_domains = ["www.cmb.fr"]
     start_urls = ["https://www.cmb.fr/reseau-bancaire-cooperatif/web/recherche-agence-credit-mutuel-de-bretagne"]
     name_is_branch = True
+    search_for_facebook = False
     link_re = re.compile(r"web/recherche-agence-credit-mutuel-de-bretagne/[a-z0-9-]+(?:/[a-z0-9-]+){0,2}")
 
     def parse(self, response):
