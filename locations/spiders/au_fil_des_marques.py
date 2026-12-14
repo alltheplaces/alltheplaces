@@ -2,6 +2,7 @@ import json
 import re
 from typing import Iterable
 
+from scrapy import Request
 from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
@@ -27,4 +28,9 @@ class AuFilDesMarquesSpider(JSONBlobSpider):
             re.sub(r"(\d)h(\d)", r"\1:\2", feature["hours"]), days=DAYS_FR, delimiters=DELIMITERS_FR, closed=CLOSED_FR
         )
         apply_category(Categories.SHOP_CLOTHES, item)
+        # The phone number is only on the store page
+        yield Request(item["website"], callback=self.parse_phone, cb_kwargs={"item": item})
+
+    def parse_phone(self, response: TextResponse, item: Feature) -> Iterable[Feature]:
+        item["phone"] = response.xpath('//h3[text()="Téléphone"]/following-sibling::div//a/@href').get()
         yield item
