@@ -251,9 +251,9 @@ class AnnuaireServicePublicFRSpider(Spider):
         )
         for container, field, key in fields:
             if value := container.get(field):
-                kept = [v for v in value.split(";") if counts[(key, v)] <= 20]
+                kept = [v for v in value.split("; ") if counts[(key, v)] <= 20]
                 if kept:
-                    container[field] = ";".join(kept)
+                    container[field] = "; ".join(kept)
                 else:
                     del container[field]
 
@@ -320,7 +320,7 @@ class AnnuaireServicePublicFRSpider(Spider):
     def set_contact(self, item: Feature, location: dict, config: dict) -> None:
         phones = [t["valeur"] for t in location["telephone"] if t["valeur"]]
         if phones:
-            item["phone"] = ";".join(phones)
+            item["phone"] = "; ".join(phones)
         if location["adresse_courriel"]:
             item["email"] = location["adresse_courriel"][0]
         websites = [u for w in location["site_internet"] if w["valeur"] and (u := clean_url(w["valeur"]))]
@@ -330,7 +330,7 @@ class AnnuaireServicePublicFRSpider(Spider):
         if websites:
             item["website"] = websites[0]
         if location["telecopie"]:
-            item["extras"]["contact:fax"] = ";".join(location["telecopie"])
+            item["extras"]["contact:fax"] = "; ".join(location["telecopie"])
         for social in location["reseau_social"]:
             host = urlparse(social["valeur"]).hostname or ""
             platform = host.split(".")[-2] if "." in host else host
