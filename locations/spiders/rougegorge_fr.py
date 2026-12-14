@@ -15,6 +15,8 @@ class RougegorgeFRSpider(SitemapSpider, StructuredDataSpider):
     wanted_types = ["LocalBusiness"]
     search_for_twitter = False
     search_for_facebook = False
+    # The only mailto link on store pages is the payment provider (support@almapay.com)
+    search_for_email = False
 
     def pre_process_data(self, ld_data: dict, **kwargs):
         # Hours are parsed from the page instead
