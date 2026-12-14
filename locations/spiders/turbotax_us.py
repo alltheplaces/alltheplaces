@@ -19,6 +19,7 @@ class TurbotaxUSSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["ref"] = response.url.split("/")[-2]
+        item.pop("image", None)
         item["branch"] = item.pop("name").removeprefix("TurboTax ")
         apply_category(Categories.OFFICE_TAX_ADVISOR, item)
         yield item
