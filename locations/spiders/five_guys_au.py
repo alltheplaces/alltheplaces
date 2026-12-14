@@ -60,7 +60,7 @@ class FiveGuysAUSpider(YextAnswersSpider):
         item.pop("name")
         if location.get("c_pagesURL") is not None:
             item["website"] = location["c_pagesURL"]
-        elif re.match(r"^https:\/\/(www.)?fiveguys\.[\w\.]+\/?", item["website"]):
+        elif item.get("website") and re.match(r"^https:\/\/(www.)?fiveguys\.[\w\.]+\/?", item["website"]):
             if item["website"].endswith("/"):
                 item["website"] = item["website"] + location["slug"]
             else:
