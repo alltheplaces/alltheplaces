@@ -2,6 +2,7 @@ from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
+from locations.hours import CLOSED_FR, DAYS_FR, OpeningHours
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -22,4 +23,11 @@ class MobilierDeFranceFRSpider(CrawlSpider, StructuredDataSpider):
         item["branch"] = item.pop("name").removeprefix("Mobilier de France").split(",")[0].strip() or item["city"]
         if not item.get("phone"):
             item.pop("phone", None)
+        hours = "; ".join(
+            " ".join(cell.strip().rstrip(" :") for cell in row.css("td::text").getall())
+            for row in response.css("table.tab_horaires tr")
+        )
+        oh = OpeningHours()
+        oh.add_ranges_from_string(hours, days=DAYS_FR, closed=CLOSED_FR)
+        item["opening_hours"] = oh
         yield item
