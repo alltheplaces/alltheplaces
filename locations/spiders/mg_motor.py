@@ -9,10 +9,17 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 
-# One map page per country. Belgium and Switzerland have one page per
-# language with the same stores, so only one language is listed.
+# One map page per country.
 EUROPE_MAP_PAGES = {
+    "ES": "https://www.mgmotor.es/map",
+    "PT": "https://www.mgmotor.pt/map",
+}
+
+# These sites don't embed the store map component; they publish a JSON-LD ItemList instead.
+# Belgium and Switzerland have one page per language with the same stores, so only one language is listed.
+JSONLD_MAP_PAGES = {
     "AL": "https://www.mgmotor.al/map",
+    "AT": "https://www.mgmotor.at/map",
     "BA": "https://www.mgmotor.ba/map",
     "BE": "https://www.mgmotor.be/fr/map",
     "BG": "https://www.mgmotor.bg/map",
@@ -20,10 +27,11 @@ EUROPE_MAP_PAGES = {
     "CY": "https://www.mgmotor.cy/map",
     "DE": "https://www.mgmotor.de/map",
     "EE": "https://www.mgmotor.ee/map",
-    "ES": "https://www.mgmotor.es/map",
     "FI": "https://www.mgmotor.fi/map",
     "FR": "https://www.mgmotor.fr/map",
     "HR": "https://www.mgmotor.hr/map",
+    "HU": "https://www.mgmotor.hu/map",
+    "IE": "https://www.mg.ie/map",
     "IS": "https://www.mgmotor.is/map",
     "IT": "https://www.mgmotor.it/map",
     "LT": "https://www.mgmotor.lt/map",
@@ -31,20 +39,12 @@ EUROPE_MAP_PAGES = {
     "LV": "https://www.mgmotor.lv/map",
     "MK": "https://www.mgmotor.mk/map",
     "MT": "https://www.mgmotor.mt/map",
-    "PT": "https://www.mgmotor.pt/map",
-    "RS": "https://www.mgmotor.rs/map",
-    "SI": "https://www.mgmotor.si/map",
-}
-
-# These sites don't embed the store map component; they publish a JSON-LD ItemList instead.
-JSONLD_MAP_PAGES = {
-    "AT": "https://www.mgmotor.at/map",
-    "HU": "https://www.mgmotor.hu/map",
-    "IE": "https://www.mg.ie/map",
     "NL": "https://www.mgmotor.nl/map",
     "NO": "https://www.mgmotors.no/map",
     "PL": "https://www.mgmotor.pl/map",
+    "RS": "https://www.mgmotor.rs/map",
     "SE": "https://www.mg.se/map",
+    "SI": "https://www.mgmotor.si/map",
 }
 
 
@@ -96,7 +96,7 @@ class MgMotorSpider(Spider):
             item["country"] = country
             item["lat"] = dealer["geo"]["latitude"]
             item["lon"] = dealer["geo"]["longitude"]
-            item["phone"] = dealer["telephone"]
+            item["phone"] = dealer.get("telephone")
             item["website"] = dealer.get("url")
             # Service points are named "MG-servicepunt"; the page gives no other sales/service flag.
             if "servicepunt" in dealer["name"].lower():
