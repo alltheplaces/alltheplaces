@@ -68,6 +68,13 @@ class EuroreparSpider(Spider):
             else:
                 oh.add_ranges_from_string(f"{day} {times}", days=DAYS_EN, closed=ALL_CLOSED)
         item["opening_hours"] = oh
+        for link in response.css(".garage-detail__tag__travel-container a[href]"):
+            href = link.attrib["href"]
+            if href.startswith("http") and not any(
+                x in href for x in ("google", "goo.gl", "eurorepar", "contact-garage")
+            ):
+                item["website"] = href
+                break
         if image := response.css(".splide-garage-gallery .splide__slide img::attr(src)").get():
             if "/cache/media/garage/garage_image/" in image:
                 item["image"] = response.urljoin(image)
