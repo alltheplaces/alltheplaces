@@ -9,12 +9,11 @@ from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.spiders.central_england_cooperative import set_operator
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class AnPostIESpider(Spider):
     name = "an_post_ie"
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True
     AN_POST = {"brand": "An Post", "brand_wikidata": "Q482490"}
     start_urls = ["https://www.anpost.com/Store-Locator"]
 
