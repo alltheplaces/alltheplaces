@@ -7,7 +7,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.user_agents import BROWSER_DEFAULT
 
 
@@ -50,4 +50,7 @@ class OverEasyUSSpider(Spider):
             item["opening_hours"] = hours
 
             apply_category(Categories.RESTAURANT, item)
+            if item["branch"].endswith(" - Coming Soon"):
+                item["branch"] = item["branch"].removesuffix(" - Coming Soon")
+                set_planned(item)
             yield item
