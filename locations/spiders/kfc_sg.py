@@ -1,4 +1,7 @@
+from typing import Any, AsyncIterator
+
 import scrapy
+from scrapy.http import JsonRequest, Response
 
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
@@ -8,9 +11,23 @@ from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
 class KfcSGSpider(scrapy.Spider):
     name = "kfc_sg"
     item_attributes = KFC_SHARED_ATTRIBUTES
-    start_urls = ["https://api.kfc.com.sg/stores/All/locateusStores"]
+    api_url = "https://api.kfc.com.sg/stores/All/locateusStores"
 
-    def parse(self, response):
+    async def start(self) -> AsyncIterator[JsonRequest]:
+        yield JsonRequest(
+            url="https://www.kfc.com.sg/api/session/init",
+            data={},
+        )
+
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        token = response.json()["token"]
+        yield JsonRequest(
+            url=self.api_url,
+            headers={"Authorization": f"Bearer {token}"},
+            callback=self.parse_locations,
+        )
+
+    def parse_locations(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json():
             item = DictParser.parse(location)
             item["ref"] = location["restaurantNumber"]
