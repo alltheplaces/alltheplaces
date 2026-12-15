@@ -220,6 +220,7 @@ class Categories(Enum):
     SHOP_MASSAGE = {"shop": "massage"}
     SHOP_MEDICAL_SUPPLY = {"shop": "medical_supply"}
     SHOP_MOBILE_PHONE = {"shop": "mobile_phone"}
+    SHOP_MOBILE_PHONE_ACCESSORIES = {"shop": "mobile_phone_accessories"}
     SHOP_MODEL = {"shop": "model"}
     SHOP_MONEY_LENDER = {"shop": "money_lender"}
     SHOP_MOTORCYCLE = {"shop": "motorcycle"}

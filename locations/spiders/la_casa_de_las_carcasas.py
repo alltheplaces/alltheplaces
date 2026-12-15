@@ -1,17 +1,23 @@
 from typing import Iterable
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.storefinders.storemapper import StoremapperSpider
 
 
-class LaCasaDeLasCarcasasESSpider(StoremapperSpider):
-    name = "la_casa_de_las_carcasas_es"
+class LaCasaDeLasCarcasasSpider(StoremapperSpider):
+    name = "la_casa_de_las_carcasas"
     item_attributes = {"brand": "La Casa de las Carcasas", "brand_wikidata": "Q127275290"}
     company_id = "33747-4AsOaVgWvn2ItT2p"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name").replace("LA CASA DE LAS CARCASAS ", "")
+        apply_category(Categories.SHOP_MOBILE_PHONE_ACCESSORIES, item)
+        store_name = location["name"]
+        if store_name.lower().startswith("la casa de las carcasas"):
+            if branch := store_name[len("la casa de las carcasas") :].strip(" -"):
+                item["branch"] = branch
+                item.pop("name", None)
         oh = OpeningHours()
         for day_time in location.get("store_business_hours"):
             open_time = day_time.get("open_time")
