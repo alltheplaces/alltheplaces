@@ -1,5 +1,6 @@
 from scrapy.spiders import SitemapSpider
 
+from locations.items import set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -15,4 +16,7 @@ class SkylineChiliSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item.pop("image", None)  # Generic brand image, not per-location
+        if item["name"] in ("Skyline Chili - CLOSED", "Skyline Chili-CLOSED"):
+            item["name"] = self.item_attributes["name"]
+            set_closed(item)
         yield item
