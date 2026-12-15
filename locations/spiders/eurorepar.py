@@ -48,7 +48,6 @@ class EuroreparSpider(Spider):
             item["email"] = garage["email"]
             item["lat"] = float(garage["lat"])
             item["lon"] = float(garage["long"])
-            item["website"] = garage["url"]
             item["country"] = country
             apply_category(Categories.SHOP_CAR_REPAIR, item)
             yield Request(garage["url"], callback=self.parse_detail, cb_kwargs={"item": item})
