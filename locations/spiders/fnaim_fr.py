@@ -12,24 +12,15 @@ from locations.linked_data_parser import LinkedDataParser
 class FnaimFRSpider(Spider):
     name = "fnaim_fr"
     allowed_domains = ["www.fnaim.fr"]
-    start_urls = [
-        "https://www.fnaim.fr/agences-immobilieres/43-auvergne-rhone-alpes.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-bourgogne-franche-comte.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-bretagne.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-centre-val-de-loire.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-corse.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-drom.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-grand-est.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-hauts-de-france.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-ile-de-france.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-normandie.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-nouvelle-aquitaine.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-occitanie.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-pays-de-la-loire.htm",
-        "https://www.fnaim.fr/agences-immobilieres/43-provence-alpes-cote-d-azur.htm",
-    ]
+    start_urls = ["https://www.fnaim.fr/4366-agences-immobilieres.htm"]
 
     def parse(self, response: Response) -> Iterable:
+        # The index links region pages only; department/city pages carry a number in their slug.
+        for href in response.xpath("//a[contains(@href, '/agences-immobilieres/43-')]/@href").getall():
+            if re.search(r"/agences-immobilieres/43-(?!agences\.htm)[a-z-]+\.htm$", href):
+                yield response.follow(href, callback=self.parse_region)
+
+    def parse_region(self, response: Response) -> Iterable:
         # Each region page embeds only the first 50 agencies; the listing
         # endpoint accepts a larger page size to return the whole region.
         href = response.xpath("//a[contains(@href, '/43-agences.htm')]/@href").get()
