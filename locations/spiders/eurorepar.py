@@ -1,6 +1,7 @@
 import re
 from collections.abc import AsyncIterator
 from typing import Any, Iterable
+from urllib.parse import urlparse
 
 import chompjs
 from scrapy.http import Request, Response
@@ -69,9 +70,9 @@ class EuroreparSpider(Spider):
         item["opening_hours"] = oh
         for link in response.css(".garage-detail__tag__travel-container a[href]"):
             href = link.attrib["href"]
-            if href.startswith("http") and not any(
-                x in href for x in ("google", "goo.gl", "eurorepar", "contact-garage")
-            ):
+            host = urlparse(href).hostname or ""
+            is_internal = re.fullmatch(r"(?:[a-z0-9-]+\.)*eurorepar\.[a-z.]+", host) or "contact-garage" in href
+            if href.startswith("http") and not is_internal and not any(x in host for x in ("google", "goo.gl")):
                 item["website"] = href
                 break
         if image := response.css(".splide-garage-gallery .splide__slide img::attr(src)").get():
