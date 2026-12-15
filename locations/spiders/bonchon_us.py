@@ -1,5 +1,6 @@
 from scrapy.spiders import SitemapSpider
 
+from locations.items import set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -14,4 +15,8 @@ class BonchonUSSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["branch"] = item.pop("name").split("Bonchon")[1].strip(" -")
 
+        for suffix in (" (CLOSED)", " - Closed"):
+            if item["branch"].endswith(suffix):
+                item["branch"] = item["branch"].removesuffix(suffix)
+                set_closed(item)
         yield item
