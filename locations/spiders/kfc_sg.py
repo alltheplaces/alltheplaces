@@ -31,7 +31,8 @@ class KfcSGSpider(scrapy.Spider):
         for location in response.json():
             item = DictParser.parse(location)
             item["ref"] = location["restaurantNumber"]
-            item["name"] = next((entry["value"] for entry in location["name"] if entry["lang"] == "en"), None)
+            item.pop("name", None)
+            item["branch"] = next((entry["value"] for entry in location["name"] if entry["lang"] == "en"), None)
             item["addr_full"] = next((entry["value"] for entry in location["address"] if entry["lang"] == "en"), None)
             item["country"] = next((entry["value"] for entry in location["country"] if entry["lang"] == "en"), None)
             item.pop("state")
