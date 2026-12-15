@@ -1,3 +1,5 @@
+from locations.categories import Categories, apply_category
+from locations.items import set_temporarily_closed
 from locations.storefinders.limesharp_store_locator import LimesharpStoreLocatorSpider
 
 
@@ -10,3 +12,10 @@ class BrasNThingsSpider(LimesharpStoreLocatorSpider):
         # "www.brasnthings.co.nz",
         # "www.brasnthings.co.za",
     ]
+
+    def parse_item(self, item, location):
+        apply_category(Categories.SHOP_CLOTHES, item)
+        if item["name"].endswith(" (TEMPORARILY CLOSED)"):
+            item["name"] = item["name"].removesuffix(" (TEMPORARILY CLOSED)")
+            set_temporarily_closed(item)
+        yield item
