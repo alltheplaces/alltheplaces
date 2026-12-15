@@ -53,16 +53,15 @@ class AnPostIESpider(Spider):
             if cat := self.cats.get(location["Type"]):
                 apply_category(cat, item)
                 set_operator(self.AN_POST, item)
-                if cat == Categories.POST_OFFICE:
+                if cat != Categories.POST_OFFICE:
+                    item["extras"]["collection_times"] = location["LastTimeOfPosting"]
+                elif (last_post := location["LastTimeOfPosting"]) and location.get("OpeningHours"):
                     # A bare time means every day in OSM, so name the days the office is open.
                     oh = OpeningHours()
                     oh.add_ranges_from_string(location["OpeningHours"])
                     open_days = [day for day in DAYS if oh.day_hours.get(day)]
-                    if open_days and location["LastTimeOfPosting"]:
-                        days = OpeningHours._format_days(open_days)
-                        item["extras"]["collection_times"] = f"{days} {location['LastTimeOfPosting']}"
-                else:
-                    item["extras"]["collection_times"] = location["LastTimeOfPosting"]
+                    if open_days:
+                        item["extras"]["collection_times"] = f"{OpeningHours._format_days(open_days)} {last_post}"
             elif location["Type"].upper() == "POSTPOINT":
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
