@@ -10,7 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class CmbFRSpider(StructuredDataSpider):
     name = "cmb_fr"
-    item_attributes = {"brand": "Crédit Mutuel de Bretagne", "brand_wikidata": "Q3006236"}
+    item_attributes = {"brand": "Crédit Mutuel de Bretagne"}
     allowed_domains = ["www.cmb.fr"]
     start_urls = ["https://www.cmb.fr/reseau-bancaire-cooperatif/web/recherche-agence-credit-mutuel-de-bretagne"]
     name_is_branch = True
@@ -18,13 +18,10 @@ class CmbFRSpider(StructuredDataSpider):
     link_re = re.compile(r"web/recherche-agence-credit-mutuel-de-bretagne/[a-z0-9-]+(?:/[a-z0-9-]+){0,2}")
 
     def parse(self, response):
-        yield from self.parse_links(response)
-
-    def parse_links(self, response):
         parts = [p for p in urlparse(response.url).path.split("/") if p][3:]
         if len(parts) < 3:
             for href in set(self.link_re.findall(response.text)):
-                yield Request(response.urljoin(href), callback=self.parse_links)
+                yield Request(response.urljoin(href), callback=self.parse)
         else:
             yield from self.parse_sd(response)
 
