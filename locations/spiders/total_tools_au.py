@@ -8,7 +8,7 @@ from locations.hours import DAYS_EN, OpeningHours
 from locations.items import Feature
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
-from locations.spiders.outdoor_supply_hardware_us import decode_email
+from locations.spiders.chiquito_gb import decode_email
 
 
 class TotalToolsAUSpider(PlaywrightSpider):
