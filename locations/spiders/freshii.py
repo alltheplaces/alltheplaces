@@ -21,7 +21,7 @@ class FreshiiSpider(JSONBlobSpider):
         item["street"] = None
         item["branch"] = item.pop("name")
         if item["branch"].startswith(("X-CLOSED ", "X_CLOSED ")):
-            item["branch"] = item["branch"].split(" ", 1)[1]
+            item["branch"] = item["branch"].split(" ", 1)[1].removeprefix("Freshii - ")
             set_closed(item)
         item["state"] = feature["StateProvinceCode"]
         item["phone"] = feature["PhoneNum"]
