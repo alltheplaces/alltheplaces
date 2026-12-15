@@ -21,7 +21,7 @@ class PizzaHutMYSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         token = re.search(r"\"authorizationHeader\":\"Bearer\s+(.+?)\"", response.text).group(1)
         yield JsonRequest(
-            url=f"https://www.pizzahut.com.my/api/service/application/graphql/",
+            url="https://www.pizzahut.com.my/api/service/application/graphql/",
             headers={"Authorization": f"Bearer {token}"},
             data={
                 "query": """query stores(
