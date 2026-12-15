@@ -5,7 +5,7 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.pipelines.address_clean_up import merge_address_lines
 
 POSTCODE = re.compile(r"\b(\d{4})\b")
@@ -39,6 +39,9 @@ class NoodleBoxAUSpider(Spider):
             apply_category(Categories.FAST_FOOD, item)
             item["extras"]["cuisine"] = self.cuisine
             item["extras"]["takeaway"] = "yes"
+            if item["branch"].endswith(" (OPEN SOON)"):
+                item["branch"] = item["branch"].removesuffix(" (OPEN SOON)")
+                set_planned(item)
             yield item
 
     @staticmethod
