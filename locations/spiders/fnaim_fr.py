@@ -1,5 +1,6 @@
 import re
 from typing import Iterable
+from urllib.parse import urlparse
 
 import reverse_geocoder
 from scrapy import Spider
@@ -8,6 +9,7 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.linked_data_parser import LinkedDataParser
+from locations.pipelines.check_item_properties import CheckItemPropertiesPipeline
 
 
 class FnaimFRSpider(Spider):
@@ -49,8 +51,17 @@ class FnaimFRSpider(Spider):
                 card = cards.get(item["ref"], {})
                 if card.get("siret"):
                     item["extras"]["ref:FR:SIRET"] = card["siret"]
-                # The fnaim.fr fiche page from JSON-LD is not the agency's website; keep only its own site.
-                item["website"] = card.get("website")
+                # The fnaim.fr fiche page from JSON-LD is not the agency's website; keep only its own
+                # site, and drop malformed values the source publishes (empty host, stray characters).
+                website = card.get("website") or ""
+                try:
+                    url = urlparse(website)
+                    valid = url.scheme in ("http", "https") and CheckItemPropertiesPipeline._is_valid_hostname(
+                        url.hostname
+                    )
+                except ValueError:
+                    valid = False
+                item["website"] = website if valid else None
                 # Some records publish latitude/longitude swapped; France (incl. overseas) never has latitude outside this range.
                 if (
                     item["lat"] is not None
