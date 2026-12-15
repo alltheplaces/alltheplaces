@@ -51,6 +51,8 @@ class ZEnergyNZSpider(Spider):
 
             if location["type_slug"] == "airstop":
                 apply_category(Categories.AIRCRAFT_FUELLING_STATION, item)
+            elif location["type_slug"] == "ev-charging":
+                apply_category(Categories.CHARGING_STATION, item)
             elif location["type_slug"] == "service-station":
                 apply_category(Categories.FUEL_STATION, item)
             elif location["type_slug"] == "truck-stop":
