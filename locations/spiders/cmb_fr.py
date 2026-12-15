@@ -10,7 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class CmbFRSpider(StructuredDataSpider):
     name = "cmb_fr"
-    item_attributes = {"brand": "Crédit Mutuel de Bretagne"}
+    item_attributes = {"brand": "Crédit Mutuel de Bretagne", "brand_wikidata": "Q3006236"}
     allowed_domains = ["www.cmb.fr"]
     start_urls = ["https://www.cmb.fr/reseau-bancaire-cooperatif/web/recherche-agence-credit-mutuel-de-bretagne"]
     name_is_branch = True
