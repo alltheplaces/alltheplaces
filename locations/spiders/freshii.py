@@ -4,7 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -20,6 +20,9 @@ class FreshiiSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["street"] = None
         item["branch"] = item.pop("name")
+        if item["branch"].startswith(("X-CLOSED ", "X_CLOSED ")):
+            item["branch"] = item["branch"].split(" ", 1)[1].removeprefix("Freshii - ")
+            set_closed(item)
         item["state"] = feature["StateProvinceCode"]
         item["phone"] = feature["PhoneNum"]
 
