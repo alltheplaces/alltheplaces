@@ -12,7 +12,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class YesssFrMcSpider(Spider):
     name = "yesss_fr_mc"
-    item_attributes = {"brand": "Yesss Électrique", "brand_wikidata": "Q91307483"}
+    item_attributes = {"brand": "Yesss Électrique"}
 
     async def start(self) -> AsyncIterator[Request]:
         yield Request(
