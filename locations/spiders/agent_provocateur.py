@@ -2,6 +2,7 @@ from scrapy import Spider
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.items import set_temporarily_closed
 
 
 class AgentProvocateurSpider(Spider):
@@ -22,4 +23,7 @@ class AgentProvocateurSpider(Spider):
             item.pop("website")
             item["postcode"] = str(item["postcode"])
             apply_category(Categories.SHOP_CLOTHES, item)
+            if item["branch"].endswith(" - Temporarily Closed"):
+                item["branch"] = item["branch"].removesuffix(" - Temporarily Closed")
+                set_temporarily_closed(item)
             yield item
