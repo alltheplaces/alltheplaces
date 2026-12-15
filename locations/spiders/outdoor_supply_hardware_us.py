@@ -1,12 +1,12 @@
-from json import loads
-from typing import Any, AsyncIterator
+import json
+from typing import Any, Iterable
 
-from scrapy import Spider
-from scrapy.http import Request, Response
+from scrapy.http import TextResponse
 
-from locations.dict_parser import DictParser
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.user_agents import BROWSER_DEFAULT
+from locations.items import Feature
+from locations.json_blob_spider import JSONBlobSpider
 
 
 def decode_email(s):
@@ -14,43 +14,44 @@ def decode_email(s):
     return "".join(chr(c ^ s[0]) for c in s[1:])
 
 
-class OutdoorSupplyHardwareUSSpider(Spider):
+class OutdoorSupplyHardwareUSSpider(JSONBlobSpider):
     name = "outdoor_supply_hardware_us"
     item_attributes = {"brand": "Outdoor Supply Hardware", "brand_wikidata": "Q119104427"}
-    custom_settings = {
-        "ROBOTSTXT_OBEY": False,
-        "RETRY_HTTP_CODES": [403],  # Sometimes server blocks and sometimes allows
-        "RETRY_TIMES": 5,
-        "USER_AGENT": BROWSER_DEFAULT,
-    }
+    start_urls = ["https://www.outdoorsupplyhardware.com/locations"]
     requires_proxy = True
 
-    async def start(self) -> AsyncIterator[Request]:
-        yield Request(
-            url="https://www.outdoorsupplyhardware.com/Locations",
-            headers={
-                "sec-fetch-dest": "document",
-                "sec-fetch-mode": "navigate",
-                "sec-fetch-site": "same-origin",
-                "sec-fetch-user": "?1",
-            },
-        )
+    def extract_json(self, response: TextResponse) -> list[dict]:
+        payload = json.loads(response.xpath('//script[@id="__NUXT_DATA__"]/text()').get())
+        store_keys = {"addressLineOne", "city", "coordinates", "posId"}
+        return [
+            self.resolve(payload, index)
+            for index, node in enumerate(payload)
+            if isinstance(node, dict) and store_keys <= node.keys()
+        ]
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        root = response.xpath('//*[@id="hiddenLocationData"]')[0].root
+    def resolve(self, payload: list, index: Any, seen: tuple[int, ...] = ()) -> Any:
+        if not isinstance(index, int) or not (0 <= index < len(payload)) or index in seen:
+            return None if isinstance(index, int) else index
+        node = payload[index]
+        seen = seen + (index,)
+        if isinstance(node, dict):
+            return {key: self.resolve(payload, child, seen) for key, child in node.items()}
+        if isinstance(node, list):
+            return [self.resolve(payload, child, seen) for child in node]
+        return node
 
-        for el in root:
-            el.text = decode_email(el.get("data-cfemail"))
+    def pre_process_data(self, location: dict) -> None:
+        location["ref"] = location.pop("posId")
+        location["street_address"] = location.pop("addressLineOne")
 
-        for location in loads(root.text_content()):
-            item = DictParser.parse(location)
-            item["branch"] = item.pop("name")
-            item["street_address"] = item.pop("street", None)
-            item["extras"]["fax"] = location["faxNum"]
+    def post_process_item(self, item: Feature, response: TextResponse, location: dict) -> Iterable[Feature]:
+        item["branch"] = location["label"]
+        item["lat"] = location["coordinates"]["latitude"]
+        item["lon"] = location["coordinates"]["longitude"]
 
-            hours = OpeningHours()
-            for line in location["workHour"][len("<p>") : -len("</p>")].split("</br>"):
-                hours.add_ranges_from_string(line)
-            item["opening_hours"] = hours
+        item["opening_hours"] = OpeningHours()
+        for rule in location["openingHours"]:
+            item["opening_hours"].add_range(rule["weekDay"], rule["open"], rule["close"], "%I:%M %p")
 
-            yield item
+        apply_category(Categories.SHOP_HARDWARE, item)
+        yield item
