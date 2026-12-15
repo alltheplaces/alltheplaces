@@ -32,12 +32,25 @@ class FnaimFRSpider(Spider):
         yield response.follow(href, callback=self.parse_listing)
 
     def parse_listing(self, response: Response) -> Iterable[Feature]:
+        # Each agency card carries data the JSON-LD omits: SIRET, own website, activities.
+        cards = {}
+        for card in response.css("li.agence-vignette"):
+            cards[card.attrib["data-id"]] = {
+                "siret": card.css("[data-os-siret]::attr(data-os-siret)").get(),
+                "website": card.css(".picto.site a::attr(href)").get(),
+                "activities": card.css("ul.activites-agence li::text").getall(),
+            }
         for ld in LinkedDataParser.iter_linked_data(response):
             if ld.get("@type") != "ItemList":
                 continue
             for entry in ld["itemListElement"]:
                 item = LinkedDataParser.parse_ld(entry["item"])
                 item["ref"] = re.search(r"fnaim\.fr/[a-z-]+/(\d+)/", entry["item"]["url"]).group(1)
+                card = cards.get(item["ref"], {})
+                if card.get("siret"):
+                    item["extras"]["ref:FR:SIRET"] = card["siret"]
+                # The fnaim.fr fiche page from JSON-LD is not the agency's website; keep only its own site.
+                item["website"] = card.get("website")
                 # Some records publish latitude/longitude swapped; France (incl. overseas) never has latitude outside this range.
                 if (
                     item["lat"] is not None
@@ -53,5 +66,11 @@ class FnaimFRSpider(Spider):
                     not in self.FRANCE_CODES
                 ):
                     item["lat"] = item["lon"] = None
-                apply_category(Categories.OFFICE_ESTATE_AGENT, item)
+                # Agencies doing only property management (no sale activity) are property managers, not estate agents.
+                if "Administrateur de biens" in card.get(
+                    "activities", []
+                ) and "Transaction Vente Achat" not in card.get("activities", []):
+                    apply_category(Categories.OFFICE_PROPERTY_MANAGEMENT, item)
+                else:
+                    apply_category(Categories.OFFICE_ESTATE_AGENT, item)
                 yield item
