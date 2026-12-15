@@ -16,7 +16,11 @@ class SundrugJPSpider(StructuredDataSpider):
     item_attributes = {"brand": "サンドラッグ", "brand_wikidata": "Q11305867", "name": "サンドラッグ"}
     allowed_domains = ["sundrug-online.com"]
     start_urls = ["https://sundrug-online.com/tools/locations/directory"]
-    custom_settings = {"DEFAULT_REQUEST_HEADERS": {"Accept-Language": "ja"}}
+    custom_settings = {
+        "COOKIES_ENABLED": False,
+        "CONCURRENT_REQUESTS": 4,
+        "DEFAULT_REQUEST_HEADERS": {"Accept-Language": "ja"},
+    }
     search_for_facebook = False
     search_for_twitter = False
     search_for_email = False
