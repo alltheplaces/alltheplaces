@@ -8,7 +8,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_EN, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 
 
 class ZippysUSSpider(Spider):
@@ -35,7 +35,11 @@ class ZippysUSSpider(Spider):
             item["website"] = f"https://www.zippys.com/locations/{location['slug']}/"
             item["image"] = None
 
-            item["opening_hours"] = self.parse_opening_hours((location.get("hours") or {}).get("business") or {})
+            if item["branch"] and item["branch"].endswith(" - Temporarily Closed"):
+                item["branch"] = item["branch"].removesuffix(" - Temporarily Closed")
+                set_temporarily_closed(item)
+            else:
+                item["opening_hours"] = self.parse_opening_hours((location.get("hours") or {}).get("business") or {})
 
             supports = location.get("supports") or {}
             apply_yes_no(Extras.DRIVE_THROUGH, item, supports.get("drivethru"), False)
