@@ -7,6 +7,7 @@ from scrapy.spiders import CSVFeedSpider
 from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature, set_closed
+from locations.licenses import Licenses
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.settings import ITEM_PIPELINES
 
@@ -51,6 +52,9 @@ FUEL_MAP = {
 
 class GovFuelFinderGBSpider(CSVFeedSpider):
     name = "gov_fuel_finder_gb"
+    dataset_attributes = Licenses.GB_OGLv3.value | {
+        "attribution:website": "https://www.fuel-finder.service.gov.uk/",
+    }
     start_urls = ["https://www.fuel-finder.service.gov.uk/internal/v1.0.2/csv/get-latest-fuel-prices-csv"]
     custom_settings = {
         "ITEM_PIPELINES": ITEM_PIPELINES | {"locations.pipelines.count_operators.CountOperatorsPipeline": None}
