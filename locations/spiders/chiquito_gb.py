@@ -7,7 +7,11 @@ from locations.categories import Extras, apply_yes_no
 from locations.google_url import extract_google_position
 from locations.hours import OpeningHours
 from locations.items import Feature
-from locations.spiders.outdoor_supply_hardware_us import decode_email
+
+
+def decode_email(s):
+    s = bytes.fromhex(s)
+    return "".join(chr(c ^ s[0]) for c in s[1:])
 
 
 class ChiquitoGBSpider(SitemapSpider):
