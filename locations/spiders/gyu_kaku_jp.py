@@ -12,7 +12,7 @@ from locations.linked_data_parser import LinkedDataParser
 
 class GyuKakuJPSpider(Spider):
     name = "gyu_kaku_jp"
-    item_attributes = {"brand": "牛角", "brand_wikidata": "Q11349387"}
+    item_attributes = {"brand": "牛角", "brand_wikidata": "Q139802243"}
     allowed_domains = ["map.reins.co.jp"]
     start_urls = ["https://map.reins.co.jp/gyukaku/all"]
 
