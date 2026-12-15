@@ -1,6 +1,7 @@
 import re
 from typing import Iterable
 
+import reverse_geocoder
 from scrapy import Spider
 from scrapy.http import Response
 
@@ -13,18 +14,8 @@ class FnaimFRSpider(Spider):
     name = "fnaim_fr"
     allowed_domains = ["www.fnaim.fr"]
     start_urls = ["https://www.fnaim.fr/4366-agences-immobilieres.htm"]
-    # Bounding boxes of France incl. overseas territories: (min_lat, max_lat, min_lon, max_lon)
-    FRANCE_BBOXES = (
-        (41.0, 51.5, -5.5, 9.9),  # metropolitan France incl. Corsica
-        (14.0, 18.3, -63.4, -60.7),  # Antilles, Saint-Barth, Saint-Martin
-        (2.0, 6.0, -54.7, -51.5),  # French Guiana
-        (-21.5, -20.7, 55.1, 56.0),  # Reunion
-        (-13.1, -12.5, 44.9, 45.4),  # Mayotte
-        (46.7, 47.2, -56.5, -56.1),  # Saint-Pierre-et-Miquelon
-        (-22.6, -19.9, 163.5, 167.2),  # New Caledonia
-        (-28.0, -7.0, -160.0, -134.0),  # French Polynesia
-        (-13.5, -13.1, -176.4, -176.0),  # Wallis-et-Futuna
-    )
+    # Same France + overseas territory codes as CountryCodeFRPipeline derives from postcodes.
+    FRANCE_CODES = {"FR", "GP", "MQ", "GF", "RE", "PM", "YT", "MC", "WF", "PF", "NC", "BL", "MF"}
 
     def parse(self, response: Response) -> Iterable:
         # The index links region pages only; department/city pages carry a number in their slug.
@@ -56,9 +47,10 @@ class FnaimFRSpider(Spider):
                 ):
                     item["lat"], item["lon"] = item["lon"], item["lat"]
                 # A few records carry corrupt coordinates abroad; the agency address is French, so only the pin is dropped.
-                if item["lat"] is not None and not any(
-                    min_lat <= item["lat"] <= max_lat and min_lon <= item["lon"] <= max_lon
-                    for min_lat, max_lat, min_lon, max_lon in self.FRANCE_BBOXES
+                if (
+                    item["lat"] is not None
+                    and reverse_geocoder.get((item["lat"], item["lon"]), mode=1, verbose=False)["cc"]
+                    not in self.FRANCE_CODES
                 ):
                     item["lat"] = item["lon"] = None
                 apply_category(Categories.OFFICE_ESTATE_AGENT, item)
