@@ -1,3 +1,4 @@
+from locations.items import set_planned
 from locations.storefinders.storepoint import StorepointSpider
 
 
@@ -8,4 +9,7 @@ class Round1USSpider(StorepointSpider):
 
     def parse_item(self, item, location: {}, **kwargs):
         item["name"] = " ".join(item["name"].replace("<br>", "").split())
+        if " / Coming Soon " in item["name"]:
+            item["name"] = item["name"].replace(" / Coming Soon ", " ")
+            set_planned(item)
         yield item
