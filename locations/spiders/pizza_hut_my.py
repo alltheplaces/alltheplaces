@@ -6,6 +6,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.hours import OpeningHours
 from locations.items import set_closed
 
 
@@ -143,4 +144,22 @@ class PizzaHutMYSpider(Spider):
             service_tags = location.get("tags") or []
             apply_yes_no(Extras.TAKEAWAY, item, "pickup" in service_tags)
             apply_yes_no(Extras.DELIVERY, item, "delivery" in service_tags)
+
+            timing = location.get("order_acceptance_timing") or []
+            try:
+                item["opening_hours"] = self.parse_opening_hours(timing)
+            except Exception as e:
+                self.logger.warning(f"Failed to parse hours: {timing}, {e}")
+
             yield item
+
+    def parse_opening_hours(self, rules: list[dict]) -> OpeningHours:
+        opening_hours = OpeningHours()
+        for rule in rules:
+            opening, closing = rule["opening"], rule["closing"]
+            opening_hours.add_range(
+                rule["weekday"],
+                f'{opening["hour"]:02d}:{opening["minute"]:02d}',
+                f'{closing["hour"]:02d}:{closing["minute"]:02d}',
+            )
+        return opening_hours
