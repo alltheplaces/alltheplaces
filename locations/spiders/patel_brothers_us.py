@@ -3,7 +3,7 @@ from typing import Any
 import scrapy
 from scrapy.http import Response
 
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class PatelBrothersUSSpider(scrapy.Spider):
@@ -16,6 +16,9 @@ class PatelBrothersUSSpider(scrapy.Spider):
         for store in response.xpath('//*[@id="distance-location"]//*[@class="w-dyn-item"]'):
             item = Feature()
             item["branch"] = store.xpath(".//h2/text()").get().removeprefix("Patel Brothers ")
+            if item["branch"].endswith(" (Coming Soon)"):
+                item["branch"] = item["branch"].removesuffix(" (Coming Soon)")
+                set_planned(item)
             item["city"] = store.xpath('.//*[@class="display-inline"][1]/text()').get()
             item["state"] = store.xpath('.//*[@class="display-inline"][2]/text()').get()
             item["postcode"] = store.xpath('.//*[@class="display-inline"][3]/text()').get()
