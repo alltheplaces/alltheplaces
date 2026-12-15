@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.storefinders.closeby import ClosebySpider
 
 
@@ -15,6 +15,9 @@ class UnichemNZSpider(ClosebySpider):
         item["lat"] = feature["latitude"]
         item["lon"] = feature["longitude"]
         if branch_name := item.pop("name", None):
+            if branch_name.endswith(" (Temporarily Closed)"):
+                branch_name = branch_name.removesuffix(" (Temporarily Closed)")
+                set_temporarily_closed(item)
             item["branch"] = branch_name.removeprefix("Unichem ").removesuffix(" Pharmacy")
         if item["email"]:
             if ", " in item["email"]:
