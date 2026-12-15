@@ -6,7 +6,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.items import Feature
+from locations.items import Feature, set_closed
 
 
 class GodfathersPizzaSpider(Spider):
@@ -30,6 +30,9 @@ class GodfathersPizzaSpider(Spider):
             if store.get("hide_from_picker") or not store.get("loc"):
                 continue
             item = DictParser.parse(store)
+            if item["name"].startswith("(Closed) "):
+                item["name"] = item["name"].removeprefix("(Closed) ")
+                set_closed(item)
             if item["name"].startswith("Godfathers Pizza Express") or item["name"].startswith(
                 "Godfather's Pizza Express"
             ):
