@@ -14,6 +14,9 @@ class MitsubishiEvJPSpider(JSONBlobSpider):
 
     def post_process_item(self, item, response, feature):
         item["ref"] = feature["spot_id"]
+        # This contact is shared by thousands of unrelated sites across all 47 prefectures.
+        if feature["tel"] == "050-2030-5701":
+            item.pop("phone")
         item["extras"]["capacity"] = feature["rapid"] + feature["standard"]
         item["opening_hours"] = OpeningHours()
         start, end = feature["wk_start"], feature["wk_end"]
