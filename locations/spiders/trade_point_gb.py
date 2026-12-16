@@ -1,7 +1,7 @@
 from scrapy import Spider
 
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -45,4 +45,7 @@ class TradePointGBSpider(Spider):
                 if rule.get("opens") and rule.get("closes"):
                     item["opening_hours"].add_range(rule["dayOfWeek"], rule["opens"][:5], rule["closes"][:5])
 
+            if item["name"].endswith(" (Closed)"):
+                item["name"] = item["name"].removesuffix(" (Closed)")
+                set_closed(item)
             yield item
