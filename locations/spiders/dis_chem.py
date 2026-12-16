@@ -5,6 +5,7 @@ from scrapy import Selector
 from scrapy.http import Request, Response
 from scrapy.spiders import CrawlSpider
 
+from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import OpeningHours
 from locations.items import Feature
@@ -27,7 +28,7 @@ class DisChemSpider(CrawlSpider):
         ) is not None:
             features_dict = parse_js_object(data_raw.split("var vaimoGtmImpressions =")[1])
             for store in features_dict:
-                yield Request(url="https://www.dischem.co.za/" + store["id"], callback=self.parse)
+                yield Request(url="https://www.dischem.co.za/" + store["item_id"], callback=self.parse)
 
         if (next_url := response.xpath('.//a[@class="action  next"]/@href').get()) is not None:
             yield response.follow(next_url)
@@ -37,7 +38,7 @@ class DisChemSpider(CrawlSpider):
             return
         item = Feature()
         item["addr_full"] = clean_address(
-            response.xpath('.//div[@class="store-detail-block shop-contact-address"]/text()').get().split("Y:")[0]
+            response.xpath('.//div[@class="store-physical-address"]/text()').get().split("Y:")[0]
         )
         item["branch"] = response.xpath('.//h1[contains(@class, "store-title")]/span/text()').get()
         item["phone"] = response.xpath('.//div[contains(@class, "phone-number")]/div/span/text()').get()
@@ -55,4 +56,5 @@ class DisChemSpider(CrawlSpider):
             else:
                 item["opening_hours"].add_ranges_from_string(day_hours)
 
+        apply_category(Categories.PHARMACY, item)
         yield item
