@@ -9,6 +9,7 @@ class TheContainerStoreSpider(SitemapSpider, StructuredDataSpider):
     item_attributes = {"brand": "The Container Store", "brand_wikidata": "Q7727445"}
     sitemap_urls = ["https://www.containerstore.com/stores/sitemap1.xml"]
     sitemap_rules = [(r"/stores/", "parse")]
+    wanted_types = ["Store"]
     time_format = "%H:%M:%S"
 
     def post_process_item(self, item, response, ld_data, **kwargs):
