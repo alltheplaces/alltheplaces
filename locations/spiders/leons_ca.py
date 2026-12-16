@@ -17,6 +17,6 @@ class LeonsCASpider(Spider):
         for location in response.json()["stores"]:
             location["street_address"] = merge_address_lines([location.pop("address"), location.pop("address2")])
             item = DictParser.parse(location)
-            item["branch"] = item.pop("name")
+            item["branch"] = item.pop("name").removesuffix(" - Now Open!")
             apply_category(Categories.SHOP_FURNITURE, item)
             yield item
