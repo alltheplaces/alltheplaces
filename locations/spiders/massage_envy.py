@@ -3,7 +3,7 @@ from typing import Iterable
 from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -18,4 +18,7 @@ class MassageEnvySpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("Massage Envy - ")
+        if item["branch"].endswith(" - TEMPORARILY CLOSED"):
+            item["branch"] = item["branch"].removesuffix(" - TEMPORARILY CLOSED")
+            set_temporarily_closed(item)
         yield item
