@@ -16,4 +16,5 @@ class ShopriteUSSpider(StorefrontgatewaySpider):
         split_name = re.split(r"\s+of\s+", item["name"], flags=re.IGNORECASE)
         if len(split_name) == 2:
             item["name"], item["branch"] = split_name
+            item["branch"] = item["branch"].removesuffix(" - Now Open!")
         yield item
