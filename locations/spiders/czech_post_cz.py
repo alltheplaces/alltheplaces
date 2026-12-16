@@ -10,6 +10,7 @@ from scrapy.http import JsonRequest, Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_CZ, OpeningHours, sanitise_day
+from locations.user_agents import BROWSER_DEFAULT
 
 CZECH_POST = {"operator": "Česká pošta, s.p.", "operator_wikidata": "Q341090"}
 CZECH_POST_PARTNER = {"post_office:brand": "Česká pošta", "post_office:brand:wikidata": "Q341090"}
@@ -25,6 +26,7 @@ class CzechPostCZSpider(Spider):
     name = "czech_post_cz"
     start_urls = ["https://www.postaonline.cz/en/vyhledat-pobocku"]
     outlets = {}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     async def start(self) -> AsyncIterator[Request]:
         yield Request("https://www.ceskaposta.cz/ke-stazeni/zakaznicke-vystupy", callback=self.parse_downloads)
