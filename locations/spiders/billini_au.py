@@ -10,4 +10,5 @@ class BilliniAUSpider(StockistSpider):
 
     def parse_item(self, item: Feature, location: dict):
         apply_category(Categories.SHOP_CLOTHES, item)
+        item["name"] = item["name"].removesuffix(" | NOW OPEN")
         yield item
