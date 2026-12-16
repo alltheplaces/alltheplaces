@@ -3,6 +3,7 @@ from scrapy import Spider
 from locations.categories import Categories, Extras, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed
 from locations.pipelines.address_clean_up import clean_address
 
 
@@ -21,7 +22,11 @@ class KrispyKremeUSSpider(Spider):
 
             item = DictParser.parse(location)
             item["ref"] = location["shopId"]
-            item["street_address"] = clean_address([location.get("address1"), location.get("address2")])
+            if location.get("address2") == "Permanently Closed":
+                item["street_address"] = location.get("address1")
+                set_closed(item)
+            else:
+                item["street_address"] = clean_address([location.get("address1"), location.get("address2")])
             item["website"] = location.get("pagesUrl")
             item["facebook"] = location.get("facebookPageUrl")
 
