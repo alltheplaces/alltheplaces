@@ -1,4 +1,3 @@
-# import re
 from typing import AsyncIterator
 
 from scrapy import Request, Spider
@@ -9,11 +8,14 @@ from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.structured_data_spider import clean_facebook, clean_instagram, clean_twitter
 from locations.user_agents import BROWSER_DEFAULT
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
 
-class RayWhiteSpider(Spider):
+class RayWhiteSpider(PlaywrightSpider):
     name = "ray_white"
     item_attributes = {"brand": "Ray White", "brand_wikidata": "Q81077729"}
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
 
     async def start(self) -> AsyncIterator[Request]:
         yield JsonRequest(
