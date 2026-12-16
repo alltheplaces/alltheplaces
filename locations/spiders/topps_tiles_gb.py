@@ -15,6 +15,8 @@ class ToppsTilesGBSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for store in response.json()["catalog"]:
+            if not store["allow_for_finder"]:
+                continue
             store["street_address"] = store.pop("address")
             if isinstance(store.get("postcode"), int):
                 store.pop("postcode")
