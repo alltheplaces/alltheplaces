@@ -7,7 +7,7 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.user_agents import BROWSER_DEFAULT
 
 
@@ -27,7 +27,7 @@ class SephoraINSpider(SitemapSpider):
         item = Feature()
         item["ref"] = response.url.rsplit("/", 1)[-1]
         branch = name.removeprefix("Sephora-").removeprefix("Sephora ").strip().strip("- ")
-        item["branch"] = branch
+        item["branch"], closed, _ = branch.partition("- Temporarily Closed")
         item["website"] = response.url
 
         addr_text = response.xpath(
@@ -43,7 +43,10 @@ class SephoraINSpider(SitemapSpider):
             item["phone"] = re.sub(r"^Phone:\s*", "", phone_text).strip()
 
         extract_google_position(item, response)
-        self._parse_hours(response, item)
+        if closed:
+            set_temporarily_closed(item)
+        else:
+            self._parse_hours(response, item)
 
         apply_category(Categories.SHOP_COSMETICS, item)
         yield item
