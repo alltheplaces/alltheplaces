@@ -1,8 +1,6 @@
-import json
 import re
 
 from locations.categories import Categories, apply_category
-from locations.hours import OpeningHours
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -14,6 +12,7 @@ class StoragemartUSGBSpider(StructuredDataSpider):
         "https://www.storage-mart.com/en-gb/sitemap/united-kingdom",
     ]
     wanted_types = ["SelfStorage"]
+    time_format = "%H:%M:%S"
     drop_attributes = {"image", "facebook", "twitter"}
 
     def parse(self, response, **kwargs):
@@ -31,19 +30,8 @@ class StoragemartUSGBSpider(StructuredDataSpider):
             item["country"] = "US"
         else:
             return
-        item["ref"] = item.pop("name").split()[0]
-        item["branch"] = None
-        if m := re.search(r'"hours":\{"office":\{"note":"[^"]*","hours":(\[.*?\])', response.text):
-            item["opening_hours"] = oh = OpeningHours()
-            for rule in json.loads(m.group(1)):
-                if rule["open"] < 0:
-                    oh.set_closed(rule["day"][:2])
-                else:
-                    oh.add_range(
-                        rule["day"][:2],
-                        f"{int(rule['open']):02d}:{int(rule['open'] % 1 * 60):02d}",
-                        f"{int(rule['close']):02d}:{int(rule['close'] % 1 * 60):02d}",
-                    )
+        item["ref"] = ld_data["branchCode"]
+        item.pop("name")
 
         apply_category(Categories.SHOP_STORAGE_RENTAL, item)
         yield item
