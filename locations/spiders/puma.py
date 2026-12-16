@@ -1,7 +1,9 @@
 import re
 from typing import AsyncIterator
 
+import phonenumbers
 import pycountry
+from phonenumbers import NumberParseException
 from scrapy.http import JsonRequest, Request
 
 from locations.categories import Categories, apply_category
@@ -44,14 +46,14 @@ class PumaSpider(JSONBlobSpider):
         yield JsonRequest(
             url=f"https://prod.storelocator.puma.com/api/stores/{location['id']}?channel=677",
             callback=self.parse_opening_hours,
-            meta={"item": item},
+            meta={"item": item, "market": response.url.split("market=")[-1]},
         )
 
     def parse_opening_hours(self, response):
         item = response.meta["item"]
         location = response.json()
 
-        item["phone"] = location.get("phone")
+        item["phone"] = self.clean_phone(location.get("phone"), response.meta["market"])
         item["email"] = location.get("email")
 
         item["opening_hours"] = OpeningHours()
@@ -66,3 +68,24 @@ class PumaSpider(JSONBlobSpider):
                 item["opening_hours"].set_closed(day)
 
         yield item
+
+    @staticmethod
+    def clean_phone(phone: str | None, market: str) -> str | None:
+        """Keep only valid numbers. Some numbers carry another country's prefix, so also try them without it."""
+        if not phone:
+            return None
+        numbers = []
+        for part in re.split(r"[;/]+", phone):
+            part = part.strip()
+            candidates = [part]
+            if part.startswith("+"):
+                candidates.append(re.sub(r"^\+\d+\s+", "", part))
+            for candidate in candidates:
+                try:
+                    number = phonenumbers.parse(candidate, market)
+                except NumberParseException:
+                    continue
+                if phonenumbers.is_valid_number(number):
+                    numbers.append(phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164))
+                    break
+        return "; ".join(numbers) or None
