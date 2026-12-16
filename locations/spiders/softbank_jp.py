@@ -16,6 +16,7 @@ SEARCH_RADIUS_KM = 24
 class SoftbankJPSpider(Spider):
     name = "softbank_jp"
     item_attributes = {"brand": "SoftBank", "brand_wikidata": "Q2214105"}
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for latitude, longitude in country_iseadgg_centroids(["JP"], SEARCH_RADIUS_KM):
