@@ -21,5 +21,5 @@ class ChamasTacosFRSpider(JSONBlobSpider):
             return
         item["ref"] = feature["id"]
         item["branch"] = item.pop("name", None)
-        item["website"] = feature.get("order_url")
+        item["website"] = f"https://chamas-tacos.com/restaurants/{feature['slug']}"
         yield item
