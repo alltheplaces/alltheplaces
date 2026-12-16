@@ -19,7 +19,6 @@ class BootBarnUSSpider(SitemapSpider):
         "CONCURRENT_REQUESTS": 1,
         "USER_AGENT": BROWSER_DEFAULT,
     }
-    requires_proxy = True
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         item = Feature()
