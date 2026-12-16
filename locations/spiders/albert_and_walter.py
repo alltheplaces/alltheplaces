@@ -14,7 +14,7 @@ class AlbertAndWalterSpider(scrapy.Spider):
         for data in response.json():
             properties = {
                 "ref": data["restnum"],
-                "name": data["restaurant_name"],
+                "name": data["restaurant_name"].removesuffix(" Relocation"),
                 "lat": data["latitude"],
                 "lon": data["longitude"],
                 "street_address": data["public_address"],  # data['address1'] + ' ' + data['address2'],
