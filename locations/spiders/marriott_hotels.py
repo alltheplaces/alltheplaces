@@ -6,7 +6,6 @@ from scrapy.http import Request
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
-
 # See https://www.marriott.com/marriott-brands.mi for an explanation of the world of Marriott brands.
 # Of the sites below Ritz Carlton is probably the most important.
 # TODO: ["Ritz-Carlton", "Q782200"] will needs its own site spider?
