@@ -7,6 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.country_utils import CountryUtils
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_FULL, OpeningHours
+from locations.items import set_temporarily_closed
 
 
 class CostaCoffeeSpider(Spider):
@@ -106,6 +107,9 @@ class CostaCoffeeSpider(Spider):
             if brand := self.store_types.get(store_type):
                 item.update(brand[0])
                 apply_category(brand[1], item)
+                if (name := item.get("name")) and name.endswith(" (TEMPORARILY CLOSED)"):
+                    item["name"] = name.removesuffix(" (TEMPORARILY CLOSED)")
+                    set_temporarily_closed(item)
                 yield item  # Only return know types
             else:
                 self.crawler.stats.inc_value(f"atp/{self.name}/{store_type}/")
