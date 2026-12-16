@@ -17,6 +17,6 @@ class RubyTuesdayUSSpider(Spider):
             item = DictParser.parse(location["map_pin"])
             item["city"] = item["city"].title()
             item["ref"] = location["branch_id"]
-            item["branch"] = location["branch_name"]
+            item["branch"] = location["branch_name"].removesuffix(" - NOW OPEN! New Look!")
             item["phone"] = location["store_phone_number"]
             yield item
