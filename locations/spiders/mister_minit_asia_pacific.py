@@ -2,7 +2,7 @@ from chompjs import parse_js_object
 from scrapy import Spider
 
 from locations.categories import Categories
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.pipelines.address_clean_up import clean_address
 
 
@@ -42,4 +42,8 @@ class MisterMinitAsiaPacificSpider(Spider):
                     )
                 )
 
-            yield Feature(**properties)
+            item = Feature(**properties)
+            if item["name"].endswith(" (Temporarily CLOSED)"):
+                item["name"] = item["name"].removesuffix(" (Temporarily CLOSED)")
+                set_temporarily_closed(item)
+            yield item
