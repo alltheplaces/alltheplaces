@@ -1,15 +1,15 @@
 from typing import AsyncIterator
 
-from scrapy import Request, Spider
+from scrapy import Request
 from scrapy.http import JsonRequest
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import merge_address_lines
-from locations.structured_data_spider import clean_facebook, clean_instagram, clean_twitter
-from locations.user_agents import BROWSER_DEFAULT
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.structured_data_spider import clean_facebook, clean_instagram, clean_twitter
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class RayWhiteSpider(PlaywrightSpider):
