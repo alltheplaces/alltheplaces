@@ -13,7 +13,7 @@ class ElectroDepotFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://magasins.electrodepot.fr/sitemap_pois.xml"]
     sitemap_rules = [(r"https://magasins\.electrodepot\.fr/fr/france-FR/[^/]+/[^/]+/[^/]+$", "parse_sd")]
     wanted_types = ["LocalBusiness", "ElectronicsStore"]
-    drop_attributes = {"image", "twitter"}
+    drop_attributes = {"email", "image", "twitter"}
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         apply_category(Categories.SHOP_ELECTRONICS, item)
