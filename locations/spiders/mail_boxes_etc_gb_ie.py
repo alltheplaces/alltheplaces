@@ -7,6 +7,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.items import set_closed
 
 
 class MailBoxesEtcGBIESpider(Spider):
@@ -26,4 +27,7 @@ class MailBoxesEtcGBIESpider(Spider):
             item = DictParser.parse(location)
             item["website"] = urljoin("https://www.mbe.co.uk", location["Directory"])
             apply_category(Categories.POST_OFFICE, item)
+            if item["name"].endswith(" (CLOSED)"):
+                item["name"] = item["name"].removesuffix(" (CLOSED)")
+                set_closed(item)
             yield item
