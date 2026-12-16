@@ -11,6 +11,7 @@ class MassageEnvySpider(SitemapSpider, StructuredDataSpider):
     name = "massage_envy"
     item_attributes = {"brand": "Massage Envy", "brand_wikidata": "Q10327170"}
     allowed_domains = ["locations.massageenvy.com"]
+    search_for_twitter = False
     sitemap_urls = ("https://locations.massageenvy.com/sitemap.xml",)
     sitemap_rules = [
         (r"^https://locations.massageenvy.com/[^/]+/[^/]+/[^/]+.html$", "parse_sd"),
