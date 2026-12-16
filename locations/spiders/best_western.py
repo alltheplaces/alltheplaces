@@ -7,10 +7,12 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class BestWesternSpider(SitemapSpider):
+class BestWesternSpider(SitemapSpider, PlaywrightSpider):
     name = "best_western"
 
     BRANDS_MAPPING = {
@@ -43,7 +45,11 @@ class BestWesternSpider(SitemapSpider):
     sitemap_rules = [
         (r"/en-us/book/hotel/[-\w]+/[-\w]+/\d+$", "parse_hotel"),
     ]
-    custom_settings = {"ROBOTSTXT_OBEY": False, "USER_AGENT": BROWSER_DEFAULT, "DOWNLOAD_DELAY": 4}
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
+        "ROBOTSTXT_OBEY": False,
+        "USER_AGENT": BROWSER_DEFAULT,
+        "DOWNLOAD_DELAY": 4,
+    }
 
     def parse_hotel(self, response: TextResponse) -> Iterator[Feature]:
         hotel_details = response.xpath('//script[@id="hotel-details-spa-json"]/text()').get()
@@ -71,4 +77,5 @@ class BestWesternSpider(SitemapSpider):
             pass
 
         apply_category(Categories.HOTEL, item)
+
         yield item
