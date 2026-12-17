@@ -76,9 +76,9 @@ fi
 (>&2 echo "Host: $(nproc) CPUs,$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2), memory.max $(cat /sys/fs/cgroup/memory.max 2>/dev/null)")
 (>&2 echo "Running ${SPIDER_COUNT} spiders ${PARALLELISM} at a time")
 xargs -P "${PARALLELISM}" -a "${SPIDER_RUN_DIR}/commands.txt" -I CMD sh -c "CMD || true"
+retval=$?
 (>&2 echo "cgroup memory events: $(tr '\n' ' ' < /sys/fs/cgroup/memory.events 2>/dev/null)")
 
-retval=$?
 if [ ! $retval -eq 0 ]; then
     (>&2 echo "xargs failed with exit code ${retval}")
     exit 1
