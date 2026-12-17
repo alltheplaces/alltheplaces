@@ -3,6 +3,7 @@ from typing import Any
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature, set_planned
 from locations.pipelines.address_clean_up import clean_address
 
@@ -31,4 +32,5 @@ class MochachosSpider(SitemapSpider):
             set_planned(item)
         item["addr_full"] = address
         item["branch"] = response.xpath('//*[@itemprop="headline"]/text()').get()
+        apply_category(Categories.FAST_FOOD, item)
         yield item
