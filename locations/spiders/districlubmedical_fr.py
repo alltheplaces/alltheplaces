@@ -35,6 +35,9 @@ class DistriclubmedicalFRSpider(CrawlSpider, StructuredDataSpider):
         if fb == "facebook.com/districlubmedical":
             # National brand page shared by several stores, not branch-specific
             item["facebook"] = None
+        branch = item.get("branch") or ""
+        if branch.upper().startswith("DISTRI CLUB MEDICAL "):
+            item["branch"] = branch[len("DISTRI CLUB MEDICAL ") :]
         if not item.get("street_address"):
             lines = [t.strip() for t in response.css(".c-store__address ::text").getall() if t.strip()]
             if lines:
