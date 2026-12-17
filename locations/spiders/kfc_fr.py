@@ -1,7 +1,7 @@
 import chompjs
 import scrapy
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.items import set_closed
@@ -35,6 +35,7 @@ class KfcFRSpider(scrapy.Spider):
                     location["driveThruOperatingHours"]
                 ).as_opening_hours()
 
+            apply_category(Categories.FAST_FOOD, item)
             yield item
 
     def parse_hours(self, hours: list) -> OpeningHours:
