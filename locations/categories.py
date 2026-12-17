@@ -452,7 +452,6 @@ class Categories(Enum):
     SOCIAL_FACILITY_FOOD_BANK = {
         "amenity": "social_facility",
         "social_facility": "food_bank",
-        "social_facility:for": "underprivileged",
     }
     SOCIAL_FACILITY_OUTREACH = {"amenity": "social_facility", "social_facility": "outreach"}
     SPEECH_THERAPIST = {"healthcare": "speech_therapist"}
