@@ -31,6 +31,10 @@ class DistriclubmedicalFRSpider(CrawlSpider, StructuredDataSpider):
 
     def post_process_item(self, item, response, ld_data):
         apply_category(Categories.SHOP_MEDICAL_SUPPLY, item)
+        fb = (item.get("facebook") or "").replace("https://", "").replace("http://", "").replace("www.", "").rstrip("/")
+        if fb == "facebook.com/districlubmedical":
+            # National brand page shared by several stores, not branch-specific
+            item["facebook"] = None
         if not item.get("street_address"):
             lines = [t.strip() for t in response.css(".c-store__address ::text").getall() if t.strip()]
             if lines:
