@@ -12,7 +12,11 @@ class GemoFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/magasin/", "parse_sd")]
     wanted_types = ["LocalBusiness"]
     time_format = "%H:%M:%S"
-    drop_attributes = {"email", "facebook", "twitter"}  # brand-wide links, not store specific; email is the payment provider's support address
+    drop_attributes = {
+        "email",
+        "facebook",
+        "twitter",
+    }  # brand-wide links, not store specific; email is the payment provider's support address
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         apply_category(Categories.SHOP_CLOTHES, item)
