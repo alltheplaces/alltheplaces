@@ -1,6 +1,7 @@
 from chompjs import parse_js_object
 from scrapy import Spider
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
@@ -23,4 +24,5 @@ class TacoCabanaUSSpider(Spider):
             item["website"] = location["details_url"] or location["order_now_link"]
             item["ref"] = location["store_id_number"]
             item["phone"] = location["store_phone_number"]
+            apply_category(Categories.FAST_FOOD, item)
             yield item
