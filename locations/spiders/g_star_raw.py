@@ -25,7 +25,8 @@ class GStarRawSpider(scrapy.Spider):
             if "Mono" in data.get("storeFinderCategory"):
                 item = Feature()
                 item["ref"] = data.get("storeId")
-                item["name"] = data.get("name")
+                if name := data.get("name"):
+                    item["name"] = re.sub(r"\s+relocation$", "", name, flags=re.IGNORECASE).strip()
                 item["phone"] = data.get("telephoneNumber")
                 item["street_address"] = data.get("address", {}).get("streetname")
                 item["city"] = data.get("address", {}).get("city")
