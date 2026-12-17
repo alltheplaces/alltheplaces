@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories, Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.items import set_closed
@@ -9,7 +9,7 @@ from locations.pipelines.address_clean_up import clean_address
 
 class KrispyKremeUSSpider(Spider):
     name = "krispy_kreme_us"
-    item_attributes = {"brand": "Krispy Kreme", "brand_wikidata": "Q1192805", "extras": Categories.FAST_FOOD.value}
+    item_attributes = {"brand": "Krispy Kreme", "brand_wikidata": "Q1192805"}
     allowed_domains = ["api.krispykreme.com"]
     start_urls = [
         "https://api.krispykreme.com/shops/?latitude=41.1199&longitude=-74.1242&count=10000&shopFeatureFlags=0&includeGroceryStores=false&includeShops=true"
@@ -44,4 +44,5 @@ class KrispyKremeUSSpider(Spider):
                 False,
             )
 
+            apply_category(Categories.FAST_FOOD, item)
             yield item
