@@ -59,8 +59,8 @@ class QTeamBESpider(Spider):
             item["addr_full"] = merge_address_lines([garage["addressLine1"], garage["addressLine2"]])
             item["country"] = "BE"
             item["phone"] = garage["phone"]
-            item["website"] = item["extras"]["website:nl"] = response.urljoin(garage["url"])
-            item["extras"]["website:fr"] = item["website"].replace(LOCATOR_NL, LOCATOR_FR)
+            item["website"] = item["extras"]["website:nl"] = f"{LOCATOR_NL}/{garage['slug']}"
+            item["extras"]["website:fr"] = f"{LOCATOR_FR}/{garage['slug']}"
 
             item["opening_hours"] = OpeningHours()
             for rule in garage["openingHours"]:
