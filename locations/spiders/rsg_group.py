@@ -1,3 +1,4 @@
+from locations.items import set_planned, set_temporarily_closed
 from locations.storefinders.woosmap import WoosmapSpider
 
 
@@ -34,4 +35,11 @@ class RsgGroupSpider(WoosmapSpider):
             item.update(brand)
         else:
             item.update(self.MC_FIT)
+        if item["name"].startswith("RE-OPENING SOON: "):
+            item["name"] = item["name"].removeprefix("RE-OPENING SOON: ")
+            set_temporarily_closed(item)
+        elif item["name"].startswith("OPENING SOON: "):
+            item["name"] = item["name"].removeprefix("OPENING SOON: ")
+            item.pop("opening_hours", None)
+            set_planned(item)
         yield item
