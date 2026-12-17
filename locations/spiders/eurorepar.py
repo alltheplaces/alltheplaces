@@ -76,6 +76,7 @@ class EuroreparSpider(Spider):
                 item["website"] = href
                 break
         if image := response.css(".splide-garage-gallery .splide__slide img::attr(src)").get():
-            if "/cache/media/garage/garage_image/" in image:
+            name = image.rsplit("/", 1)[-1].lower()
+            if "/cache/media/garage/garage_image/" in image and not re.search(r"vignette|g[ée]n[ée]ri", name):
                 item["image"] = response.urljoin(image)
         yield item
