@@ -3,6 +3,7 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.dict_parser import DictParser
+from locations.items import set_temporarily_closed
 
 
 class RubyTuesdayUSSpider(Spider):
@@ -19,4 +20,7 @@ class RubyTuesdayUSSpider(Spider):
             item["ref"] = location["branch_id"]
             item["branch"] = location["branch_name"].removesuffix(" - NOW OPEN! New Look!")
             item["phone"] = location["store_phone_number"]
+            hours = location["opening_hours"]
+            if hours and all(value in ("Temporarily Closed", "Temp Closed") for value in hours.values()):
+                set_temporarily_closed(item)
             yield item
