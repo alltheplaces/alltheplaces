@@ -24,6 +24,12 @@ class AmtrakCAUSSpider(Spider):
             "network:wikidata": "Q23239",
         },
     }
+    sta_types = {
+        "Curbside Bus Stop only (no shelter)": "BUS",
+        "Platform only (no shelter)": "TRAIN",
+        "Platform with Shelter": "TRAIN",
+        "Station Building (with waiting room)": "TRAIN",
+    }
     shelter_types = {
         "Curbside Bus Stop only (no shelter)": {"shelter": "no"},
         "Platform only (no shelter)": {"shelter": "no"},
@@ -42,14 +48,15 @@ class AmtrakCAUSSpider(Spider):
                 item["name"] = location["properties"]["StationName"]
             item["website"] = "https://www.amtrak.com/stations/{}".format(location["properties"]["Code"].lower())
 
-            if station_type := self.station_types.get(location["properties"]["StnType"]):
+            sta_type = location["properties"]["StaType"]
+            if station_type := self.station_types.get(self.sta_types.get(sta_type)):
                 apply_category(station_type["category"], item)
                 item["extras"]["network"] = station_type["network"]
                 item["extras"]["network:wikidata"] = station_type["network:wikidata"]
-            if details := self.shelter_types.get(location["properties"]["StaType"]):
+            if details := self.shelter_types.get(sta_type):
                 item["extras"].update(details)
 
-            if aliases := location["properties"]["StationAliases"].strip():
+            if aliases := (location["properties"]["StationAliases"] or "").strip():
                 item["extras"]["alt_name"] = ";".join(aliases.split(","))
 
             yield item
