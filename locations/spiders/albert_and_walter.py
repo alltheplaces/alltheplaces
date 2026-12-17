@@ -1,3 +1,5 @@
+import re
+
 import scrapy
 
 from locations.categories import Extras, apply_yes_no
@@ -14,7 +16,7 @@ class AlbertAndWalterSpider(scrapy.Spider):
         for data in response.json():
             properties = {
                 "ref": data["restnum"],
-                "name": data["restaurant_name"],
+                "name": re.sub(r"\s+relocation$", "", data["restaurant_name"], flags=re.IGNORECASE).strip(),
                 "lat": data["latitude"],
                 "lon": data["longitude"],
                 "street_address": data["public_address"],  # data['address1'] + ' ' + data['address2'],
