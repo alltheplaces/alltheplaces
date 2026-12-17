@@ -1,7 +1,7 @@
 import json
 from collections import defaultdict
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -9,11 +9,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class MountainAmericaCreditUnionUSSpider(JSONBlobSpider):
     name = "mountain_america_credit_union_us"
-    item_attributes = {
-        "brand": "Mountain America Credit Union",
-        "brand_wikidata": "Q6924862",
-        "extras": Categories.BANK.value,
-    }
+    item_attributes = {"brand": "Mountain America Credit Union", "brand_wikidata": "Q6924862"}
     start_urls = ["https://www.macu.com/page-data/branch-locations/page-data.json"]
     locations_key = ["result", "pageContext", "frontmatter", "tableEntries", "branches"]
 
@@ -41,4 +37,5 @@ class MountainAmericaCreditUnionUSSpider(JSONBlobSpider):
         item["opening_hours"] = opening_hours["lobby"]
         item["extras"]["opening_hours:drive_through"] = opening_hours["driveUp"].as_opening_hours()
 
+        apply_category(Categories.BANK, item)
         yield item
