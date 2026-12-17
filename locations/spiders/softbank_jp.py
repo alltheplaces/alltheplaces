@@ -17,7 +17,7 @@ SEARCH_RADIUS_KM = 24
 class SoftbankJPSpider(Spider):
     name = "softbank_jp"
     item_attributes = {"brand": "SoftBank", "brand_wikidata": "Q2214105"}
-    requires_proxy = True
+    # requires_proxy = True
     custom_settings = {"USER_AGENT": FIREFOX_LATEST}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
