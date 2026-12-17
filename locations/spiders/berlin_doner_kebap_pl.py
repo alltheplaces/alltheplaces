@@ -1,3 +1,5 @@
+import re
+
 import chompjs
 from scrapy import Selector
 from scrapy.http import Response
@@ -18,6 +20,8 @@ class BerlinDonerKebapPLSpider(JSONBlobSpider):
     def post_process_item(self, item, response: Response, location):
         sel = Selector(text=location["message"])
         item["addr_full"] = merge_address_lines(sel.xpath("//text()").getall()[1:])
+        if match := re.fullmatch(r"(.+), (\d{2}-\d{3})(?:,? (.+))?", item["addr_full"]):
+            item["street_address"], item["postcode"], item["city"] = match.groups()
 
         apply_category(Categories.FAST_FOOD, item)
 
