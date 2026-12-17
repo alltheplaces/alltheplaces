@@ -118,7 +118,8 @@ DEPARTMENT_NAMES = (
 SEARCH_OVERRIDES = {"Indre-et-Loire": "Indre-et-Loire, France", "Guadeloupe": "Basse-Terre"}
 DOM_COUNTRY = {"Guadeloupe": "GP", "Martinique": "MQ", "Guyane": "GF", "La Réunion": "RE", "Mayotte": "YT"}
 
-# Mobile teams and non-public logistics/administrative points are out of scope.
+# Mobile teams and home distributions are out of scope; static HQ and
+# logistics warehouses are kept.
 EXCLUDED_KEYWORDS = (
     "itinerant",
     "camion",
@@ -127,10 +128,6 @@ EXCLUDED_KEYWORDS = (
     "gens de la rue",
     "domicile",
     "chez l",
-    "siege",
-    "entrepot",
-    "depot",
-    "approvisionnement",
 )
 
 POSTCODE_CITY_RE = re.compile(r"^(\d{5})\s*-\s*(.+)$")
@@ -152,6 +149,10 @@ class RestosDuCoeurFRSpider(Spider):
                 meta={"country": DOM_COUNTRY.get(name, "FR")},
             )
 
+    # The global AJAX blob carries ref/name/lat/lng/address only. Each centre
+    # also has a detail page on its department subdomain
+    # (adXX.restosducoeur.org/centres-departementaux/<slug>/) with opening
+    # hours, phone and target public — not scraped here (~2600 extra requests).
     def parse(self, response: TextResponse) -> Iterable[Feature]:
         blob = response.xpath('//script[@id="pit-associations-json"]/text()').get()
         if not blob:
