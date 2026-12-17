@@ -15,11 +15,11 @@ class IndependentFinancialUSSpider(scrapy.Spider):
             item = Feature()
             item["branch"] = location.xpath(".//@aria-label").get()
             item["name"] = self.item_attributes["brand"]
-            item["ref"] = location.xpath(".//@id").get()
             item["lat"] = location.xpath(".//@data-lat").get()
             item["lon"] = location.xpath(".//@data-lng").get()
             item["addr_full"] = location.xpath(".//@data-address").get()
-            item["website"] = response.urljoin(location.xpath(".//@data-url").get())
+            item["ref"] = item["website"] = response.urljoin(location.xpath(".//@data-url").get())
+            item["phone"] = location.css('a[href^="tel:"]::attr(href)').get()
             location_type = location.xpath('.//div[@class="location-item-services-list"]/text()').get().split()
 
             apply_category(Categories.BANK, item)
