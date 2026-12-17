@@ -15,8 +15,9 @@ class IndependentFinancialUSSpider(scrapy.Spider):
             item = Feature()
             item["branch"] = location.xpath(".//@aria-label").get()
             item["name"] = self.item_attributes["brand"]
-            item["lat"] = location.xpath(".//@data-lat").get()
-            item["lon"] = location.xpath(".//@data-lng").get()
+            if location.attrib.get("data-lat") and location.attrib.get("data-lng"):
+                item["lat"] = location.attrib["data-lat"]
+                item["lon"] = location.attrib["data-lng"]
             item["addr_full"] = location.xpath(".//@data-address").get()
             item["ref"] = item["website"] = response.urljoin(location.xpath(".//@data-url").get())
             item["phone"] = location.css('a[href^="tel:"]::attr(href)').get()
