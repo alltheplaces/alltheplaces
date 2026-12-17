@@ -14,6 +14,7 @@ class RelayFRSpider(WPStoreLocatorSpider):
     iseadgg_countries_list = ["FR"]
     search_radius = 24
     max_results = 100
+    drop_attributes = {"email"}
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item["name"].removeprefix("Relay ")
