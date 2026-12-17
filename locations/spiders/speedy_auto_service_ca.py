@@ -10,10 +10,8 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class SpeedyAutoServiceCASpider(WPStoreLocatorSpider):
     name = "speedy_auto_service_ca"
-    item_attributes = {"brand_wikidata": "Q22318193", "brand": "Speedy Auto Service"}
-    allowed_domains = [
-        "www.speedy.com",
-    ]
+    item_attributes = {"brand": "Speedy Auto Service", "brand_wikidata": "Q22318193"}
+    allowed_domains = ["www.speedy.com"]
     days = DAYS_EN
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:

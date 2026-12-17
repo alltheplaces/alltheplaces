@@ -10,7 +10,7 @@ from locations.hours import DAYS_EN
 
 class SelfastZASpider(Spider):
     name = "selfast_za"
-    item_attributes = {"brand_wikidata": "Q116861449", "brand": "Selfast"}
+    item_attributes = {"brand": "Selfast", "brand_wikidata": "Q116861449"}
     allowed_domains = ["selfast.co.za"]
     days = DAYS_EN
     start_urls = [

@@ -10,10 +10,8 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class HiziHairNLSpider(WPStoreLocatorSpider):
     name = "hizi_hair_nl"
-    item_attributes = {"brand_wikidata": "Q122903761", "brand": "Hizi Hair"}
-    allowed_domains = [
-        "www.hizihair.nl",
-    ]
+    item_attributes = {"brand": "Hizi Hair", "brand_wikidata": "Q122903761"}
+    allowed_domains = ["www.hizihair.nl"]
     days = DAYS_NL  # Not supplied, but if they ever are
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:

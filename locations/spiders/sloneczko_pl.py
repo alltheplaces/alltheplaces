@@ -10,10 +10,8 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class SloneczkoPLSpider(WPStoreLocatorSpider):
     name = "sloneczko_pl"
-    item_attributes = {"brand_wikidata": "Q113230439", "brand": "Słoneczko"}
-    allowed_domains = [
-        "sloneczko.zgora.pl",
-    ]
+    item_attributes = {"brand": "Słoneczko", "brand_wikidata": "Q113230439"}
+    allowed_domains = ["sloneczko.zgora.pl"]
     iseadgg_countries_list = ["PL"]
     search_radius = 24
     max_results = 50

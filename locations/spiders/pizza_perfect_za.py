@@ -10,10 +10,8 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class PizzaPerfectZASpider(WPStoreLocatorSpider):
     name = "pizza_perfect_za"
-    item_attributes = {"brand_wikidata": "Q116619227", "brand": "Pizza Perfect"}
-    allowed_domains = [
-        "pizzaperfect.co.za",
-    ]
+    item_attributes = {"brand": "Pizza Perfect", "brand_wikidata": "Q116619227"}
+    allowed_domains = ["pizzaperfect.co.za"]
     iseadgg_countries_list = ["ZA"]
     search_radius = 50
     max_results = 100

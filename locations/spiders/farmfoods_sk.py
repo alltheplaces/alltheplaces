@@ -10,10 +10,8 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class FarmfoodsSKSpider(WPStoreLocatorSpider):
     name = "farmfoods_sk"
-    item_attributes = {"brand_wikidata": "Q116867227", "brand": "FARMFOODS"}
-    allowed_domains = [
-        "predajne.farmfoods.sk",
-    ]
+    item_attributes = {"brand": "FARMFOODS", "brand_wikidata": "Q116867227"}
+    allowed_domains = ["predajne.farmfoods.sk"]
     days = DAYS_SK
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:

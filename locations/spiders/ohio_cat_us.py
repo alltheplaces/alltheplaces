@@ -10,10 +10,8 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class OhioCatUSSpider(WPStoreLocatorSpider):
     name = "ohio_cat_us"
-    item_attributes = {"brand_wikidata": "Q115486235", "brand": "Ohio CAT"}
-    allowed_domains = [
-        "ohiocat.com",
-    ]
+    item_attributes = {"brand": "Ohio CAT", "brand_wikidata": "Q115486235"}
+    allowed_domains = ["ohiocat.com"]
     start_urls = [
         "https://www.ohiocat.com/wp-admin/admin-ajax.php?action=store_search&lat=39.9625112&lng=-83.0032218&autoload=1"
     ]
