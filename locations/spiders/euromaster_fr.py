@@ -11,6 +11,7 @@ class EuromasterFRSpider(StructuredDataSpider):
     name = "euromaster_fr"
     start_urls = ["https://www.euromaster.fr/centres"]
     item_attributes = {"brand": "Euromaster", "brand_wikidata": "Q3060668"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     shop_link_text = "Voir la fiche centre"
     days = DAYS_FR
 

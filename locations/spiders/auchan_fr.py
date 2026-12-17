@@ -12,6 +12,7 @@ from locations.user_agents import BROWSER_DEFAULT
 class AuchanFRSpider(CrawlSpider, StructuredDataSpider):
     name = "auchan_fr"
     item_attributes = {"brand": "Auchan", "brand_wikidata": "Q758603"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every store page
     start_urls = [
         "https://www.auchan.fr/nos-magasins",
         "https://www.auchan.fr/nos-magasins?types=DRIVE",

@@ -10,6 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class LeroidumatelasFRSpider(CrawlSpider, StructuredDataSpider):
     name = "leroidumatelas_fr"
     item_attributes = {"brand": "Le Roi du Matelas", "brand_wikidata": "Q122931917"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     start_urls = ["https://www.leroidumatelas.fr/magasins/"]
     rules = [Rule(LinkExtractor(allow=r"/magasin/"), callback="parse_sd")]
     custom_settings = {"ROBOTSTXT_OBEY": False}

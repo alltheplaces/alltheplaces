@@ -7,6 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class CreditMutuelFRSpider(StructuredDataSpider):
     name = "credit_mutuel_fr"
     item_attributes = {"brand": "Crédit Mutuel", "brand_wikidata": "Q642627"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every store page
     allowed_domains = ["www.creditmutuel.fr"]
     start_urls = ["https://www.creditmutuel.fr/fr/sitemap-cm-caisses.txt"]
 
