@@ -28,4 +28,9 @@ class ZadigEtVoltaireSpider(SitemapSpider, StructuredDataSpider):
         if clean_facebook(item.get("facebook")) == "https://www.facebook.com/zadigvoltaire":
             item["facebook"] = None
 
+        if country := item.get("country"):
+            locale = "uk" if country == "GB" else country.lower()
+            if website := response.xpath('//link[@rel="alternate"][@hreflang=$locale]/@href', locale=locale).get():
+                item["website"] = website
+
         yield item
