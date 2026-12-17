@@ -44,8 +44,9 @@ class BiggbyCoffeeUSSpider(Spider):
             item["street_address"] = clean_address([location.get("address_one"), location.get("address_two")])
             if location_map := location.get("location_map"):
                 item["addr_full"] = location_map.get("address")
-                item["lat"] = location_map.get("lat")
-                item["lon"] = location_map.get("lng")
+                if location_map.get("lat") and location_map.get("lng"):
+                    item["lat"] = location_map["lat"]
+                    item["lon"] = location_map["lng"]
             item["opening_hours"] = self.parse_hours(location)
             apply_category(Categories.CAFE, item)
             yield item
