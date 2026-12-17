@@ -3,7 +3,7 @@ from typing import Any
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.pipelines.address_clean_up import clean_address
 
 
@@ -26,6 +26,9 @@ class MochachosSpider(SitemapSpider):
         item = Feature()
         item["ref"] = item["website"] = response.url
         item["phone"] = "; ".join(response.xpath('//a[contains(@href, "tel:")]/@href').getall())
+        if " – OPENING SOON," in address:
+            address = address.replace(" – OPENING SOON,", ",")
+            set_planned(item)
         item["addr_full"] = address
         item["branch"] = response.xpath('//*[@itemprop="headline"]/text()').get()
         yield item
