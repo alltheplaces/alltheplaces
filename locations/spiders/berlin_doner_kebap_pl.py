@@ -18,6 +18,7 @@ class BerlinDonerKebapPLSpider(JSONBlobSpider):
         return chompjs.parse_js_object(response.xpath('//script[contains(text(),"gm_data")]/text()').get())
 
     def post_process_item(self, item, response: Response, location):
+        item["lat"] = location["lat"].rstrip(",")
         sel = Selector(text=location["message"])
         item["addr_full"] = merge_address_lines(sel.xpath("//text()").getall()[1:])
         if match := re.fullmatch(r"(.+), (\d{2}-\d{3})(?:,? (.+))?", item["addr_full"]):
