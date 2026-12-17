@@ -9,7 +9,7 @@ from locations.hours import OpeningHours, sanitise_day
 from locations.structured_data_spider import StructuredDataSpider
 
 
-class DistriClubMedicalFRSpider(CrawlSpider, StructuredDataSpider):
+class DistriclubmedicalFRSpider(CrawlSpider, StructuredDataSpider):
     name = "districlubmedical_fr"
     item_attributes = {"brand": "Distri Club Medical", "name": "Distri Club Medical"}
     start_urls = ["https://districlubmedical.fr/magasins"]
