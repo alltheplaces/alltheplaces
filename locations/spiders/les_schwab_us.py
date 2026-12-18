@@ -31,8 +31,7 @@ class LesSchwabUSSpider(SitemapSpider):
             if store["noPhoneMessage"] == "Opening Soon":
                 set_planned(item)
             item.pop("addr_full", None)
-            if " - " in item["name"]:
-                item["name"], _, item["branch"] = item["name"].partition(" - ")
+            item["branch"] = item.pop("name").removeprefix("Les Schwab Tire Center - ")
             item["street_address"] = store["address1"]
             item["city"] = store["city"]
             item["state"] = store["stateCode"]
