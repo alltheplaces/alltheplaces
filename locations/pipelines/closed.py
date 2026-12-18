@@ -6,7 +6,11 @@ from scrapy.exceptions import DropItem
 
 from locations.items import Feature
 
-TEST_LOCATION_LABEL = re.compile(r"\b(?:do[\s-]+not[\s-]+order|preprod|test[\s-]+store|testing[\s-]+staging)\b", re.I)
+# A real branch can also say "do not order" when it closes.
+TEST_LOCATION_LABEL = re.compile(
+    r"\b(?:preprod|test[\s-]+store|testing[\s-]+staging|(?:hq|lab|testing)[\s\[-]+do[\s-]+not[\s-]+order)\b",
+    re.I,
+)
 
 
 def _is_test_location(item: Feature) -> bool:
