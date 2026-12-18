@@ -7,16 +7,14 @@ from scrapy.spiders import SitemapSpider
 
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_planned
 
 
 # The shop webpages do have structured data, but they do not have coordinates,
 # so we need to use a different method.
 class LesSchwabUSSpider(SitemapSpider):
     name = "les_schwab_us"
-    item_attributes = {
-        "brand": "Les Schwab Tire Center",
-        "brand_wikidata": "Q6529977",
-    }
+    item_attributes = {"brand": "Les Schwab Tire Center", "brand_wikidata": "Q6529977"}
     sitemap_urls = ["https://www.lesschwab.com/sitemap-custom-stores.xml"]
     sitemap_rules = [
         (r"^https://www.lesschwab.com/stores/[a-z]{2}$", "parse"),
@@ -29,9 +27,9 @@ class LesSchwabUSSpider(SitemapSpider):
         }
         for location in json.loads(response.xpath("//@data-locations").get()):
             store = stores[location["id"]]
-            if store["noPhoneMessage"] == "Opening Soon":
-                continue
             item = DictParser.parse(location)
+            if store["noPhoneMessage"] == "Opening Soon":
+                set_planned(item)
             item.pop("addr_full", None)
             if " - " in item["name"]:
                 item["name"], _, item["branch"] = item["name"].partition(" - ")
