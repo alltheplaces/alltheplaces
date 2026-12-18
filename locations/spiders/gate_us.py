@@ -18,6 +18,7 @@ class GateUSSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
         for row in csv.DictReader(StringIO(response.text)):
             item = DictParser.parse(row)
+            item["street_address"] = item.pop("addr_full", None)
             item["ref"] = item.pop("name").removeprefix("GATE Store #")
             fuels = row["FuelTypes"].split(", ")
             apply_yes_no(Fuel.GASOLINE, item, "Regular" in fuels, False)
