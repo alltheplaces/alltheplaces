@@ -8,7 +8,7 @@ from locations.spiders.dominos_pizza_nz import DominosPizzaNZSpider
 
 class DominosPizzaJPSpider(DominosPizzaNZSpider):
     name = "dominos_pizza_jp"
-    item_attributes = {"brand": "Domino's", "brand_wikidata": "Q839466"}
+    item_attributes = {"brand": "ドミノ", "brand_wikidata": "Q839466"}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for city in city_locations("JP", 10000):
