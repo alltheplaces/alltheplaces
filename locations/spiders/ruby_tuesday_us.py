@@ -1,3 +1,5 @@
+import re
+
 from chompjs import parse_js_object
 from scrapy import Spider
 from scrapy.http import Response
@@ -18,7 +20,12 @@ class RubyTuesdayUSSpider(Spider):
             item = DictParser.parse(location["map_pin"])
             item["city"] = item["city"].title()
             item["ref"] = location["branch_id"]
-            item["branch"] = location["branch_name"].removesuffix(" - NOW OPEN! New Look!")
+            item["branch"] = re.sub(
+                r"\s*[-–—]\s*(?:now open!?.*|newly remodeled!?)$",
+                "",
+                location["branch_name"],
+                flags=re.IGNORECASE,
+            ).strip()
             item["phone"] = location["store_phone_number"]
             hours = location["opening_hours"]
             if hours and all(value in ("Temporarily Closed", "Temp Closed") for value in hours.values()):
