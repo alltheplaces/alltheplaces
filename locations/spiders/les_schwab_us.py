@@ -1,10 +1,12 @@
 import json
+from typing import Any
 
+from scrapy import Selector
+from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
-from locations.pipelines.address_clean_up import merge_address_lines
 
 
 # The shop webpages do have structured data, but they do not have coordinates,
@@ -20,18 +22,27 @@ class LesSchwabUSSpider(SitemapSpider):
         (r"^https://www.lesschwab.com/stores/[a-z]{2}$", "parse"),
     ]
 
-    def parse(self, response):
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        stores = {
+            store["id"]: store
+            for store in json.loads(response.xpath('//*[contains(@class, "js-storeList")]/@data-json').get())["stores"]
+        }
         for location in json.loads(response.xpath("//@data-locations").get()):
+            store = stores[location["id"]]
+            if store["noPhoneMessage"] == "Opening Soon":
+                continue
             item = DictParser.parse(location)
+            item.pop("addr_full", None)
             if " - " in item["name"]:
                 item["name"], _, item["branch"] = item["name"].partition(" - ")
-            el = response.xpath(f"//div[@data-store-map-id={location['id']}]")
-            item["website"] = response.urljoin(el.css(".js-store-detail-url::attr(href)").get())
-            _, _, item["street_address"] = el.css(".storeDetails__streetName::text").get().partition(".")
-            _, _, item["addr_full"] = merge_address_lines(el.xpath(".//address//text()").getall()).partition(".")
+            item["street_address"] = store["address1"]
+            item["city"] = store["city"]
+            item["state"] = store["stateCode"]
+            item["postcode"] = store["postalCode"]
+            item["website"] = response.urljoin(store["storeDetailsUrl"])
 
             oh = OpeningHours()
-            for line in el.xpath(".//h6/../div//text()").getall():
+            for line in Selector(text=store["hours"]).xpath("//p//text()").getall():
                 oh.add_ranges_from_string(line)
             item["opening_hours"] = oh
 
