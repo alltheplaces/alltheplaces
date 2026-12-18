@@ -20,8 +20,8 @@ class GsfCarPartsGBSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider)
     sitemap_follow = ["branch-sitemap"]
     sitemap_rules = [("/branches/", "parse_sd")]
     wanted_types = ["Organization"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
-    requires_proxy = True
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT, "ROBOTSTXT_OBEY": False} | DEFAULT_PLAYWRIGHT_SETTINGS
+    
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("GSF Car Parts - ")
