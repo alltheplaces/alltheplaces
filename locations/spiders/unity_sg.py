@@ -15,7 +15,7 @@ class UnitySGSpider(SitemapSpider):
     sitemap_urls = ["https://unity.com.sg/breezy_map_locations-sitemap.xml"]
     sitemap_rules = [(r"/store/", "parse")]
     # robots.txt asks for a 10 second crawl delay
-    custom_settings = {"DOWNLOAD_DELAY": 10}
+    custom_settings = {"DOWNLOAD_DELAY": 10, "CONCURRENT_REQUESTS": 1}
 
     def parse(self, response: TextResponse, **kwargs) -> Iterable[Feature]:
         item = Feature()
