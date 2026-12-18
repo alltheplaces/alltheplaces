@@ -18,15 +18,16 @@ class LoungeLoversAUSpider(Spider):
     start_urls = [STORE_LOCATOR_URL]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        yield response.follow(
-            response.xpath("//script/@src").re_first(r"/_next/static/chunks/\d{2}\.\w+\.js"),
-            callback=self.parse_server_action,
-        )
+        for script in response.xpath("//script/@src[contains(., '/_next/static/chunks/')]").getall():
+            yield response.follow(script, callback=self.parse_server_action)
 
     def parse_server_action(self, response: Response, **kwargs: Any) -> Any:
         # The showroom list is only reachable through a Next.js server action, whose
         # identifier changes with every deployment and so has to be read at run time.
-        action_id = re.search(r'"([0-9a-f]{32,})"[^()]+"getStoreLocations"', response.text).group(1)
+        match = re.search(r'"([0-9a-f]{32,})"[^()]+"getStoreLocations"', response.text)
+        if not match:
+            return
+        action_id = match.group(1)
         yield Request(
             url=self.STORE_LOCATOR_URL,
             method="POST",
