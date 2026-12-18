@@ -21,6 +21,7 @@ class GsfCarPartsGBSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider)
     sitemap_rules = [("/branches/", "parse_sd")]
     wanted_types = ["Organization"]
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT, "ROBOTSTXT_OBEY": False} | DEFAULT_PLAYWRIGHT_SETTINGS
+    requires_proxy = True
     
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
