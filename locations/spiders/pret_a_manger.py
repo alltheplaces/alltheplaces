@@ -1,6 +1,6 @@
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_3_LETTERS_FROM_SUNDAY, OpeningHours
 from locations.pipelines.address_clean_up import clean_address
@@ -42,7 +42,11 @@ class PretAMangerSpider(scrapy.Spider):
 
             item["opening_hours"] = oh
 
-            item["extras"]["delivery"] = "yes" if store["features"].get("delivery") else "no"
+            features = store["features"]
+            if features.get("delivery") is not None:
+                apply_yes_no(Extras.DELIVERY, item, features["delivery"], False)
+            if features.get("seating") in ("some_seats", "lots_of_seats", "no_seats"):
+                apply_yes_no(Extras.INDOOR_SEATING, item, features["seating"] != "no_seats", False)
             item["extras"]["storeType"] = store["features"].get("storeType")
             item["extras"]["wheelchair"] = "yes" if store["features"]["wheelchairAccess"] else "no"
             item["extras"]["internet_access"] = "wlan" if store["features"]["wifi"] else "no"
