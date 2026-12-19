@@ -1,7 +1,11 @@
+import re
+
 from scrapy import Spider
+from w3lib.html import remove_tags, remove_tags_with_content
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 
 BRAND_MAPPING = {
     "Ipiranga": {"brand": "Ipiranga", "brand_wikidata": "Q2081136"},
@@ -31,6 +35,14 @@ class SimBRSpider(Spider):
                 item["brand_wikidata"] = BRAND_MAPPING[station.get("bandeira")]["brand_wikidata"]
             else:
                 item["brand"] = station.get("bandeira")
+
+            hours = remove_tags_with_content(station.get("horario_funcionamento") or "", which_ones=("style",))
+            hours = remove_tags(hours).strip().lower().removeprefix("atendimento ").strip()
+            if hours in ("24h", "24 horas"):
+                item["opening_hours"] = "24/7"
+            elif match := re.fullmatch(r"(\d{1,2}h|\d{1,2}:\d{2}) [àá]s (\d{1,2}h|\d{1,2}:\d{2})", hours):
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_days_range(DAYS, *match.groups(), time_format=["%Hh", "%H:%M"])
 
             apply_category(Categories.FUEL_STATION, item)
             yield item
