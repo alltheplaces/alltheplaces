@@ -1,7 +1,13 @@
+import re
+
 from locations.categories import apply_category
 from locations.hours import DAYS_EN
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
+
+# The locator appends a status note to the store name, e.g.
+# "Store #273: ... Springfield MO - Temporarily Closed for Remodel".
+STATUS_NOTE = re.compile(r"\s*(?:[-\u2013\u2014]\s*)?(?:temporarily closed|closed|coming soon).*$", re.IGNORECASE)
 
 
 class BraumsUSSpider(WPStoreLocatorSpider):
@@ -22,4 +28,7 @@ class BraumsUSSpider(WPStoreLocatorSpider):
         apply_category(
             {"amenity": "fast_food", "shop": "dairy", "cuisine": "ice_cream;burger", "takeaway": "yes"}, item
         )
+        if "temporarily closed" in item.get("branch", "").lower():
+            set_temporarily_closed(item)
+            item["branch"] = STATUS_NOTE.sub("", item["branch"]).strip(" -")
         yield item
