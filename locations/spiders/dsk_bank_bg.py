@@ -35,5 +35,9 @@ class DskBankBGSpider(Spider):
 
             elif data["office_type"] == ["Atm"]:
                 apply_category(Categories.ATM, item)
+                services = data.get("office_features", [])
+                apply_yes_no(Extras.CASH_IN, item, "Внасяне на пари" in services)
+                if "24 часовa зона" in services:
+                    item["opening_hours"] = "24/7"
 
             yield item
