@@ -26,18 +26,13 @@ class IdealAuditionFRSpider(Spider):
             text,
             re.S,
         )
-        seen_urls: set[str] = set()
         for _, lat, lon, _, _, lien_var in blocks:
             href_match = re.search(r'href="([^"]+)"', liens.get(lien_var, ""))
             if not href_match:
                 continue
             href = href_match.group(1).strip()
-            url = response.urljoin(href)
-            if url in seen_urls:
-                continue
-            seen_urls.add(url)
             yield Request(
-                url,
+                response.urljoin(href),
                 callback=self.parse_store,
                 cb_kwargs={"lat": float(lat), "lon": float(lon), "ref": href},
             )
