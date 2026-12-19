@@ -1,4 +1,5 @@
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.hours import DAYS, OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -18,5 +19,9 @@ class EuropabankBESpider(JSONBlobSpider):
         item["website"] = f'https://www.europabank.be/nl/onze-kantoren/{location["url"]}'
         apply_yes_no(Extras.ATM, item, location["kantoorAutomaat"])
         apply_category(Categories.BANK, item)
-        # TODO: parse hours
+        item["opening_hours"] = OpeningHours()
+        for day, hours in zip(DAYS, location["uren"]):
+            for interval in hours.split():
+                if interval != "00:00-00:00":
+                    item["opening_hours"].add_range(day, *interval.split("-"))
         yield item
