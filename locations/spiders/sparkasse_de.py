@@ -33,7 +33,10 @@ class SparkasseDESpider(JSONBlobSpider):
         feature["state"] = None
         if "phone" in feature:
             feature["phone"] = f"+49 {feature['phonePreselection']} {feature['phone']}"
-        feature["website"] = feature.pop("url", None)
+        url = feature.pop("url", None)
+        if url and not url.startswith(("http://", "https://")):
+            url = f"https://{url}" if "." in url and "//" not in url and ":" not in url else None
+        feature["website"] = url
 
     def post_process_item(self, item, response, feature):
         item["branch"] = feature.get("office_name")
