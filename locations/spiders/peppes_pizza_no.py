@@ -3,7 +3,7 @@ from typing import Iterable
 from scrapy import Spider
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 
@@ -29,5 +29,9 @@ class PeppesPizzaNOSpider(Spider):
                 item["opening_hours"].add_range(
                     sanitise_day(day["day"]), day["openingTime"], day["closingTime"], time_format="%H:%M:%S"
                 )
+            order_types = {order["type"] for order in location["orderTypeInfo"]}
+            apply_yes_no(Extras.TAKEAWAY, item, "TAKEAWAY" in order_types)
+            apply_yes_no(Extras.DELIVERY, item, "DELIVERY" in order_types)
+            apply_yes_no(Extras.INDOOR_SEATING, item, "DINEIN" in order_types)
             apply_category(Categories.RESTAURANT, item)
             yield item
