@@ -52,9 +52,9 @@ class PretAMangerSpider(scrapy.Spider):
             item["extras"]["internet_access"] = "wlan" if store["features"]["wifi"] else "no"
             item["branch"] = item.pop("name")
 
-            if store["features"].get("storeType") == "veggie-pret":
+            apply_category(Categories.FAST_FOOD, item)
+            if features.get("storeType") == "veggie-pret":
                 item.update(self.VEGGIE_PRET)
-                apply_category(Categories.FAST_FOOD, item)
                 item["extras"]["diet:vegetarian"] = "only"
 
             yield item
