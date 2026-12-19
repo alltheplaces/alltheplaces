@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -30,5 +30,6 @@ class SevenElevenSESpider(JSONBlobSpider):
         item["opening_hours"] = OpeningHours()
         for day_hours in feature["openhours"]["standard"]:
             item["opening_hours"].add_range(DAYS[day_hours["weekday"]], day_hours["hours"][0], day_hours["hours"][1])
+        apply_yes_no(Extras.DELIVERY, item, feature.get("uber"))
         apply_category(Categories.SHOP_CONVENIENCE, item)
         yield item
