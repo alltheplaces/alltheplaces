@@ -39,6 +39,9 @@ EXCLUDED_NETWORK_RE = re.compile(r"démo|demo|test|debug|sandbox", re.IGNORECASE
 # Branches that are not permanent POIs: mobile libraries (bibliobus,
 # biblioroule, médiabus) have no fixed address, and temporary structures
 # (e.g. "Médiathèque provisoire" drive service) are not mapped either.
+# ASCII host, no whitespace anywhere: rejects free-text portail values.
+URL_RE = re.compile(r"^https?://[a-z0-9.-]+(?::\d+)?(?:/\S*)?$", re.IGNORECASE)
+
 EXCLUDED_BRANCH_RE = re.compile(
     r"bibliobus|biblioroule|médiabus|mediabus|itinér|itinerant|mobile|camion|provisoire", re.IGNORECASE
 )
@@ -327,9 +330,13 @@ class C3rbOrpheeFRSpider(Spider):
         item["city"] = branch.get("ville")
         item["phone"] = branch.get("tel")
         item["email"] = branch.get("courriel")
-        if branch.get("portail"):
-            portail = branch["portail"]
-            item["website"] = portail if portail.startswith("http") else f"https://{portail}"
+        portail = branch.get("portail") or ""
+        if not portail.startswith("http"):
+            portail = f"https://{portail}"
+        # The portail field sometimes holds free text instead of a URL
+        # (e.g. "médiathèque Aniche"); only keep plausible URLs.
+        if URL_RE.match(portail):
+            item["website"] = portail
         if branch.get("facebook"):
             item["extras"]["contact:facebook"] = branch["facebook"]
         # operator is redundant when the network has a single branch
