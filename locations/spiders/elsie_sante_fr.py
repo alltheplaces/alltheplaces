@@ -15,7 +15,7 @@ class ElsieSanteFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_follow = ["locationsitemap"]
     sitemap_rules = [(r"^https://pharmacie.elsie-sante.fr/(\d+)-.+$", "parse_sd")]
     wanted_types = ["LocalBusiness"]
-    drop_attributes = {"image", "facebook"}
+    drop_attributes = {"facebook", "image", "twitter"}  # twitter is a junk intent link on store pages
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         apply_category(Categories.PHARMACY, item)

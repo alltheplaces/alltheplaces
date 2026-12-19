@@ -15,6 +15,7 @@ class DekraAutomotiveFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.dekra-norisko.fr/sitemap.xml"]
     sitemap_rules = [(r"/(dekra|norisko|autocontrol)/controle-technique/", "parse_sd")]
     wanted_types = ["AutoRepair"]
+    drop_attributes = {"facebook"}  # national brand page on every store page
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["ref"] = urlparse_cached(response).query

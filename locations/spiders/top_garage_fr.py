@@ -11,6 +11,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class TopGarageFRSpider(SitemapSpider, StructuredDataSpider):
     name = "top_garage_fr"
     item_attributes = {"brand": "Top Garage", "brand_wikidata": "Q117602800"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     sitemap_urls = ["https://garage.top-garage.fr/sitemap_pois.xml"]
     sitemap_rules = [(r"/details$", "parse_sd")]
 

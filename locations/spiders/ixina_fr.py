@@ -10,6 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class IxinaFRSpider(SitemapSpider, StructuredDataSpider):
     name = "ixina_fr"
     item_attributes = {"brand": "Ixina", "brand_wikidata": "Q3156424"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     sitemap_urls = ["https://www.ixina.fr/pages/sitemap.xml"]
     sitemap_rules = [
         (r"/trouvez-votre-magasin/magasin-de.*", "parse_sd"),

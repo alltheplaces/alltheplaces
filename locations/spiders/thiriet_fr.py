@@ -12,6 +12,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class ThirietFRSpider(CrawlSpider, StructuredDataSpider):
     name = "thiriet_fr"
     item_attributes = {"brand": "Thiriet", "brand_wikidata": "Q3524695"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     start_urls = ["https://magasins.thiriet.com/"]
     rules = [
         # The first two rules navigate to the desired store directory.

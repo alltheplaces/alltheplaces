@@ -16,6 +16,7 @@ DAY_MAP = {day.upper(): DAYS_FULL[i] for i, day in enumerate(DAYS_FULL)}
 class BioburgerFRSpider(SitemapSpider, StructuredDataSpider):
     name = "bioburger_fr"
     item_attributes = {"brand": "Bioburger", "brand_wikidata": "Q139679401"}
+    drop_attributes = {"twitter"}  # national brand account on every store page
     sitemap_urls = ["https://restaurants.bioburger.fr/robots.txt"]
     sitemap_rules = [(r"/restaurant-burger-bio/([^/]+)/$", "parse")]
 

@@ -12,7 +12,11 @@ class GemoFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/magasin/", "parse_sd")]
     wanted_types = ["LocalBusiness"]
     time_format = "%H:%M:%S"
-    drop_attributes = {"facebook", "twitter"}  # brand-wide social links, not store specific
+    drop_attributes = {
+        "email",
+        "facebook",
+        "twitter",
+    }  # brand-wide links, not store specific; email is the payment provider's support address
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         if item.get("phone") and item["phone"].replace(" ", "").endswith("969323519"):

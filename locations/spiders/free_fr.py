@@ -9,6 +9,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class FreeFRSpider(SitemapSpider, StructuredDataSpider):
     name = "free_fr"
     item_attributes = {"brand": "Free", "brand_wikidata": "Q2467627"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every store page
     sitemap_urls = ["https://www.free.fr/sitemap.xml"]
     sitemap_rules = [(r"/boutiques/boutique-\d+$", "parse_sd")]
 

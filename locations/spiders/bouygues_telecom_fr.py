@@ -9,6 +9,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class BouyguesTelecomFRSpider(SitemapSpider, StructuredDataSpider):
     name = "bouygues_telecom_fr"
     item_attributes = {"brand": "Bouygues Telecom", "brand_wikidata": "Q581438"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every store page
     sitemap_urls = ["https://boutiques.bouyguestelecom.fr/sitemap.xml"]
     sitemap_rules = [("/shop/", "parse_sd")]
 
