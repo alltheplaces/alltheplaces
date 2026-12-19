@@ -41,6 +41,5 @@ class BrutButcherFRSpider(Spider):
         item["lon"] = marker["coord_y"]
         item["branch"] = marker["title"].strip()
         item["name"] = self.item_attributes["brand"]
-        item["country"] = item.get("country") or "FR"
         apply_category(Categories.FAST_FOOD, item)
         yield item
