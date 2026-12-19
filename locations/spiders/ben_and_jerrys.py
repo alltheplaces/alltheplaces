@@ -1,8 +1,9 @@
+import re
 from typing import Iterable
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed, set_planned
 from locations.storefinders.where2getit import Where2GetItSpider
 
 
@@ -19,7 +20,14 @@ class BenAndJerrysSpider(Where2GetItSpider):
             return
         item["lat"] = location["latitude"]
         item["lon"] = location["longitude"]
-        item["branch"] = item.pop("name").replace(self.item_attributes["brand"], "").strip()
+        branch = item.pop("name").replace(self.item_attributes["brand"], "").strip()
+        if match := re.search(r"\s*-\s*closed$", branch, re.IGNORECASE):
+            branch = branch[: match.start()]
+            set_closed(item)
+        elif match := re.search(r"\s*-\s*coming soon!?$", branch, re.IGNORECASE):
+            branch = branch[: match.start()]
+            set_planned(item)
+        item["branch"] = branch
         if website := item.get("website"):
             if "facebook" in website:
                 item.pop("website")
