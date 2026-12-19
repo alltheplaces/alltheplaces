@@ -34,7 +34,7 @@ class CintasSpider(Spider):
         for location in response.xpath("//li[@data-location]"):
             properties = {
                 "ref": location.xpath(".//@data-item-id").get(),
-                "name": location.xpath('.//h2[@class="locations-results__data-title"]/text()').get().strip(),
+                "branch": location.xpath('.//h2[@class="locations-results__data-title"]/text()').get().strip(),
                 "lat": location.xpath(".//@data-lat").get(),
                 "lon": location.xpath(".//@data-lng").get(),
                 "addr_full": re.sub(
