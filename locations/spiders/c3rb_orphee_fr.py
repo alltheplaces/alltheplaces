@@ -224,6 +224,9 @@ class C3rbOrpheeFRSpider(Spider):
         password = hashlib.sha1(f"mabibli{date}orphee".encode()).hexdigest()
         request = self.soap(CENTRAL_URL, NS_CENTRAL, "getJsonByKey", "<key>ws</key>", self.parse_networks)
         request.headers["Authorization"] = "Basic " + base64.b64encode(f"bib3000:{password}".encode()).decode()
+        # The central directory intermittently answers 500; without the network
+        # list the whole run produces nothing, so retry it more than usual.
+        request.meta["max_retry_times"] = 6
         yield request
 
     def handle_soap(self, response: Response) -> Iterable:
