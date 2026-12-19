@@ -47,5 +47,6 @@ class BurgerKingESPTSpider(Spider):
                 apply_category(Categories.FAST_FOOD, item)
                 apply_yes_no(Extras.DRIVE_THROUGH, item, store["autoking"] is True, False)
                 apply_yes_no(Extras.DELIVERY, item, store["delivery"] is True, False)
-                apply_yes_no(Extras.TAKEAWAY, item, store["kiosko"] is True, False)
+                if store.get("takeaway") is not None:
+                    apply_yes_no(Extras.TAKEAWAY, item, store["takeaway"], False)
                 yield item
