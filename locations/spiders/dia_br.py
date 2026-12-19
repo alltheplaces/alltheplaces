@@ -17,9 +17,10 @@ class DiaBRSpider(Spider):
         for store in response.json()["result"]["data"]["lojas"]["nodes"]:
             store["street_address"] = store.pop("address")
             store["postcode"] = store.pop("cep")
-            store["state"] = store.pop("district")
+            store["state"] = store.pop("uf")
 
             item = DictParser.parse(store)
+            item["extras"]["addr:suburb"] = store.get("district")
             item["branch"] = item.pop("name")
             item["website"] = f'https://www.dia.com.br/lojas/{store["slug"]}/'
 
