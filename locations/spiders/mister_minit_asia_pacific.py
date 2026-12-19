@@ -1,14 +1,14 @@
 from chompjs import parse_js_object
 from scrapy import Spider
 
-from locations.categories import Categories
-from locations.items import Feature
+from locations.categories import Categories, apply_category
+from locations.items import Feature, set_temporarily_closed
 from locations.pipelines.address_clean_up import clean_address
 
 
 class MisterMinitAsiaPacificSpider(Spider):
     name = "mister_minit_asia_pacific"
-    item_attributes = {"brand": "Mister Minit", "brand_wikidata": "Q1939269", "extras": Categories.SHOP_LOCKSMITH.value}
+    item_attributes = {"brand": "Mister Minit", "brand_wikidata": "Q1939269"}
     allowed_domains = ["storage.googleapis.com"]
     start_urls = ["https://storage.googleapis.com/maps-solutions-7ge5m84jyd/locator-plus/08n0/locator-plus-config.js"]
     no_refs = True
@@ -42,4 +42,9 @@ class MisterMinitAsiaPacificSpider(Spider):
                     )
                 )
 
-            yield Feature(**properties)
+            item = Feature(**properties)
+            if item["name"].endswith(" (Temporarily CLOSED)"):
+                item["name"] = item["name"].removesuffix(" (Temporarily CLOSED)")
+                set_temporarily_closed(item)
+            apply_category(Categories.SHOP_LOCKSMITH, item)
+            yield item

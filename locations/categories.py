@@ -65,6 +65,7 @@ class Categories(Enum):
     CLUB_SCOUT = {"club": "scout"}
 
     CRAFT_BUILDER = {"craft": "builder"}
+    CRAFT_BREWERY = {"craft": "brewery"}
     CRAFT_CAR_PAINTER = {"craft": "car_painter"}
     CRAFT_CARPENTER = {"craft": "carpenter"}
     CRAFT_CATERER = {"craft": "caterer"}
@@ -290,6 +291,7 @@ class Categories(Enum):
     OFFICE_ARCHITECT = {"office": "architect"}
     OFFICE_ASSOCIATION = {"office": "association"}
     OFFICE_COMPANY = {"office": "company"}
+    OFFICE_CONSTRUCTION_COMPANY = {"office": "construction_company"}
     OFFICE_CONSULTING = {"office": "consulting"}
     OFFICE_COURIER = {"office": "courier"}
     OFFICE_COWORKING = {"office": "coworking"}

@@ -1,6 +1,6 @@
 import scrapy
 
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class BeefOBradysSpider(scrapy.Spider):
@@ -33,4 +33,8 @@ class BeefOBradysSpider(scrapy.Spider):
                 },
             }
 
-            yield Feature(**properties)
+            item = Feature(**properties)
+            if item["name"].endswith(" - Coming Soon"):
+                item["name"] = item["name"].removesuffix(" - Coming Soon")
+                set_planned(item)
+            yield item
