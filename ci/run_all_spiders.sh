@@ -78,9 +78,25 @@ fi
 
 (>&2 echo "Host: $(nproc) CPUs,$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2), memory.max $(cat /sys/fs/cgroup/memory.max 2>/dev/null)")
 (>&2 echo "Running ${SPIDER_COUNT} spiders ${PARALLELISM} at a time")
+# Once a minute, log resource pressure and any spider running past its 8h limit, to find what slows down
+# or hangs a run. Overdue spiders are still alive after CLOSESPIDER_TIMEOUT, so they are likely stuck.
+monitor() {
+    while sleep 60; do
+        (>&2 echo "monitor: load $(cut -d' ' -f1-3 /proc/loadavg)" \
+            "cpu_psi [$(grep -m1 some /proc/pressure/cpu 2>/dev/null)] mem_psi [$(grep -m1 some /proc/pressure/memory 2>/dev/null)]" \
+            "mem_available_mb $(awk '/MemAvailable/ {print int($2 / 1024)}' /proc/meminfo)" \
+            "tcp_established $(cat /proc/net/tcp /proc/net/tcp6 | awk '$4 == "01"' | wc -l)" \
+            "scrapy_procs $(pgrep -fc 'bin/scrapy crawl')" \
+            "overdue [$(ps -eo etimes=,args= | awk '/bin\/scrapy crawl/ && $1 > 29000 {print $NF}' | tr '\n' ' ')]")
+    done
+}
+monitor &
+MONITOR_PID=$!
+
 SECONDS=0
 xargs -P "${PARALLELISM}" -a "${SPIDER_RUN_DIR}/commands.txt" -I CMD sh -c "CMD || true"
 retval=$?
+kill "${MONITOR_PID}"
 (>&2 echo "Spiders took ${SECONDS}s wall time; CPU time (user sys) of this shell then its children: $(times | tr '\n' ' ')")
 (>&2 echo "cgroup memory events: $(tr '\n' ' ' < /sys/fs/cgroup/memory.events 2>/dev/null)")
 
