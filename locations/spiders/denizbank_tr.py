@@ -1,6 +1,6 @@
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -16,11 +16,12 @@ class DenizbankTRSpider(scrapy.Spider):
         data = response.json()
         for poi in data:
             item = DictParser.parse(poi)
-            # TODO: map "is-visually-imparied", "is-orthopedical-handicapped", "is-exchange-support" to OSM tags if possible
+            # TODO: map "is-visually-imparied" and "is-exchange-support" to OSM tags if possible
             item["ref"] = poi.get("code")
             item["phone"] = poi.get("phone").strip() if poi.get("phone") else None
             if poi["record-type"] == "atm":
                 apply_category(Categories.ATM, item)
+                apply_yes_no(Extras.WHEELCHAIR, item, poi.get("is-orthopedical-handicapped"))
             if poi["record-type"] == "branch":
                 apply_category(Categories.BANK, item)
             yield item
