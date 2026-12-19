@@ -15,6 +15,7 @@ class AeonCinemaJPSpider(Spider):
         "brand_wikidata": "Q11285965",
         "extras": {"brand:en": "AEON Cinema", "brand:ja": "イオンシネマ"},
     }
+    requires_proxy = "JP"
     custom_settings = {"USER_AGENT": FIREFOX_LATEST}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
