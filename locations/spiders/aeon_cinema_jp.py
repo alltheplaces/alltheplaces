@@ -5,6 +5,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.user_agents import FIREFOX_LATEST
 
 
 class AeonCinemaJPSpider(Spider):
@@ -14,6 +15,7 @@ class AeonCinemaJPSpider(Spider):
         "brand_wikidata": "Q11285965",
         "extras": {"brand:en": "AEON Cinema", "brand:ja": "イオンシネマ"},
     }
+    custom_settings = {"USER_AGENT": FIREFOX_LATEST}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(url="https://www.aeoncinema.com/json/_theaters.json")
