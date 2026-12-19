@@ -21,10 +21,28 @@ class SimBRSpider(Spider):
     start_urls = ["https://www.simrede.com.br/unidades"]
 
     def parse(self, response):
-        stations = response.json()
+        # The feed repeats stations, often omitting coordinates on later copies.
+        stations = {}
+        for station in response.json():
+            key = (station["slug"], station["logradouro"], station["cidade"], station["uf"])
+            if key not in stations or not stations[key]["latitude"]:
+                stations[key] = station
 
-        for station in stations:
+        for station in stations.values():
+            lat = station.pop("latitude")
+            lon = station.pop("longitude")
             item = DictParser.parse(station)
+            if lat and lon:
+                try:
+                    lat, lon = float(lat.rstrip(",")), float(lon.rstrip(","))
+                except ValueError:
+                    pass
+                else:
+                    # Some pairs are reversed or point outside Brazil.
+                    if -35 <= lat <= 6 and -75 <= lon <= -32:
+                        item["lat"], item["lon"] = lat, lon
+                    elif -35 <= lon <= 6 and -75 <= lat <= -32:
+                        item["lat"], item["lon"] = lon, lat
             item["city"] = station.get("cidade")
             item["state"] = station.get("estado")
             item["street_address"] = station.get("logradouro")
