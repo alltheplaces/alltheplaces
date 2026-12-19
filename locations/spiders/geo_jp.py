@@ -15,6 +15,7 @@ class GeoJPSpider(scrapy.Spider):
     name = "geo_jp"
     item_attributes = {"brand": "GEO", "brand_wikidata": "Q5533938"}
     allowed_domains = ["geo-online.co.jp"]
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[Request]:
         for pref in range(1, 48):
