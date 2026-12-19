@@ -1,3 +1,4 @@
+import re
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from chompjs import parse_js_object
@@ -14,10 +15,9 @@ class DpDoughUSSpider(Spider):
     start_urls = ["https://dpdough.com/data/stores.js"]
 
     def parse(self, response):
-        for chunk in response.text.split("stores.push(new Store(")[1:]:
+        text = re.sub(r"/\*.*?\*/", "", response.text, flags=re.S)
+        for chunk in text.split("stores.push(new Store(")[1:]:
             location = parse_js_object(chunk)
-            if not location["name"]:
-                continue
             item = DictParser.parse(location)
             item["ref"] = parse_qs(urlparse(location["orderLink"]).query)["storeId"][0]
             item["branch"] = item.pop("name")
