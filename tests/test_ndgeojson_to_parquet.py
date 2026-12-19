@@ -1,3 +1,4 @@
+import io
 import json
 import shutil
 from pathlib import Path
@@ -5,7 +6,12 @@ from pathlib import Path
 import psutil
 from pandas import read_parquet
 
-from ci.ndgeojsons_to_parquet import cgroup_memory_limit_bytes, duckdb_memory_limit, to_parquet
+from ci.ndgeojsons_to_parquet import (
+    cgroup_memory_limit_bytes,
+    duckdb_memory_limit,
+    ecs_task_memory_limit_bytes,
+    to_parquet,
+)
 from ci.repair_truncated_geojson import repair_directory
 
 
@@ -101,3 +107,32 @@ def test_salvaged_geojson_features_reach_parquet(tmp_path: Path):
     result_df = read_parquet(output_parquet)
     assert sorted(result_df["id"]) == sorted(f["id"] for f in features)
     assert all(dict(attrs) == dataset_attributes for attrs in result_df["dataset_attributes"])
+
+
+def test_duckdb_memory_limit_uses_ecs_task_limit_over_host_ram(monkeypatch):
+    monkeypatch.setattr("ci.ndgeojsons_to_parquet.ecs_task_memory_limit_bytes", lambda: 8 * 1024**3)
+
+    assert duckdb_memory_limit() == "6GB"
+
+
+def test_ecs_task_memory_limit_bytes_reads_task_metadata(monkeypatch):
+    class FakeResponse(io.StringIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setenv("ECS_CONTAINER_METADATA_URI_V4", "http://169.254.170.2/v4/abc")
+    monkeypatch.setattr(
+        "ci.ndgeojsons_to_parquet.urllib.request.urlopen",
+        lambda url, timeout: FakeResponse(json.dumps({"Limits": {"CPU": 2, "Memory": 8192}})),
+    )
+
+    assert ecs_task_memory_limit_bytes() == 8 * 1024**3
+
+
+def test_ecs_task_memory_limit_bytes_none_outside_ecs(monkeypatch):
+    monkeypatch.delenv("ECS_CONTAINER_METADATA_URI_V4", raising=False)
+
+    assert ecs_task_memory_limit_bytes() is None

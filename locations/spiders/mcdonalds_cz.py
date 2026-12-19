@@ -57,6 +57,14 @@ class McdonaldsCZSpider(scrapy.Spider):
                 self.parse_hours(mccafe, poi.get("mccafe_worktime"))
                 yield mccafe
 
+            apply_yes_no(Extras.BREAKFAST, item, "breakfast" in poi["categories"])
+            apply_yes_no(Extras.DELIVERY, item, "mcdelivery_dj" in poi["categories"])
+            apply_yes_no(Extras.OUTDOOR_SEATING, item, "outdoor_seating" in poi["categories"])
+            apply_yes_no(
+                Extras.KIDS_AREA,
+                item,
+                "outdoor_playground" in poi["categories"] or "covered_playground" in poi["categories"],
+            )
             apply_category(Categories.FAST_FOOD, item)
 
             yield item

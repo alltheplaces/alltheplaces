@@ -4,7 +4,7 @@ from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -28,7 +28,10 @@ class MichaelKorsSpider(SitemapSpider, StructuredDataSpider):
                 yield entry
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
-        if item["name"].startswith("Michael Kors Outlet "):
+        if item["name"].startswith("Michael Kors- COMING SOON "):
+            item["branch"] = item.pop("name").removeprefix("Michael Kors- COMING SOON ")
+            set_planned(item)
+        elif item["name"].startswith("Michael Kors Outlet "):
             item["branch"] = item.pop("name").removeprefix("Michael Kors Outlet ")
             item["name"] = "Michael Kors Outlet"
         else:

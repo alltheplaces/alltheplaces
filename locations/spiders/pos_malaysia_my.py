@@ -6,7 +6,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import CLOSED_EN, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 
 # Branch types (/api/branch-types, "short_form") that are post offices run by Pos Malaysia: general post offices,
 # post offices, Pos Kiosks (staffed counters in malls, LRT stations and petrol stations), Pos Laju branches and
@@ -55,6 +55,10 @@ class PosMalaysiaMYSpider(Spider):
             item["phone"] = "; ".join(phones) or None
             item["opening_hours"] = self.parse_hours(attrs.get("operating_hours"))
             name = (attrs.get("outlet_name") or "").strip()
+            for suffix in ("(Temporary Closed)", "(Temporarily Closed)"):
+                if name.endswith(suffix):
+                    name = name.removesuffix(suffix).rstrip()
+                    set_temporarily_closed(item)
             if branch_type in POST_OFFICE_TYPES:
                 item["branch"] = name
                 item.update(POS_MALAYSIA)

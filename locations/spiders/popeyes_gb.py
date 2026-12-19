@@ -16,6 +16,8 @@ class PopeyesGBSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json()["data"]:
+            if location["slug"].lower() in ("samoa-test", "samoa-test-two"):
+                continue
             item = DictParser.parse(location)
             item["lat"] = location["storeLocation"]["coordinates"]["latitude"]
             item["lon"] = location["storeLocation"]["coordinates"]["longitude"]

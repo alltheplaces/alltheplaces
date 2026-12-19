@@ -1,6 +1,7 @@
 import scrapy
 
 from locations.dict_parser import DictParser
+from locations.hours import DAYS_EN, OpeningHours
 
 
 class ScapinoNLSpider(scrapy.Spider):
@@ -11,4 +12,10 @@ class ScapinoNLSpider(scrapy.Spider):
     def parse(self, response):
         for store in response.json()["pageProps"]["stores"]:
             item = DictParser.parse(store)
+            item["opening_hours"] = OpeningHours()
+            for hours in store["openingHours"]:
+                if hours["timeFrom"] and hours["timeTo"]:
+                    item["opening_hours"].add_range(
+                        DAYS_EN[hours["dayOfWeek"]], hours["timeFrom"], hours["timeTo"], "%H:%M:%S"
+                    )
             yield item
