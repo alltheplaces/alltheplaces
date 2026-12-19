@@ -21,6 +21,9 @@ from scrapy import Spider
 from scrapy.exceptions import CannotResolveHostError
 from scrapy.http import Request, Response
 from scrapy.settings import default_settings
+from scrapy.utils.defer import maybe_deferred_to_future
+from twisted.internet import reactor
+from twisted.internet.task import deferLater
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
@@ -222,12 +225,20 @@ class C3rbOrpheeFRSpider(Spider):
         # Central directory uses a daily password: sha1("mabibli" + dd/mm/yyyy + "orphee")
         date = datetime.now().strftime("%d/%m/%Y")
         password = hashlib.sha1(f"mabibli{date}orphee".encode()).hexdigest()
-        request = self.soap(CENTRAL_URL, NS_CENTRAL, "getJsonByKey", "<key>ws</key>", self.parse_networks)
-        request.headers["Authorization"] = "Basic " + base64.b64encode(f"bib3000:{password}".encode()).decode()
-        # The central directory intermittently answers 500; without the network
-        # list the whole run produces nothing, so retry it more than usual.
-        request.meta["max_retry_times"] = 6
-        yield request
+        # The central directory intermittently answers 500 for minutes at a
+        # time; without the network list the whole run produces nothing, so
+        # retry with pauses instead of the default quick retries.
+        for _ in range(5):
+            request = self.soap(CENTRAL_URL, NS_CENTRAL, "getJsonByKey", "<key>ws</key>", self.parse_networks)
+            request.headers["Authorization"] = "Basic " + base64.b64encode(f"bib3000:{password}".encode()).decode()
+            response = await self.crawler.engine.download_async(request)
+            if response.status not in REDIRECT_STATUSES and response.status != 500:
+                break
+            await maybe_deferred_to_future(deferLater(reactor, 20, lambda: None))
+        else:
+            return
+        for request in self.handle_soap(response):
+            yield request
 
     def handle_soap(self, response: Response) -> Iterable:
         # ASP.NET answers POST with a redirect to the canonical URL; keep POSTing.
