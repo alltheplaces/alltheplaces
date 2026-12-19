@@ -1,13 +1,13 @@
 from urllib.parse import parse_qs, urlparse
 
-from locations.categories import Categories, Extras, PaymentMethods, apply_yes_no
+from locations.categories import Categories, Extras, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import OpeningHours
 from locations.storefinders.stockist import StockistSpider
 
 
 class PeetsCoffeeUSSpider(StockistSpider):
     name = "peets_coffee_us"
-    item_attributes = {"brand": "Peet's Coffee", "brand_wikidata": "Q1094101", "extras": Categories.COFFEE_SHOP.value}
+    item_attributes = {"brand": "Peet's Coffee", "brand_wikidata": "Q1094101"}
     key = "u5687"
 
     def parse_item(self, item, location):
@@ -48,4 +48,5 @@ class PeetsCoffeeUSSpider(StockistSpider):
         apply_yes_no(Extras.WIFI, item, "Free Wi-Fi" in features)
         apply_yes_no(Extras.DELIVERY, item, "Delivery" in features)
 
+        apply_category(Categories.COFFEE_SHOP, item)
         yield item

@@ -2,7 +2,7 @@ import json
 
 import scrapy
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN, OpeningHours
 from locations.items import Feature
 
@@ -13,7 +13,7 @@ class DockxBESpider(scrapy.Spider):
     name = "dockx_be"
     start_urls = ["https://www.dockx.be/en/locations"]
 
-    item_attributes = {"brand": "Dockx", "extras": Categories.CAR_RENTAL.value}
+    item_attributes = {"brand": "Dockx"}
 
     def parse(self, response, **kwargs):
         raw = (
@@ -45,7 +45,7 @@ class DockxBESpider(scrapy.Spider):
                         open_time=hours.get("startPm"),
                         close_time=hours.get("endPm"),
                     )
-            yield Feature(
+            item = Feature(
                 {
                     "ref": store.get("id"),
                     "name": store.get("name"),
@@ -63,3 +63,5 @@ class DockxBESpider(scrapy.Spider):
                     "opening_hours": oh,
                 }
             )
+            apply_category(Categories.CAR_RENTAL, item)
+            yield item

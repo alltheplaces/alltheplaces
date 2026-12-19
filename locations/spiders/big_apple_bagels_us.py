@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Iterable
 
 from scrapy import Spider
@@ -22,6 +23,8 @@ class BigAppleBagelsUSSpider(Spider):
             item["lat"] = place["location"]["lat"]
             item["lon"] = place["location"]["lng"]
             item["addr_full"] = place["address"]
+            if match := re.fullmatch(r"(.+), ([^,]+), ([A-Z]{2}),? (\d{5}), USA", place["address"]):
+                item["street_address"], item["city"], item["state"], item["postcode"] = match.groups()
             item["phone"] = place["location"]["extra_fields"]["%phone%"]
             item["website"] = place["location"]["redirect_permalink"]
             apply_category(Categories.FAST_FOOD, item)

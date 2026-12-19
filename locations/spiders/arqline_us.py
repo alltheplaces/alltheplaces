@@ -25,7 +25,7 @@ class ArqlineUSSpider(JSONBlobSpider):
         yield response.follow(response.xpath('//script[@type="module"]/@src').get(), callback=self.parse)
 
     def extract_json(self, response: TextResponse) -> list[dict]:
-        properties = json.loads(re.search(r"JSON\.parse\(`(\[\{\"id\".+?\])`\)", response.text).group(1))
+        properties = json.loads(re.search(r"JSON\.parse\(['`](\[\{\"id\".+?\])['`]\)", response.text).group(1))
         # A site shared by several buildings only describes one of them
         self.shared_sites = {
             site for site, count in Counter(prop["marketingSite"] for prop in properties).items() if count > 1

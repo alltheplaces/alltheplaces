@@ -46,4 +46,8 @@ class YxSpider(Spider):
                 apply_yes_no(Fuel.OCTANE_95, item, "bensin95" in fuel_type["name"].lower())
                 apply_yes_no(Fuel.OCTANE_98, item, "bensin98" in fuel_type["name"].lower())
                 apply_yes_no(Fuel.BIODIESEL, item, "hvo100" in fuel_type["name"].lower())
+                apply_yes_no(Fuel.E85, item, fuel_type["name"] == "EtanolE85")
+                apply_yes_no(Fuel.CNG, item, fuel_type["name"] == "CNGKomprimeradNaturgas")
+                apply_yes_no(Fuel.LNG, item, fuel_type["name"] == "LNGflytandeNaturgas")
+            apply_yes_no(Fuel.ELECTRIC, item, bool(location.get("electricConnectors")))
             yield item
