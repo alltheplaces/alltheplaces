@@ -9,12 +9,14 @@ from scrapy.http import Request
 from locations.google_url import extract_google_position
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
+from locations.user_agents import FIREFOX_LATEST
 
 
 class GeoJPSpider(scrapy.Spider):
     name = "geo_jp"
     item_attributes = {"brand": "GEO", "brand_wikidata": "Q5533938"}
     allowed_domains = ["geo-online.co.jp"]
+    custom_settings = {"USER_AGENT": FIREFOX_LATEST}
 
     async def start(self) -> AsyncIterator[Request]:
         for pref in range(1, 48):
