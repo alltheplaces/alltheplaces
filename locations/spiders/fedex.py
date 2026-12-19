@@ -9,10 +9,17 @@ from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import country_iseadgg_centroids
 from locations.hours import OpeningHours, sanitise_day
+from locations.items import set_closed, set_planned, set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.settings import ITEM_PIPELINES
 
 FEDEX = {"brand": "FedEx", "brand_wikidata": "Q459477"}
+
+# A status note the locator appends to the name, e.g. "(Coming Soon)" or "- CLOSED".
+STATUS_LABEL = re.compile(
+    r"\s*[-({[]?\s*(coming soon|opening soon|temporarily closed|permanently closed|closed)\s*[)}\]]?\s*$",
+    re.IGNORECASE,
+)
 
 
 class FedexSpider(CrawlSpider):
@@ -87,6 +94,16 @@ class FedexSpider(CrawlSpider):
             )
             item["extras"]["fax"] = location_info.get("fax", {}).get("number")
             item["name"] = item["name"].split("(Permit to Enter)")[0].strip().replace("Centre", "Center")
+
+            # The name can carry a status note; mark the location and keep the bare name.
+            lowered = item["name"].lower()
+            if "coming soon" in lowered or "opening soon" in lowered:
+                set_planned(item)
+            elif "temporarily closed" in lowered:
+                set_temporarily_closed(item)
+            elif "closed" in lowered:
+                set_closed(item)
+            item["name"] = STATUS_LABEL.sub("", item["name"]).strip(" -()")
 
             if "FedEx Express" in item["name"]:  # e.g. FedEx Express FR, FedEx Express Poland
                 item["name"] = "FedEx Express"
