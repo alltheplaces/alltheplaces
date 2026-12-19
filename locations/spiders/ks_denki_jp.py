@@ -14,7 +14,7 @@ from locations.user_agents import BROWSER_DEFAULT
 
 class KsDenkiJPSpider(PlaywrightSpider):
     name = "ks_denki_jp"
-    item_attributes = {"brand": "ケーズデンキ", "brand_wikidata": "Q6322472"}
+    item_attributes = {"brand": "ケーズデンキ"}
     # Akamai resets plain HTTP clients during the TLS handshake.
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": BROWSER_DEFAULT}
 
