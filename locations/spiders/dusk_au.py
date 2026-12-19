@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class DuskAUSpider(JSONBlobSpider):
     name = "dusk_au"
-    item_attributes = {"brand": "dusk", "brand_wikidata": "Q120669167", "extras": Categories.SHOP_HOUSEWARE.value}
+    item_attributes = {"brand": "dusk", "brand_wikidata": "Q120669167"}
     allowed_domains = ["www.dusk.com.au"]
     start_urls = ["https://www.dusk.com.au/rest/V1/storelocator/getActiveLocations/store/1"]
     needs_json_request = True
@@ -37,4 +37,5 @@ class DuskAUSpider(JSONBlobSpider):
                 item["opening_hours"].add_range(
                     DAYS_EN[day_hours["weekday"].title()], day_hours["from"], day_hours["to"], "%I:%M %p"
                 )
+        apply_category(Categories.SHOP_HOUSEWARE, item)
         yield item
