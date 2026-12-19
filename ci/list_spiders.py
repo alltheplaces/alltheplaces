@@ -15,7 +15,7 @@ def previous_durations() -> dict[str, float]:
         with urllib.request.urlopen(stats_url, timeout=60) as response:
             return {r["spider"]: r.get("elapsed_time") or 0 for r in json.load(response)["results"]}
     except (OSError, ValueError, KeyError):
-        print("Couldn't read previous run durations, using alphabetical order", file=sys.stderr)
+        sys.stderr.write("Couldn't read previous run durations, using alphabetical order\n")
         return {}
 
 
@@ -27,7 +27,7 @@ def longest_first(spiders: list[str], durations: dict[str, float]) -> list[str]:
 def main() -> None:
     loader = SpiderLoader.from_settings(get_project_settings())
     for spider in longest_first(loader.list(), previous_durations()):
-        print(spider, loader.load(spider).__module__)
+        sys.stdout.write(f"{spider} {loader.load(spider).__module__}\n")
 
 
 if __name__ == "__main__":
