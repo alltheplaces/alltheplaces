@@ -15,6 +15,7 @@ class HoogvlietNLSpider(JSONBlobSpider):
     name = "hoogvliet_nl"
     item_attributes = {"brand": "Hoogvliet", "brand_wikidata": "Q2770647"}
     start_urls = ["https://hoogvliet.nl/winkels"]
+    name_is_branch = True
 
     def extract_json(self, response: Response) -> list[dict]:
         return DictParser.get_nested_key(
@@ -23,7 +24,6 @@ class HoogvlietNLSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["branchId"]
-        item["branch"] = item.pop("name")
         item["website"] = f"https://hoogvliet.nl/winkels/{feature['slug']}"
         apply_category(Categories.SHOP_SUPERMARKET, item)
 
