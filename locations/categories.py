@@ -291,6 +291,7 @@ class Categories(Enum):
     OFFICE_ARCHITECT = {"office": "architect"}
     OFFICE_ASSOCIATION = {"office": "association"}
     OFFICE_COMPANY = {"office": "company"}
+    OFFICE_CONSTRUCTION_COMPANY = {"office": "construction_company"}
     OFFICE_CONSULTING = {"office": "consulting"}
     OFFICE_COURIER = {"office": "courier"}
     OFFICE_COWORKING = {"office": "coworking"}

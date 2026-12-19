@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from locations.hours import DAYS_PL, OpeningHours
@@ -24,7 +25,7 @@ class GrycanPLSpider(WpGoMapsSpider):
             item["postcode"] = custom_field_data["Kod pocztowy"]
 
         if "Ulica" in custom_field_data.keys():
-            item["street"] = custom_field_data["Ulica"]
+            item["street_address"] = custom_field_data["Ulica"]
 
         if "Miasto" in custom_field_data.keys():
             item["city"] = custom_field_data["Miasto"]
@@ -32,26 +33,18 @@ class GrycanPLSpider(WpGoMapsSpider):
         if "Województwo" in custom_field_data.keys():
             item["state"] = custom_field_data["Województwo"]
 
-        try:
-            item["opening_hours"] = self.parse_opening_hours(custom_field_data)
-        except:
-            self.logger.error("Error parsing opening hours")
-
+        item["opening_hours"] = self.parse_opening_hours(custom_field_data)
         item.pop("name", None)
         yield item
 
     def parse_opening_hours(self, custom_field_data) -> OpeningHours:
         oh = OpeningHours()
-
-        for key in custom_field_data.keys():
-            if "Godziny otwarcia w" in key:
-                # Godziny otwarcia we Wtorek or Godziny otwarcia w Poniedziałek
-                day_name = key.split(" ")[3]
-                if "|" in custom_field_data[key]:
-                    opens, closes = custom_field_data[key].split("|")
-                    oh.add_range(DAYS_PL[day_name], opens.strip(), closes.strip(), "%H:%M:%S")
-                elif "-" in custom_field_data[key]:  # 10-21
-                    opens, closes = custom_field_data[key].split("-")
-                    oh.add_range(DAYS_PL[day_name], opens, closes, "%H")
-
+        for key, hours in custom_field_data.items():
+            if key.startswith("Godziny otwarcia w"):
+                day = DAYS_PL[key.split()[-1]]
+                if hours == "nieczynne":
+                    oh.set_closed(day)
+                elif hours:
+                    opens, closes = re.split(r"\s*[|–-]\s*", hours.strip())
+                    oh.add_range(day, opens, closes, time_format=["%H:%M:%S", "%H:%M", "%H"])
         return oh
