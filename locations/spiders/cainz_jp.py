@@ -17,8 +17,6 @@ class CainzJPSpider(CanlySpider):
         "フリーWi-Fi": Extras.WIFI,
         "ペットと一緒に入店可": Extras.PETS_ALLOWED,
         "ATM": Extras.ATM,
-        "授乳室": Extras.BABY_FEEDING_ROOM,
-        "工具レンタル": Extras.RENTAL,
         "カインズリカー（酒）": Sells.ALCOHOL,
     }
 
