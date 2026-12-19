@@ -20,6 +20,8 @@ class BankAustriaATSpider(JSONBlobSpider):
         feature["email"] = (feature.pop("Email", None) or "").strip(";")
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        accessibility = feature.get("AccessibleFeatures") or ""
+        apply_yes_no(Extras.WHEELCHAIR, item, "Barrierefreier Kundenzugang" in accessibility)
         if feature.get("Type") == "4":
             apply_category(Categories.ATM, item)
         else:
