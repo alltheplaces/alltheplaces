@@ -12,7 +12,7 @@ from locations.categories import (
     apply_category,
     apply_yes_no,
 )
-from locations.items import Feature, get_lat_lon, set_lat_lon
+from locations.items import Feature, get_lat_lon, set_closed, set_lat_lon
 from locations.storefinders.woosmap import WoosmapSpider
 
 
@@ -142,6 +142,12 @@ class TotalEnergiesSpider(WoosmapSpider):
             return
         if feature["properties"]["user_properties"]["brand"] == "partners":
             return
+
+        street_address = item.get("street_address") or ""
+        cleaned_address = re.sub(r"\s*-\s*geschlossen$", "", street_address, flags=re.IGNORECASE)
+        if cleaned_address != street_address:
+            item["street_address"] = cleaned_address
+            set_closed(item)
 
         # Some locations have flipped coordinates - all gas stations of certain brands (Agip) and
         # some, but not all stations of other brands (Cepsa).
