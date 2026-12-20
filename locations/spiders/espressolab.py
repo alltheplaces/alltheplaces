@@ -1,4 +1,4 @@
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -13,6 +13,7 @@ class EspressolabSpider(JSONBlobSpider):
         item["branch"] = item.pop("name")
         if feature.get("phone") == "4448464":
             item.pop("phone", None)
+        apply_category(Categories.CAFE, item)
         apply_yes_no(Extras.PARKING, item, feature["hasParking"])
         apply_yes_no(Extras.DELIVERY, item, feature["hasHomeDelivery"])
         apply_yes_no(Extras.WIFI, item, feature["hasWifi"])
