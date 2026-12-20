@@ -1,7 +1,7 @@
 from scrapy.spiders import SitemapSpider
 
-from locations.structured_data_spider import StructuredDataSpider
 from locations.categories import Categories, apply_category
+from locations.structured_data_spider import StructuredDataSpider
 
 
 class nachos_fr(SitemapSpider, StructuredDataSpider):
@@ -9,7 +9,6 @@ class nachos_fr(SitemapSpider, StructuredDataSpider):
     item_attributes = {
         "brand": "Nachos",
         "brand_wikidata": "Q141119389",
-
     }
     sitemap_urls = ["https://nachos.fr/restaurant-mexicain-sitemap1.xml"]
     wanted_types = ["Restaurant"]
