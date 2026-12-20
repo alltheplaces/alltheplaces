@@ -4,7 +4,7 @@ from locations.categories import Categories, apply_category
 from locations.structured_data_spider import StructuredDataSpider
 
 
-class nachos_fr(SitemapSpider, StructuredDataSpider):
+class NachosFRSpider(SitemapSpider, StructuredDataSpider):
     name = "nachos_fr"
     item_attributes = {
         "brand": "Nachos",
