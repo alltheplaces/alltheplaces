@@ -45,13 +45,16 @@ def parse_opening_hours(html: str) -> OpeningHours | None:
         return None
     oh = OpeningHours()
     has_ranges = False
-    for row in re.findall(r"<tr>(.*?)</tr>", m.group(1), re.DOTALL):
-        if "matin" in row or "apres" in row:
-            continue
+    # Split on <tr> opening tags: the source HTML has unclosed <tr> in the header
+    # row, which would merge it with the Lundi row if using <tr>(.*?)</tr>.
+    for row in re.split(r"<tr[^>]*>", m.group(1)):
         cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.DOTALL)
         if len(cells) < 3:
             continue
-        day_en = sanitise_day(re.sub(r"<[^>]+>", "", cells[0]).strip().rstrip(" :"), DAYS_FR)
+        day_raw = re.sub(r"<[^>]+>", "", cells[0]).strip().rstrip(" :")
+        if not day_raw:
+            continue  # header row (empty first cell)
+        day_en = sanitise_day(day_raw, DAYS_FR)
         if not day_en:
             continue
         matin = parse_time_range(re.sub(r"<[^>]+>", "", cells[1]))
