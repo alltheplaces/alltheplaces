@@ -7,6 +7,11 @@ from locations.categories import Categories, Drink, Extras, apply_category, appl
 from locations.country_utils import get_locale
 from locations.items import Feature
 
+# Opening hours are not displayed anywhere on the public site.
+# They are available per-location from the API at
+# https://www.regus.com/api/v3/openinghours?culture=en&centerNumber=<id>
+# but were intentionally not scraped (staffed hours only, not access hours).
+
 # IWG brands with verified NSI entries
 BRAND_WIKIDATA = {
     "Regus": "Q130240418",
@@ -72,11 +77,6 @@ class RegusSpider(Spider):
             for amenity in location.get("amenities", []):
                 if tag := AMENITY_TAGS.get(amenity.get("key")):
                     apply_yes_no(tag, item, True)
-
-            # Opening hours are not displayed anywhere on the public site.
-            # They are available per-location from the API at
-            # https://www.regus.com/api/v3/openinghours?culture=en&centerNumber=<id>
-            # but were intentionally not scraped (staffed hours only, not access hours).
 
             apply_category(Categories.OFFICE_COWORKING, item)
             yield item
