@@ -15,6 +15,8 @@ class ChemistWarehouseNZSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("Chemist Warehouse")
+        if postcode := feature.get("Postcode"):
+            item["postcode"] = postcode.zfill(4)
         item["lat"], item["lon"] = feature["GeoPoint"]["Latitude"], feature["GeoPoint"]["Longitude"]
         item["opening_hours"] = OpeningHours()
         for rules in feature["OpenHours"]:
