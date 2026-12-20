@@ -1,12 +1,18 @@
 import json
 import re
+from collections.abc import AsyncIterator, Iterator
+from typing import Any
 
 from parsel import Selector
-from scrapy import Request, Spider
+from scrapy import Request
+from scrapy.http import Response
+from scrapy_playwright.page import PageMethod
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
 LANGUAGES_FR = {
     "Allemand": "de",
@@ -18,20 +24,41 @@ LANGUAGES_FR = {
 }
 
 
-class NotairesFRSpider(Spider):
-    name = "notaires_fr"
-    requires_proxy = True  # Incapsula blocks direct requests via TLS fingerprinting.
-    start_urls = ["https://www.notaires.fr/fr/directory"]
+async def wait_for_incapsula(page) -> None:
+    await page.wait_for_selector('script[data-drupal-selector="drupal-settings-json"]', state="attached", timeout=60000)
+    await page.wait_for_timeout(2000)
 
-    def parse(self, response):
+
+class NotairesFRSpider(PlaywrightSpider):
+    name = "notaires_fr"
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
+        # Incapsula challenge on /fr/directory requires XHR + image requests to complete validation.
+        # AJAX endpoints (/fr/leaflet-ajax-popup/*) are NOT protected and use plain Scrapy.
+        "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type
+        not in ["document", "script", "xhr", "image"],
+    }
+
+    async def start(self) -> AsyncIterator[Any]:
+        yield Request(
+            "https://www.notaires.fr/fr/directory",
+            callback=self.parse,
+            meta={
+                "playwright": True,
+                "playwright_page_methods": [PageMethod(wait_for_incapsula)],
+            },
+        )
+
+    def parse(self, response: Response) -> Iterator[Any]:
         drupal_settings = json.loads(
             response.xpath('//script[@data-drupal-selector="drupal-settings-json"]/text()').get()
         )
         for feature in drupal_settings["leaflet"]["csn_professional_directory_map"]["features"]:
             node_id = re.search(r"/node/(\d+)/", feature["popup"]["value"]).group(1)
+            # AJAX endpoints are not Incapsula-protected; opt out of Playwright.
             yield Request(
                 f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{node_id}/full/und",
                 callback=self.parse_office,
+                meta={"playwright": False},
                 cb_kwargs={
                     "ref": node_id,
                     "name": feature["title"],
@@ -40,7 +67,7 @@ class NotairesFRSpider(Spider):
                 },
             )
 
-    def parse_office(self, response, ref, name, lat, lon):
+    def parse_office(self, response: Response, ref, name, lat, lon) -> Iterator[Any]:
         # Drupal sometimes wraps AJAX JSON in <textarea> for non-XHR requests.
         text = response.text.strip()
         if text.startswith("<textarea>"):
