@@ -23,6 +23,8 @@ LANGUAGES_FR = {
     "Italien": "it",
 }
 
+BATCH_SIZE = 20
+
 
 async def wait_for_incapsula(page) -> None:
     await page.wait_for_selector('script[data-drupal-selector="drupal-settings-json"]', state="attached", timeout=60000)
@@ -32,10 +34,7 @@ async def wait_for_incapsula(page) -> None:
 class NotairesFRSpider(PlaywrightSpider):
     name = "notaires_fr"
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
-        # Incapsula challenge on /fr/directory requires XHR + image requests to complete validation.
-        # AJAX endpoints (/fr/leaflet-ajax-popup/*) are NOT protected and use plain Scrapy.
-        "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type
-        not in ["document", "script", "xhr", "image"],
+        "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type not in ["document", "script", "xhr", "image"],
     }
 
     async def start(self) -> AsyncIterator[Any]:
@@ -44,32 +43,46 @@ class NotairesFRSpider(PlaywrightSpider):
             callback=self.parse,
             meta={
                 "playwright": True,
+                "playwright_include_page": True,
                 "playwright_page_methods": [PageMethod(wait_for_incapsula)],
             },
         )
 
-    def parse(self, response: Response) -> Iterator[Any]:
-        drupal_settings = json.loads(
-            response.xpath('//script[@data-drupal-selector="drupal-settings-json"]/text()').get()
-        )
-        for feature in drupal_settings["leaflet"]["csn_professional_directory_map"]["features"]:
-            node_id = re.search(r"/node/(\d+)/", feature["popup"]["value"]).group(1)
-            # AJAX endpoints are not Incapsula-protected; opt out of Playwright.
-            yield Request(
-                f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{node_id}/full/und",
-                callback=self.parse_office,
-                meta={"playwright": False},
-                cb_kwargs={
-                    "ref": node_id,
-                    "name": feature["title"],
-                    "lat": feature["lat"],
-                    "lon": feature["lon"],
-                },
+    async def parse(self, response: Response) -> AsyncIterator[Any]:
+        page = response.meta["playwright_page"]
+        try:
+            drupal_settings = json.loads(
+                response.xpath('//script[@data-drupal-selector="drupal-settings-json"]/text()').get()
             )
+            features = drupal_settings["leaflet"]["csn_professional_directory_map"]["features"]
 
-    def parse_office(self, response: Response, ref, name, lat, lon) -> Iterator[Any]:
-        # Drupal sometimes wraps AJAX JSON in <textarea> for non-XHR requests.
-        text = response.text.strip()
+            offices = []
+            for feature in features:
+                node_id = re.search(r"/node/(\d+)/", feature["popup"]["value"]).group(1)
+                offices.append(
+                    {
+                        "ref": node_id,
+                        "name": feature["title"],
+                        "lat": feature["lat"],
+                        "lon": feature["lon"],
+                        "url": f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{node_id}/full/und",
+                    }
+                )
+
+            for i in range(0, len(offices), BATCH_SIZE):
+                batch = offices[i : i + BATCH_SIZE]
+                urls = [o["url"] for o in batch]
+                bodies = await page.evaluate(
+                    "(urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))", urls
+                )
+                for office, body in zip(batch, bodies):
+                    for item in self.parse_office(body, **office):
+                        yield item
+        finally:
+            await page.close()
+
+    def parse_office(self, text: str, ref, name, lat, lon, url) -> Iterator[Any]:
+        text = text.strip()
         if text.startswith("<textarea>"):
             text = text.removeprefix("<textarea>").removesuffix("</textarea>")
         commands = json.loads(text)
