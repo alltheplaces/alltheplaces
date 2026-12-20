@@ -34,7 +34,16 @@ async def wait_for_incapsula(page) -> None:
 class NotairesFRSpider(PlaywrightSpider):
     name = "notaires_fr"
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
-        "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type not in ["document", "script", "xhr", "image"],
+        # "fetch" is required for page.evaluate(fetch(...)) calls that retrieve
+        # AJAX office data from inside the browser (carrying Incapsula cookies).
+        "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type
+        not in [
+            "document",
+            "script",
+            "xhr",
+            "fetch",
+            "image",
+        ],
     }
 
     async def start(self) -> AsyncIterator[Any]:
