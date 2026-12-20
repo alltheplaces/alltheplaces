@@ -21,6 +21,7 @@ LANGUAGES_FR = {
     "Espagnol": "es",
     "Français": "fr",
     "Italien": "it",
+    "Portugais": "pt",
 }
 
 BATCH_SIZE = 20
@@ -130,8 +131,9 @@ class NotairesFRSpider(PlaywrightSpider):
         if oh.day_hours or oh.days_closed:
             item["opening_hours"] = oh
         if languages := sel.css(".field-spoken-languages::text").get():
-            codes = [LANGUAGES_FR[lang.strip()] for lang in languages.split(",")]
-            if codes != ["fr"]:
+            codes = [LANGUAGES_FR.get(lang.strip()) for lang in languages.split(",")]
+            codes = [c for c in codes if c]
+            if codes and codes != ["fr"]:
                 item["extras"]["languages"] = ";".join(codes)
         apply_category(Categories.OFFICE_NOTARY, item)
         yield item
