@@ -2,12 +2,14 @@ from scrapy import Spider
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class HabibsBRSpider(Spider):
     name = "habibs_br"
     item_attributes = {"brand": "Habib's", "brand_wikidata": "Q2504930"}
     start_urls = ["https://api.habibs.com.br/v1/stores-latlon"]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def parse(self, response, **kwargs):
         for location in response.json():
