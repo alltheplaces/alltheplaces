@@ -12,6 +12,7 @@ class nachos_fr(SitemapSpider, StructuredDataSpider):
     }
     sitemap_urls = ["https://nachos.fr/restaurant-mexicain-sitemap1.xml"]
     wanted_types = ["Restaurant"]
+    drop_attributes = {"image", "twitter", "facebook"}
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         apply_category(Categories.FAST_FOOD, item)
