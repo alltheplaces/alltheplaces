@@ -86,8 +86,13 @@ class NotairesFRSpider(PlaywrightSpider):
                     "(urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))", urls
                 )
                 for office, body in zip(batch, bodies):
-                    for item in self.parse_office(body, **office):
-                        yield item
+                    try:
+                        for item in self.parse_office(body, **office):
+                            yield item
+                    except json.JSONDecodeError:
+                        # Incapsula rate-limited this request; skip and continue.
+                        continue
+                await page.wait_for_timeout(1000)
         finally:
             await page.close()
 
