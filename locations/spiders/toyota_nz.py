@@ -3,11 +3,13 @@ from locations.hours import OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.spiders.toyota_au import TOYOTA_SHARED_ATTRIBUTES
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class ToyotaNZSpider(JSONBlobSpider):
     name = "toyota_nz"
     item_attributes = TOYOTA_SHARED_ATTRIBUTES
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
     start_urls = ["https://www.toyota.co.nz/api/dealers/all/"]
 
     def post_process_item(self, item, response, location):
