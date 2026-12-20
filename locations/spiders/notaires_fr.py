@@ -20,6 +20,7 @@ LANGUAGES_FR = {
 
 class NotairesFRSpider(Spider):
     name = "notaires_fr"
+    requires_proxy = True  # Incapsula blocks direct requests via TLS fingerprinting.
     start_urls = ["https://www.notaires.fr/fr/directory"]
 
     def parse(self, response):
