@@ -38,13 +38,31 @@ def parse_time_range(text: str) -> tuple[str, str] | str | None:
     return None
 
 
+def is_anomalous_range(open_time: str, close_time: str) -> bool:
+    """Return True if a time range looks like a data entry error.
+
+    Anomalies: close <= open (except midnight close), or minutes outside
+    {00, 15, 30, 45} (e.g. 08:59, 12:01, 13:58 are typos; :15/:45 are legit
+    quarter-hour values common in France).
+    """
+    open_h, open_m = int(open_time.split(":")[0]), int(open_time.split(":")[1])
+    close_h, close_m = int(close_time.split(":")[0]), int(close_time.split(":")[1])
+    if open_m not in (0, 15, 30, 45) or close_m not in (0, 15, 30, 45):
+        return True
+    if (close_h, close_m) <= (open_h, open_m) and close_time != "00:00":
+        return True
+    return False
+
+
 def parse_opening_hours(html: str) -> OpeningHours | None:
-    """Parse the #allhoraires table. Returns None if no day has actual time ranges."""
+    """Parse the #allhoraires table. Returns None if no day has actual time ranges
+    or if any range is anomalous (data entry error)."""
     m = re.search(r'id="allhoraires">(.*?)</div>', html, re.DOTALL)
     if not m:
         return None
     oh = OpeningHours()
     has_ranges = False
+    has_anomaly = False
     # Split on <tr> opening tags: the source HTML has unclosed <tr> in the header
     # row, which would merge it with the Lundi row if using <tr>(.*?)</tr>.
     for row in re.split(r"<tr[^>]*>", m.group(1)):
@@ -64,10 +82,14 @@ def parse_opening_hours(html: str) -> OpeningHours | None:
         else:
             for session in (matin, aprem):
                 if session and session != "CLOSED":
+                    if is_anomalous_range(session[0], session[1]):
+                        has_anomaly = True
                     oh.add_range(day_en, session[0], session[1])
                     has_ranges = True
-    # An all-closed table means "hours not published", not "permanently closed".
-    return oh if has_ranges else None
+    # Drop all hours if any anomaly detected, or if no real ranges published.
+    if has_anomaly or not has_ranges:
+        return None
+    return oh
 
 
 def extract_garden_store(html: str) -> dict | None:
