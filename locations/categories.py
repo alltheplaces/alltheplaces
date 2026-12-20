@@ -307,6 +307,7 @@ class Categories(Enum):
     OFFICE_IT = {"office": "it"}
     OFFICE_LAWYER = {"office": "lawyer"}
     OFFICE_MORTGAGE = {"office": "mortgage"}
+    OFFICE_NOTARY = {"office": "notary"}
     OFFICE_PROPERTY_MANAGEMENT = {"office": "property_management"}
     OFFICE_RESEARCH = {"office": "research"}
     OFFICE_ADMINISTRATIVE = {"office": "administrative"}
