@@ -5,13 +5,12 @@ from scrapy.http import Response
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class ChemistWarehouseNZSpider(JSONBlobSpider):
     name = "chemist_warehouse_nz"
     item_attributes = {"brand": "Chemist Warehouse", "brand_wikidata": "Q48782120"}
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True  # The store feed returns HTTP 403 in CI
     start_urls = ["https://www.chemistwarehouse.co.nz/webapi/store/store-locator?BusinessGroupId=4"]
     needs_json_request = True
 
