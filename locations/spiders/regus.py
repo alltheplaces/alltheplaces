@@ -3,7 +3,7 @@ from typing import Any, AsyncIterator
 from scrapy import Request, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.categories import Categories, Drink, Extras, apply_category, apply_yes_no
 from locations.country_utils import get_locale
 from locations.items import Feature
 
@@ -19,7 +19,7 @@ REGUS_SUPPORTED_LANGS = {"en", "fr", "de", "es", "pt", "it", "nl", "ja", "zh", "
 AMENITY_TAGS = {
     "WheelchairAccessible": Extras.WHEELCHAIR,
     "OnsiteParking": Extras.PARKING,
-    "CafeAndBaristaCoffee": "cafe",
+    "CafeAndBaristaCoffee": Drink.COFFEE,
     "OnsiteRestaurant": "restaurant",
     "GymAndFitnessRoom": "gym",
     "Showers": Extras.SHOWERS,
