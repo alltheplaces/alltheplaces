@@ -8,14 +8,6 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours
 from locations.items import Feature
 
-OVERSEAS_POSTCODE_PREFIXES = {
-    "971": "GP",
-    "972": "MQ",
-    "973": "GF",
-    "974": "RE",
-    "976": "YT",
-}
-
 LANGUAGES_FR = {
     "Allemand": "de",
     "Anglais": "en",
@@ -58,7 +50,6 @@ class NotairesFRSpider(Spider):
         sel = Selector(text=html)
 
         postcode = sel.css(".postal-code::text").get()
-        country = OVERSEAS_POSTCODE_PREFIXES.get(postcode[:3], "FR") if postcode else "FR"
 
         oh = OpeningHours()
         for row in sel.css(".office-hours__item"):
@@ -83,7 +74,6 @@ class NotairesFRSpider(Spider):
             street_address=sel.css(".address-line1::text").get(),
             postcode=postcode,
             city=sel.css(".locality::text").get(),
-            country=country,
             phone=sel.css(".field--telephone a::text").get(),
             website=sel.css(".field--link a::attr(href)").get(),
             email=sel.css('.field--email a[href^="mailto:"]::attr(href)').get(),
