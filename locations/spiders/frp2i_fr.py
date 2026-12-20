@@ -126,12 +126,27 @@ class Frp2iFRSpider(SitemapSpider):
         if m := re.search(r'fa-phone"></i>\s*([^<]+)</p>', html):
             item["phone"] = m.group(1).strip()
 
-        # Website: prefer the reseller's own site over the frp2i.fr directory page
+        # Website: prefer the reseller's own site over the frp2i.fr directory page.
+        # Reject social media domains and hostnames without a TLD.
+        social_domains = {
+            "linkedin.com",
+            "facebook.com",
+            "twitter.com",
+            "x.com",
+            "instagram.com",
+            "youtube.com",
+            "tiktok.com",
+            "pinterest.com",
+        }
         if m := re.search(r'href="([^"]+)"[^>]*class="[^"]*btn-site-single', html) or re.search(
             r'class="[^"]*btn-site-single[^"]*"[^>]*href="([^"]+)"', html
         ):
-            if urlparse(m.group(1)).hostname:
-                item["website"] = m.group(1)
+            url = m.group(1)
+            hostname = (urlparse(url).hostname or "").lower().removeprefix("www.")
+            if hostname and "." in hostname and hostname not in social_domains:
+                item["website"] = url
+            elif "linkedin.com" in hostname:
+                item["extras"]["contact:linkedin"] = url
 
         # Facebook from JSON-LD sameAs (reseller-specific, not FRP2i footer links)
         same_as = ld.get("sameAs", [])
