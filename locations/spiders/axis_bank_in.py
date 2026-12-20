@@ -14,6 +14,7 @@ class AxisBankINSpider(SitemapSpider, StructuredDataSpider):
     custom_settings = {"CONCURRENT_REQUESTS": 1, "DOWNLOAD_TIMEOUT": 300}
     sitemap_urls = ["https://branch.axis.bank.in/sitemap.xml"]
     sitemap_rules = [(r"http://branch.axis.bank.in/[^/]+/Home$", "parse_sd")]
+    drop_attributes = {"phone"}
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["name"] = item["name"].removeprefix("Axis Bank ")
