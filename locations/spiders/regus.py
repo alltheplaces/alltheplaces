@@ -4,7 +4,7 @@ from typing import Any, AsyncIterator
 from scrapy import Request, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
 
 # IWG brands with verified NSI entries
@@ -71,15 +71,15 @@ COUNTRY_LANG = {
     "ZA": "en",  # South Africa
 }
 
-# Amenities from search-geo-locations mappable to OSM tags
+# Amenities from search-geo-locations mappable to OSM tags via apply_yes_no
 AMENITY_TAGS = {
-    "WheelchairAccessible": ("wheelchair", "yes"),
-    "OnsiteParking": ("parking", "yes"),
-    "CafeAndBaristaCoffee": ("cafe", "yes"),
-    "OnsiteRestaurant": ("restaurant", "yes"),
-    "GymAndFitnessRoom": ("gym", "yes"),
-    "Showers": ("showers", "yes"),
-    "OutdoorTerrace": ("outdoor_seating", "yes"),
+    "WheelchairAccessible": Extras.WHEELCHAIR,
+    "OnsiteParking": Extras.PARKING,
+    "CafeAndBaristaCoffee": "cafe",
+    "OnsiteRestaurant": "restaurant",
+    "GymAndFitnessRoom": "gym",
+    "Showers": Extras.SHOWERS,
+    "OutdoorTerrace": Extras.OUTDOOR_SEATING,
 }
 
 
@@ -160,7 +160,7 @@ class RegusSpider(Spider):
         # Amenities mappable to OSM tags
         for amenity in location.get("amenities", []):
             if tag := AMENITY_TAGS.get(amenity.get("key")):
-                item["extras"][tag[0]] = tag[1]
+                apply_yes_no(tag, item, True)
 
         # Opening hours are not displayed anywhere on the public site.
         # They are available per-location from the API at
