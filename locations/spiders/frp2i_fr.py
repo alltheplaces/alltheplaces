@@ -111,6 +111,7 @@ class Frp2iFRSpider(SitemapSpider):
             lon=geo.get("longitude"),
             website=response.url,
         )
+        item["extras"]["url"] = response.url
 
         if m := re.search(r'fa-map-marker-alt"></i>\s*([^<]+)</p>', html):
             addr = m.group(1).strip()
