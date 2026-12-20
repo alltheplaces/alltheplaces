@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
 from parsel import Selector
+from playwright.async_api import Error as PlaywrightError
 from scrapy import Request
 from scrapy.http import Response
 from scrapy_playwright.page import PageMethod
@@ -82,9 +83,13 @@ class NotairesFRSpider(PlaywrightSpider):
             for i in range(0, len(offices), BATCH_SIZE):
                 batch = offices[i : i + BATCH_SIZE]
                 urls = [o["url"] for o in batch]
-                bodies = await page.evaluate(
-                    "(urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))", urls
-                )
+                try:
+                    bodies = await page.evaluate(
+                        "(urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))", urls
+                    )
+                except PlaywrightError:
+                    # CI timeout closed the browser mid-crawl; stop cleanly.
+                    break
                 for office, body in zip(batch, bodies):
                     try:
                         for item in self.parse_office(body, **office):
@@ -92,9 +97,15 @@ class NotairesFRSpider(PlaywrightSpider):
                     except json.JSONDecodeError:
                         # Incapsula rate-limited this request; skip and continue.
                         continue
-                await page.wait_for_timeout(1000)
+                try:
+                    await page.wait_for_timeout(1000)
+                except PlaywrightError:
+                    break
         finally:
-            await page.close()
+            try:
+                await page.close()
+            except PlaywrightError:
+                pass
 
     def parse_office(self, text: str, ref, name, lat, lon, url) -> Iterator[Any]:
         text = text.strip()
