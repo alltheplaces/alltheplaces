@@ -4,7 +4,6 @@ from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
 from parsel import Selector
-from playwright.async_api import Error as PlaywrightError
 from scrapy import Request
 from scrapy.http import Response
 from scrapy_playwright.page import PageMethod
@@ -25,8 +24,6 @@ LANGUAGES_FR = {
     "Portugais": "pt",
 }
 
-BATCH_SIZE = 20
-
 
 async def wait_for_incapsula(page) -> None:
     await page.wait_for_selector('script[data-drupal-selector="drupal-settings-json"]', state="attached", timeout=60000)
@@ -36,8 +33,6 @@ async def wait_for_incapsula(page) -> None:
 class NotairesFRSpider(PlaywrightSpider):
     name = "notaires_fr"
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
-        # "fetch" is required for page.evaluate(fetch(...)) calls that retrieve
-        # AJAX office data from inside the browser (carrying Incapsula cookies).
         "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type
         not in [
             "document",
@@ -54,61 +49,30 @@ class NotairesFRSpider(PlaywrightSpider):
             callback=self.parse,
             meta={
                 "playwright": True,
-                "playwright_include_page": True,
                 "playwright_page_methods": [PageMethod(wait_for_incapsula)],
             },
         )
 
-    async def parse(self, response: Response) -> AsyncIterator[Any]:
-        page = response.meta["playwright_page"]
-        try:
-            drupal_settings = json.loads(
-                response.xpath('//script[@data-drupal-selector="drupal-settings-json"]/text()').get()
+    def parse(self, response: Response) -> Iterator[Any]:
+        drupal_settings = json.loads(
+            response.xpath('//script[@data-drupal-selector="drupal-settings-json"]/text()').get()
+        )
+        for feature in drupal_settings["leaflet"]["csn_professional_directory_map"]["features"]:
+            node_id = re.search(r"/node/(\d+)/", feature["popup"]["value"]).group(1)
+            yield Request(
+                f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{node_id}/full/und",
+                callback=self.parse_office,
+                meta={"playwright": True},
+                cb_kwargs={
+                    "ref": node_id,
+                    "name": feature["title"],
+                    "lat": feature["lat"],
+                    "lon": feature["lon"],
+                },
             )
-            features = drupal_settings["leaflet"]["csn_professional_directory_map"]["features"]
 
-            offices = []
-            for feature in features:
-                node_id = re.search(r"/node/(\d+)/", feature["popup"]["value"]).group(1)
-                offices.append(
-                    {
-                        "ref": node_id,
-                        "name": feature["title"],
-                        "lat": feature["lat"],
-                        "lon": feature["lon"],
-                        "url": f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{node_id}/full/und",
-                    }
-                )
-
-            for i in range(0, len(offices), BATCH_SIZE):
-                batch = offices[i : i + BATCH_SIZE]
-                urls = [o["url"] for o in batch]
-                try:
-                    bodies = await page.evaluate(
-                        "(urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))", urls
-                    )
-                except PlaywrightError:
-                    # CI timeout closed the browser mid-crawl; stop cleanly.
-                    break
-                for office, body in zip(batch, bodies):
-                    try:
-                        for item in self.parse_office(body, **office):
-                            yield item
-                    except json.JSONDecodeError:
-                        # Incapsula rate-limited this request; skip and continue.
-                        continue
-                try:
-                    await page.wait_for_timeout(1000)
-                except PlaywrightError:
-                    break
-        finally:
-            try:
-                await page.close()
-            except PlaywrightError:
-                pass
-
-    def parse_office(self, text: str, ref, name, lat, lon, url) -> Iterator[Any]:
-        text = text.strip()
+    def parse_office(self, response: Response, ref, name, lat, lon) -> Iterator[Any]:
+        text = response.text.strip()
         if text.startswith("<textarea>"):
             text = text.removeprefix("<textarea>").removesuffix("</textarea>")
         commands = json.loads(text)
