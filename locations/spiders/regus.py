@@ -13,6 +13,64 @@ BRAND_WIKIDATA = {
     "Spaces": "Q87629680",
 }
 
+# Regus-supported language codes per country (ISO 3166-1 alpha-2 -> lang code).
+# Used to localize website URLs: /{lang}/{country}/{id}
+# Defaults to "en" for unlisted countries.
+COUNTRY_LANG = {
+    "AR": "es",  # Argentina
+    "AT": "de",  # Austria
+    "AU": "en",  # Australia
+    "BE": "nl",  # Belgium (Flanders majority)
+    "BR": "pt",  # Brazil
+    "CA": "en",  # Canada (English majority)
+    "CH": "de",  # Switzerland (German majority)
+    "CL": "es",  # Chile
+    "CN": "zh",  # China
+    "CO": "es",  # Colombia
+    "CZ": "en",  # Czechia (no cs support)
+    "DE": "de",  # Germany
+    "DK": "en",  # Denmark (no da support)
+    "EG": "ar",  # Egypt
+    "ES": "es",  # Spain
+    "FI": "en",  # Finland (no fi support)
+    "FR": "fr",  # France
+    "GB": "en",  # United Kingdom
+    "GR": "en",  # Greece (no el support)
+    "HK": "zh",  # Hong Kong
+    "HU": "en",  # Hungary (no hu support)
+    "ID": "en",  # Indonesia (no id support)
+    "IE": "en",  # Ireland
+    "IN": "en",  # India
+    "IT": "it",  # Italy
+    "JP": "ja",  # Japan
+    "KR": "ko",  # South Korea
+    "LU": "fr",  # Luxembourg
+    "MA": "fr",  # Morocco
+    "MC": "fr",  # Monaco
+    "MX": "es",  # Mexico
+    "MY": "en",  # Malaysia
+    "NL": "nl",  # Netherlands
+    "NO": "en",  # Norway (no no support)
+    "NZ": "en",  # New Zealand
+    "PE": "es",  # Peru
+    "PH": "en",  # Philippines
+    "PL": "pl",  # Poland
+    "PT": "pt",  # Portugal
+    "RO": "en",  # Romania (no ro support)
+    "RU": "ru",  # Russia
+    "SA": "ar",  # Saudi Arabia
+    "SE": "en",  # Sweden (no sv support)
+    "SG": "en",  # Singapore
+    "TH": "en",  # Thailand (no th support)
+    "TN": "fr",  # Tunisia
+    "TR": "tr",  # Turkey
+    "TW": "zh",  # Taiwan
+    "AE": "ar",  # United Arab Emirates
+    "US": "en",  # United States
+    "VE": "es",  # Venezuela
+    "ZA": "en",  # South Africa
+}
+
 # Amenities from search-geo-locations mappable to OSM tags
 AMENITY_TAGS = {
     "WheelchairAccessible": ("wheelchair", "yes"),
@@ -83,7 +141,15 @@ class RegusSpider(Spider):
         else:
             item["addr_full"] = address
 
-        item["website"] = f"https://www.regus.com{location['link']}"
+        # Localize website URL: replace lang segment with country's language
+        # link comes as /{lang}/{country}/{id} from the API (always lang=en in our requests)
+        link_parts = location["link"].split("/")
+        if len(link_parts) >= 4:
+            lang = COUNTRY_LANG.get(location["countryIso2Code"], "en")
+            link_parts[1] = lang
+            item["website"] = f"https://www.regus.com{'/'.join(link_parts)}"
+        else:
+            item["website"] = f"https://www.regus.com{location['link']}"
 
         # Brand: set per-item since regus.com lists multiple IWG brands
         brand = location.get("brand", "Regus")
