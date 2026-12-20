@@ -8,6 +8,7 @@ from locations.hours import DAYS_BG, OpeningHours
 class A1BGSpider(scrapy.Spider):
     name = "a1_bg"
     item_attributes = {"brand": "A1", "brand_wikidata": "Q1941592", "country": "BG"}
+    custom_settings = {"DOWNLOAD_TIMEOUT": 30}
     allowed_domains = ["www.a1.bg"]
     start_urls = ["https://www.a1.bg/1/mm/shops/mc/index/ma/index/mo/1?ajaxaction=getShopsWithWorkTime"]
 
