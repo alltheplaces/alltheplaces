@@ -1,14 +1,11 @@
 from typing import Any, AsyncIterator
 
-from scrapy import Request
+from scrapy import Request, Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, Drink, Extras, apply_category, apply_yes_no
 from locations.country_utils import get_locale
 from locations.items import Feature
-from locations.playwright_spider import PlaywrightSpider
-from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
-from locations.user_agents import FIREFOX_LATEST
 
 # Opening hours are not displayed anywhere on the public site.
 # They are available per-location from the API at
@@ -35,13 +32,10 @@ AMENITY_TAGS = {
 }
 
 
-class RegusSpider(PlaywrightSpider):
+class RegusSpider(Spider):
     name = "regus"
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
-        "ROBOTSTXT_OBEY": False,
-        "COOKIES_ENABLED": False,
-        "USER_AGENT": FIREFOX_LATEST,
-    }
+    requires_proxy = True  # Incapsula blocks datacenter IPs (AWS CI)
+    custom_settings = {"ROBOTSTXT_OBEY": False, "COOKIES_ENABLED": False}
 
     async def start(self) -> AsyncIterator[Any]:
         yield Request(
