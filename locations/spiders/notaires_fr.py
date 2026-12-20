@@ -81,6 +81,8 @@ class NotairesFRSpider(Spider):
         if oh.day_hours or oh.days_closed:
             item["opening_hours"] = oh
         if languages := sel.css(".field-spoken-languages::text").get():
-            item["extras"]["languages"] = ";".join(LANGUAGES_FR[lang.strip()] for lang in languages.split(","))
+            codes = [LANGUAGES_FR[lang.strip()] for lang in languages.split(",")]
+            if codes != ["fr"]:
+                item["extras"]["languages"] = ";".join(codes)
         apply_category(Categories.OFFICE_NOTARY, item)
         yield item
