@@ -16,7 +16,7 @@ class TacoTimeCASpider(Spider):
         data = response.json()
         for shop in data:
             item = DictParser.parse(shop)
-            item["ref"] = f'{shop.get("address")} {item.get("city")} {item.get("province")}, {item.get("postal_code")}'
+            item["ref"] = shop["post_id"]
             item["branch"] = shop.get("location")
             item["street_address"] = item.pop("addr_full")
             self.parse_opening_hours(shop.get("opening_hours"), item)
