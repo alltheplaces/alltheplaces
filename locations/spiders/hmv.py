@@ -8,7 +8,6 @@ from locations.hours import OpeningHours
 from locations.items import Feature, SocialMedia, set_social_media
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class HmvSpider(JSONBlobSpider):
@@ -16,7 +15,7 @@ class HmvSpider(JSONBlobSpider):
     item_attributes = {"brand": "HMV", "brand_wikidata": "Q10854572"}
     start_urls = ["https://hmv.com/api/stores?limitTo=3000&source=StoreFinder&type=1&postcode=Birmingham"]
     locations_key = ["stores"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = "GB"  # The store API returns 403 in CI with the browser user agent.
     needs_json_request = True
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
