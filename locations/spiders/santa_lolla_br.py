@@ -16,6 +16,12 @@ class SantaLollaBRSpider(Spider):
             store["street_address"] = store.pop("street")
             if not store.get("latitude"):
                 continue
+            # Keep the address when a misplaced decimal or sign puts the point outside Brazil.
+            if store["latitude"].count(".") > 1 or not (
+                -34 < float(store["latitude"]) < 6 and -74 < float(store["longitude"]) < -32
+            ):
+                store.pop("latitude")
+                store.pop("longitude")
             item = DictParser.parse(store)
             item["branch"] = item["ref"] = item.pop("name")
             set_social_media(item, SocialMedia.INSTAGRAM, store.get("instagram"))
