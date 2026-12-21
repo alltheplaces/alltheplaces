@@ -24,7 +24,10 @@ class ToyotaMXSpider(JSONBlobSpider):
         ]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict, **kwargs: Any) -> Iterable[Feature]:
-        item["ref"] = str(feature["dealerCode"])
+        item["ref"] = str(feature["dealerCode"] or feature["_path"])
+        if abs(feature["longitude"]) > 180:
+            item.pop("lat", None)
+            item.pop("lon", None)
         item["addr_full"] = feature["address"]["plaintext"]
         item["state"] = feature["state"]
         item["opening_hours"] = OpeningHours()
