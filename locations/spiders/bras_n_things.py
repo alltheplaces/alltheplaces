@@ -14,6 +14,9 @@ class BrasNThingsSpider(LimesharpStoreLocatorSpider):
     ]
 
     def parse_item(self, item, location):
+        if not location["address"] and location["latitude"] == location["longitude"] == "0":
+            return
+        item["lat"] = location["latitude"].replace(",", ".")
         apply_category(Categories.SHOP_CLOTHES, item)
         if item["name"].endswith(" (TEMPORARILY CLOSED)"):
             item["name"] = item["name"].removesuffix(" (TEMPORARILY CLOSED)")
