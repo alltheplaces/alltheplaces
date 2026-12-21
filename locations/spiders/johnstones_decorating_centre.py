@@ -5,6 +5,7 @@ import scrapy
 from scrapy import Selector
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -27,4 +28,5 @@ class JohnstonesDecoratingCentreSpider(scrapy.Spider):
             item["website"] = urljoin(
                 "https://www.johnstonesdc.com", sel.xpath('//a[text() = "Shop detail"]/@href').get()
             )
+            apply_category(Categories.SHOP_PAINT, item)
             yield item
