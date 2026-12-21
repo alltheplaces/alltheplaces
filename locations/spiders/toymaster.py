@@ -2,6 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Request, Response
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature, SocialMedia, set_social_media
 from locations.json_blob_spider import JSONBlobSpider
@@ -16,6 +17,11 @@ class ToymasterSpider(JSONBlobSpider):
     ]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Request]:
+        if feature["Warehouse"] and not feature["Storefinder"]:
+            return
+        if feature["Country"] == "NI":
+            item["country"] = "GB"
+        apply_category(Categories.SHOP_TOYS, item)
         item["street_address"] = merge_address_lines(
             [feature.get("Address1"), feature.get("Address2"), feature.get("Address3"), feature.get("Address4")]
         )
