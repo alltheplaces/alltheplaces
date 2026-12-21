@@ -14,6 +14,7 @@ class BirdsGBSpider(JSONBlobSpider):
     name = "birds_gb"
     item_attributes = {"brand": "Birds", "brand_wikidata": "Q63001935"}
     locations_key = ["data", "metaobjects", "nodes"]
+    name_is_branch = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(
@@ -39,7 +40,6 @@ class BirdsGBSpider(JSONBlobSpider):
         feature["ref"] = feature.pop("handle")
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name")
         if "opening_times_replacement" in feature:
             item["branch"] = item["branch"].split(" - ")[0]
             set_planned(item)
