@@ -13,6 +13,7 @@ class ShopwisePHSpider(Spider):
     name = "shopwise_ph"
     item_attributes = {"brand": "Shopwise", "brand_wikidata": "Q118674375"}
     start_urls = ["https://shopwise.com.ph/our-stores"]
+    requires_proxy = True
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         script = next(script for script in response.xpath("//script/text()").getall() if '\\"stores\\":[' in script)
