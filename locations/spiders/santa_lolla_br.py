@@ -3,6 +3,7 @@ from scrapy import Spider
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_FULL, OpeningHours
+from locations.items import SocialMedia, set_social_media
 
 
 class SantaLollaBRSpider(Spider):
@@ -17,6 +18,7 @@ class SantaLollaBRSpider(Spider):
                 continue
             item = DictParser.parse(store)
             item["branch"] = item["ref"] = item.pop("name")
+            set_social_media(item, SocialMedia.INSTAGRAM, store.get("instagram"))
             oh = OpeningHours()
             for day in DAYS_FULL:
                 try:
