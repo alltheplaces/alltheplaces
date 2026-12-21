@@ -5,7 +5,7 @@ from locations.storefinders.limesharp_store_locator import LimesharpStoreLocator
 
 class BrasNThingsSpider(LimesharpStoreLocatorSpider):
     name = "bras_n_things"
-    item_attributes = {"brand": "Bras N Things", "brand_wikidata": "Q120669960"}
+    item_attributes = {"name": "Bras N Things", "brand": "Bras N Things", "brand_wikidata": "Q120669960"}
     allowed_domains = [
         # All of these allowed domains return the same store data.
         "www.brasnthings.com",
@@ -18,4 +18,7 @@ class BrasNThingsSpider(LimesharpStoreLocatorSpider):
         if item["name"].endswith(" (TEMPORARILY CLOSED)"):
             item["name"] = item["name"].removesuffix(" (TEMPORARILY CLOSED)")
             set_temporarily_closed(item)
+        item["branch"] = item.pop("name").removeprefix("BNT ")
+        if postcode := item.get("postcode"):
+            item["postcode"] = str(postcode).zfill(4)
         yield item
