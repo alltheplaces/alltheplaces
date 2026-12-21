@@ -3,7 +3,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
 
 
@@ -27,6 +27,7 @@ class PostnetZASpider(Spider):
             item["email"] = location["email"]
             item["website"] = "https://www.postnet.co.za/stores/{}/{}".format(location["tag_name"], location["code"])
 
+            apply_yes_no(Extras.DELIVERY, item, location["delivery_to_door"])
             apply_category(Categories.POST_OFFICE, item)
 
             yield item
