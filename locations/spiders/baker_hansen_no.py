@@ -30,5 +30,5 @@ class BakerHansenNOSpider(JSONBlobSpider):
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(hours, days=DAYS_NO, closed=CLOSED_NO)
 
-        apply_category(Categories.CAFE, item)
+        apply_category(Categories.SHOP_BAKERY, item)
         yield item
