@@ -1,5 +1,9 @@
+from typing import Iterable
+
+from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
+from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -10,3 +14,8 @@ class MyEyeDrSpider(SitemapSpider, StructuredDataSpider):
         "https://www.myeyedr.com/robots.txt",
     ]
     sitemap_rules = [(r"/locations/[a-z]{2}/[^/]+/[^/]+", "parse_sd")]
+    drop_attributes = {"facebook"}
+
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["website"] = response.url
+        yield item
