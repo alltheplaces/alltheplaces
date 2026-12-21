@@ -10,7 +10,7 @@ from locations.items import Feature
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 
-class BrotHausDESpider(WPStoreLocatorSpider):
+class BrothausDESpider(WPStoreLocatorSpider):
     name = "brothaus_de"
     item_attributes = {"brand": "BrotHaus", "brand_wikidata": "Q26951425"}
     allowed_domains = ["brot-haus.de"]
