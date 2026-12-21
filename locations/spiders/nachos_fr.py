@@ -15,5 +15,6 @@ class NachosFRSpider(SitemapSpider, StructuredDataSpider):
     drop_attributes = {"image", "twitter", "facebook"}
 
     def post_process_item(self, item, response, ld_data, **kwargs):
+        item["branch"] = item.pop("name").removeprefix("NACHOS ")
         apply_category(Categories.FAST_FOOD, item)
         yield item
