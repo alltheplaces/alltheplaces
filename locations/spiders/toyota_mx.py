@@ -3,6 +3,7 @@ from typing import Any, Iterable
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
+from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.toyota_au import TOYOTA_SHARED_ATTRIBUTES
@@ -26,5 +27,13 @@ class ToyotaMXSpider(JSONBlobSpider):
         item["ref"] = str(feature["dealerCode"])
         item["addr_full"] = feature["address"]["plaintext"]
         item["state"] = feature["state"]
+        item["opening_hours"] = OpeningHours()
+        for period, days in (("Weekdays", DAYS[:5]), ("Saturday", ["Sa"]), ("Sunday", ["Su"])):
+            hours = feature["openingHours" + period]
+            if hours == "CERRADO":
+                item["opening_hours"].set_closed(days)
+            elif hours:
+                start, end = hours.replace(".", "").replace(" a ", " - ").split(" - ")
+                item["opening_hours"].add_days_range(days, start, end, time_format="%I:%M %p")
         apply_category(Categories.SHOP_CAR, item)
         yield item
