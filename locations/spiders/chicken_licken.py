@@ -10,5 +10,7 @@ class ChickenLickenSpider(JSONBlobSpider):
 
     def post_process_item(self, item, response, location):
         item["addr_full"] = merge_address_lines([location["address"], location["address2"], location["area"]])
-        apply_yes_no(Extras.DELIVERY, item, location["delivery"] == "1")
+        apply_yes_no(
+            Extras.DELIVERY, item, any(location[key] == "1" for key in ("delivery", "delivery_md", "delivery_ue"))
+        )
         yield item
