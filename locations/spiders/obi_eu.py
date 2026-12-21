@@ -25,9 +25,9 @@ class ObiEUSpider(JSONBlobSpider):
     }
     start_urls = [f"https://www.obi.de/api/disc/store/locator/country/{country}" for country in COUNTRY_DAYS_MAPPING]
     locations_key = "stores"
+    name_is_branch = True
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name", None)
         item["street_address"] = item.pop("street", None)
         item["opening_hours"] = OpeningHours()
         country = (feature.get("country") or response.url.strip("/").rsplit("/", 1)[-1]).lower()
