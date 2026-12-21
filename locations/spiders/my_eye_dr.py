@@ -18,4 +18,5 @@ class MyEyeDrSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["website"] = response.url
+        item["name"] = item["name"].split(",")[0].strip()
         yield item
