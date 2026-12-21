@@ -13,10 +13,8 @@ class BasicFitSpider(SitemapSpider, StructuredDataSpider):
     name = "basic_fit"
     item_attributes = {"brand": "Basic-Fit", "brand_wikidata": "Q40165577"}
     allowed_domains = ["www.basic-fit.com"]
-    sitemap_urls = [
-        f"https://www.basic-fit.com/sitemap-store-en-{country}-custom-sitemap.xml"
-        for country in ["be", "de", "es", "fr", "lu", "nl"]
-    ]
+    sitemap_urls = ["https://www.basic-fit.com/robots.txt"]
+    sitemap_follow = ["sitemap-store-en-"]
     sitemap_rules = [(r"/clubs/", "parse_sd")]
     wanted_types = ["ExerciseGym"]
     drop_attributes = {"facebook", "twitter"}
