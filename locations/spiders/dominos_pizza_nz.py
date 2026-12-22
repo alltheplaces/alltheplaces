@@ -3,6 +3,7 @@ from typing import Any, AsyncIterator
 from scrapy.http import JsonRequest, Response
 from scrapy.spiders import Spider
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import city_locations
 from locations.user_agents import BROWSER_DEFAULT
@@ -31,4 +32,5 @@ class DominosPizzaNZSpider(Spider):
             item["branch"] = item.pop("name")
             item["street_address"] = item.pop("street")
             item["website"] = response.urljoin(location.get("properties", {}).get("storeUrl", ""))
+            apply_category(Categories.FAST_FOOD, item)
             yield item

@@ -16,6 +16,7 @@ class GteFinancialUSSpider(JSONBlobSpider):
     name_is_branch = True
 
     def post_process_item(self, item, response, location):
+        item["street_address"] = item.pop("street")
         item["ref"] = location["UrlName"]
         item["website"] = "https://www.gtefinancial.org/about/overview/locations-and-atms/" + location["UrlName"]
         if lobby := Selector(text=location["Hours"]).xpath('//p[starts-with(b, "Lobby")]/text()').get():
