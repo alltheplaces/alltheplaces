@@ -38,27 +38,6 @@ class CaliforniaFishGrillUSSpider(Spider):
                 line.strip() for line in unescape(location["Locality"]).replace("|", "\n").split("\n") if line.strip()
             ]
             item["addr_full"] = merge_address_lines(lines)
-            if len(lines) > 1:
-                item["street_address"] = merge_address_lines(lines[:-1])
-                city, _, state_zip = lines[-1].rpartition(",")
-                state_postcode = state_zip.split()
-                if len(state_postcode) == 2:
-                    item["city"] = city.strip()
-                    item["state"] = state_postcode[0]
-                    item["postcode"] = state_postcode[1]
-            else:
-                parts = lines[0].rsplit(None, 2)
-                if len(parts) == 3:
-                    remainder, state, postcode = parts
-                    item["state"] = state
-                    item["postcode"] = postcode
-                    remainder = remainder.rstrip(",")
-                    if "," in remainder:
-                        street, _, city = remainder.rpartition(",")
-                        city = city.strip()
-                        if city and not any(char.isdigit() for char in city):
-                            item["street_address"] = merge_address_lines([street])
-                            item["city"] = city
 
             hours_text = " ".join(Selector(text=location["Street_add"]).xpath("//text()").getall())
             item["opening_hours"] = OpeningHours()
