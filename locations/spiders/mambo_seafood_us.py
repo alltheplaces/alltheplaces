@@ -25,6 +25,7 @@ class MamboSeafoodUSSpider(SitemapSpider, StructuredDataSpider):
             .get("")
             .removeprefix("Mambo Seafood - ")
             .removeprefix("Mambo Seafood ")
+            .removesuffix(" - NOW OPEN")
         )
         item["website"] = response.url
         apply_category(Categories.RESTAURANT, item)

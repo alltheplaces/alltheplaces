@@ -17,7 +17,7 @@ class BankPocztowyPLSpider(scrapy.Spider):
             for bank in response.json():
                 item = DictParser.parse(bank)
                 item["street_address"] = bank["adr"]
-                item["lat"], item["lon"] = re.search(r"(\d+\.\d+),(\d+\.\d+)", bank["gmap"]).groups()
+                item["lat"], item["lon"] = re.search(r"(\d+\.\d+),\s*(\d+\.\d+)", bank["gmap"]).groups()
                 apply_category(Categories.BANK, item)
 
                 yield item

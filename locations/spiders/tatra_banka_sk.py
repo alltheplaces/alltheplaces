@@ -16,7 +16,7 @@ class TatraBankaSKSpider(PlaywrightSpider):
     name = "tatra_banka_sk"
     item_attributes = {"brand": "Tatra banka", "brand_wikidata": "Q1718069"}
     requires_proxy = True
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"ROBOTSTXT_OBEY": False}
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"ROBOTSTXT_OBEY": False, "DOWNLOAD_TIMEOUT": 70}
 
     async def start(self) -> AsyncIterator[Any]:
         yield FormRequest(

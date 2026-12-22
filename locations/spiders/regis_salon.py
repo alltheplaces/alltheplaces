@@ -3,7 +3,7 @@ from typing import Any
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class RegisSalonSpider(SitemapSpider):
     name = "regis_salon"
-    item_attributes = {"brand": "Regis", "brand_wikidata": "Q7309325", "extras": Categories.SHOP_HAIRDRESSER.value}
+    item_attributes = {"brand": "Regis", "brand_wikidata": "Q7309325"}
     sitemap_urls = ["https://www.signaturestyle.com/sitemap.xml"]
     sitemap_rules = [(r"https://www.signaturestyle.com/locations/[^/]+/[^/]+/[^/]+", "parse")]
 
@@ -32,4 +32,5 @@ class RegisSalonSpider(SitemapSpider):
         ).getall():
             oh.add_ranges_from_string(time_text)
         item["opening_hours"] = oh
+        apply_category(Categories.SHOP_HAIRDRESSER, item)
         yield item
