@@ -3,7 +3,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -37,6 +37,17 @@ class CromaINSpider(JSONBlobSpider):
             item["opening_hours"] = self.parse_hours(opening_hours)
         apply_category(Categories.SHOP_ELECTRONICS, item)
         item["branch"] = item.pop("name").replace("Croma ", "").lstrip("- ")
+        for entry in feature["features"].get("entry", []):
+            if entry.get("key") in {
+                "FreeParking",
+                "Free Parking",
+                "Ample Parking Space available",
+                "Paid Parking",
+                "Valet Parking",
+                "Parking Fee reimbursed",
+                "freeParkingFeature",
+            }:
+                apply_yes_no(Extras.PARKING, item, True)
         yield item
 
     def parse_hours(self, opening_hours: dict) -> OpeningHours:
