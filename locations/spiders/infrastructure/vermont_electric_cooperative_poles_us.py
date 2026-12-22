@@ -18,7 +18,7 @@ class VermontElectricCooperativePolesUSSpider(ArcGISFeatureServerSpider):
     host = "services6.arcgis.com"
     context_path = "xcyrEMQ4nxKC9P7Y/ArcGIS"
     service_id = "VEC_Online_Viewer"
-    layer_id = "8"
+    layer_id = "7"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["gs_facility_id"]
