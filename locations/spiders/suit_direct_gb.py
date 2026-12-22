@@ -21,6 +21,7 @@ class SuitDirectGBSpider(JSONBlobSpider):
             return  # Closed store
 
         item["ref"] = str(feature["id"])
+        item["street_address"] = item.pop("addr_full")
         item["branch"] = item.pop("name", None)
         item["lat"] = feature["latitude"]
         item["lon"] = feature["longtitude"]  # Note: has invalid spelling for field name
