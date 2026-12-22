@@ -20,6 +20,9 @@ class ClarkRubberAUSpider(Spider):
                 "addr_full": location["properties"].get("address"),
                 "phone": location["properties"].get("phone"),
             }
+            if properties["name"].startswith("Clark Rubber "):
+                properties["branch"] = properties["name"].removeprefix("Clark Rubber ")
+                properties["name"] = "Clark Rubber"
             hours_html = Selector(text=location["properties"].get("hours"))
             hours_text = " ".join(hours_html.xpath("//text()").getall())
             properties["opening_hours"] = OpeningHours()

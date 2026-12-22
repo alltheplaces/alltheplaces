@@ -17,6 +17,10 @@ class ElsieSanteFRSpider(SitemapSpider, StructuredDataSpider):
     wanted_types = ["LocalBusiness"]
     drop_attributes = {"facebook", "image", "twitter"}  # twitter is a junk intent link on store pages
 
+    def pre_process_data(self, feature: dict) -> None:
+        if "facebook.com" in str(feature.get("url")) and feature.get("@id"):
+            feature["url"] = feature["@id"]
+
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         apply_category(Categories.PHARMACY, item)
         yield item

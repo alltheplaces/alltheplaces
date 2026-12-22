@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 from scrapy import Spider
@@ -21,6 +22,8 @@ class BlackRockCoffeeUSSpider(Spider):
             item["lon"] = location.attrib["data-lng"]
             item["branch"] = location.attrib["data-name"]
             item["addr_full"] = location.attrib["data-address"]
+            if match := re.fullmatch(r"(.+), ([^,]+), ([A-Z]{2}),? (\d{5})", item["addr_full"]):
+                item["street_address"], item["city"], item["state"], item["postcode"] = match.groups()
             item["website"] = response.urljoin(f"/locations/{item['ref']}")
             oh = OpeningHours()
             oh.add_ranges_from_string(" ".join(location.css(".w-richtext p::text").getall()))
