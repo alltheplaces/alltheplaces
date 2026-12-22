@@ -46,6 +46,15 @@ class MidcountiesCooperativeGBSpider(Spider):
                 item["name"] = "Your Co-op Travel"
                 item["brand_wikidata"] = "Q7726526"
                 apply_category(Categories.SHOP_TRAVEL_AGENCY, item)
+            elif store["tradingGroupId"] == 8 or item["name"].startswith("FloralCoop - "):
+                apply_category(Categories.SHOP_FLORIST, item)
+            elif store["tradingGroupId"] == 3:
+                if item["name"].endswith("Crematorium"):
+                    apply_category({"amenity": "crematorium"}, item)
+                elif item["name"] == "Terry Smith Coffins":
+                    apply_category({"man_made": "works", "product": "coffins"}, item)
+                else:
+                    apply_category(Categories.SHOP_FUNERAL_DIRECTORS, item)
             elif store["tradingGroupId"] == 4:
                 apply_category(Categories.KINDERGARTEN, item)
             elif store["tradingGroupId"] == 6:
