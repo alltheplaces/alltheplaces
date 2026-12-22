@@ -28,7 +28,7 @@ class SystembolagetSESpider(scrapy.Spider):
             yield Feature(
                 {
                     "ref": store.get("siteId"),
-                    "name": store.get("displayName"),
+                    "branch": store.get("displayName"),
                     "street_address": store.get("streetAddress"),
                     "postcode": store.get("postalCode"),
                     "city": store.get("city"),
