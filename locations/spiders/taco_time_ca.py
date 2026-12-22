@@ -1,5 +1,6 @@
 from scrapy import Spider
 
+from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -15,11 +16,13 @@ class TacoTimeCASpider(Spider):
         data = response.json()
         for shop in data:
             item = DictParser.parse(shop)
-            item["ref"] = f'{shop.get("address")} {item.get("city")} {item.get("province")}, {item.get("postal_code")}'
+            item["ref"] = shop["post_id"]
             item["branch"] = shop.get("location")
             item["street_address"] = item.pop("addr_full")
             self.parse_opening_hours(shop.get("opening_hours"), item)
 
+            providers = {service["brand"] for service in shop["delivery_services"] or []}
+            apply_yes_no(Extras.DELIVERY, item, bool(providers & {"skipthedishes", "doordash", "ubereats"}))
             yield item
 
     def parse_opening_hours(self, hours, item):
