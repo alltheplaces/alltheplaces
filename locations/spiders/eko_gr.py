@@ -4,13 +4,13 @@ import re
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 
 
 class EkoGRSpider(Spider):
     name = "eko_gr"
-    item_attributes = {"brand": "EKO", "brand_wikidata": "Q31283948", "extras": Categories.FUEL_STATION.value}
+    item_attributes = {"brand": "EKO", "brand_wikidata": "Q31283948"}
     allowed_domains = ["www.eko.gr"]
     start_urls = ["https://www.eko.gr/pratiria/katastimata/"]
 
@@ -32,5 +32,6 @@ class EkoGRSpider(Spider):
                 station_services = [services.get(s) for s in station.get("services", [])]
                 apply_yes_no(Extras.CAR_WASH, item, "Car Wash" in station_services, False)
                 apply_yes_no(Extras.WIFI, item, "WiFi" in station_services, False)
+                apply_category(Categories.FUEL_STATION, item)
 
                 yield item

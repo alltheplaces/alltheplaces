@@ -13,15 +13,15 @@ def test_item_to_properties():
     item["ref"] = "a"
     item["name"] = ""
 
-    assert item_to_properties(item) == {"ref": "a"}
+    assert item_to_properties(item) == {"@place_id": "a", "ref": "a"}
 
     item["extras"]["b"] = "b"
 
-    assert item_to_properties(item) == {"ref": "a", "b": "b"}
+    assert item_to_properties(item) == {"@place_id": "a", "ref": "a", "b": "b"}
 
     item["extras"]["b"] = ""
 
-    assert item_to_properties(item) == {"ref": "a"}
+    assert item_to_properties(item) == {"@place_id": "a", "ref": "a"}
 
 
 def test_none_values():
@@ -49,18 +49,18 @@ def test_has_geom():
     geojson_exporter = GeoJsonExporter(None)
     ld_geojson_exporter = LineDelimitedGeoJsonExporter(None)
 
-    assert has_geom(geojson_exporter._get_serialized_fields(item))
-    assert has_geom(ld_geojson_exporter._get_serialized_fields(item))
+    assert has_geom(geojson_exporter.get_serialized_fields(item))
+    assert has_geom(ld_geojson_exporter.get_serialized_fields(item))
 
     item["lat"] = item["lon"] = 1
 
-    assert has_geom(geojson_exporter._get_serialized_fields(item))
-    assert has_geom(ld_geojson_exporter._get_serialized_fields(item))
+    assert has_geom(geojson_exporter.get_serialized_fields(item))
+    assert has_geom(ld_geojson_exporter.get_serialized_fields(item))
 
     item["lat"] = item["lon"] = 0
 
-    assert has_geom(geojson_exporter._get_serialized_fields(item))
-    assert has_geom(ld_geojson_exporter._get_serialized_fields(item))
+    assert has_geom(geojson_exporter.get_serialized_fields(item))
+    assert has_geom(ld_geojson_exporter.get_serialized_fields(item))
 
 
 def test_item_socials():
@@ -72,7 +72,12 @@ def test_item_socials():
     set_social_media(item, SocialMedia.INSTAGRAM, "abc")
     assert item["extras"]["contact:instagram"] == "abc"
 
-    assert item_to_properties(item) == {"ref": "a", "contact:facebook": "abc", "contact:instagram": "abc"}
+    assert item_to_properties(item) == {
+        "@place_id": "a",
+        "ref": "a",
+        "contact:facebook": "abc",
+        "contact:instagram": "abc",
+    }
 
 
 def test_geoparquet_exporter_with_file_path():

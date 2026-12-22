@@ -14,6 +14,7 @@ class BootsGBSpider(JSONBlobSpider):
     name = "boots_gb"
     item_attributes = {"brand": "Boots", "brand_wikidata": "Q6123139"}
     locations_key = "searchResults"
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for record in postal_regions("GB", consolidate_cities=True):
@@ -49,24 +50,8 @@ class BootsGBSpider(JSONBlobSpider):
             item["brand_wikidata"] = "Q4944037"
             item["name"] = item["name"].replace("Opticians", "").strip("- ")
             apply_category(Categories.SHOP_OPTICIAN, item)
-            # item["website"] = (
-            #    "https://www.bootsopticians.com/stores/"
-            #    + item["name"].replace(" ", "-").lower()
-            #    + "-"
-            #    + item["postcode"].replace(" ", "-").lower()
-            #    + "-"
-            #    + feature["storeNumber"].lstrip("0")
-            # )
         else:
             apply_category(Categories.PHARMACY, item)
-            # item["website"] = (
-            #    "https://www.boots.com/stores/"
-            #    + feature["storeNumber"].lstrip("0")
-            #    + "-"
-            #    + feature["storeName"].replace(" ", "-").lower()
-            #    + "-"
-            #    + item["postcode"].replace(" ", "-").lower()
-            # )
         item.pop("website")
         item["branch"] = item.pop("name")
         item["postcode"] = feature["storeAddPostcode"]
