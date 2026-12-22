@@ -11,7 +11,7 @@ from locations.dict_parser import DictParser
 class FletcherHotelNLSpider(scrapy.Spider):
     name = "fletcher_hotel_nl"
     item_attributes = {"brand": "Fletcher Hotel", "brand_wikidata": "Q67203020"}
-    start_urls = ["https://www.fletcher.nl"]
+    start_urls = ["https://www.fletcher.nl/nl/hotels/kaart"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         path = response.xpath("//@data-marker").get()
