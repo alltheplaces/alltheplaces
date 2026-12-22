@@ -24,9 +24,11 @@ class PetParadiseSpider(Spider):
             item["lat"] = location.xpath(".//@data-lat").get()
             item["lon"] = location.xpath(".//@data-lng").get()
             item["addr_full"] = location.xpath(".//@data-address").get()
+            item["street_address"] = item["addr_full"].rsplit(", ", 2)[0]
             item["phone"] = location.xpath(".//@data-phone").get()
             item["email"] = location.xpath(".//@data-email").get()
-            item["ref"] = location.xpath(".//@data-i").get()
-            item["website"] = response.urljoin(location.xpath('.//*[@class="pp-loclist__view"]/@href').get())
+            item["ref"] = item["website"] = response.urljoin(
+                location.xpath('.//*[@class="pp-loclist__view"]/@href').get()
+            )
             apply_category(Categories.ANIMAL_BOARDING, item)
             yield item
