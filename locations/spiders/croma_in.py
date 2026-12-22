@@ -32,7 +32,8 @@ class CromaINSpider(JSONBlobSpider):
         if url := feature.get("url"):
             item["website"] = "https://www.croma.com" + url.split("?")[0]
         if isinstance(item.get("state"), dict):
-            item["state"] = item["state"].get("name").title()
+            state = item["state"].get("name")
+            item["state"] = state.title() if state else None
         if opening_hours := feature.get("openingHours"):
             item["opening_hours"] = self.parse_hours(opening_hours)
         apply_category(Categories.SHOP_ELECTRONICS, item)
