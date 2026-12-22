@@ -3,7 +3,8 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
+from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
 
@@ -26,7 +27,12 @@ class WeigelsUSSpider(Spider):
             services = location.xpath("@data-product-type").get().split(" ")
 
             apply_yes_no(Extras.ATM, item, "atm" in services)
-            # TODO: Fuel types
+            apply_yes_no(Fuel.DIESEL, item, "diesel-pumps" in services)
+            apply_yes_no(Fuel.HGV_DIESEL, item, "truck-diesel" in services)
+            apply_yes_no(Fuel.ADBLUE, item, "bulk-def-at-pumps" in services)
+            if "open-24-hours" in services:
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_days_range(DAYS, "00:00", "23:59")
 
             apply_category(Categories.FUEL_STATION, item)
 
