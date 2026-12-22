@@ -5,11 +5,12 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class CaddysITSpider(JSONBlobSpider):
     name = "caddys_it"
-    item_attributes = {"brand": "Caddy's", "brand_wikidata": "Q108604630", "nsi_id": "N/A"}
+    item_attributes = {"name": "Caddy's", "brand": "Caddy's", "brand_wikidata": "Q108604630", "nsi_id": "N/A"}
     allowed_domains = ["www.caddys.it"]
     start_urls = [
         "https://www.caddys.it/on/demandware.store/Sites-Caddys-Site/it_IT/Stores-FindStores?radius=2500&lat=25.56009518531322&long=6.903786000000025&selectedFilters="
     ]
+    name_is_branch = True
     locations_key = "stores"
     # no url per-store is available from the API
     # but a sitemap would be available to get those URLs, from which we would need to scrape info from HTML
@@ -36,6 +37,7 @@ class CaddysITSpider(JSONBlobSpider):
                     )
                 item["opening_hours"] = oph
                 break
+        item["branch"] = item["branch"].removeprefix("Caddy's ")
         item["state"] = location["provincia"]
         if location.get("parafarmacia", False):
             item["extras"].update(Categories.PHARMACY.value)

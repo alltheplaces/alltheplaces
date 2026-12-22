@@ -21,7 +21,8 @@ mapping = (
     ("unit", "addr:unit"),
     ("housenumber", "addr:housenumber"),
     ("street", "addr:street"),
-    ("street_address", "addr:street_address"),
+    ("street_address", "addr:street_address"),  # DEPRECATED, remove 2027-01-11
+    ("street_address", "@addr:street_address"),
     ("city", "addr:city"),
     ("state", "addr:state"),
     ("postcode", "addr:postcode"),
@@ -43,7 +44,8 @@ mapping = (
     ("network_wikidata", "network:wikidata"),
     ("located_in", "located_in"),
     ("located_in_wikidata", "located_in:wikidata"),
-    ("nsi_id", "nsi_id"),
+    ("nsi_id", "nsi_id"),  # DEPRECATED, remove 2027-01-11
+    ("nsi_id", "@nsi_id"),
 )
 
 
@@ -52,7 +54,8 @@ def item_to_properties(item: Item) -> dict[str, Any]:
 
     # Ref is required, unless `no_refs = True` is set in spider
     if ref := item.get("ref"):
-        props["ref"] = str(ref)
+        props["@place_id"] = str(ref)
+        props["ref"] = props["@place_id"]  # DEPRECATED, remove 2027-01-11
 
     # Add in the extra bits
     if extras := item.get("extras"):

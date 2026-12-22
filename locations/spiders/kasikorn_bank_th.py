@@ -20,8 +20,7 @@ from locations.user_agents import BROWSER_DEFAULT
 class KasikornBankTHSpider(PlaywrightSpider):
     name = "kasikorn_bank_th"
     item_attributes = {"brand_wikidata": "Q276557"}
-    requires_proxy = "TH"
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"DOWNLOAD_TIMEOUT": 40}
 
     LOCATED_IN_MAPPINGS = [
         (["7-11", "7-ELEVEN"], SEVEN_ELEVEN_SHARED_ATTRIBUTES),
@@ -69,7 +68,7 @@ class KasikornBankTHSpider(PlaywrightSpider):
             item["website"] = item["extras"]["website:th"] = (
                 "https://www.kasikornbank.com/th/branch/Pages/detail.aspx?qs=branch&cz={}".format(location["cls"])
             )
-            item["extras"]["website:th"] = (
+            item["extras"]["website:en"] = (
                 "https://www.kasikornbank.com/en/branch/Pages/detail.aspx?qs=branch&cz={}".format(location["cls"])
             )
             apply_category(Categories.BANK, item)
@@ -85,7 +84,7 @@ class KasikornBankTHSpider(PlaywrightSpider):
             item["website"] = item["extras"]["website:th"] = (
                 "https://www.kasikornbank.com/th/branch/Pages/detail.aspx?qs=atm&cz={}".format(location["ky"])
             )
-            item["extras"]["website:th"] = (
+            item["extras"]["website:en"] = (
                 "https://www.kasikornbank.com/en/branch/Pages/detail.aspx?qs=atm&cz={}".format(location["ky"])
             )
             apply_category(Categories.ATM, item)

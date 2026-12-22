@@ -21,7 +21,8 @@ class KringwinkelBESpider(JSONBlobSpider):
         feature.pop("email", None)
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name").removeprefix("Kringwinkel ")
+        if name := item.pop("name", None):
+            item["branch"] = name.removeprefix("Kringwinkel ")
         item["street_address"] = item.pop("addr_full")
         item["website"] = "https://www.kringwinkel.be/winkels/" + feature["slug"]
 
