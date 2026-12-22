@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -18,6 +18,11 @@ class RoadysUSSpider(Spider):
             item["postcode"] = location.get("locationzip")
             item["lat"] = location.get("locationlat")
             item["lon"] = location.get("locationlong")
+            amenities = {entry["name"]: entry["value"] for entry in location["amenities"]}
+            apply_yes_no(Extras.ATM, item, amenities.get("ATM(s)") == "1")
+            apply_yes_no(Extras.SHOWERS, item, "Showers" in amenities)
+            apply_yes_no(Fuel.ADBLUE, item, amenities.get("DEF Available") == "1")
+            apply_yes_no(Fuel.DIESEL, item, "Diesel Pumps" in amenities)
             apply_category(Categories.FUEL_STATION, item)
 
             yield item

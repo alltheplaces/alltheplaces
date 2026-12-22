@@ -2,19 +2,14 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
 class NzTransportAgencyNZSpider(JSONBlobSpider):
     name = "nz_transport_agency_nz"
-    item_attributes = {
-        "operator": "NZ Transport Agency",
-        "operator_wikidata": "Q7015807",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
-        "nsi_id": "N/A",
-    }
+    item_attributes = {"operator": "NZ Transport Agency", "operator_wikidata": "Q7015807", "nsi_id": "N/A"}
     allowed_domains = ["www.journeys.nzta.govt.nz"]
     start_urls = ["https://www.journeys.nzta.govt.nz/assets/map-data-cache/cameras.json"]
     locations_key = "features"
@@ -26,4 +21,5 @@ class NzTransportAgencyNZSpider(JSONBlobSpider):
         item["ref"] = feature.get("ExternalId")
         item["extras"]["contact:webcam"] = feature.get("ImageUrl")
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item
