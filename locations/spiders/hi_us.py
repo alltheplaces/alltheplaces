@@ -17,7 +17,7 @@ class HiUSSpider(StructuredDataSpider):
     }
     # All hostels are listed in a JSON blob on the find-a-hostel page
     start_urls = ["https://www.hiusa.org/find-hostels"]
-    wanted_types = ["Hotel"]
+    wanted_types = ["LodgingBusiness"]
     search_for_twitter = False
     drop_attributes = {"image"}
 

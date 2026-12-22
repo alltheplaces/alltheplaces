@@ -10,7 +10,7 @@ from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
 class BeevGBSpider(PlaywrightSpider):
     name = "beev_gb"
-    item_attributes = {"brand": "Be.EV", "brand_wikidata": "Q118263083"}
+    item_attributes = {"brand": "Be.EV", "brand_wikidata": "Q128603119"}
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"ROBOTSTXT_OBEY": False}
 
     async def start(self) -> AsyncIterator[JsonRequest]:

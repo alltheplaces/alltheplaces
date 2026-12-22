@@ -32,13 +32,17 @@ class WorldcatSpider(JSONBlobSpider):
         yield from self.parse_feature_array(response, features) or []
 
     def post_process_item(self, item, response, location):
+        institution_type = location.get("institutionType")
+        self.crawler.stats.inc_value(f"atp/{self.name}/type/{institution_type}")
+        if institution_type in ("LIBRARY_NETWORK_GROUP", "OTHER"):
+            return  # Member organisations, not library buildings
+
         apply_category(Categories.LIBRARY, item)
 
-        if institution_type := location.get("institutionType"):
+        if institution_type:
             if institution_type != "PUBLIC":
                 item["extras"]["access"] = "private"
             item["extras"]["worldcat:type"] = institution_type
-        self.crawler.stats.inc_value(f"atp/{self.name}/type/{institution_type}")
 
         item["ref"] = location["registryId"]
         item["name"] = location["institutionName"]

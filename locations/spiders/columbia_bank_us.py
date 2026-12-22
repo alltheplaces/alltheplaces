@@ -1,4 +1,5 @@
 from locations.categories import Categories, apply_category
+from locations.items import set_closed
 from locations.storefinders.yext_answers import YextAnswersSpider
 
 
@@ -13,6 +14,9 @@ class ColumbiaBankUSSpider(YextAnswersSpider):
     drop_attributes = {"facebook", "branch", "contact:instagram"}
 
     def parse_item(self, location, item):
+        if item["name"].endswith(" - CLOSED"):
+            item["name"] = item["name"].removesuffix(" - CLOSED")
+            set_closed(item)
         if item["name"] == "ATM - Columbia Bank":
             del item["name"]
             item.pop("website", None)  # ATM website is always the homepage
