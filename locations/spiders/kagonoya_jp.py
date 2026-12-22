@@ -39,7 +39,8 @@ class KagonoyaJPSpider(StructuredDataSpider):
 
     def pre_process_data(self, ld_data: dict, **kwargs) -> None:
         # "+81050-1807-5653"
-        ld_data["telephone"] = ld_data["telephone"].removeprefix("+81")
+        # Some are followed by "自動音声受付" (automated reception), which is not part of the number
+        ld_data["telephone"] = ld_data["telephone"].removeprefix("+81").removesuffix("自動音声受付").strip()
         # "ja"
         ld_data["address"].pop("addressCountry")
 
