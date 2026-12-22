@@ -37,7 +37,7 @@ class EightyfourLumberUSSpider(scrapy.Spider):
                 "ref": row["StoreNumber"],
                 "lat": row["Latitude"],
                 "lon": row["Longitude"],
-                "name": row["Name"],
+                "branch": row["Name"],
                 "website": f'https://www.84lumber.com/store-locator/store-detail/?storeId={row["StoreNumber"]}',
                 "street_address": row["Address"],
                 "city": row["City"],
