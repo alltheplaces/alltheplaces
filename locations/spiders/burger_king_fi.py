@@ -23,7 +23,8 @@ class BurgerKingFISpider(Spider):
         for poi in response.json():
             poi["street_address"] = poi.pop("address")
             item = DictParser.parse(poi)
-            item["ref"] = item["name"]
+            item["ref"] = item.pop("name")
+            item["branch"] = item["ref"].removeprefix("\ufeff").removeprefix("Burger King ")
             # 'features' might be an empty list or filled dict
             if features := poi.get("features"):
                 for feature, value in features.items():
