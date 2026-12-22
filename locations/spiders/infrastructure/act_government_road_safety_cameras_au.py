@@ -29,8 +29,8 @@ class ActGovernmentRoadSafetyCamerasAUSpider(Spider):
                 "name": location.get("location_code", location.get("camera_location_code")),
                 "addr_full": location.get("location_description"),
                 "state": "Australian Capital Territory",
-                "lat": location["latitude"],
-                "lon": location["longitude"],
+                "lat": location.get("latitude"),
+                "lon": location.get("longitude"),
             }
             if location["camera_type"] == "FIXED ONLY SPEED CAMERA":
                 apply_category({"highway": "speed_camera", "enforcement": "maxspeed"}, properties)
