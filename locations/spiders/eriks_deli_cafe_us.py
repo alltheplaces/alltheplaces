@@ -17,10 +17,13 @@ class EriksDeliCafeUSSpider(Spider):
     def parse(self, response: TextResponse) -> Iterable[Feature]:
         for location in response.json():
             item = DictParser.parse(location)
+            item["street_address"] = item.pop("addr_full", None)
             item["branch"] = item.pop("name")
             item["extras"]["website:menu"] = item.pop("website")
             for field in json.loads(location["customFields"]):
                 if field["id"] == 610:
-                    item["website"] = field["value"]
+                    url = field["value"]
+                    if url:
+                        item["website"] = url if url.startswith(("https://", "http://")) else f"https://{url}"
             apply_category(Categories.FAST_FOOD, item)
             yield item

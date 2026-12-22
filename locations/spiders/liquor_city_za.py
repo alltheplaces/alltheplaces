@@ -3,7 +3,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -21,6 +21,9 @@ class LiquorCityZASpider(Spider):
                 continue
             location.update(address)
             item = DictParser.parse(location)
+            if postcode := item.get("postcode"):
+                item["postcode"] = str(postcode).zfill(4)
+            apply_yes_no(Extras.DELIVERY, item, location["delivery"]["delivery"])
             if name := item.pop("name", None):
                 item["branch"] = name.removeprefix("Liquor City ")
             item["ref"] = location.get("branch_number")

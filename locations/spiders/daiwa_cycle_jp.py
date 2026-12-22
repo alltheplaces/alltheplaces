@@ -4,7 +4,7 @@ from typing import Any
 from scrapy import Request, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS, DAYS_WEEKDAY, DAYS_WEEKEND, OpeningHours
 from locations.items import Feature
 
@@ -26,11 +26,7 @@ DAY_LABELS = [
 
 class DaiwaCycleJPSpider(Spider):
     name = "daiwa_cycle_jp"
-    item_attributes = {
-        "brand": "ダイワサイクル",
-        "brand_wikidata": "Q109598687",
-        "extras": Categories.SHOP_BICYCLE.value,
-    }
+    item_attributes = {"brand": "ダイワサイクル", "brand_wikidata": "Q109598687"}
     allowed_domains = ["daiwa-cycle.co.jp"]
     # The map script on this page is broken, but the full store list is
     # rendered server side, with coordinates on each list item.
@@ -76,6 +72,7 @@ class DaiwaCycleJPSpider(Spider):
         if fax := self.parse_phone(" ".join(field("FAX"))):
             item["extras"]["fax"] = fax
         item["opening_hours"] = self.parse_hours(field("営業時間"))
+        apply_category(Categories.SHOP_BICYCLE, item)
         yield item
 
     @staticmethod

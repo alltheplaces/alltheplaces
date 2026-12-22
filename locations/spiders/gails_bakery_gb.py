@@ -1,13 +1,13 @@
 from chompjs import parse_js_object
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 
 
 class GailsBakeryGBSpider(Spider):
     name = "gails_bakery_gb"
-    item_attributes = {"brand": "GAIL's Bakery", "brand_wikidata": "Q110662562", "extras": Categories.SHOP_BAKERY.value}
+    item_attributes = {"brand": "GAIL's Bakery", "brand_wikidata": "Q110662562"}
     start_urls = ["https://gails.com/pages/find-us"]
     drop_attributes = {"image"}
 
@@ -28,4 +28,5 @@ class GailsBakeryGBSpider(Spider):
             item["branch"] = props["name"]
             item["postcode"] = props["zip"]
 
+            apply_category(Categories.SHOP_BAKERY, item)
             yield item
