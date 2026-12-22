@@ -177,8 +177,9 @@ def resolve_location_set(location_set: dict, coder: CountryCoder, context: str =
     brand in a whole country than lose it over a small area. Unknown identifiers are kept and logged as errors.
     """
     resolved = {}
+    sides = {}
     for side in ("include", "exclude"):
-        codes = set()
+        codes = sides[side] = set()
         for location in location_set.get(side, []):
             if isinstance(location, list):
                 if side == "include":
@@ -195,6 +196,12 @@ def resolve_location_set(location_set: dict, coder: CountryCoder, context: str =
                 codes.add(location)
                 continue
             codes |= countries
+    # An exclude that is also an include just removes it. Under "001" the exclude still carves it out of the world.
+    overlap = sides["include"] & sides["exclude"]
+    sides["include"] -= overlap
+    if WORLD_M49_CODE not in sides["include"]:
+        sides["exclude"] -= overlap
+    for side, codes in sides.items():
         if codes or side in location_set:
             resolved[side] = sorted(codes)
     return resolved

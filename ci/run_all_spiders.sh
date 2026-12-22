@@ -25,19 +25,22 @@ RUN_S3_PREFIX="s3://${S3_BUCKET}/${RUN_KEY_PREFIX}"
 RUN_R2_PREFIX="s3://${R2_BUCKET}/${RUN_KEY_PREFIX}"
 RUN_URL_PREFIX="https://alltheplaces-data.openaddresses.io/${RUN_KEY_PREFIX}"
 SPIDER_RUN_DIR="${GITHUB_WORKSPACE}/output"
-PARALLELISM=${PARALLELISM:-12}
+PARALLELISM=${PARALLELISM:-24}
 SPIDER_TIMEOUT=${SPIDER_TIMEOUT:-28800} # default to 8 hours
 
 mkdir -p "${SPIDER_RUN_DIR}"
 
 (>&2 echo "Writing to ${SPIDER_RUN_DIR}")
-for spider in $(uv run scrapy list -s REQUESTS_CACHE_ENABLED=False)
+# Slowest spiders first, each with the one module it lives in. Pointing SPIDER_MODULES at that module
+# keeps scrapy from importing all ~6000 spiders (~500 MB and ~2 CPU-seconds) in every spider process.
+uv run python ci/list_spiders.py > "${SPIDER_RUN_DIR}/spider_list.txt" || exit 1
+while read -r spider module
 do
     # The CLOSESPIDER_TIMEOUT setting is used to limit the maximum run time of each spider.
     # Sometimes spiders can hang during network operations, so we use the timeout command to enforce
     # a hard limit slightly longer than CLOSESPIDER_TIMEOUT to ensure the spider is killed.
-    echo "timeout -k 15m 495m uv run scrapy crawl --output ${SPIDER_RUN_DIR}/output/${spider}.geojson:geojson --output ${SPIDER_RUN_DIR}/output/${spider}.ndgeojson:ndgeojson --logfile ${SPIDER_RUN_DIR}/logs/${spider}.txt --loglevel ERROR --set TELNETCONSOLE_ENABLED=0 --set CLOSESPIDER_TIMEOUT=${SPIDER_TIMEOUT} --set LOGSTATS_FILE=${SPIDER_RUN_DIR}/stats/${spider}.json ${spider}" >> ${SPIDER_RUN_DIR}/commands.txt
-done
+    echo "timeout -k 15m 495m uv run scrapy crawl --output ${SPIDER_RUN_DIR}/output/${spider}.geojson:geojson --output ${SPIDER_RUN_DIR}/output/${spider}.ndgeojson:ndgeojson --logfile ${SPIDER_RUN_DIR}/logs/${spider}.txt --loglevel ERROR --set TELNETCONSOLE_ENABLED=0 --set SPIDER_MODULES=${module} --set CLOSESPIDER_TIMEOUT=${SPIDER_TIMEOUT} --set LOGSTATS_FILE=${SPIDER_RUN_DIR}/stats/${spider}.json ${spider}" >> ${SPIDER_RUN_DIR}/commands.txt
+done < "${SPIDER_RUN_DIR}/spider_list.txt"
 
 mkdir -p "${SPIDER_RUN_DIR}/logs"
 mkdir -p "${SPIDER_RUN_DIR}/stats"
@@ -73,10 +76,30 @@ else
     }' EXIT
 fi
 
+(>&2 echo "Host: $(nproc) CPUs,$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2), memory.max $(cat /sys/fs/cgroup/memory.max 2>/dev/null)")
 (>&2 echo "Running ${SPIDER_COUNT} spiders ${PARALLELISM} at a time")
-xargs -P "${PARALLELISM}" -a "${SPIDER_RUN_DIR}/commands.txt" -I CMD sh -c "CMD || true"
+# Once a minute, log resource pressure and any spider running past its 8h limit, to find what slows down
+# or hangs a run. Overdue spiders are still alive after CLOSESPIDER_TIMEOUT, so they are likely stuck.
+monitor() {
+    while sleep 60; do
+        (>&2 echo "monitor: load $(cut -d' ' -f1-3 /proc/loadavg)" \
+            "cpu_psi [$(grep -m1 some /proc/pressure/cpu 2>/dev/null)] mem_psi [$(grep -m1 some /proc/pressure/memory 2>/dev/null)]" \
+            "mem_available_mb $(awk '/MemAvailable/ {print int($2 / 1024)}' /proc/meminfo)" \
+            "tcp_established $(cat /proc/net/tcp /proc/net/tcp6 | awk '$4 == "01"' | wc -l)" \
+            "scrapy_procs $(pgrep -fc 'bin/scrapy crawl')" \
+            "overdue [$(ps -eo etimes=,args= | awk '/bin\/scrapy crawl/ && $1 > 29000 {print $NF}' | tr '\n' ' ')]")
+    done
+}
+monitor &
+MONITOR_PID=$!
 
+SECONDS=0
+xargs -P "${PARALLELISM}" -a "${SPIDER_RUN_DIR}/commands.txt" -I CMD sh -c "CMD || true"
 retval=$?
+kill "${MONITOR_PID}"
+(>&2 echo "Spiders took ${SECONDS}s wall time; CPU time (user sys) of this shell then its children: $(times | tr '\n' ' ')")
+(>&2 echo "cgroup memory events: $(tr '\n' ' ' < /sys/fs/cgroup/memory.events 2>/dev/null)")
+
 if [ ! $retval -eq 0 ]; then
     (>&2 echo "xargs failed with exit code ${retval}")
     exit 1
@@ -90,6 +113,11 @@ fi
 # batch below. Repair before anything downstream consumes these files.
 (>&2 echo "Repairing any GeoJSON output left incomplete by a killed spider")
 uv run python ci/repair_truncated_geojson.py --directory "${SPIDER_RUN_DIR}/output"
+
+# Fill in housenumber and street for features that only have a combined street address.
+# This must happen before the pmtiles and parquet are built from the output.
+(>&2 echo "Parsing street addresses with addressparser")
+uv run python -m ci.parse_street_addresses --directory "${SPIDER_RUN_DIR}/output" --stats-directory "${SPIDER_RUN_DIR}/stats"
 
 OUTPUT_LINECOUNT=$(cat "${SPIDER_RUN_DIR}"/output/*.geojson | wc -l | tr -d ' ')
 (>&2 echo "Generated ${OUTPUT_LINECOUNT} lines")

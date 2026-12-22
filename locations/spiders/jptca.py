@@ -30,7 +30,7 @@ class JptcaSpider(SitemapSpider):
 
         if img := re.search(r"background-image:url\('(.+sakuhin.jpg)'", response.text):
             if item["ref"] in img.group(1):
-                item["image"] = "https://jptca.org" + img.group(1)
+                item["image"] = img.group(1)
 
         apply_category(Categories.TOURISM_ARTWORK, item)
         yield item

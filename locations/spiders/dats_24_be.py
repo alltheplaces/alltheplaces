@@ -5,14 +5,14 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import Request
 
-from locations.categories import Categories, Extras, Fuel, apply_yes_no
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class Dats24BESpider(Spider):
     name = "dats_24_be"
-    item_attributes = {"brand": "DATS 24", "brand_wikidata": "Q15725576", "extras": Categories.FUEL_STATION.value}
+    item_attributes = {"brand": "DATS 24", "brand_wikidata": "Q15725576"}
     start_urls = ["https://dats24.be/api/service_point_locator"]
     allowed_domains = ["dats24.be"]
 
@@ -48,4 +48,5 @@ class Dats24BESpider(Spider):
         apply_yes_no(Fuel.CNG, item, "C" in product_codes, False)
         apply_yes_no(Fuel.ADBLUE, item, "A" in product_codes, False)
         apply_yes_no(Extras.COMPRESSED_AIR, item, "B" in product_codes, False)
+        apply_category(Categories.FUEL_STATION, item)
         yield item

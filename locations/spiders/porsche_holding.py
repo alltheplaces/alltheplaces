@@ -35,7 +35,7 @@ class PorscheHoldingSpider(JSONBlobSpider):
         "https://www.porsche-holding.com/en/Company/locations",
     ]
 
-    base_url = "https://hs.porsche-holding.com/api/v2/dealers"
+    base_url = "https://groupcms-services-api.porsche-holding.com/v3/dealers"
 
     custom_settings = {
         "CONCURRENT_REQUESTS": 1,
@@ -123,6 +123,6 @@ class PorscheHoldingSpider(JSONBlobSpider):
                                 oh.add_range(day, time.split("-")[0], time.split("-")[1])
                         else:
                             oh.set_closed(day)
-                item["opening_hours"] = oh
+                    item["opening_hours"] = oh
         except Exception as e:
             self.logger.warning(f"Could not parse hours {hours} for {item['ref']}: {e}")
