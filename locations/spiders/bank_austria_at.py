@@ -14,6 +14,7 @@ class BankAustriaATSpider(JSONBlobSpider):
     item_attributes = {"brand": "Bank Austria", "brand_wikidata": "Q697619"}
     start_urls = ["https://www.bankaustria.at/filialen/api/"]
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True
 
     def pre_process_data(self, feature: dict) -> None:
         feature["street_address"] = feature.pop("Street", None)
