@@ -41,6 +41,7 @@ class AmastyStoreLocatorSpider(Spider):
 
     # Private attributes. Do not set these attributes in a spider.
     _first_feature_id: int | None = None
+    _previous_page_first_feature_id: int | None = None
     _crawl_completed: bool = False
 
     async def start(self) -> AsyncIterator[Request]:
@@ -80,6 +81,12 @@ class AmastyStoreLocatorSpider(Spider):
                 yield Request(url=next_page_url, headers=headers, method="POST", dont_filter=True)
 
     def parse_features(self, features: dict) -> Iterable[Feature | Request]:
+        if self.pagination_mode:
+            # Some implementations keep returning the last page of results for every higher page number.
+            if not features or features[0]["id"] == self._previous_page_first_feature_id:
+                self._crawl_completed = True
+                return
+            self._previous_page_first_feature_id = features[0]["id"]
         for feature in features:
             self.pre_process_data(feature)
             item = DictParser.parse(feature)

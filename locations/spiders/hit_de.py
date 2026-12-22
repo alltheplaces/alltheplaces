@@ -3,14 +3,14 @@ from html import unescape
 from chompjs import parse_js_object
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_DE, OpeningHours
 
 
 class HitDESpider(Spider):
     name = "hit_de"
-    item_attributes = {"brand": "HIT", "brand_wikidata": "Q1548713", "extras": Categories.SHOP_SUPERMARKET.value}
+    item_attributes = {"brand": "HIT", "brand_wikidata": "Q1548713"}
     allowed_domains = ["www.hit.de"]
     start_urls = ["https://www.hit.de/maerkte?ajax=1"]
 
@@ -28,4 +28,5 @@ class HitDESpider(Spider):
                         DAYS_DE[day_of_week], day_hours["openedFrom"], day_hours["openedTo"]
                     )
 
+            apply_category(Categories.SHOP_SUPERMARKET, item)
             yield item

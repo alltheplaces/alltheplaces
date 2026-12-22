@@ -1,5 +1,4 @@
 import json
-import re
 from typing import Any
 
 from scrapy import Spider
@@ -22,17 +21,15 @@ class Okq8Spider(Spider):
     }
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        raw_data = json.loads(
-            re.search(
-                r"stations\":(\[.+\]),\"filters",
-                response.xpath('//*[contains(text(),"__APP_INIT_DATA__")]/text()').get(),
-            ).group(1)
+        script = response.xpath('//script[contains(text(),"stationPageUrl")]/text()').re_first(
+            r'\\"stations\\":(\[.*?)(?<!\\)"'
         )
+        raw_data, _ = json.JSONDecoder().raw_decode(json.loads(f'"{script}"'))
         for location in raw_data:
             item = DictParser.parse(location)
             item["street_address"] = item.pop("street")
             item["branch"] = item.pop("name").removesuffix(" (Tanka)")
-            item["website"] = location["stationPageUrl"]
+            item["website"] = response.urljoin(location["stationPageUrl"])
             apply_category(Categories.FUEL_STATION, item)
 
             if brand := self.BRANDS.get(location["network"]):

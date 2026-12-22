@@ -31,18 +31,31 @@ class GlobusDESpider(JSONBlobSpider):
         }
         del feature["region"]
         for de, en in rename.items():
-            feature[en] = feature.pop(de)
+            feature[en] = feature.pop(de, None)
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        if feature["betriebsstaette"] == "FMZ":
+            # Retail park entries duplicate the stores within them
+            return
         categories = {
             "ARC": Categories.SHOP_WHOLESALE,
             "GC": Categories.SHOP_BEVERAGES,
-            "RES": Categories.RESTAURANT,
+            "RS": Categories.RESTAURANT,
             "SBW": Categories.SHOP_SUPERMARKET,
             "TS": Categories.FUEL_STATION,
             "WS": Categories.CAR_WASH,
         }
-        apply_category(categories[feature["betriebsstaette"]], item)
-        item["extras"]["contact:maps"] = feature["googleUrl"]
-        item["branch"] = item.pop("name")
+        if cat := categories.get(feature["betriebsstaette"]):
+            apply_category(cat, item)
+
+        item["extras"]["contact:maps"] = feature.get("googleUrl")
+        item["branch"] = (
+            (item.pop("name") or "")
+            .removeprefix("GLOBUS ")
+            .removeprefix("Fachmarktzentrum ")
+            .removeprefix("Getränkecenter ")
+            .removeprefix("Restaurant ")
+            .removeprefix("Tankstelle ")
+            .removeprefix("Waschstraße ")
+        )
         yield item
