@@ -3,7 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import FormRequest
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.spiders.ampol_au import AmpolAUSpider
 from locations.spiders.bp import BpSpider
@@ -19,11 +19,7 @@ from locations.spiders.united_petroleum_au import UnitedPetroleumAUSpider
 
 class MoveYourselfAUSpider(Spider):
     name = "move_yourself_au"
-    item_attributes = {
-        "brand": "Move Yourself",
-        "brand_wikidata": "Q126164464",
-        "extras": Categories.SHOP_PLANT_HIRE.value,
-    }
+    item_attributes = {"brand": "Move Yourself", "brand_wikidata": "Q126164464"}
     allowed_domains = ["www.moveyourself.com.au"]
     start_urls = ["https://www.moveyourself.com.au/index.php"]
 
@@ -107,4 +103,5 @@ class MoveYourselfAUSpider(Spider):
                         )
                     )
             item["street_address"] = item.pop("addr_full", None)
+            apply_category(Categories.SHOP_PLANT_HIRE, item)
             yield item

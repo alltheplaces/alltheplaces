@@ -3,7 +3,7 @@ from typing import AsyncIterator, Iterable
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import country_iseadgg_centroids
 from locations.hours import DAYS, OpeningHours
@@ -13,7 +13,7 @@ from locations.pipelines.address_clean_up import clean_address
 
 class HoneyBakedHamUSSpider(Spider):
     name = "honey_baked_ham_us"
-    item_attributes = {"brand": "Honey Baked Ham", "brand_wikidata": "Q5893363", "extras": Categories.FAST_FOOD.value}
+    item_attributes = {"brand": "Honey Baked Ham", "brand_wikidata": "Q5893363"}
     allowed_domains = ["api.honeybaked.com"]
 
     async def start(self) -> AsyncIterator[JsonRequest]:
@@ -54,4 +54,5 @@ class HoneyBakedHamUSSpider(Spider):
                         days_from_sunday[day_hours["dayOfTheWeek"]], day_hours["openTime"], day_hours["closeTime"]
                     )
 
+            apply_category(Categories.FAST_FOOD, item)
             yield item

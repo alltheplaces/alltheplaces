@@ -68,9 +68,8 @@ class CosmoJPSpider(GogaStoreLocatorSpider):
         if not days_with_hours.issuperset(DAYS_WEEKDAY):
             return None
 
-        for day in self.parse_closed_days(source_feature.get("定休日")):
-            if day not in days_with_hours:
-                oh.set_closed(day)
+        # A closed weekday such as "火曜日" overrides the shared Monday to Friday hours.
+        oh.set_closed(self.parse_closed_days(source_feature.get("定休日")))
 
         return oh
 

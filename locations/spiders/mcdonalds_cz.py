@@ -41,7 +41,6 @@ class McdonaldsCZSpider(scrapy.Spider):
             item["postcode"] = str(item["postcode"])
             self.parse_hours(item, poi.get("worktime"))
             apply_yes_no(Extras.WIFI, item, "wifi" in poi["categories"])
-            apply_yes_no(Extras.DRIVE_THROUGH, item, "mcdrive" in poi["categories"])
             apply_yes_no(PaymentMethods.AMERICAN_EXPRESS, item, "amex" in poi["categories"])
             apply_yes_no(PaymentMethods.MASTER_CARD, item, "mastercard" in poi["categories"])
             apply_yes_no(PaymentMethods.VISA, item, "visa" in poi["categories"])
@@ -57,6 +56,20 @@ class McdonaldsCZSpider(scrapy.Spider):
                 self.parse_hours(mccafe, poi.get("mccafe_worktime"))
                 yield mccafe
 
+            apply_yes_no(Extras.DRIVE_THROUGH, item, "mcdrive" in poi["categories"])
+            if hours := poi.get("mcdrive_worktime"):
+                drive_through = OpeningHours()
+                for day, times in zip(DAYS, hours):
+                    drive_through.add_range(day, *times.split(" - "))
+                item["extras"]["opening_hours:drive_through"] = drive_through.as_opening_hours()
+            apply_yes_no(Extras.BREAKFAST, item, "breakfast" in poi["categories"])
+            apply_yes_no(Extras.DELIVERY, item, "mcdelivery_dj" in poi["categories"])
+            apply_yes_no(Extras.OUTDOOR_SEATING, item, "outdoor_seating" in poi["categories"])
+            apply_yes_no(
+                Extras.KIDS_AREA,
+                item,
+                "outdoor_playground" in poi["categories"] or "covered_playground" in poi["categories"],
+            )
             apply_category(Categories.FAST_FOOD, item)
 
             yield item

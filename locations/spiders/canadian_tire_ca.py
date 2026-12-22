@@ -2,7 +2,7 @@ import re
 
 from scrapy.spiders import SitemapSpider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.pipelines.address_clean_up import clean_address
@@ -11,11 +11,7 @@ from locations.user_agents import BROWSER_DEFAULT
 
 class CanadianTireCASpider(SitemapSpider):
     name = "canadian_tire_ca"
-    item_attributes = {
-        "brand": "Canadian Tire",
-        "brand_wikidata": "Q1032400",
-        "extras": Categories.SHOP_DEPARTMENT_STORE.value,
-    }
+    item_attributes = {"brand": "Canadian Tire", "brand_wikidata": "Q1032400"}
     allowed_domains = ["canadiantire.ca"]
     sitemap_urls = ["https://www.canadiantire.ca/sitemap_Store-en_CA-CAD.xml"]
     sitemap_rules = [("", "parse_store_details")]
@@ -61,5 +57,6 @@ class CanadianTireCASpider(SitemapSpider):
                     close_time=day.get("closingTime", {}).get("formattedHour").replace(".", ""),
                     time_format="%I:%M %p",
                 )
+        apply_category(Categories.SHOP_DEPARTMENT_STORE, item)
 
         yield item

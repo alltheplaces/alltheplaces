@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
+from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -17,6 +18,11 @@ class DrKongHKSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name")
         item["website"] = f"https://www.dr-kong.com.hk/Shop/StoreDetail/101/{item['ref']}"
+
+        if feature["NormalTime"] and feature["WeekendTime"]:
+            item["opening_hours"] = OpeningHours()
+            item["opening_hours"].add_days_range(DAYS[:5], *feature["NormalTime"].split("~"))
+            item["opening_hours"].add_days_range(DAYS[5:], *feature["WeekendTime"].split("~"))
 
         apply_category(Categories.SHOP_SHOES, item)
 

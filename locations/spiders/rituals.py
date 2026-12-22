@@ -6,6 +6,7 @@ from scrapy.http import JsonRequest
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed
 
 
 class RitualsSpider(Spider):
@@ -48,6 +49,10 @@ class RitualsSpider(Spider):
                 item["opening_hours"] = oh
             except:
                 pass
+            cleaned_branch = re.sub(r"\s+(?:CLOSED|CLOSING)$", "", item["branch"], flags=re.IGNORECASE)
+            if cleaned_branch != item["branch"]:
+                item["branch"] = cleaned_branch
+                set_closed(item)
             apply_category(Categories.SHOP_COSMETICS, item)
             yield item
 

@@ -1,63 +1,70 @@
-from typing import Any, AsyncIterator
+from typing import AsyncIterator, Iterator
 
 from scrapy import Request, Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_WEEKDAY, OpeningHours
-
-ENDPOINT = "https://map.privatbank.ua/google_geo_coding_api.php"
-# Map "objType" -> OSM category. NSI supplies name=ПриватБанк for banks/terminals; ATMs have no name.
-CATEGORIES = {
-    "branch": Categories.BANK,
-    "atm": Categories.ATM,
-    "terminal": {"amenity": "payment_terminal"},  # self-service payment terminals; no Categories enum
-}
+from locations.geo import country_iseadgg_centroids
+from locations.hours import DAYS, DAYS_3_LETTERS, OpeningHours
+from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class PrivatbankUASpider(Spider):
     name = "privatbank_ua"
     item_attributes = {"brand": "ПриватБанк", "brand_wikidata": "Q1515015"}
-    requires_proxy = True
 
-    async def start(self) -> AsyncIterator[Any]:
-        # The map search endpoint reads form-encoded POST params (a JSON body is ignored and returns a
-        # single fallback point), so JsonRequest is not used. A bounding box over all of Ukraine at a
-        # high zoom returns every point individually; machines sharing a coordinate stay grouped into
-        # one point and yield a single POI.
-        for obj_type in CATEGORIES:
-            yield Request(
-                ENDPOINT,
-                method="POST",
-                headers={"Content-Type": "application/x-www-form-urlencoded"},
-                body="lat1=53&lng1=40.5&lat2=44&lng2=22&zoom=20&type=" + obj_type,
-                cb_kwargs={"obj_type": obj_type},
+    categories = {
+        "branch": Categories.BANK,
+        "atm": Categories.ATM,
+        "terminal": Categories.PAYMENT_TERMINAL,
+    }
+
+    async def start(self) -> AsyncIterator[Request]:
+        for kind in self.categories:
+            for lat, lon in country_iseadgg_centroids("UA", 48):
+                yield Request(
+                    "https://map.privatbank.ua/api/map-points/nearby" f"?lat={lat}&lng={lon}&type={kind}&radius=100",
+                    cb_kwargs={"kind": kind},
+                )
+
+    def parse(self, response: Response, kind: str) -> Iterator[Feature]:
+        for point in response.json():
+            if point["closed"]:
+                continue
+
+            address = point["address"]
+            uk = address["addr"]["uk"]
+            item = DictParser.parse(point)
+            item["lat"] = address["coordinates"]["lat"]
+            item["lon"] = address["coordinates"]["lng"]
+            item["street_address"] = merge_address_lines(
+                [
+                    " ".join(filter(None, [uk.get("location_type"), uk.get("location_title")])),
+                    uk.get("location_details"),
+                ]
             )
+            item["city"] = uk.get("city_title")
+            item["state"] = uk.get("region")
+            item["phone"] = point.get("phones")
 
-    def parse(self, response: Response, obj_type: str, **kwargs: Any) -> Any:
-        for point in response.json()["items"]:
-            if point.get("is_active") != 1:
-                continue  # closed or temporarily out of service
-            item = DictParser.parse(point)  # maps id -> ref, lat/lng -> lat/lon
-            item["opening_hours"] = self.parse_hours(point.get("work_time") or "")
-            apply_category(CATEGORIES[obj_type], item)
-            yield item
-
-    @staticmethod
-    def parse_hours(work_time: str) -> str | None:
-        # Only branches carry hours, as 4x HHMM (Mon-Fri open, close, lunch-break start, lunch-break
-        # end; "----" when absent). ATMs/terminals send an empty string. Weekends are not encoded.
-        if len(work_time) != 16:
-            return None
-        open_time, close_time, break_start, break_end = (work_time[i : i + 4] for i in range(0, 16, 4))
-        try:
             hours = OpeningHours()
-            if break_start == "----":
-                hours.add_days_range(DAYS_WEEKDAY, open_time, close_time, time_format="%H%M")
-            else:
-                hours.add_days_range(DAYS_WEEKDAY, open_time, break_start, time_format="%H%M")
-                hours.add_days_range(DAYS_WEEKDAY, break_end, close_time, time_format="%H%M")
-            return hours.as_opening_hours()
-        except ValueError:
-            return None
+            for day, short in zip(DAYS, DAYS_3_LETTERS):
+                value = point["work_time"].get("work_time_" + short.lower())
+                if not value:
+                    continue
+                if value in ("----------------", "0000000000000000", "00000000--------"):
+                    hours.set_closed(day)
+                    continue
+
+                start, end, break_start, break_end = (value[i : i + 4] for i in range(0, 16, 4))
+                if break_start == "----":
+                    hours.add_range(day, start, end, time_format="%H%M")
+                else:
+                    hours.add_range(day, start, break_start, time_format="%H%M")
+                    hours.add_range(day, break_end, end, time_format="%H%M")
+            item["opening_hours"] = hours
+            apply_category(self.categories[kind], item)
+
+            yield item
