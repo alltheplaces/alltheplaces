@@ -15,6 +15,8 @@ class GiuntiAlPuntoITSpider(Spider):
     def parse(self, response, **kwargs):
         for location in response.json():
             item = DictParser.parse(location["store"])
+            if item["name"].startswith("Libreria Giunti al Punto "):
+                item["branch"] = item.pop("name").removeprefix("Libreria Giunti al Punto ")
             item["street_address"] = location["store"]["address_1"]
             item["extras"]["check_date"] = location["last-modified"]
 
