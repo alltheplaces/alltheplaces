@@ -4,7 +4,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_3_LETTERS, OpeningHours
-from locations.items import Feature, set_closed
+from locations.items import Feature, set_closed, set_temporarily_closed
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -34,6 +34,11 @@ class AnzSpider(JSONBlobSpider):
 
         if feature["active"] != "1":
             set_closed(item)
+
+        if (branch := item.get("branch")) and branch.endswith(" - Temporarily Closed"):
+            item["branch"] = branch.removesuffix(" - Temporarily Closed")
+            if not item["extras"].get("end_date"):
+                set_temporarily_closed(item)
 
         if feature["branch"] == "1":
             apply_category(Categories.BANK, item)

@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator
 
 import xmltodict
@@ -6,6 +7,7 @@ from scrapy.http import Request
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.items import set_closed
 from locations.spiders.volkswagen import VolkswagenSpider
 
 
@@ -71,6 +73,11 @@ class SeatSpider(Spider):
             item = DictParser.parse(store)
             item = self.repair_website(item)
             item["ref"] = store.get("partner_id")
+            # Some UK names start with "'Retailer Closed'", sometimes misspelt as "Reatiler"
+            closed_label = re.compile(r"^'?(Retailer|Reatiler) closed'?\s*", re.IGNORECASE)
+            if item.get("name") and closed_label.match(item["name"]):
+                item["name"] = closed_label.sub("", item["name"])
+                set_closed(item)
             item["street_address"] = item.pop("street", "")
             item["phone"] = store.get("phone1")
             item["extras"]["fax"] = store.get("fax1")
