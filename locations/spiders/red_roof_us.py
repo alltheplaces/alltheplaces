@@ -5,7 +5,7 @@ import chompjs
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
-from locations.categories import Drink, Extras, apply_yes_no
+from locations.categories import Categories, Drink, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.items import Feature
 from locations.react_server_components import parse_rsc
@@ -49,6 +49,9 @@ class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
 
         item = DictParser.parse(pms_data)
         item.update(BRANDS.get(pms_data["brand"], {}))
+        if pms_data["brand"] != "HTS":
+            # NSI has no entry for the Red Roof hotels in Canada.
+            apply_category(Categories.HOTEL, item)
         item["extras"]["check_in"] = get_time_from_iso(pms_data["checkInTime"])
         item["extras"]["check_out"] = get_time_from_iso(pms_data["checkOutTime"])
         item["name"] = pms_data["description"]
