@@ -33,4 +33,5 @@ class PopeyesGBSpider(Spider):
                 Extras.DELIVERY, item, location["isDeliveryAvailable"] or location["isExternalDeliveryAvailable"]
             )
             apply_yes_no(Extras.WIFI, item, location["hasWiFi"] is True)
+            apply_yes_no(Extras.BREAKFAST, item, location["hasBreakfastMenu"])
             yield item
