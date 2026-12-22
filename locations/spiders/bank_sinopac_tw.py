@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -29,5 +30,7 @@ class BankSinopacTWSpider(JSONBlobSpider):
             apply_category(Categories.ATM, item)
             apply_yes_no(Extras.CASH_IN, item, feature.get("saving") == "1")
             if feature.get("sATM_24_service") == "24小時服務":
-                item["opening_hours"] = "24/7"
+                oh = OpeningHours()
+                oh.add_days_range(DAYS, "00:00", "23:59")
+                item["opening_hours"] = oh
         yield item
