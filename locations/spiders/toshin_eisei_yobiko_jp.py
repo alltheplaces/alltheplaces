@@ -14,6 +14,7 @@ TOKYO_TO_WGS84 = Transformer.from_pipeline("EPSG:15484")
 
 class ToshinEiseiYobikoJPSpider(Spider):
     name = "toshin_eisei_yobiko_jp"
+    requires_proxy = True
     item_attributes = {"brand": "東進衛星予備校", "brand_wikidata": "Q11528412"}
     allowed_domains = ["www.toshin.com"]
     start_urls = ["https://www.toshin.com/es/map/"]
