@@ -25,6 +25,7 @@ class PhillyPretzelFactoryUSSpider(Spider):
             item = DictParser.parse(location)
             item["branch"] = item.pop("name")
             item["ref"] = location["id"]
+            item["website"] = response.urljoin(f"/locations/{location['slug']}/")
             if hours := location.get("AllHours"):
                 item["opening_hours"] = self.parse_hours(hours)
             apply_category(Categories.FAST_FOOD, item)

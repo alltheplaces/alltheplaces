@@ -1,19 +1,14 @@
 import scrapy
 
-from locations.categories import Categories, Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 
 
 class PizzaHutROSpider(scrapy.Spider):
     name = "pizza_hut_ro"
-    PIZZA_HUT = {"brand": "Pizza Hut", "brand_wikidata": "Q191615", "extras": Categories.RESTAURANT.value}
-    PIZZA_HUT_DELIVERY = {
-        "brand": "Pizza Hut Delivery",
-        "brand_wikidata": "Q191615",
-        "extras": Categories.FAST_FOOD.value,
-    }
-    item_attributes = PIZZA_HUT
+    PIZZA_HUT = {"brand": "Pizza Hut", "brand_wikidata": "Q191615"}
+    PIZZA_HUT_DELIVERY = {"brand": "Pizza Hut Delivery", "brand_wikidata": "Q191615"}
     start_urls = ["https://www.pizzahut.ro/getLocations"]
 
     def parse(self, response, **kwargs):
@@ -22,9 +17,11 @@ class PizzaHutROSpider(scrapy.Spider):
             item["lat"], item["lon"] = location.get("coordinates").split(",")
             if "Delivery" in location["name"]:
                 item.update(self.PIZZA_HUT_DELIVERY)
+                apply_category(Categories.FAST_FOOD, item)
                 timing = location.get("scheduleDelivery")
             else:
                 item.update(self.PIZZA_HUT)
+                apply_category(Categories.RESTAURANT, item)
                 timing = location.get("scheduleDineIn") or location.get("scheduleDelivery")
 
             item["opening_hours"] = OpeningHours()

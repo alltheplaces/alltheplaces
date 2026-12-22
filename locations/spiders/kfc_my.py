@@ -3,7 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -62,4 +62,5 @@ class KfcMYSpider(Spider):
                     f"Error parsing hours: {location['selfcollect_open']}, {location['selfcollect_close']}, {e}"
                 )
                 self.crawler.stats.inc_value(f"atp/{self.name}/hours/failed")
+            apply_category(Categories.FAST_FOOD, item)
             yield item
