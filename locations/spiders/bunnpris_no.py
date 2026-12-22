@@ -16,6 +16,7 @@ class BunnprisNOSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response, location: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("branch").removeprefix("Bunnpris ")
+        item["street_address"] = item.pop("addr_full")
         item["email"] = location["mail"]
 
         oh = OpeningHours()

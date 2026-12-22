@@ -13,7 +13,11 @@ class IAndGBrokersSpider(Spider):
     def parse(self, response):
         for data in response.json()["markers"]["offices"]:
             data = data["data"]
+            data["city"] = data["city"].removeprefix("гр. ").removeprefix("с. ").removeprefix("к.к. ")
+            data["street_address"] = data.pop("address")
             item = DictParser.parse(data)
+
+            item["branch"] = item.pop("name", None)
 
             if data.get("worktime"):
                 item["opening_hours"] = OpeningHours()
