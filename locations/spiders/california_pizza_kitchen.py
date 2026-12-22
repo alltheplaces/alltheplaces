@@ -1,5 +1,6 @@
 import scrapy
 
+from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -20,6 +21,9 @@ class CaliforniaPizzaKitchenSpider(scrapy.Spider):
 
             item = DictParser.parse(store)
 
+            item["branch"] = item.pop("name").removeprefix("California Pizza Kitchen ")
+            apply_yes_no(Extras.TAKEAWAY, item, store["canpickup"])
+            apply_yes_no(Extras.DELIVERY, item, store["candeliver"])
             item["website"] = f'https://www.cpk.com/locations/{item["ref"]}'
 
             yield item

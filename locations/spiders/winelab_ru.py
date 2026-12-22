@@ -16,6 +16,8 @@ class WinelabRUSpider(scrapy.Spider):
             poi.update(poi.pop("address", {}))
             poi.update(poi.pop("geoPoint", {}))
             item = DictParser.parse(poi)
+            if item.get("phone") == "8003017755":
+                item.pop("phone")
             item["ref"] = item["name"]
             item["name"] = None  # name is a store number
             item["addr_full"] = poi.get("formattedAddress")
