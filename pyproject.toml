@@ -123,7 +123,6 @@ known-settings = [
 "locations/spiders/luminor_lt.py" = ["SCP27", "SCP40"]
 "locations/spiders/luminor_lv.py" = ["SCP27", "SCP40"]
 "locations/spiders/lunch_garden_be.py" = ["SCP03"]
-"locations/spiders/medstar_us.py" = ["SCP06"]
 "locations/spiders/naptan_gb.py" = ["SCP27"]
 "locations/spiders/norma_de.py" = ["SCP06"]
 "locations/spiders/omv.py" = ["SCP45"]

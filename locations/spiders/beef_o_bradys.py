@@ -1,6 +1,7 @@
 import scrapy
 
-from locations.items import Feature
+from locations.categories import Extras, apply_yes_no
+from locations.items import Feature, set_planned
 
 
 class BeefOBradysSpider(scrapy.Spider):
@@ -18,7 +19,7 @@ class BeefOBradysSpider(scrapy.Spider):
         for place in data:
             properties = {
                 "ref": place["storeID"],
-                "name": place["title"],
+                "branch": place["title"],
                 "street_address": place["address"],
                 "city": place["city"],
                 "state": place["state"],
@@ -33,4 +34,9 @@ class BeefOBradysSpider(scrapy.Spider):
                 },
             }
 
-            yield Feature(**properties)
+            item = Feature(**properties)
+            apply_yes_no(Extras.DELIVERY, item, bool(place["delivery"]))
+            if item["branch"].endswith(" - Coming Soon"):
+                item["branch"] = item["branch"].removesuffix(" - Coming Soon")
+                set_planned(item)
+            yield item

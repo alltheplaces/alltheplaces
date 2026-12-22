@@ -1,4 +1,5 @@
 import json
+import re
 
 from scrapy import Spider
 
@@ -23,6 +24,9 @@ class FogoDeChaoSpider(Spider):
             item["ref"] = ref
             item["addr_full"] = merge_address_lines([location["address1"], location["address2"]])
             item["branch"] = item.pop("name")
-            item["state"] = location["state"]
+            if match := re.fullmatch(r"(.+), ([A-Z]{2}) (\d{5})", location["address2"]):
+                item["city"], item["state"], item["postcode"] = match.groups()
+            else:
+                item["state"] = location["state"]
             item["website"] = response.urljoin(location["url"])
             yield item
