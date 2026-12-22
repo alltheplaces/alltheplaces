@@ -21,11 +21,14 @@ class FederalSavingsBankSpider(SitemapSpider):
         intro_text = [line.extract().strip("\n") for line in info]
         if intro_text[0].startswith("("):
             intro_text = intro_text[1:]
+        # The suite can be on a line of its own (Atlanta)
+        if ", " not in intro_text[1]:
+            intro_text[:2] = [", ".join(intro_text[:2])]
 
         state_city = intro_text[1].split(", ")[1]
         properties = {
             "ref": re.search(r".+/(.+?)/?(?:\.html|$)", response.url).group(1),
-            "name": " ".join(response.xpath("//h1/text()").extract()),
+            "name": " ".join(response.xpath("//h1/text()").getall()),
             "street_address": intro_text[0],
             "city": intro_text[1].split(",")[0],
             "state": state_city.split(" ")[0],

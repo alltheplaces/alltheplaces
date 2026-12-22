@@ -3,7 +3,7 @@ from typing import AsyncIterator, Iterable
 from scrapy import Request, Selector
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.storefinders.amasty_store_locator import AmastyStoreLocatorSpider
@@ -14,7 +14,6 @@ class PaddyPallinAUSpider(AmastyStoreLocatorSpider):
     item_attributes = {
         "brand": "Paddy Pallin",
         "brand_wikidata": "Q117949623",
-        "extras": Categories.SHOP_SPORTS.value,
     }
     allowed_domains = ["www.paddypallin.com.au"]
 
@@ -39,6 +38,7 @@ class PaddyPallinAUSpider(AmastyStoreLocatorSpider):
         item["postcode"] = address_fields[1].strip().replace("Zip: ", "")
         item["addr_full"] = address_fields[2].strip().replace("Address: ", "")
         item["state"] = address_fields[3].strip().replace("State: ", "")
+        apply_category(Categories.SHOP_SPORTS, item)
         yield Request(url=item["website"], meta={"item": item}, callback=self.parse_opening_hours)
 
     def parse_opening_hours(self, response: Response) -> Iterable[Feature]:

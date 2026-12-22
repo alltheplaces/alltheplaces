@@ -18,6 +18,7 @@ class NormalSpider(Spider):
         for location in response.json():
             item = DictParser.parse(location)
 
+            item["website"] = response.urljoin(item["website"])
             item["branch"] = item.pop("name")
 
             address = clean_address([location.get("address"), location.get("address2")])
@@ -39,4 +40,5 @@ class NormalSpider(Spider):
                 if opening_hours:
                     item["opening_hours"] = opening_hours
 
+            item.pop("addr_full", None)
             yield item

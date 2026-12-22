@@ -1,4 +1,3 @@
-import json
 from typing import Any
 
 from scrapy import Spider
@@ -16,7 +15,7 @@ class UlsterBankGBSpider(Spider):
     requires_proxy = False
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        data = json.loads(response.text)
+        data = response.json()
         for brand_data in data["data"]:
             for brand in brand_data["Brand"]:
                 for branch in brand["Branch"]:
@@ -27,13 +26,11 @@ class UlsterBankGBSpider(Spider):
                     item["name"] = branch["Name"]
                     item["branch"] = branch["Name"].removeprefix("Ulster Bank ")
 
-                    # Parse address components properly
                     if address_lines := postal_address.get("AddressLine"):
                         # First line is typically the street address
                         item["street_address"] = address_lines[0] if len(address_lines) > 0 else None
                     item["city"] = postal_address.get("TownName")
                     item["postcode"] = postal_address.get("PostCode")
-                    item["country"] = "GB"
 
                     # Extract coordinates from nested GeoLocation structure
                     if geo_location := postal_address.get("GeoLocation", {}).get("GeographicCoordinates"):
@@ -42,7 +39,6 @@ class UlsterBankGBSpider(Spider):
                         if lon := geo_location.get("Longitude"):
                             item["lon"] = float(lon)
 
-                    # Parse contact information
                     if contact_info := branch.get("ContactInfo"):
                         for contact in contact_info:
                             if contact.get("ContactType") == "Phone":
@@ -51,20 +47,16 @@ class UlsterBankGBSpider(Spider):
                                 phone = phone.replace("<br>", " ").split(":")[0] if ":" in phone else phone
                                 item["phone"] = phone.strip()
 
-                    # Parse services and facilities
                     services = branch.get("ServiceAndFacility", [])
                     apply_yes_no(Extras.ATM, item, "ExternalATM" in services or "InternalATM" in services)
                     apply_yes_no(Extras.CASH_IN, item, "QuickDeposit" in services or "CounterServices" in services)
 
-                    # Parse accessibility features
                     accessibility = branch.get("Accessibility", [])
                     apply_yes_no(Extras.WHEELCHAIR, item, "WheelchairAccess" in accessibility)
 
-                    # Parse opening hours
                     if availability := branch.get("Availability", {}).get("StandardAvailability", {}).get("Day"):
                         item["opening_hours"] = self.parse_opening_hours(availability)
 
-                    # Set category
                     apply_category(Categories.BANK, item)
 
                     yield item

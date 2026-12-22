@@ -1,46 +1,50 @@
-from typing import Any, AsyncIterator
+import json
+import re
+from typing import Any, Iterable
 
-from scrapy.http import JsonRequest, Response
+from scrapy import Request, Spider
+from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
-from locations.geo import city_locations
+from locations.dict_parser import DictParser
+from locations.hours import DAYS_PT, OpeningHours, sanitise_day
 from locations.items import Feature
-from locations.playwright_spider import PlaywrightSpider
-from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
-from locations.user_agents import FIREFOX_LATEST
 
 
-class BancoMercantilBRSpider(PlaywrightSpider):
+class BancoMercantilBRSpider(Spider):
     name = "banco_mercantil_br"
     item_attributes = {"brand": "Banco Mercantil do Brasil", "brand_wikidata": "Q9645252"}
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": FIREFOX_LATEST, "ROBOTSTXT_OBEY": False}
+    # Any page with the map widget lists all stores in window.maps["map"]
+    start_urls = ["https://encontre.bancomercantil.com.br/sao-paulo/jacarei/jacarei"]
 
-    async def start(self) -> AsyncIterator[Any]:
-        for city in city_locations("BR", 15000):
-            yield JsonRequest(
-                url="https://bancomercantil.com.br/_layouts/15/MB.SHP.Internet.Portal.WebParts/ajax.aspx/getAgencias",
-                data={
-                    "lat": city["latitude"],
-                    "lng": city["longitude"],
-                    "raio": "50",
-                    "domain": "https://bancomercantil.com.br",
-                },
-                callback=self.parse,
-                method="POST",
-                headers={
-                    "Origin": "https://bancomercantil.com.br",
-                },
-            )
-
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        locations = response.json().get("d", {}).get("agencias") or []
-        for location in locations:
-            item = Feature()
-            item["branch"] = location["nomeAgencia"]
-            item["ref"] = location["numeroAgencia"]
-            item["addr_full"] = location["endereco"]
-            item["phone"] = location["telefone"]
-            item["lat"] = location["lat"]
-            item["lon"] = location["lng"]
+    def parse(self, response: TextResponse, **kwargs: Any) -> Iterable[Request]:
+        map_data = re.search(r'window\.maps\["map"\]\s*=\s*(\{.*?\});', response.text, re.DOTALL).group(1)
+        for marker in json.loads(map_data)["markers"]:
+            url = marker.pop("url")
+            item = DictParser.parse(marker)
+            item["branch"] = item.pop("name").removeprefix("Banco Mercantil - ")
             apply_category(Categories.BANK, item)
-            yield item
+            yield Request(url, callback=self.parse_card, cb_kwargs={"item": item})
+
+    def parse_card(self, response: TextResponse, item: Feature, **kwargs: Any) -> Iterable[Feature]:
+        item["website"] = response.url  # card redirects to the real store page
+        if address := response.xpath('(//*[contains(@class, "address")])[1]//text()').getall():
+            item["addr_full"] = " ".join(t.strip() for t in address if t.strip())
+        item["opening_hours"] = self.parse_hours(response)
+        yield item
+
+    @staticmethod
+    def parse_hours(response: TextResponse) -> OpeningHours:
+        oh = OpeningHours()
+        for row in response.xpath('//dl[@class="b-week"]/dt'):
+            day = sanitise_day(row.xpath("normalize-space(text())").get().split("-")[0], DAYS_PT)
+            if not day:
+                continue
+            for time_range in row.xpath("following-sibling::dd[1]/span/text()").getall():
+                time_range = time_range.strip()
+                if time_range == "Fechado":
+                    oh.set_closed(day)
+                else:
+                    open_time, _, close_time = time_range.partition("-")
+                    oh.add_range(day, open_time, close_time)
+        return oh

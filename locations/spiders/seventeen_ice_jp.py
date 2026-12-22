@@ -66,6 +66,7 @@ class SeventeenIceJPSpider(Spider):
     custom_settings = {
         "USER_AGENT": BROWSER_DEFAULT,
         "COOKIES_ENABLED": True,
+        "CONCURRENT_REQUESTS": 1,
     }
 
     async def start(self) -> AsyncIterator[Request]:
@@ -106,7 +107,6 @@ class SeventeenIceJPSpider(Spider):
             item["phone"] = loc.get("phone") or None
             item["extras"]["addr:province"] = loc.get("pref")
             item["city"] = loc.get("city")
-            # item["street_address"] = loc.get("street_address") # this has bad data, do not use
 
             apply_category(Categories.VENDING_MACHINE, item)
             item["extras"]["vending"] = "ice_cream"

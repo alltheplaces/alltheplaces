@@ -6,6 +6,14 @@ from scrapy.crawler import Crawler
 
 from locations.items import Feature
 
+# French special-rate (08xx) numbers can't be dialled from abroad, so keep them national.
+FR_NATIONAL_ONLY_TYPES = {
+    phonenumbers.PhoneNumberType.TOLL_FREE,
+    phonenumbers.PhoneNumberType.UAN,
+    phonenumbers.PhoneNumberType.SHARED_COST,
+    phonenumbers.PhoneNumberType.PREMIUM_RATE,
+}
+
 
 class PhoneCleanUpPipeline:
     crawler: Crawler
@@ -31,7 +39,7 @@ class PhoneCleanUpPipeline:
         if isinstance(phone, int):
             phone = str(phone)
         elif not isinstance(phone, str):
-            self.crawler.stats.inc_value("atp/field/phone/wrong_type")  # ty: ignore[unresolved-attribute]
+            self.crawler.stats.inc_value("atp/field/phone/wrong_type")
             return item
         item["phone"] = self.normalize_numbers(phone, country, self.crawler.spider)
         return item
@@ -61,6 +69,11 @@ class PhoneCleanUpPipeline:
         try:
             ph = phonenumbers.parse(phone, country)
             if phonenumbers.is_valid_number(ph):
+                if (
+                    phonenumbers.region_code_for_number(ph) == "FR"
+                    and phonenumbers.number_type(ph) in FR_NATIONAL_ONLY_TYPES
+                ):
+                    return phonenumbers.format_number(ph, phonenumbers.PhoneNumberFormat.NATIONAL)
                 return phonenumbers.format_number(ph, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
         except NumberParseException:
             pass

@@ -52,13 +52,13 @@ class AviaEUSpider(Spider):
         yield self.make_request(1)
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        for location in Selector(text=response.json()["buf_info"]).xpath('//*[contains(@class, "location-info")]'):
+        for location in Selector(text=response.json()["buf_info"]).xpath('//*[@class="stations--list__result result"]'):
             item = Feature()
             item["ref"] = location.xpath("./@data-locationid").get()
-            station = location.xpath('.//a[@class="station-title"]')
+            station = location.xpath('.//a[@class="result--header__title"]')
             item["name"] = station.xpath("./text()").get()
             item["website"] = station.xpath("./@href").get()
-            item["addr_full"] = clean_address(location.xpath('.//*[@class="st-address-text"]//text()').getall())
+            item["addr_full"] = clean_address(location.xpath('.//*[@class="result--header__address"]//text()').getall())
             extract_google_position(item, location)
             if item["name"] is not None:
                 station_title = item["name"].title()
@@ -71,8 +71,8 @@ class AviaEUSpider(Spider):
             apply_category(Categories.FUEL_STATION, item)
 
             # Avia fuels: https://avia.nl/avia-brandstoffen
-            if fuels := location.xpath('.//*[@class="fuels-list"]//span/text()').getall():
-                fuels = [fuel.strip().strip(",").replace("AdBlue shop", "AdBlue") for fuel in fuels]
+            if fuels := location.xpath('.//*[@data-content="fuel"]//li/text()').getall():
+                fuels = [fuel.strip().replace("®", "").replace("AdBlue Shop", "AdBlue") for fuel in fuels]
                 apply_yes_no(Fuel.ADBLUE, item, "AdBlue" in fuels)
                 apply_yes_no(Fuel.DIESEL, item, "Diesel" in fuels or "Multipower Diesel" in fuels)
                 apply_yes_no(Fuel.GTL_DIESEL, item, "GTL diesel" in fuels)
@@ -82,7 +82,7 @@ class AviaEUSpider(Spider):
                 apply_yes_no(Fuel.E5, item, "Super 98 Ongelood" in fuels)
                 apply_yes_no(Fuel.E10, item, "Euro 95 E10" in fuels)
                 apply_yes_no(Fuel.ELECTRIC, item, "AC Laden" in fuels or "DC Laden" in fuels)
-                apply_yes_no(Fuel.BIODIESEL, item, "HVO 100 Ecosave Diesel" in fuels)
+                apply_yes_no(Fuel.BIODIESEL, item, "HVO 100 Ecosave" in fuels)
                 apply_yes_no("fuel:hvo20", item, "HVO 20 Ecosave Diesel" in fuels)
                 apply_yes_no(Fuel.OCTANE_95, item, "Petroleum" in fuels)
             yield item

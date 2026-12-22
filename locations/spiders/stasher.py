@@ -1,7 +1,10 @@
+from typing import AsyncIterator
+
 import pycountry
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
@@ -11,7 +14,7 @@ class StasherSpider(Spider):
     item_attributes = {"brand": "Stasher"}
     start_urls = ["https://api.stasher.com/v3/stashpoints?page=1&per_page=1000"]
 
-    def start_requests(self):
+    async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(url=self.start_urls[0], callback=self.parse)
 
     def parse(self, response, **kwargs):
@@ -46,7 +49,7 @@ class StasherSpider(Spider):
                     oh.add_range(day=day, open_time=rule["open"], close_time=rule["close"], time_format="%H:%M:%S")
             item["opening_hours"] = oh
 
-            item["extras"]["amenity"] = "left_luggage"
+            apply_category(Categories.LEFT_LUGGAGE, item)
             yield item
 
         page = data.get("page", 1)

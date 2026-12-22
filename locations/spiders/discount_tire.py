@@ -1,32 +1,39 @@
 import json
+from typing import Any, AsyncIterator
 
-from scrapy import Request
-from scrapy.spiders import SitemapSpider
+from scrapy import Request, Spider
+from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_EN, OpeningHours
-from locations.user_agents import BROWSER_DEFAULT
+from locations.hours import OpeningHours
 
 
-class DiscountTireSpider(SitemapSpider):
+class DiscountTireSpider(Spider):
     name = "discount_tire"
     item_attributes = {"brand": "Discount Tire", "brand_wikidata": "Q5281735"}
-    custom_settings = {"ROBOTSTXT_OBEY": False, "USER_AGENT": BROWSER_DEFAULT}
-    sitemap_urls = ["https://sitemaps.discounttire.com/store.xml"]
 
-    def parse(self, response, **kwargs):
-        yield Request(
+    async def start(self) -> AsyncIterator[Request]:
+        yield Request("https://sitemaps.discounttire.com/store.xml")
+
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        response.selector.remove_namespaces()
+        for url in response.xpath("//url/loc/text()").getall():
+            yield self.fetch_store(url)
+
+    def fetch_store(self, url: str) -> Request:
+        return Request(
             url="https://www.discounttire.com/webapi/discounttire.graph",
             method="POST",
             body=json.dumps(
                 {
                     "operationName": "StoreByCode",
-                    "variables": {"storeCode": str(response.url.split("/")[-1])},
+                    "variables": {"storeCode": url.split("/")[-1]},
                     "query": "query StoreByCode($storeCode: String!) {\n  store {\n    byCode(storeCode: $storeCode) {\n      ...myStoreFields\n    }\n  }\n}\n\nfragment myStoreFields on StoreData {\n  code\n  applicationType\n  address {\n    country {\n      isocode\n      name\n    }\n    email\n    line1\n    line2\n    phone\n    postalCode\n    region {\n      isocodeShort\n      name\n    }\n    town\n  }\n  additionalServices {\n    name\n    link\n    code\n  }\n  remainingWinterDays\n  winterStore\n  baseStore\n  pitPass\n  description\n  displayName\n  isBopisTurnedOff: bopisTurnedOff\n  distance\n  legacyStoreCode\n  geoPoint {\n    latitude\n    longitude\n  }\n  rating {\n    rating\n    numberOfReviews\n  }\n  weekDays {\n    closed\n    closingTime {\n      formattedHour\n      hour\n      minute\n    }\n    formattedDate\n    openingTime {\n      formattedHour\n      hour\n      minute\n    }\n    dayOfWeek\n  }\n  nearByStores {\n    code\n    distance\n    address {\n      line1\n    }\n    pitPass\n  }\n}\n",
                 }
             ),
             callback=self.parse_store,
-            cb_kwargs={"url": response.url},
+            cb_kwargs={"url": url},
         )
 
     def parse_store(self, response, url):
@@ -40,22 +47,19 @@ class DiscountTireSpider(SitemapSpider):
         item["email"] = poi.get("address", {}).get("email")
         item["state"] = poi.get("address", {}).get("region", {}).get("name")
         self.parse_hours(item, poi.get("weekDays", []))
+        apply_category(Categories.SHOP_TYRES, item)
 
         yield item
 
     def parse_hours(self, item, week_days):
-        try:
-            oh = OpeningHours()
-            for day in week_days:
-                if day.get("closed"):
-                    continue
-                opening_time = day.get("openingTime", {})
-                closing_time = day.get("closingTime", {})
-                oh.add_range(
-                    DAYS_EN[day.get("dayOfWeek").capitalize()],
-                    opening_time.get("formattedHour"),
-                    closing_time.get("formattedHour"),
-                    "%H:%M %p",
-                ).as_opening_hours()
-        except Exception:
-            pass
+        item["opening_hours"] = oh = OpeningHours()
+        for day in week_days:
+            if day["closed"]:
+                oh.set_closed(day["dayOfWeek"])
+                continue
+            oh.add_range(
+                day["dayOfWeek"],
+                day["openingTime"]["formattedHour"],
+                day["closingTime"]["formattedHour"],
+                "%I:%M %p",
+            )

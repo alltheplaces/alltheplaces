@@ -108,7 +108,7 @@ class CobsBreadSpider(Spider):
             item["website"] = f"{website_root}/pages/bakeries/{handle}"
 
             item["opening_hours"] = OpeningHours()
-            for day, times in json.loads(metafields["opening_hours"]).items():
+            for day, times in json.loads(metafields.get("opening_hours") or "{}").items():
                 item["opening_hours"].add_range(day, times["open"], times["close"])
             apply_category(Categories.SHOP_BAKERY, item)
             yield item
