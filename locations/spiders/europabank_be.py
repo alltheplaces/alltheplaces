@@ -21,7 +21,10 @@ class EuropabankBESpider(JSONBlobSpider):
         apply_category(Categories.BANK, item)
         item["opening_hours"] = OpeningHours()
         for day, hours in zip(DAYS, location["uren"]):
-            for interval in hours.split():
-                if interval != "00:00-00:00":
-                    item["opening_hours"].add_range(day, *interval.split("-"))
+            intervals = [interval.split("-") for interval in hours.split() if interval != "00:00-00:00"]
+            if intervals:
+                for start, end in intervals:
+                    item["opening_hours"].add_range(day, start, end)
+            else:
+                item["opening_hours"].set_closed(day)
         yield item
