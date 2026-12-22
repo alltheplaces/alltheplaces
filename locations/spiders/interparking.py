@@ -5,6 +5,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import FormRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
@@ -31,6 +32,7 @@ class InterparkingSpider(Spider):
             if location["brand"] == "Interparking":
                 item = DictParser.parse(location)
                 item["ref"] = location["externalId"]
-                item["city"] = item["city"]["title"]
+                item["city"] = item["city"]["name"]
                 item["website"] = "https://www.interparking.it/" + item["website"]
+                apply_category(Categories.PARKING, item)
                 yield item

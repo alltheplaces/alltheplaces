@@ -37,7 +37,7 @@ class CostcoAUSpider(JSONBlobSpider):
             # Features without a warehouse code seem to be stubs for announced
             # but unopened stores.
             return
-        item["branch"] = feature["displayName"]
+        item["branch"] = feature.get("displayName", feature["name"])
         item.pop("name", None)
         item["street_address"] = merge_address_lines(
             [
@@ -49,9 +49,9 @@ class CostcoAUSpider(JSONBlobSpider):
         )
         item["website"] = response.urljoin(f"/store-finder/{quote(item['branch'])}")
 
-        warehouse = item.deepcopy()
-
+        # A warehouse that has not opened yet has no opening hours, only its gas station (e.g. Málaga, ES)
         if feature.get("openingHours"):
+            warehouse = item.deepcopy()
             try:
                 warehouse["opening_hours"] = self.parse_opening_hours(
                     feature["openingHours"].get("weekDayOpeningList", [])
@@ -61,8 +61,8 @@ class CostcoAUSpider(JSONBlobSpider):
                     f"Failed to parse opening hours: {feature['openingHours'].get('weekDayOpeningList', [])}"
                 )
 
-        apply_category(Categories.SHOP_WHOLESALE, warehouse)
-        yield warehouse
+            apply_category(Categories.SHOP_WHOLESALE, warehouse)
+            yield warehouse
 
         if not feature.get("availableServices"):
             return

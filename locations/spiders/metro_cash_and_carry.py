@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from typing import Any
 from urllib.parse import urljoin
 
@@ -46,6 +47,7 @@ class MetroCashAndCarrySpider(Spider):
                 )
 
     def parse_locations(self, response: Response, **kwargs: Any) -> Any:
+        items = []
         for location in response.json().get("Results", []):
             html = Selector(text=location.get("Html", ""))
             item = Feature()
@@ -70,4 +72,15 @@ class MetroCashAndCarrySpider(Spider):
 
             apply_category(Categories.SHOP_WHOLESALE, item)
             # TODO: opening_hours (days format differs per country)
-            yield item
+            items.append(item)
+        # A contact detail shared by at least 40% of one country's locations
+        # is a national hotline/address, not branch-specific.
+        for field in ("phone", "email"):
+            values = [item[field] for item in items if item.get(field)]
+            if values:
+                shared, count = Counter(values).most_common(1)[0]
+                if count > 1 and count * 5 >= len(values) * 2:
+                    for item in items:
+                        if item[field] == shared:
+                            item[field] = None
+        yield from items

@@ -1,33 +1,17 @@
-import json
+from scrapy.linkextractors import LinkExtractor
+from scrapy.spiders import CrawlSpider, Rule
 
-from scrapy.spiders import Spider
-
-from locations.items import Feature
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class BurgermeDESpider(Spider):
+class BurgermeDESpider(CrawlSpider, StructuredDataSpider):
     name = "burgerme_de"
     item_attributes = {"brand": "burgerme", "brand_wikidata": "Q108866856"}
-    start_urls = ["https://www.burgerme.de/"]
-
-    def parse(self, response, **kwargs):
-        store_data_json = response.xpath('//script[@id="storelocator_new-js-extra"]').re_first(
-            r"var storelocator\s*=\s*({.*});"
+    start_urls = ["https://www.burgerme.de/standorte/"]
+    rules = [
+        Rule(
+            LinkExtractor(allow=r"/standorte/(?:[^/]+/)?[^/]+/?$", restrict_xpaths='//*[@id="so-list"]//li'),
+            callback="parse",
         )
-        # GeoJSON as quoted string
-        store_geojson = json.loads(json.loads(store_data_json)["stores"])
-
-        properties_map = {
-            "ref": "id",
-            "name": "name",
-            "street_address": "address",
-            "postcode": "plz",
-            "city": "city",
-            "website": "permalink",
-        }
-        # Non-standard GeoJSON
-        for feature in store_geojson["features"].values():
-            properties = {k: feature["properties"][v] for k, v in properties_map.items()}
-            properties["lon"] = feature["geometry"]["coordinates"][0]
-            properties["lat"] = feature["geometry"]["coordinates"][1]
-            yield Feature(properties)
+    ]
+    wanted_types = ["Restaurant", "FoodEstablishment"]
