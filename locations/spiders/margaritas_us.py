@@ -42,11 +42,15 @@ class MargaritasUSSpider(Spider):
         oh = OpeningHours()
         for block in response.css("div.hours"):
             days = block.css("div.days strong").xpath("normalize-space(.)").get()
-            if not days or "," in days:  # Skip empty blocks and date-specific holiday hours
+            times = block.css("div.times").xpath("normalize-space(.)").get()
+            if (
+                not days or not times or "," in days
+            ):  # Skip empty blocks, closed notices and date-specific holiday hours
                 continue
-            open_time, close_time = block.css("div.times").xpath("normalize-space(.)").get().split(" - ")
             start, _, end = [p.strip() for p in days.partition("-")]
-            day = sanitise_day(start)
+            if not (day := sanitise_day(start)):  # Named holidays, e.g. "Christmas Eve"
+                continue
+            open_time, close_time = times.split(" - ")
             while True:
                 oh.add_range(day, open_time, close_time, time_format="%I:%M%p")
                 if not end or day == sanitise_day(end):

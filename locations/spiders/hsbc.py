@@ -1,17 +1,19 @@
 from typing import Iterable
 
 from requests_cache import Response
+from scrapy.http import TextResponse
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
+from locations.items import Feature
 from locations.linked_data_parser import LinkedDataParser
 from locations.structured_data_spider import StructuredDataSpider
 
 
 class HsbcSpider(CrawlSpider, StructuredDataSpider):
     name = "hsbc"
-    item_attributes = {"brand": "HSBC", "brand_wikidata": "Q190464", "extras": Categories.BANK.value}
+    item_attributes = {"brand": "HSBC", "brand_wikidata": "Q190464"}
     start_urls = [
         "https://www.hsbc.com.au/branch-list/",
         # "https://www.hsbc.com.bh/branch-finder/",
@@ -71,3 +73,7 @@ class HsbcSpider(CrawlSpider, StructuredDataSpider):
                         yield ld_obj
                 elif wanted_types in types:
                     yield ld_obj
+
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        apply_category(Categories.BANK, item)
+        yield item

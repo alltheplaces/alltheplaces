@@ -4,6 +4,7 @@ from typing import Any
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -47,4 +48,5 @@ class KfcPHSpider(SitemapSpider):
         except:
             pass
 
+        apply_category(Categories.FAST_FOOD, item)
         yield item
