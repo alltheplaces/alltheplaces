@@ -24,8 +24,7 @@ class RudysCountryStoreAndBarBQUSSpider(JSONBlobSpider):
 
     def pre_process_data(self, feature: dict) -> None:
         feature["phone"] = feature.pop("Phone1")
-        if feature["Address2"]:
-            feature["Address"] = merge_address_lines([feature["Address"], feature["Address2"]])
+        feature["street_address"] = merge_address_lines([feature.pop("Address"), feature.pop("Address2")])
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         oh = OpeningHours()

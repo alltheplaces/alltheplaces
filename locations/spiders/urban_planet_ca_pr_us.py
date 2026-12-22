@@ -1,8 +1,9 @@
-from typing import Iterable
+from typing import AsyncIterator, Iterable
 
-from scrapy.http import Response
+from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, apply_category
+from locations.geo import country_iseadgg_centroids
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -12,7 +13,6 @@ from locations.pipelines.address_clean_up import merge_address_lines
 class UrbanPlanetCAPRUSSpider(JSONBlobSpider):
     name = "urban_planet_ca_pr_us"
     allowed_domains = ["urban-planet.com"]
-    start_urls = ["https://urban-planet.com/apps/api/v1/stores"]
     locations_key = "stores"
     brands = {
         "Forever 21": {"brand": "Forever 21", "brand_wikidata": "Q1060537"},
@@ -23,6 +23,12 @@ class UrbanPlanetCAPRUSSpider(JSONBlobSpider):
         "Urban Kids": {"brand": "Urban Kids", "brand_wikidata": "Q133255740"},
         "Urban Planet": {"brand": "Urban Planet", "brand_wikidata": "Q112965875"},
     }
+
+    async def start(self) -> AsyncIterator[JsonRequest]:
+        for lat, lon in country_iseadgg_centroids(["CA", "US", "PR"], 458):
+            yield JsonRequest(
+                url=f"https://urban-planet.com/apps/api/v1/stores?location[latitude]={lat}&location[longitude]={lon}&location[radius]=458&location[units]=km"
+            )
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         brand_name = feature["brand"].strip()

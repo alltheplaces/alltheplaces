@@ -1,0 +1,56 @@
+name: pre-commit
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    name: pre-commit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v7
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run pre-commit on changed files
+        id: hooks
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >
+          uv run pre-commit run --show-diff-on-failure --color=always
+          --from-ref "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" --to-ref "$HEAD_SHA"
+
+      # Fixes are only saved as data here. The privileged pre-commit-autofix workflow decides whether to push them.
+      - name: Save fixes as a patch
+        run: git diff > "$RUNNER_TEMP/pre-commit.patch"
+
+      - name: Upload patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: pre-commit-patch
+          path: ${{ runner.temp }}/pre-commit.patch
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Fail if hooks failed
+        if: steps.hooks.outcome == 'failure'
+        run: |
+          echo "::error::pre-commit failed. Run 'uv run pre-commit run --all-files' locally, commit the fixes and push."
+          exit 1
