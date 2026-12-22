@@ -10,7 +10,7 @@ from locations.licenses import Licenses
 
 class CantonBaselStadtTreesCHSpider(Spider):
     name = "canton_basel_stadt_trees_ch"
-    allowed_domains = ["www.ogd.stadt-zuerich.ch"]
+    allowed_domains = ["data.bs.ch", "www.ogd.stadt-zuerich.ch"]
     dataset_attributes = Licenses.CCBY4.value | {
         "attribution:name": "Canton of Basel-Stadt",
         "attribution:website": "https://data.bs.ch/",
@@ -20,7 +20,10 @@ class CantonBaselStadtTreesCHSpider(Spider):
         "use:openstreetmap": "yes",  # https://data-bs.ch/stata/dataspot/permalinks/20240822-osm-vektordaten.pdf
         "website": "https://data.bs.ch/explore/dataset/100052/information/",
     }
-    custom_settings = {"DOWNLOAD_TIMEOUT": 90}
+    custom_settings = {
+        "DOWNLOAD_TIMEOUT": 90,
+        "ROBOTSTXT_OBEY": False,  # There is a sitemap at https://data.bs.ch/sitemap.xml that should be examined
+    }
     start_urls = [
         "https://data.bs.ch/api/explore/v2.1/catalog/datasets/100052/exports/geojson",
     ]

@@ -7,6 +7,6 @@ class DaylightDonutsUSSpider(WPStoreLocatorSpider):
     item_attributes = {"brand": "Daylight Donuts", "brand_wikidata": "Q48970508"}
     allowed_domains = ["daylightdonuts.com"]
     iseadgg_countries_list = ["US"]
-    search_radius = 25
-    max_results = 50
+    search_radius = 158
+    max_results = 200
     days = DAYS_EN

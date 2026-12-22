@@ -8,11 +8,6 @@ from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
-# Just Salad publishes every location in a single JSON file on its CDN. The
-# feed carries a states lookup table which the address blocks reference by
-# numeric id, and rows for stores that have not opened yet, flagged by
-# "coming_soon".
-
 
 class JustSaladUSSpider(Spider):
     name = "just_salad_us"
@@ -31,7 +26,9 @@ class JustSaladUSSpider(Spider):
             item = DictParser.parse(location["address"])
             item["ref"] = location["store_num"]
             item["branch"] = location["name"]
-            item["phone"] = location.get("phone")
+            if location.get("phone") != "2122441111":
+                item["phone"] = location.get("phone")
+            item["extras"]["website:menu"] = location["order_link"]
             item["state"] = states.get(location["address"].get("state"))
             item["street_address"] = " ".join(
                 filter(None, [location["address"].get("address_1"), location["address"].get("address_2")])

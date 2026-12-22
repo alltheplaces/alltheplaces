@@ -3,7 +3,7 @@ from typing import Iterable
 from chompjs import parse_js_object
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -14,7 +14,6 @@ class WestVirginiaDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "West Virginia Department of Transportation",
         "operator_wikidata": "Q7986842",
         "state": "WV",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["wv511.org"]
     start_urls = ["https://wv511.org/wsvc/gmap.asmx/buildCamerasJSONjs"]
@@ -30,4 +29,5 @@ class WestVirginiaDepartmentOfTransportationUSSpider(JSONBlobSpider):
         item["lon"] = feature["start_lng"]
         item["extras"]["camera:type"] = "fixed"
         item["extras"]["contact:webcam"] = "https://sfs1.roadsummary.com/rtplive/{}/playlist.m3u8".format(item["ref"])
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

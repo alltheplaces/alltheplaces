@@ -8,15 +8,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours, day_range, sanitise_day
-from locations.items import Feature
-
-# The locations page links to a listing per state, and each listing hides its
-# restaurants in a "storeList" input as JSON, with coordinates, phone and
-# hours. The listing covers other countries too, so only the US restaurants
-# are kept.
-#
-# Hours are HTML with non breaking spaces, e.g.
-# "Monday - Sunday:&nbsp;11&nbsp;am&nbsp;-&nbsp;9&nbsp;pm".
+from locations.items import Feature, set_closed
 
 
 class FamousDavesUSSpider(Spider):
@@ -59,6 +51,12 @@ class FamousDavesUSSpider(Spider):
 
             apply_category(Categories.RESTAURANT, item)
             item["extras"]["cuisine"] = "barbecue"
+
+            if (branch := item.get("branch")) and (
+                cleaned := re.sub(r"\s*[-–—]\s*closed$", "", branch, flags=re.IGNORECASE)
+            ) != branch:
+                item["branch"] = cleaned
+                set_closed(item)
 
             yield item
 
