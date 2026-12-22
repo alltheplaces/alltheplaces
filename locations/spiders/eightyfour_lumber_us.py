@@ -24,7 +24,7 @@ class EightyfourLumberUSSpider(scrapy.Spider):
     start_urls = ["https://www.84lumber.com/umbraco/surface/StoreSupport/StoreSearch?radius=10000"]
 
     def parse(self, response):
-        data = json.loads(json.loads(response.text))
+        data = json.loads(response.json())
         for row in data:
             opening_hours = OpeningHours()
             for day in DAYS:
@@ -37,7 +37,7 @@ class EightyfourLumberUSSpider(scrapy.Spider):
                 "ref": row["StoreNumber"],
                 "lat": row["Latitude"],
                 "lon": row["Longitude"],
-                "name": row["Name"],
+                "branch": row["Name"],
                 "website": f'https://www.84lumber.com/store-locator/store-detail/?storeId={row["StoreNumber"]}',
                 "street_address": row["Address"],
                 "city": row["City"],

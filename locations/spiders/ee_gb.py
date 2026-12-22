@@ -4,7 +4,7 @@ from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class EeGBSpider(SitemapSpider):
@@ -24,7 +24,9 @@ class EeGBSpider(SitemapSpider):
         item["postcode"] = response.xpath('//p[contains(@class, "store__postcode")]/text()').get()
         item["phone"] = response.xpath('//p[contains(@class, "store__phoneNumber")]/text()').get()
         item["website"] = response.url
-        item["street_address"] = response.xpath('//p[contains(@class, "store__store-address")]/text()').get()
+        if (address := item.get("street_address")) and address.startswith("Coming Soon "):
+            item["street_address"] = address.removeprefix("Coming Soon ")
+            set_planned(item)
 
         apply_category(Categories.SHOP_MOBILE_PHONE, item)
 
