@@ -19,8 +19,7 @@ class MountainAmericaCreditUnionUSSpider(JSONBlobSpider):
 
         del item["name"]
         item["ref"] = location["branch_id"]
-        if name := location.get("name"):
-            item["state"], _ = name.replace("AZ: Queen Creek Combs", "AZ - Queen Creek Combs").split(" - ")
+        item["city"], item["state"], item["postcode"] = location["address_line_2"].replace(",", "").rsplit(None, 2)
         item["branch"] = location["headline"]
         item["street_address"] = location["address_line_1"]
         item["addr_full"] = merge_address_lines([location["address_line_1"], location["address_line_2"]])
