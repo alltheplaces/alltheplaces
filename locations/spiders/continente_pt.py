@@ -45,6 +45,7 @@ class ContinentePTSpider(Spider):
             apply_yes_no(Extras.WIFI, item, "Wi-Fi" in amenities)
             apply_yes_no(Extras.SELF_CHECKOUT, item, "Self-Checkout" in amenities)
             apply_yes_no(Extras.CAR_WASH, item, "Centro de Lavagem Auto" in amenities)
+            apply_yes_no(Extras.DELIVERY, item, "Glovo" in amenities or "UberEats" in amenities)
             apply_category(Categories.SHOP_SUPERMARKET, item)
 
             yield item
