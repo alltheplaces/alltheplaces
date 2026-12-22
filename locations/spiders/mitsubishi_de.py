@@ -57,23 +57,19 @@ class MitsubishiDESpider(JSONBlobSpider):
             if item.get("website") and not item["website"].startswith("http"):
                 item["website"] = "https://" + item["website"]
 
-            type_id = str(poi["partnerTypID"])
-
-            # Determine what services are available based on type_id
-            sales_available = type_id in ["1", "2", "4", "5", "6"]
-            service_available = type_id in ["1", "2", "3", "5", "6", "7"]
+            type_id = poi["partnerTypID"]
+            sales_available = type_id in (1, 2, 4, 5, 6)
+            service_available = type_id in (1, 2, 3, 5, 6, 7)
 
             if sales_available:
                 sales_item = self.build_sales_item(item)
-                # if hours:=poi.get("openingSales"):
-                sales_item["opening_hours"] = self.parse_hours((poi.get("openingSales") or {}))
+                sales_item["opening_hours"] = self.parse_hours(poi.get("openingSales") or {})
                 apply_yes_no(Extras.VEHICLE_CAR_REPAIR_SERVICES, sales_item, service_available)
                 yield sales_item
 
-            if service_available and type_id in ["1", "2", "3", "5", "6", "7"]:
+            if service_available:
                 service_item = self.build_service_item(item)
-                # if hours:=poi.get("openingService"):
-                service_item["opening_hours"] = self.parse_hours((poi.get("openingService") or {}))
+                service_item["opening_hours"] = self.parse_hours(poi.get("openingService") or {})
                 yield service_item
 
             if not sales_available and not service_available:
