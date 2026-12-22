@@ -7,6 +7,7 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed, set_temporarily_closed
 
 
 class WellsFargoUSSpider(SitemapSpider):
@@ -30,6 +31,13 @@ class WellsFargoUSSpider(SitemapSpider):
                     if open_time:
                         oh.add_range(day, open_time, close_time)
         item["opening_hours"] = oh
+        name = item["name"]
+        if name.endswith("Temporarily Closed"):
+            item["name"] = name.removesuffix("Temporarily Closed").strip(" -")
+            set_temporarily_closed(item)
+        elif name.endswith("Closed"):
+            item["name"] = name.removesuffix("Closed").strip(" -")
+            set_closed(item)
         title_text = response.xpath("//title/text()").get().strip()
         if "Branch with ATM" in title_text:
             apply_category(Categories.BANK, item)

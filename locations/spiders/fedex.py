@@ -7,7 +7,7 @@ from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.geo import city_locations
+from locations.geo import country_iseadgg_centroids
 from locations.hours import OpeningHours, sanitise_day
 from locations.items import set_closed, set_planned, set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -56,23 +56,21 @@ class FedexSpider(CrawlSpider):
     ]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        country = response.url.strip("/").split("-")[-1].upper().replace("GB", "UK")
-        if country in ["US"]:  # Contains the majority of locations, so we'll make request city wise to get max count
-            for city in city_locations(country, 10000):
-                yield JsonRequest(
-                    url=f'https://local.fedex.com/en/search?q={city["name"], country}&r=50&per=50',
-                    callback=self.parse_locations,
-                )
-        else:
-            locations_list = response.xpath('//*[@class="Directory-listLinkText"]/text()').getall()
-            for location in locations_list:
-                yield JsonRequest(
-                    url=f"https://local.fedex.com/en/search?q={location, country}&r=50&per=50",
-                    callback=self.parse_locations,
-                )
+        country = response.url.strip("/").split("-")[-1].upper()
+        for lat, lon in country_iseadgg_centroids(country, 158):
+            yield JsonRequest(
+                url=f"https://local.fedex.com/en/search?q={lat},{lon}&r=100&per=50", callback=self.parse_locations
+            )
 
-    def parse_locations(self, response: Response, **kwargs: Any) -> Any:
-        for location in response.json().get("response", {}).get("entities", []):
+    def parse_locations(self, response: Response, offset: int = 0, **kwargs: Any) -> Any:
+        if offset == 0:
+            for next_offset in range(50, response.json()["response"]["count"], 50):
+                yield JsonRequest(
+                    url=f"{response.url}&offset={next_offset}",
+                    callback=self.parse_locations,
+                    cb_kwargs={"offset": next_offset},
+                )
+        for location in response.json()["response"]["entities"]:
             location_info = location.get("profile")
             if coordinates := location_info.get("geocodedCoordinate") or location_info.get("displayCoordinate"):
                 location_info.update(coordinates)
