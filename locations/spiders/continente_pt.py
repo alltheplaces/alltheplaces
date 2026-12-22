@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 
@@ -40,6 +40,11 @@ class ContinentePTSpider(Spider):
                     item["branch"] = item.pop("name").removeprefix(item["brand"])
                     break
 
+            amenities = {entry["name"] for entry in location["amenities"] if entry["enabled"]}
+            apply_yes_no(Extras.PARKING, item, "Estacionamento" in amenities)
+            apply_yes_no(Extras.WIFI, item, "Wi-Fi" in amenities)
+            apply_yes_no(Extras.SELF_CHECKOUT, item, "Self-Checkout" in amenities)
+            apply_yes_no(Extras.CAR_WASH, item, "Centro de Lavagem Auto" in amenities)
             apply_category(Categories.SHOP_SUPERMARKET, item)
 
             yield item

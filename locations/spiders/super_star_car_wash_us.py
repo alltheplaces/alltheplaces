@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 import chompjs
@@ -28,6 +29,8 @@ class SuperStarCarWashUSSpider(Spider):
             item["branch"] = location["post_title"]
             item["website"] = response.urljoin(location["post_name"])
             item["addr_full"] = location["addr"]
+            if match := re.fullmatch(r"(.+), ([^,]+), ([A-Z]{2}),? (\d{5})", item["addr_full"]):
+                item["street_address"], item["city"], item["state"], item["postcode"] = match.groups()
 
             try:
                 if hours := location.get("hours"):
