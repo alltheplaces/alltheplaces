@@ -21,6 +21,10 @@ class DaitoJPSpider(LocationCloudSpider):
     additional_args = "&category=01.02"
     website_formatter = "https://pkg.navitime.co.jp/daitobank/spot/detail?code={}"
 
+    def include_location(self, location: dict) -> bool:
+        # Branches that work from another branch's office, e.g. "…（○○支店内）"
+        return "支店内" not in (location.get("address_name") or "")
+
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         if not source_feature.get("categories"):
             return

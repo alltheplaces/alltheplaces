@@ -41,7 +41,8 @@ class LeesSandwichesUSSpider(Spider):
         item["image"] = location["sl_image"]
         item["extras"]["fax"] = location["sl_fax"]
         item.pop("name", None)
-        item["branch"] = branch_separator.sub("", location["sl_store"].removeprefix(location["sl_city"]))
+        branch = location["sl_store"].removeprefix(location["sl_city"])
+        item["branch"] = branch_separator.sub("", branch).removesuffix(" - NOW OPEN!")
 
         oh = OpeningHours()
         oh.add_ranges_from_string(location["sl_hours"])

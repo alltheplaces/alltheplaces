@@ -1,9 +1,11 @@
 import json
 import re
+from html import unescape
 
 import scrapy
 
-from locations.hours import OpeningHours, day_range, sanitise_day
+from locations.categories import Categories, apply_category
+from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import clean_address
 
@@ -17,13 +19,9 @@ class TijuanaFlatsSpider(scrapy.Spider):
     def parse(self, response):
         data = json.loads(response.xpath('//tjs-view-locations/attribute::*[name()=":locations"]').get())
         for row in data:
-            for ent in row["yoast_json_ld"][0]["@graph"]:
-                if ent["@type"] == "WebPage" and row["slug"] in ent["url"]:
-                    name = ent["name"]
-
             properties = {
                 "ref": row["slug"],
-                "name": name,
+                "branch": unescape(row["title"]["rendered"]),
                 "lat": row["acf"]["physical_location"]["lat"],
                 "lon": row["acf"]["physical_location"]["lng"],
                 "street_address": clean_address([row["acf"]["address_1"], row["acf"]["address_2"]]),
@@ -31,21 +29,22 @@ class TijuanaFlatsSpider(scrapy.Spider):
                 "state": row["acf"]["state"],
                 "postcode": row["acf"]["zip"],
                 "phone": row["acf"]["contact_phone"],
+                "email": row["acf"]["contact_email"] or None,
                 "website": f'https://www.tijuanaflats.com/locations/{row["slug"]}',
-                "opening_hours": self.parse_opening_hours(row["acf"]["hours_of_operation"]),
             }
-            yield Feature(**properties)
+            try:
+                properties["opening_hours"] = self.parse_opening_hours(row["acf"]["hours_of_operation"])
+            except Exception as e:
+                self.logger.warning(f"Failed to parse opening hours: {e}")
+                self.crawler.stats.inc_value("atp/hours/failed")
+            item = Feature(**properties)
+            apply_category(Categories.RESTAURANT, item)
+            yield item
 
     @staticmethod
     def parse_opening_hours(rules: str) -> OpeningHours:
         oh = OpeningHours()
-        for start_day, end_day, start_hours, start_mins, start_zone, end_hours, end_mins, end_zone in re.findall(
-            r"(\w+)(?:\s*-\s*(\w+))?:? (\d+)(:\d+)? (AM|PM) - (\d+)(:\d+)? (AM|PM)", rules
-        ):
-            start_day = sanitise_day(start_day)
-            end_day = sanitise_day(end_day) or start_day
-            if start_day and end_day:
-                start_time = f'{start_hours}{start_mins or ":00"} {start_zone}'
-                end_time = f'{end_hours}{end_mins or ":00"} {end_zone}'
-                oh.add_days_range(day_range(start_day, end_day), start_time, end_time, time_format="%I:%M %p")
+        rules = re.sub(r"<br\s*/?>", " ; ", rules).replace("\u2013", "-")
+        rules = re.sub(r"\btill\b", "-", rules, flags=re.IGNORECASE)
+        oh.add_ranges_from_string(rules)
         return oh

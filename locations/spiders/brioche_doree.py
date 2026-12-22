@@ -3,7 +3,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -17,6 +17,7 @@ class BriocheDoreeSpider(JSONBlobSpider):
     locations_key = "stores"
 
     def post_process_item(self, item: Feature, response: TextResponse, location: dict) -> Iterable[Feature]:
+        apply_yes_no(Extras.DELIVERY, item, location["has_delivery"])
         apply_category(Categories.SHOP_BAKERY, item)
         item["branch"] = item.pop("name", "")
 
