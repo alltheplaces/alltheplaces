@@ -2,7 +2,7 @@ from typing import AsyncIterator, Iterable
 
 from scrapy.http import Request, Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -13,7 +13,6 @@ class MississippiDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "Mississippi Department of Transportation",
         "operator_wikidata": "Q5508391",
         "state": "MS",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["api.mdottraffic.com"]
     start_urls = ["https://api.mdottraffic.com/prod/v3/data/CameraImages"]
@@ -36,4 +35,5 @@ class MississippiDepartmentOfTransportationUSSpider(JSONBlobSpider):
         item["extras"]["contact:webcam"] = ";".join(
             [feature["StillSourceHighQuality"], feature["AddressHLSHighQuality"]]
         )
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

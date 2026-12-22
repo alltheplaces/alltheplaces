@@ -3,7 +3,7 @@ from typing import Any, AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -25,11 +25,11 @@ class VolksbankRaiffeisenbankDESpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for bank in response.json()["data"]:
-            if "contact" in bank:
-                bank["contact"]["phone"] = bank["contact"].pop("i18n_phone_number")
             bank["latitude"] = bank["address"].pop("latitude")
             bank["longitude"] = bank["address"].pop("longitude")
             item = DictParser.parse(bank)
+            if "contact" in bank:
+                item["phone"] = bank["contact"]["i18n_phone_number"]
             item["ref"] = str(item["ref"]) + f' -{response.meta["category"].upper()}'
             item["street_address"] = item.pop("street", "")
             if website := bank["additional_infos"].get("detail_page_url"):
@@ -40,10 +40,15 @@ class VolksbankRaiffeisenbankDESpider(Spider):
                     .replace(",", ".")
                 )
             item["opening_hours"] = self.parse_hours(bank["opening_hours"])
-            item["extras"]["services"] = bank["services"]
+            services = bank["services"]
+            apply_yes_no(Extras.WHEELCHAIR, item, services["wheelchair_accessible"])
             item["operator"] = bank["institute"]["name"]
+            if item["operator"].startswith("Sparda-Bank"):
+                item["brand"] = "Sparda-Bank"
+                item["brand_wikidata"] = "Q2307136"
             if response.meta["category"] == "atm":
                 apply_category(Categories.ATM, item)
+                apply_yes_no(Extras.CASH_IN, item, services["deposit_machine"])
             else:
                 apply_category(Categories.BANK, item)
             yield item

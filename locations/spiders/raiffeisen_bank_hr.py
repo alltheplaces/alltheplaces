@@ -21,6 +21,9 @@ class RaiffeisenBankHRSpider(Spider):
             item = DictParser.parse(location)
             if street_address := item.pop("addr_full", None):
                 item["street_address"] = street_address
+            item["website"] = "https://www.rba.hr/lokacije-poslovnice-bankomati/-/lokacija/{}/{}".format(
+                location["urlAddress"], location["id"]
+            )
 
             location_type = location.get("type", {})
             has_branch = any(location_type.get(key) for key in ("branch", "premium", "business"))

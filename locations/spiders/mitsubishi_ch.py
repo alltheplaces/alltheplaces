@@ -19,6 +19,7 @@ class MitsubishiCHSpider(JSONBlobSpider):
         if not mitsubishi:
             return
 
+        item["street_address"] = item.pop("street")
         item["website"] = "https://www.mitsubishi-motors.ch/de/haendler/" + feature.get("slug", "")
         opening_hours = feature.get("dealerOpenings", {}).get("openingHours", {})
 

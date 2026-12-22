@@ -18,8 +18,8 @@ class NewYorkCityDepartmentOfSanitationWasteBasketsUSSpider(SocrataSpider):
     resource_id = "8znf-7b2c"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        if feature["ownertype"] != "D":
-            # D = DSNY-owned, B = BID-owned, O = Other, P = Privately owned
+        if not feature["baskettype"].startswith("DSNY "):
+            # The owner is the first word: DSNY, BID-owned, Adopted, CM, Parks, Private or Citi
             return
         item["ref"] = feature["basketid"]
         apply_category(Categories.WASTE_BASKET, item)

@@ -1,13 +1,13 @@
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_ES, DELIMITERS_ES, OpeningHours
 
 
 class MetroPESpider(Spider):
     name = "metro_pe"
-    item_attributes = {"brand": "Metro", "brand_wikidata": "Q16640217", "extras": Categories.SHOP_SUPERMARKET.value}
+    item_attributes = {"brand": "Metro", "brand_wikidata": "Q16640217"}
     allowed_domains = ["www.metro.pe"]
     start_urls = ["https://www.metro.pe/files/store.json"]
 
@@ -26,4 +26,5 @@ class MetroPESpider(Spider):
             item["opening_hours"] = OpeningHours()
             for schedule in location["schedule"]:
                 item["opening_hours"].add_ranges_from_string(schedule, days=DAYS_ES, delimiters=DELIMITERS_ES)
+            apply_category(Categories.SHOP_SUPERMARKET, item)
             yield item

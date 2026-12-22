@@ -29,6 +29,8 @@ class AsbNZSpider(JSONBlobSpider):
 
             item["opening_hours"] = OpeningHours()
             for rule in feature["openingHours"]:
+                if rule["day"] == "Public holiday":
+                    continue
                 item["opening_hours"].add_range(
                     rule["day"], rule["opening"].replace(".", ""), rule["closing"].replace(".", ""), "%I:%M %p"
                 )

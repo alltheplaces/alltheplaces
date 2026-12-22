@@ -1,3 +1,5 @@
+import re
+
 import scrapy
 import xmltodict
 
@@ -10,11 +12,14 @@ CARREFOUR_BIO = {
     "brand": "Carrefour BIO",
     "brand_wikidata": "Q55221138",
     "category": Categories.SHOP_SUPERMARKET,
+    # Not in NSI, so the name is not filled in.
+    "name": "Carrefour BIO",
 }
 CARREFOUR_VIAJES = {
     "brand": "Carrefour Viajes",
     "brand_wikidata": "Q116483791",
     "category": Categories.SHOP_TRAVEL_AGENCY,
+    "name": "Viajes Carrefour",
 }
 
 
@@ -31,21 +36,27 @@ class CarrefourESSpider(scrapy.Spider):
     start_urls = ["https://www.carrefour.es/tiendas-carrefour/buscador-de-tiendas/locations.aspx"]
     no_refs = True
     requires_proxy = True
+    # "Carrefour Market Bilbao 2", "Viajes Carrefour Bilbao"
+    branch_prefix = re.compile(r"^(?:Viajes\s+)?(?:Carrefour\s+)?(?:Express|Market|City|BIO)?\s*", re.IGNORECASE)
 
     def parse(self, response, **kwargs):
         for store_data in xmltodict.parse(response.text)["markers"]["marker"]:
             store = {key.removeprefix("@"): value for key, value in store_data.items()}
             store["street-address"] = merge_address_lines([store.pop("address", ""), store.pop("address2", "")])
             item = DictParser.parse(store)
+            item["branch"] = self.branch_prefix.sub("", item.pop("name", None) or "") or None
             item["website"] = response.urljoin(store["web"]) if store.get("web") else response.url
             location_category = store.get("category", "").lower()
             if "estación de servicio" in location_category:
+                # "EESS Infante"
+                item["branch"] = (item["branch"] or "").removeprefix("EESS ") or None
                 apply_category(Categories.FUEL_STATION, item)
             else:
                 for brand_key, brand_info in self.brands.items():
                     if brand_key in location_category:
                         item["brand"] = brand_info["brand"]
                         item["brand_wikidata"] = brand_info["brand_wikidata"]
+                        item["name"] = brand_info.get("name")
                         apply_category(brand_info["category"], item)
                         break
             if "cepsa" in location_category:

@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator
 
 from scrapy import Spider
@@ -28,6 +29,8 @@ class RosticsRUSpider(Spider):
             contacts = store.get("contacts")
             item["phone"] = contacts.get("phoneNumber")
             item["addr_full"] = contacts.get("streetAddress", {}).get("ru")
+            if match := re.match(r"\s*(\d{6})\b", item["addr_full"] or ""):
+                item["postcode"] = match[1]
             item["city"] = contacts.get("city", {}).get("ru")
             lat, lon = contacts.get("coordinates", {}).get("geometry", {}).get("coordinates", [])
             item["lat"] = lat

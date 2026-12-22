@@ -68,7 +68,7 @@ class KasikornBankTHSpider(PlaywrightSpider):
             item["website"] = item["extras"]["website:th"] = (
                 "https://www.kasikornbank.com/th/branch/Pages/detail.aspx?qs=branch&cz={}".format(location["cls"])
             )
-            item["extras"]["website:th"] = (
+            item["extras"]["website:en"] = (
                 "https://www.kasikornbank.com/en/branch/Pages/detail.aspx?qs=branch&cz={}".format(location["cls"])
             )
             apply_category(Categories.BANK, item)
@@ -84,7 +84,7 @@ class KasikornBankTHSpider(PlaywrightSpider):
             item["website"] = item["extras"]["website:th"] = (
                 "https://www.kasikornbank.com/th/branch/Pages/detail.aspx?qs=atm&cz={}".format(location["ky"])
             )
-            item["extras"]["website:th"] = (
+            item["extras"]["website:en"] = (
                 "https://www.kasikornbank.com/en/branch/Pages/detail.aspx?qs=atm&cz={}".format(location["ky"])
             )
             apply_category(Categories.ATM, item)

@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.google_url import url_to_coords
 from locations.hours import OpeningHours
 from locations.items import Feature
@@ -8,7 +8,7 @@ from locations.items import Feature
 
 class TheStoreMYSpider(Spider):
     name = "the_store_my"
-    item_attributes = {"brand": "The Store", "brand_wikidata": "Q96679754", "extras": Categories.SHOP_SUPERMARKET.value}
+    item_attributes = {"brand": "The Store", "brand_wikidata": "Q96679754"}
     allowed_domains = ["www.tstore.com.my"]
     start_urls = ["https://www.tstore.com.my/storelocator.php"]
 
@@ -45,4 +45,5 @@ class TheStoreMYSpider(Spider):
             hours_text = hours_text.replace("(", " ").replace(")", " ")
             properties["opening_hours"].add_ranges_from_string(hours_text)
 
+            apply_category(Categories.SHOP_SUPERMARKET, properties)
             yield Feature(**properties)

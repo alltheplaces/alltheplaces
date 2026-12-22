@@ -2,6 +2,7 @@ import scrapy
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class MarketBasketUSSpider(scrapy.Spider):
@@ -14,5 +15,11 @@ class MarketBasketUSSpider(scrapy.Spider):
     def parse(self, response):
         for poi in response.json():
             item = DictParser.parse(poi)
-            apply_category(Categories.SHOP_SUPERMARKET, item)
+            address = poi["address"]
+            item["street_address"] = merge_address_lines([address["line_1"], address.get("line_2")])
+            item["name"] = item["name"].removesuffix(" (New!)").removesuffix(" (NEW!)")
+            if item["name"].startswith(("MB Spirits ", "MB Beer & Wine ")):
+                apply_category(Categories.SHOP_ALCOHOL, item)
+            else:
+                apply_category(Categories.SHOP_SUPERMARKET, item)
             yield item
