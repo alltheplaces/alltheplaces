@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -28,4 +28,7 @@ class BlyzenkoUASpider(JSONBlobSpider):
             DAYS, feature["acf_fields"]["shop_start"], feature["acf_fields"]["shop_time_end"]
         )
         apply_category(Categories.SHOP_CONVENIENCE, item)
+        services = {service["term_name"] for service in feature["services"]}
+        apply_yes_no(Extras.WIFI, item, "Wi-Fi" in services)
+        apply_yes_no(Extras.SELF_CHECKOUT, item, "Каса самообслуговування" in services)
         yield item

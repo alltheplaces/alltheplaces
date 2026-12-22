@@ -24,6 +24,7 @@ class ToyotaMXSpider(JSONBlobSpider):
         ]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict, **kwargs: Any) -> Iterable[Feature]:
+        item["branch"] = item.pop("name").removeprefix("Toyota ")
         item["ref"] = str(feature["dealerCode"] or feature["_path"])
         if abs(feature["longitude"]) > 180:
             item.pop("lat", None)

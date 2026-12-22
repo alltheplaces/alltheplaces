@@ -2,6 +2,7 @@ from scrapy import Spider
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS_EN, OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -32,5 +33,11 @@ class CoventryBuildingSocietyGBSpider(Spider):
                 item["name"] = "Coventry Building Society"
             else:
                 item["name"] = location["branchdetails"]["branchname"]
+            item["opening_hours"] = OpeningHours()
+            for day, hours in location["openingtime"].items():
+                if day.capitalize() in DAYS_EN and hours and hours["openingtime"] != "Closed":
+                    item["opening_hours"].add_range(
+                        DAYS_EN[day.capitalize()], hours["openingtime"].strip(), hours["closingtime"].strip()
+                    )
             apply_category(Categories.BANK, item)
             yield item

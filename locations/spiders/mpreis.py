@@ -1,6 +1,6 @@
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -18,6 +18,10 @@ class MpreisSpider(scrapy.Spider):
             item["name"] = store["vertriebslinie"]
             item["street_address"] = store["adresse"]
             item["phone"] = store["telefon"]
+            services = store.get("shopProperties", [])
+            apply_yes_no(Extras.PARKING, item, "Parkplätze" in services)
+            apply_yes_no(Extras.WIFI, item, "WLAN" in services)
+            apply_yes_no(Extras.PARCEL_PICKUP, item, bool(store.get("parcelStation")))
             if "MINIM" in store["vertriebslinie"]:
                 item["brand"] = "miniM"
                 apply_category(Categories.SHOP_CONVENIENCE, item)

@@ -8,7 +8,7 @@ from locations.items import Feature
 
 class SystembolagetSESpider(scrapy.Spider):
     name = "systembolaget_se"
-    item_attributes = {"brand": "Systembolaget", "brand_wikidata": "Q1476113"}
+    item_attributes = {"brand": "Systembolaget", "brand_wikidata": "Q1476113", "name": "Systembolaget"}
     start_urls = ["https://api-systembolaget.azure-api.net/sb-api-ecommerce/v1/sitesearch/site?includePredictions=true"]
     custom_settings = {"DEFAULT_REQUEST_HEADERS": {"ocp-apim-subscription-key": "cfc702aed3094c86b92d6d4ff7a54c84"}}
 
@@ -28,7 +28,7 @@ class SystembolagetSESpider(scrapy.Spider):
             yield Feature(
                 {
                     "ref": store.get("siteId"),
-                    "name": store.get("displayName"),
+                    "branch": store.get("displayName"),
                     "street_address": store.get("streetAddress"),
                     "postcode": store.get("postalCode"),
                     "city": store.get("city"),

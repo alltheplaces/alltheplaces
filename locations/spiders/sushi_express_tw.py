@@ -14,6 +14,7 @@ class SushiExpressTWSpider(Spider):
         stores = response.json()
         for store in stores:
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
             item["state"] = store.get("district")
             item["extras"]["fax"] = store.get("faxNumber")
             self.parse_opening_hours(item, store.get("openingHours"))
