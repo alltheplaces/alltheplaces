@@ -5,7 +5,6 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
-from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class IslandsRestaurantsUSSpider(Spider):
@@ -21,9 +20,9 @@ class IslandsRestaurantsUSSpider(Spider):
             item["lat"] = restaurant.xpath(".//@data-lat").get()
             item["lon"] = restaurant.xpath(".//@data-lng").get()
             item["ref"] = restaurant.xpath(".//@data-id").get()
-            item["addr_full"] = merge_address_lines(
-                restaurant.xpath('.//*[@class="ilm-card-address ilm-new-tab"]').xpath("normalize-space()").getall()
-            )
+            item["street_address"], locality = restaurant.css(".ilm-card-address::text").getall()
+            item["city"], region = locality.rsplit(", ", 1)
+            item["state"], item["postcode"] = region.split()
             item["website"] = restaurant.xpath(".//a/@href").get()
             item["phone"] = restaurant.xpath('.//*[@class="ilm-card-phone"]/text()').get()
             apply_category(Categories.RESTAURANT, item)

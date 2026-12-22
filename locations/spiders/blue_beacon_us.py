@@ -35,6 +35,8 @@ class BlueBeaconUSSpider(Spider):
             item["addr_full"] = clean_address(
                 html_listing.xpath('//div[@class="sabai-directory-location"]//text()').getall()
             )
+            if match := re.fullmatch(r"(.+), ([^,]+), ([A-Za-z]{2})(?:,? (\d{5}))?(?:, USA)?", item["addr_full"]):
+                item["street_address"], item["city"], item["state"], item["postcode"] = match.groups()
             apply_category(Categories.CAR_WASH, item)
             apply_yes_no(Extras.TRUCK_WASH, item, True)
             yield item
