@@ -29,6 +29,7 @@ class MillersAleHouseSpider(scrapy.Spider):
             yield scrapy.Request(store["url"], callback=self.parse_store, cb_kwargs={"store": store})
 
     def parse_store(self, response: Response, store: dict) -> Any:
+        store["street_address"] = store.pop("street")
         item = DictParser.parse(store)
         item["branch"] = item.pop("name").removesuffix(" – OPEN NOW!")
         if item["branch"].endswith(" – COMING SOON!"):
