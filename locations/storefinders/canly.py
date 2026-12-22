@@ -41,7 +41,11 @@ class CanlySpider(Spider):
                 for day_hours in item_hours:
                     # Public holiday entries (HOLIDAY, BEFORE_HOLIDAY) are skipped.
                     if day := sanitise_day(day_hours["name"]):
-                        oh.add_range(day, day_hours["openTime"], day_hours["closeTime"], "%H:%M:%S")
+                        if day_hours.get("hourType") == 2:
+                            # hourType 2 is shown as 24時間営業 (open 24 hours) and has no times.
+                            oh.add_range(day, "00:00", "24:00")
+                        else:
+                            oh.add_range(day, day_hours["openTime"], day_hours["closeTime"], "%H:%M:%S")
             item["opening_hours"] = oh
 
             if self._fetches_detail_pages():

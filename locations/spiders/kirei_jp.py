@@ -14,7 +14,7 @@ class KireiJPSpider(Spider):
     name = "kirei_jp"
 
     start_urls = [
-        "https://www.dnpphoto.jp/CGI/api/search/list.cgi?lat=36&lon=138&search_lat_A=0&search_lon_A=0&search_lat_B=90&search_lon_B=180"
+        "https://www.dnpphoto.jp/CGI/api/search/list.cgi?lat=36&lon=138&search_lat_A=0&search_lon_A=0&search_lat_B=90&search_lon_B=180&item_flg=1"
     ]
     item_attributes = {"brand_wikidata": "Q11196102", "brand": "Ki-Re-i"}
 

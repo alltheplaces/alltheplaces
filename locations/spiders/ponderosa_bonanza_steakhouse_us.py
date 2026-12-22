@@ -1,3 +1,5 @@
+import re
+
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.storefinders.storerocket import StoreRocketSpider
@@ -22,7 +24,7 @@ class PonderosaBonanzaSteakhouseUSSpider(StoreRocketSpider):
             if times == "closed":
                 continue
             item["opening_hours"].add_range(
-                day, *times.replace(",", "-").replace("p", "pm").replace("a", "am").split("-"), "%I:%M%p"
+                day, *re.split(r"[\s,-]+", times.replace("p", "pm").replace("a", "am")), "%I:%M%p"
             )
 
         yield item

@@ -25,6 +25,9 @@ class BlankStreetCoffeeSpider(Spider):
         page_data = json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get())
         for location in page_data["props"]["pageProps"]["carts"]:
             item = DictParser.parse(location)
+            if street := item.pop("street", None):
+                item["street_address"] = street
+                item.pop("addr_full", None)
             item["branch"] = item.pop("name")
             item["country"] = "GB" if location["geoName"] == "uk" else location["geoName"].upper()
             item["website"] = "https://www.blankstreet.com/locations/{}/{}-{}".format(

@@ -4,6 +4,7 @@ from typing import Any, Iterable
 import scrapy
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
@@ -29,7 +30,7 @@ class InditexSpider(PlaywrightSpider):
         "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 180 * 1000,
         "ROBOTSTXT_OBEY": False,
         "USER_AGENT": BROWSER_DEFAULT,
-        "CONCURRENT_REQUESTS": 1,
+        "CONCURRENT_REQUESTS": 4,
         "DOWNLOAD_DELAY": 5,
     }
 
@@ -63,7 +64,13 @@ class InditexSpider(PlaywrightSpider):
                 item["website"] = None
             else:
                 item["website"] = "https://www.{}.com/".format(brand) + item["country"].lower()
-            item.update(self.my_brands.get(brand))
+
+            if brand_info := self.my_brands.get(brand):
+                item.update(brand_info)
+            if brand == "zarahome":
+                apply_category(Categories.SHOP_INTERIOR_DECORATION, item)
+            else:
+                apply_category(Categories.SHOP_CLOTHES, item)
             phone = (store.get("phones") or [None])[0]
             item["phone"] = phone if phone_counts[phone] == 1 else None
             item["branch"] = item.pop("name")
