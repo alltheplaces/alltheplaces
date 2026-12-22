@@ -4,6 +4,7 @@ from scrapy import Spider
 
 from locations.categories import Access, Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 from locations.items import set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -31,7 +32,9 @@ class ApplegreenIESpider(Spider):
             apply_yes_no(Fuel.ADBLUE, item, location["adblue"])
             apply_yes_no(Fuel.ELECTRIC, item, location["ev_charging_bay"])
             if location["twentyfour_hour"]:
-                item["opening_hours"] = "24/7"
+                oh = OpeningHours()
+                oh.add_days_range(DAYS, "00:00", "23:59")
+                item["opening_hours"] = oh
             if item["branch"].endswith(" (Temporarily Closed)"):
                 item["branch"] = item["branch"].removesuffix(" (Temporarily Closed)")
                 set_temporarily_closed(item)
