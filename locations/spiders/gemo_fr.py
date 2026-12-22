@@ -15,5 +15,7 @@ class GemoFRSpider(SitemapSpider, StructuredDataSpider):
     drop_attributes = {"facebook", "twitter"}  # brand-wide social links, not store specific
 
     def post_process_item(self, item, response, ld_data, **kwargs):
+        if item.get("phone") and item["phone"].replace(" ", "").endswith("969323519"):
+            item["phone"] = None  # generic customer service number, not the store's
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item

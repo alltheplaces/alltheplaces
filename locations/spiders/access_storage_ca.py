@@ -27,7 +27,8 @@ class AccessStorageCASpider(Spider):
             item["phone"] = location["phone"]
             item["lat"] = location["latlng"]["lat"]
             item["lon"] = location["latlng"]["lng"]
-            item["city"] = location.get("city")
+            item["street_address"], item["city"], province_postcode = location["address"].rsplit(", ", 2)
+            item["state"], item["postcode"] = province_postcode.split(" ", 1)
             item["website"] = item["extras"]["website:en"] = location["url"]
             if len(location.get("gallery_images")) > 0:
                 item["image"] = location["gallery_images"][0]["image"]

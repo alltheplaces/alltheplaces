@@ -40,5 +40,7 @@ class SevenElevenDKSpider(Spider):
                 yield fuel
 
             apply_category(Categories.SHOP_CONVENIENCE, item)
+            apply_yes_no(Extras.DELIVERY, item, location["hasDelivery"])
+            apply_yes_no(Extras.PARCEL_PICKUP, item, location["hasPackagePickup"])
 
             yield item
