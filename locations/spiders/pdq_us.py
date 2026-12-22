@@ -23,6 +23,8 @@ class PdqUSSpider(SitemapSpider):
         item["lon"] = location_dict.get("mapLng")
         item["branch"] = location_dict.get("addressTitle").removeprefix("PDQ").strip()
         item["addr_full"] = merge_address_lines([location_dict.get("addressLine1"), location_dict.get("addressLine2")])
+        if match := re.fullmatch(r"(.+), ([A-Z]{2}), (\d{5})", location_dict["addressLine2"]):
+            item["city"], item["state"], item["postcode"] = match.groups()
         item["ref"] = response.url.split("/")[-1]
         item["website"] = response.url
 

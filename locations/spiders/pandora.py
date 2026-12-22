@@ -3,7 +3,7 @@ from typing import AsyncIterator, Iterable
 from scrapy.http import JsonRequest
 
 from locations.geo import point_locations
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.storefinders.rio_seo import RioSeoSpider
 
 
@@ -35,4 +35,7 @@ class PandoraSpider(RioSeoSpider):
             if indy_url.startswith("http"):
                 feature["website"] = indy_url
         feature["branch"] = feature.pop("name").removeprefix("Pandora ").removeprefix("Store ").removeprefix("@ ")
+        if feature["branch"].lower().endswith("-closed"):
+            feature["branch"] = feature["branch"][: -len("-closed")].rstrip()
+            set_closed(feature)
         yield feature

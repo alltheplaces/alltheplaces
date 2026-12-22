@@ -1,6 +1,6 @@
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -44,5 +44,7 @@ class QuiznosSpider(scrapy.Spider):
             }
 
             apply_category(Categories.FAST_FOOD, properties)
+            apply_yes_no(Extras.TAKEAWAY, properties, store["has_to_go"], False)
+            apply_yes_no(Extras.DELIVERY, properties, store["has_deliveries"] == 1, False)
 
             yield Feature(**properties)
