@@ -24,6 +24,10 @@ class CouplandsNZSpider(Spider):
             item["street_address"] = lines[0]
             item["city"] = lines[1]
             item["phone"] = store.css('a[href^="tel:"]::attr(href)').get()
+            lat, lon = re.search(
+                r"!3d(-?[\d.]+)!4d(-?[\d.]+)", store.css('a[href*="maps/place"]::attr(href)').get()
+            ).groups()
+            item["lat"], item["lon"] = float(lat), float(lon)
 
             hours = OpeningHours()
             open_time, close_time = re.findall(
