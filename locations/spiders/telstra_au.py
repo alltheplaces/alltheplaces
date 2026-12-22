@@ -1,5 +1,6 @@
-from typing import AsyncIterator
+from typing import Any, AsyncIterator
 
+from requests import Response
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
@@ -13,51 +14,41 @@ class TelstraAUSpider(Spider):
     item_attributes = {"brand": "Telstra", "brand_wikidata": "Q721162"}
 
     @staticmethod
-    def make_request(offset: int, category: str, size: int = 50) -> JsonRequest:
+    def make_request(offset: int) -> JsonRequest:
         return JsonRequest(
-            url=f"https://tapi.telstra.com/v1/gcm-geoprocessing-service/telstra/{category}/list",
-            headers={"apikey": "tAqmM4O7ROFgWXYXiqAICbozH6UACU8K"},
+            url="https://prod.okapi.ogw.evolve.okapi.telstra.com/tcom-ext/v1/geo/shops/list",
+            headers={"source": "tcom"},
             data={
-                "point": {"lat": 0, "lon": 0},
-                "pagination": {"size": size, "from": offset},
+                "point": {"lat": -33.8623359, "lon": 151.2091989},
+                "radius": 10000,
+                "pagination": {"size": 50, "from": offset},
             },
-            meta={"category": category},
         )
 
     async def start(self) -> AsyncIterator[JsonRequest]:
-        for category in [
-            "shops",
-            # "air",  # Hot spots
-            # "payphones",
-            # "businesscentres",  # "Business technology centre"
-        ]:
-            yield self.make_request(0, category)
+        yield self.make_request(0)
 
-    def parse(self, response, **kwargs):
-        for location in response.json()["results"][0]["value"][0]["featureList"]:
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        data = response.json()
+        for location in data["results"]["features"]:
             location["street_address"] = location.pop("address")
             item = DictParser.parse(location)
-            if location["type"] == "store":
-                item["ref"] = location["storecode"]
-                item["email"] = location["store_email"]
-                item["opening_hours"] = OpeningHours()
-                for day in DAYS_FULL:
-                    if rule := location[f"hrs_{day.lower()[:3]}"]:
-                        if rule == "Closed":
-                            continue
-                        opening, closing = rule.split(" - ", maxsplit=1)
-                        item["opening_hours"].add_range(day, opening, closing, time_format="%I:%M %p")
-                apply_category(Categories.SHOP_MOBILE_PHONE, item)
-            elif location["type"] == "payphone":
-                item["ref"] = location["cabinet_id"]
-                item["phone"] = location["cli"]
-                apply_category(Categories.TELEPHONE, item)
-            elif location["type"] == "hotspot":
-                continue
-            elif location["type"] == "TECHNOLOGY_CENTRE":
-                continue
+            item["branch"] = item.pop("name")
+            item["ref"] = location["storecode"]
+
+            hours = OpeningHours()
+            for day in DAYS_FULL:
+                rule = location[f"hrs_{day.lower()[:3]}"]
+                if rule == "Closed":
+                    hours.set_closed(day)
+                elif rule:
+                    opening, closing = rule.split(" - ", maxsplit=1)
+                    hours.add_range(day, opening, closing, time_format="%I:%M %p")
+            item["opening_hours"] = hours
+            apply_category(Categories.SHOP_MOBILE_PHONE, item)
             yield item
 
-        pagination = response.json()["results"][0]["value"][0]["pagination"]
-        if pagination["count"] == pagination["size"]:
-            yield self.make_request(pagination["from"] + pagination["size"], response.meta["category"])
+        pagination = data["pagination"]
+        next_offset = pagination["from"] + pagination["count"]
+        if next_offset < pagination["total"]:
+            yield self.make_request(next_offset)
