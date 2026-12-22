@@ -25,6 +25,8 @@ class KfcFRSpider(scrapy.Spider):
 
             apply_yes_no(Extras.DELIVERY, item, "delivery" in location["dispositions"])
             apply_yes_no(Extras.TAKEAWAY, item, "pickup" in location["dispositions"])
+            apply_yes_no(Extras.INDOOR_SEATING, item, "dinein" in location["dispositions"])
+            apply_yes_no(Extras.DRIVE_THROUGH, item, location["services"]["serviceRestauration"]["drivethru"])
             apply_yes_no(Extras.WIFI, item, location["services"]["serviceSurPlace"]["freewifi"])
 
             if location["status"] == "SHUTDOWN":
