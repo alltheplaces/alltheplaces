@@ -19,11 +19,7 @@ class BurgerKingMNSpider(JSONBlobSpider):
         item["opening_hours"].add_days_range(
             DAYS, location["open_time"], location["close_time"], time_format="%H:%M:%S"
         )
-        apply_yes_no(
-            Extras.DELIVERY, item, bool(location.get("delivery_open_time") and location.get("delivery_close_time"))
-        )
-        apply_yes_no(
-            Extras.TAKEAWAY, item, bool(location.get("takeout_open_time") and location.get("takeout_close_time"))
-        )
+        apply_yes_no(Extras.DELIVERY, item, bool(location["delivery_open_time"] and location["delivery_close_time"]))
+        apply_yes_no(Extras.TAKEAWAY, item, bool(location["takeout_open_time"] and location["takeout_close_time"]))
         apply_category(Categories.FAST_FOOD, item)
         yield item
