@@ -10,6 +10,8 @@ class SisleySpider(WoosmapSpider):
 
     def parse_item(self, item, feature, **kwargs):
         item.pop("website")
+        if item.get("email") in ("N@A", "N@D"):
+            item.pop("email")
         item["branch"] = item.pop("name").replace("Sisley ", "")
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item

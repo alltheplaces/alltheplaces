@@ -26,10 +26,10 @@ COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 RUN uv sync --frozen
 
-# libpostal data for ci/libpostal_addresses.py
-ENV LIBPOSTAL_DATA_DIR=/opt/libpostal_data
-COPY ci/download_libpostal_data.sh ci/download_libpostal_data.sh
-RUN ./ci/download_libpostal_data.sh
+# address parser model for ci/parse_street_addresses.py
+ENV ADDRESSPARSER_DATA_DIR=/opt/addressparser
+COPY ci/download_address_model.sh ci/download_address_model.sh
+RUN ./ci/download_address_model.sh
 
 RUN uv run playwright install-deps \
  && uv run playwright install firefox
@@ -40,5 +40,6 @@ COPY . .
 
 ARG GIT_COMMIT
 ENV GIT_COMMIT=$GIT_COMMIT
+ENV ATP_AWS_SECRET_ID=alltheplaces
 
 CMD ["./ci/run_all_spiders.sh"]

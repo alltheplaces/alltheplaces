@@ -85,10 +85,8 @@ class CommerzbankDESpider(CrawlSpider):
 
                 properties["opening_hours"] = self.parse_hours(branch)
 
-                # Locations with orgTyp="SB" (Selbstbedienung / self-service) and
-                # no cashier (kasse=False) are standalone ATM kiosks, not branches.
-                is_atm_only = branch.get("orgTyp") == "SB" or not branch.get("kasse")
-                if is_atm_only:
+                # SB = Selbstbedienung (self-service). Branches without a cashier (kasse) are still branches.
+                if branch["orgTyp"] == "SB":
                     apply_category(Categories.ATM, properties)
                 else:
                     apply_category(Categories.BANK, properties)
