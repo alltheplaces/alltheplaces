@@ -44,7 +44,6 @@ class YogurtFactorySpider(Spider):
             item = Feature()
             item["ref"] = str(shop["id"])
             item["branch"] = unescape(shop["title"])
-            item["website"] = shop["lien"]
             apply_category(Categories.ICE_CREAM, item)
 
             if shop["lat"] and shop["lng"]:

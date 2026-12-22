@@ -1,7 +1,7 @@
 import chompjs
 from scrapy import Spider
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
 
@@ -20,4 +20,5 @@ class KfcGRSpider(Spider):
             item["website"] = response.url
             apply_yes_no(Extras.TAKEAWAY, item, store["takeaway"])
             apply_yes_no(Extras.INDOOR_SEATING, item, store["sit_in"])
+            apply_category(Categories.FAST_FOOD, item)
             yield item

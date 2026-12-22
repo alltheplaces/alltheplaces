@@ -3,9 +3,10 @@ import re
 
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_planned
 from locations.pipelines.address_clean_up import clean_address
 
 DAY_KEYS = {
@@ -31,14 +32,21 @@ class BiggbyCoffeeUSSpider(Spider):
             ).group(1)
         )
         for location in data:
-            location.update(location.pop("meta"))
-            item = DictParser.parse(location.get("meta", {}))
+            location = location["meta"]
+            if location["store_display_location"] == "hide":
+                continue
+            item = DictParser.parse(location)
+            if location["store_coming_soon"]:
+                set_planned(item)
+            apply_yes_no(Extras.WIFI, item, location["wifi"])
+            apply_yes_no(Extras.DRIVE_THROUGH, item, location["drive_thru"])
             item["ref"] = location.get("store_id")
             item["street_address"] = clean_address([location.get("address_one"), location.get("address_two")])
             if location_map := location.get("location_map"):
                 item["addr_full"] = location_map.get("address")
-                item["lat"] = location_map.get("lat")
-                item["lon"] = location_map.get("lng")
+                if location_map.get("lat") and location_map.get("lng"):
+                    item["lat"] = location_map["lat"]
+                    item["lon"] = location_map["lng"]
             item["opening_hours"] = self.parse_hours(location)
             apply_category(Categories.CAFE, item)
             yield item

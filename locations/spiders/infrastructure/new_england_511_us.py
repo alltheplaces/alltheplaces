@@ -8,7 +8,7 @@ from locations.storefinders.traveliq_web_cameras import TravelIQWebCamerasSpider
 
 class NewEngland511USSpider(TravelIQWebCamerasSpider):
     name = "new_england_511_us"
-    allowed_domains = ["www.newengland511.org"]
+    allowed_domains = ["newengland511.org"]
     operators = {
         "ME": ("Maine Department of Transportation", "Q4926312"),
         "NH": ("New Hampshire Department of Transportation", "Q5559073"),

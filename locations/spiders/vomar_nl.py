@@ -1,43 +1,36 @@
-import re
+import json
 from typing import Any, Iterable
 
+from scrapy import Spider
 from scrapy.http import Response
-from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
+from locations.dict_parser import DictParser
 from locations.items import Feature
 
 
-class VomarNLSpider(SitemapSpider):
+class VomarNLSpider(Spider):
     """Spider for Vomar supermarkets in the Netherlands.
     Closes #9086
     """
 
     name = "vomar_nl"
     item_attributes = {"brand": "Vomar", "brand_wikidata": "Q3202837"}
-    sitemap_urls = ["https://www.vomar.nl/sitemap.xml"]
-    sitemap_rules = [(r"https://www\.vomar\.nl/winkels/vomar-[^/]+\.htm$", "parse_store")]
+    start_urls = ["https://www.vomar.nl/winkels"]
 
-    def parse_store(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
-        # Store data is embedded in the window.__NUXT__ blob as alias->value pairs.
-        data: dict[str, str] = {}
-        for m in re.finditer(r'alias:"([^"]+)"[^}]*value:"([^"]+)"', response.text):
-            data[m.group(1)] = m.group(2)
+    def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
+        # The store list is in the Nuxt payload: a flat array where object values are indices into it.
+        data = json.loads(response.xpath('//script[@id="__NUXT_DATA__"]/text()').get())
+        for entry in data:
+            if not isinstance(entry, dict) or "slug" not in entry or "zipcode" not in entry:
+                continue
+            store = {key: data[value] for key, value in entry.items()}
 
-        lat = data.get("latitude")
-        lon = data.get("longitude")
-        if not lat or not lon:
-            return
+            item = DictParser.parse(store)
+            item["ref"] = store["number"]
+            item["name"] = None
+            item["street_address"] = item.pop("street")
+            item["website"] = response.urljoin("/winkels/" + store["slug"])
 
-        item = Feature()
-        item["ref"] = data.get("shop_nr") or response.url.split("/")[-1].replace(".htm", "")
-        item["street_address"] = data.get("street_and_number")
-        item["postcode"] = data.get("zipcode")
-        item["city"] = data.get("city")
-        item["phone"] = data.get("telephone") or None
-        item["lat"] = lat
-        item["lon"] = lon
-        item["website"] = response.url
-
-        apply_category(Categories.SHOP_SUPERMARKET, item)
-        yield item
+            apply_category(Categories.SHOP_SUPERMARKET, item)
+            yield item
