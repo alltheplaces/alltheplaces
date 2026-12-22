@@ -33,7 +33,11 @@ class HungryJacksSpider(scrapy.Spider):
                 },
             }
 
-            apply_yes_no(Extras.DRIVE_THROUGH, properties, i["facilities"]["drivethru"])
+            facilities = i["facilities"]
+            apply_yes_no(Extras.DRIVE_THROUGH, properties, facilities["drivethru"])
+            apply_yes_no(Extras.KIDS_AREA, properties, facilities["playground"])
+            apply_yes_no(Extras.INDOOR_SEATING, properties, facilities["dinein"])
+            apply_yes_no(Extras.DELIVERY, properties, facilities["inapp_delivery_enabled"])
 
             yield Feature(**properties)
 
