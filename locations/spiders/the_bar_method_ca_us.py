@@ -14,7 +14,7 @@ class TheBarMethodCAUSSpider(Spider):
 
     def parse(self, response):
         response.selector.remove_namespaces()
-        city_urls = response.xpath('//a[@class="studioname"]/@href').extract()
+        city_urls = response.xpath('//a[@class="studioname"]/@href').getall()
         for path in city_urls:
             if path == "https://barmethod.com/locations/bar-online/":
                 continue
@@ -24,7 +24,10 @@ class TheBarMethodCAUSSpider(Spider):
             )
 
     def parse_store(self, response):
-        infos = response.xpath("string(/html/body/div/div/main/article/div[1]/div[2]/div/div/div[2])").get().split("\n")
+        if not response.xpath('//p[@class="address-open"]'):
+            return
+
+        infos = response.xpath('string(//p[@class="address-open"])').get().split("\n")
 
         street_address = infos[0]
 
@@ -38,8 +41,14 @@ class TheBarMethodCAUSSpider(Spider):
         state = match.group(2)
         postcode = match.group(3) if len(match.groups()) > 2 else None
 
-        email = infos[2]
-        phone = infos[3]
+        phone = response.xpath('//a[@class="studio-contact-phone"]/text()').get()
+        # The mailto link is missing its closing quote, so its href runs on into the following markup
+        email = (
+            response.xpath('//p[@class="address-open"]//a[starts-with(@href, "mailto:")]/@href')
+            .get("")
+            .removeprefix("mailto:")
+            .split("<")[0]
+        )
 
         name = response.xpath('//h1[@class="x-text-content-text-primary"]/text()').get()
         facebook = response.xpath('//a[contains(@href, "facebook")]/@href').get()
@@ -54,7 +63,7 @@ class TheBarMethodCAUSSpider(Spider):
             "postcode": postcode,
             "country": country,
             "phone": phone,
-            "email": email,
+            "email": email or None,
             "facebook": facebook,
             "website": response.url,
         }

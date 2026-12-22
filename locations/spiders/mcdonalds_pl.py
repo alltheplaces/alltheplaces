@@ -47,4 +47,8 @@ class McdonaldsPLSpider(scrapy.Spider):
                 apply_category(Categories.CAFE, mccafe)
                 yield mccafe
 
+            apply_yes_no(Extras.BREAKFAST, item, poi["breakfast"] == 1)
+            apply_yes_no(Extras.KIDS_AREA, item, poi["gymAndFun"] == 1)
+            apply_category(Categories.FAST_FOOD, item)
+
             yield item

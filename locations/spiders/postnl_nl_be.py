@@ -7,6 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.geo import point_locations
 from locations.hours import DAYS_NL, OpeningHours, sanitise_day
 from locations.items import Feature
+from locations.spiders.central_england_cooperative import set_operator
 
 POSTNL = {"brand": "PostNL", "brand_wikidata": "Q5921598"}
 
@@ -83,7 +84,7 @@ class PostnlNLBESpider(Spider):
         item["country"] = address.get("countryCode") or "NL"
 
         if type_id == LETTERBOX_TYPE_ID:
-            item.update(POSTNL)
+            set_operator(POSTNL, item)
             apply_category(Categories.POST_BOX, item)
             if collection_times := self.format_collection_times(entity):
                 item["extras"]["collection_times"] = collection_times
@@ -123,5 +124,10 @@ class PostnlNLBESpider(Spider):
     def format_collection_times(entity: dict) -> str | None:
         empty_service = next((s for s in entity.get("services", []) if s.get("name") == "empty"), None)
         items = (empty_service or {}).get("items") or {}
-        parts = [f"{day} {', '.join(times)}" for day, times in items.items() if times]
+        # Day keys are one Dutch day ("Ma") or a range ("Ma t/m Za").
+        parts = [
+            f"{'-'.join(DAYS_NL[day] for day in days.split(' t/m '))} {','.join(times)}"
+            for days, times in items.items()
+            if times
+        ]
         return "; ".join(parts) or None

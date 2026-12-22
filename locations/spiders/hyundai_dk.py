@@ -22,6 +22,7 @@ class HyundaiDKSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature.get("store_code")
+        item["street_address"] = item.pop("street")
         item["lat"] = feature["address"].get("lat")
         item["lon"] = feature["address"].get("lng")
 
@@ -30,7 +31,8 @@ class HyundaiDKSpider(JSONBlobSpider):
             days_list = OpeningHours.days_in_day_range([day_hours["open_day"].title(), day_hours["close_day"].title()])
             if not day_hours.get("open_time") or day_hours["open_time"] == "Lukket":
                 item["opening_hours"].set_closed(days_list)
-            else:
+            # Some days have an opening time but no closing time
+            elif "close_time" in day_hours:
                 item["opening_hours"].add_days_range(
                     days_list, day_hours["open_time"], day_hours["close_time"], "%H:%M"
                 )

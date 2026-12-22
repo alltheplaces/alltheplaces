@@ -5,7 +5,6 @@ from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 
 
-# POIs are available for RU and KZ
 class CoffeeLikeSpider(scrapy.Spider):
     name = "coffee_like"
     allowed_domains = ["coffee-like.com"]
@@ -15,6 +14,7 @@ class CoffeeLikeSpider(scrapy.Spider):
     def parse(self, response):
         for poi in response.json()["features"]:
             item = DictParser.parse(poi["properties"])
+            item["street_address"] = item.pop("addr_full")
             item["ref"] = poi["id"]
             item["lat"] = poi["geometry"]["coordinates"][0]
             item["lon"] = poi["geometry"]["coordinates"][1]

@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import Response
@@ -11,7 +12,7 @@ from locations.pipelines.address_clean_up import clean_address
 
 class ColumbusCafeFRSpider(JSONBlobSpider):
     name = "columbus_cafe_fr"
-    item_attributes = {"brand": "Columbus Café & Co", "brand_wikidata": "Q2984582"}
+    item_attributes = {"brand": "Columbus Café", "brand_wikidata": "Q2984582"}
     custom_settings = {"ROBOTSTXT_OBEY": False}
     start_urls = ["https://www.columbuscafe.com/wp/wp-admin/admin-ajax.php?action=storelocator"]
 
@@ -19,11 +20,15 @@ class ColumbusCafeFRSpider(JSONBlobSpider):
         feature.update(feature.pop("content"))
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        if not feature.get("address") in ["false", False]:
+        if feature.get("address") not in ["false", False, None]:
             item["name"] = None
             item["ref"] = feature.get("ID")
             address = clean_address(feature.get("address")).split("Tél :")
             item["addr_full"] = address[0]
+            if match := re.search(r", (\d{5}) ([^,]+)$", address[0].rstrip(", ")):
+                item["postcode"] = match[1]
+                if not item.get("city"):
+                    item["city"] = match[2]
             item["phone"] = ";".join(address[1:]).replace(",", "").strip()
 
             item["opening_hours"] = OpeningHours()
