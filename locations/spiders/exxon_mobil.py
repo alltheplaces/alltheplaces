@@ -50,7 +50,7 @@ class ExxonMobilSpider(SitemapSpider, PlaywrightSpider):
         "USER_AGENT": BROWSER_DEFAULT,
         "RETRY_HTTP_CODES": [403],  # Sometimes server blocks and sometimes allows
         "RETRY_TIMES": 5,
-        "CONCURRENT_REQUESTS": 1,
+        "CONCURRENT_REQUESTS": 4,
     }
 
     brands = {
@@ -210,9 +210,6 @@ class ExxonMobilSpider(SitemapSpider, PlaywrightSpider):
             apply_yes_no(Fuel.KEROSENE, item, "Kerosene" in features)
             apply_yes_no(Fuel.ELECTRIC, item, "Electric Charger" in features, True)
             apply_yes_no(Fuel.ELECTRIC, item, "Electric Vehicle Charging" in features, True)
-
-            # if "Convenience Store" in features:
-            #    apply_category(Categories.SHOP_CONVENIENCE, item)
 
             yield item
 

@@ -1,3 +1,5 @@
+import re
+
 import chompjs
 from scrapy import Selector, Spider
 
@@ -25,6 +27,8 @@ class CarrefourROSpider(Spider):
         "Hipermarket": CARREFOUR_SUPERMARKET,
         "Market": CARREFOUR_MARKET,
     }
+    # "Carrefour Baneasa", "Express Iasi Ciric", "Market Gilau"
+    branch_prefix = re.compile(r"^(?:Carrefour\s+)?(?:Express|Expr\.?|Market)?\s*", re.IGNORECASE)
 
     def parse(self, response):
         js_dict = (
@@ -47,6 +51,7 @@ class CarrefourROSpider(Spider):
                 continue
 
             parse_brand_and_category_from_mapping(item, location["type"]["name"], self.brands)
+            item["branch"] = self.branch_prefix.sub("", item.pop("name", None) or "") or None
 
             item["street_address"] = item.pop("addr_full")
             item["city"] = location["city"]["name"]

@@ -1,27 +1,29 @@
 from typing import Iterable
 
-from scrapy.http import Response
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
-from locations.json_blob_spider import JSONBlobSpider
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class DeHypotheekshopNLSpider(JSONBlobSpider):
+class DeHypotheekshopNLSpider(SitemapSpider, StructuredDataSpider):
     name = "de_hypotheekshop_nl"
     item_attributes = {"brand": "De Hypotheekshop", "brand_wikidata": "Q124052986"}
-    start_urls = ["https://www.hypotheekshop.nl/wp-json/vo/v1/establishments?per_page=500"]
+    sitemap_urls = ["https://www.hypotheekshop.nl/establishments-sitemap.xml"]
+    sitemap_rules = [(r"/vestigingen/[^/]+/$", "parse_sd")]
+    wanted_types = ["FinancialService"]
+    drop_attributes = {"facebook", "twitter"}
 
-    def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+    def pre_process_data(self, ld_data: dict, **kwargs) -> None:
+        # Some pages give times with seconds ("09:00:00"), others without
+        for rule in ld_data.get("openingHoursSpecification", []):
+            rule["opens"] = rule.get("opens", "")[:5]
+            rule["closes"] = rule.get("closes", "")[:5]
+
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = item.pop("name", None)
-        item["website"] = feature.get("view_url")
-        item["image"] = feature.get("image_general_url")
-
-        item["opening_hours"] = OpeningHours()
-        for rule in feature.get("meet_times", []):
-            for time in rule["times"]:
-                item["opening_hours"].add_range(DAYS[rule["day"] - 1], time["from"], time["to"], time_format="%H:%M:%S")
         apply_category(Categories.OFFICE_MORTGAGE, item)
 
         yield item

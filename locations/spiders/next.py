@@ -105,13 +105,15 @@ class NextSpider(Spider):
             oh = OpeningHours()
             for opening_hour in location["openingHoursSpecification"]:
                 if "opens" in opening_hour:
-                    if "Closed" not in opening_hour:
+                    if opening_hour["opens"] == "Store" and opening_hour["closes"] == "Closed":
+                        oh.set_closed(DAYS_EN[opening_hour["dayOfWeek"]])
+                    else:
                         oh.add_range(
                             DAYS_EN[opening_hour["dayOfWeek"]],
                             opening_hour["opens"][0:5],
                             opening_hour["closes"][0:5],
                         )
-                        item["opening_hours"] = oh
+            item["opening_hours"] = oh
             if re.search(r"Victoria'?s Secret", item["branch"]):
                 if "PINK" in item["branch"]:
                     item.update(self.PINK)

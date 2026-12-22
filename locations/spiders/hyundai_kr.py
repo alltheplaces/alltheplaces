@@ -20,7 +20,7 @@ class HyundaiKRSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["agencyCode"]
-        item["branch"] = feature["agencyName"]
+        item["name"] = feature["agencyName"]
         item["addr_full"] = feature["agencyAddress"]
         item["phone"] = feature["agencyTel"]
         item["lat"] = feature["lattitude"]

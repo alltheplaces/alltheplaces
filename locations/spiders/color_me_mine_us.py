@@ -7,12 +7,6 @@ from locations.hours import DAYS_EN
 from locations.items import Feature
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
-# Color Me Mine runs the WP Store Locator plugin. The endpoint caps an
-# autoload=1 request at 50 locations, so a single wide radius search centred on
-# the contiguous US is used instead, which returns every location in one
-# request. The response carries a few Canadian and Costa Rican studios, plus
-# rows for studios that have not opened yet, all of which are dropped.
-
 
 class ColorMeMineUSSpider(WPStoreLocatorSpider):
     name = "color_me_mine_us"
@@ -32,8 +26,9 @@ class ColorMeMineUSSpider(WPStoreLocatorSpider):
             return
 
         item["ref"] = feature["id"]
-        item["branch"] = item.pop("name", None)
-        item["website"] = feature.get("url")
+        item["branch"] = (item.pop("name", None) or "").removesuffix(" – Now Open!")
+        if url := feature.get("url"):
+            item["website"] = url.replace("https:://", "https://")
 
         apply_category({"amenity": "training", "training": "ceramics_painting"}, item)
 

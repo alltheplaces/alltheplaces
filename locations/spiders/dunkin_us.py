@@ -1,4 +1,5 @@
 import json
+import re
 
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
@@ -19,9 +20,14 @@ class DunkinUSSpider(SitemapSpider):
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def parse(self, response: Response):
-        location_data = DictParser.get_nested_key(
-            json.loads(response.xpath('//*[@id="__NEXT_DATA__"]//text()').get()), "initialLocationDetails"
+        stream = "".join(
+            json.loads(chunk) for chunk in re.findall(r'self\.__next_f\.push\(\[1,(".*?")\]\)', response.text, re.S)
         )
+        key = '"initialLocationDetails":'
+        if (start := stream.find(key)) == -1:
+            self.logger.error("No location details in the page data: {}".format(response.url))
+            return
+        location_data, _ = json.JSONDecoder().raw_decode(stream[start + len(key) :])
         location_data.update(location_data.pop("contactDetails"))
         location_data.update(location_data.pop("geoDetails"))
         item = DictParser.parse(location_data)
@@ -36,7 +42,6 @@ class DunkinUSSpider(SitemapSpider):
             close_time = day_time.get("endTime")
             oh.add_range(day=day, open_time=open_time, close_time=close_time)
         item["opening_hours"] = oh
-        # extra_features = filter(None, [feature.get("name") for feature in location_data.get("amenities")])
         apply_yes_no(Extras.DRIVE_THROUGH, item, "Drive-Thru" in location_data.get("amenities"), False)
         apply_yes_no(Extras.WIFI, item, "WiFi" in location_data.get("amenities"), False)
         yield item

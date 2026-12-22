@@ -7,11 +7,11 @@ from locations.settings import BOT_NAME
 FIREFOX_ESR_153 = "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
 FIREFOX_ESR_LATEST = FIREFOX_ESR_153
 
-FIREFOX_158 = "Mozilla/5.0 (X11; Linux x86_64; rv:158.0) Gecko/20100101 Firefox/158.0"
-FIREFOX_LATEST = FIREFOX_158
+FIREFOX_162 = "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+FIREFOX_LATEST = FIREFOX_162
 
-CHROME_156 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
-CHROME_LATEST = CHROME_156
+CHROME_159 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+CHROME_LATEST = CHROME_159
 
 BROWSER_DEFAULT = FIREFOX_ESR_LATEST
 

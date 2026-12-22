@@ -13,6 +13,7 @@ class DibellasSubsUSSpider(scrapy.Spider):
     def parse(self, response):
         for location in response.json()["locations"]:
             item = DictParser.parse(location)
+            item["street_address"] = item.pop("addr_full", None)
             item["branch"] = item.pop("name")
             item["website"] = f"https://dibellas.com/locations/{location['path']}/"
             item["opening_hours"] = self.parse_hours(location.get("hours", []))

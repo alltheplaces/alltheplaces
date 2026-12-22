@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -27,4 +27,7 @@ class DeBerenNLSpider(JSONBlobSpider):
         apply_yes_no(Extras.WHEELCHAIR, item, "rolstoelvriendelijk" in feature["facilities"])
         apply_yes_no(Extras.WIFI, item, "gratis_wifi" in feature["facilities"])
 
+        if item["branch"].endswith(" (tijdelijk gesloten)"):
+            item["branch"] = item["branch"].removesuffix(" (tijdelijk gesloten)")
+            set_temporarily_closed(item)
         yield item

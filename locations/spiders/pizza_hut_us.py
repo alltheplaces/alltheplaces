@@ -15,7 +15,6 @@ from locations.structured_data_spider import StructuredDataSpider
 class PizzaHutUSSpider(SitemapSpider, StructuredDataSpider):
     name = "pizza_hut_us"
     item_attributes = {"brand": "Pizza Hut", "brand_wikidata": "Q191615"}
-    PIZZA_HUT = {"brand": "Pizza Hut", "brand_wikidata": "Q191615", "extras": Categories.RESTAURANT.value}
     sitemap_urls = ["https://locations.pizzahut.com/robots.txt"]
     sitemap_rules = [
         (
@@ -24,6 +23,7 @@ class PizzaHutUSSpider(SitemapSpider, StructuredDataSpider):
         )
     ]
     wanted_types = ["FastFoodRestaurant"]
+    custom_settings = {"DOWNLOAD_TIMEOUT": 180, "CONCURRENT_REQUESTS": 4}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         item["image"] = None

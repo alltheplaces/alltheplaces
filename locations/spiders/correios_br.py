@@ -8,6 +8,7 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_BR, OpeningHours, day_range, sanitise_day
 from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
 
 STATES = [
     "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
@@ -25,10 +26,11 @@ PARTNER_TYPES = {
     "CEL": "CEL",  # small counters in remote towns and resorts, listed apart from the "AC" agencies
 }
 
+CORREIOS = {"brand": "Empresa Brasileira de Correios e Telégrafos", "brand_wikidata": "Q3375004"}
+
 
 class CorreiosBRSpider(Spider):
     name = "correios_br"
-    item_attributes = {"operator": "Empresa Brasileira de Correios e Telégrafos", "operator_wikidata": "Q3375004"}
     allowed_domains = ["buscaagencia.correios.com.br"]
     base = "https://buscaagencia.correios.com.br/app/carrega/"
     custom_settings = {"DOWNLOAD_TIMEOUT": 120}
@@ -63,8 +65,8 @@ class CorreiosBRSpider(Spider):
             item = Feature()
             item["ref"] = code
             # The address may continue on a second line (e.g. a complement or reference point).
-            item["street_address"] = ", ".join(
-                filter(None, map(self.text, re.findall(r'class="endereco-agencia"[^>]*>(.*?)</span>', base, re.S)))
+            item["street_address"] = merge_address_lines(
+                map(self.text, re.findall(r'class="endereco-agencia"[^>]*>(.*?)</span>', base, re.S))
             )
             item["city"] = city
             item["state"] = state
@@ -85,6 +87,7 @@ class CorreiosBRSpider(Spider):
 
             unit_type = next((t for t in ["AC", *PARTNER_TYPES] if name.startswith(t + " ")), None)
             if unit_type == "AC":
+                item.update(CORREIOS)
                 item["branch"] = name.removeprefix("AC ")
                 apply_category(Categories.POST_OFFICE, item)
             elif name.startswith("LOCKER "):
@@ -97,6 +100,8 @@ class CorreiosBRSpider(Spider):
                     self.logger.warning("Unexpected unit type: %s (%s)", name, code)
                 item["name"] = name
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = CORREIOS["brand"]
+                item["extras"]["post_office:brand:wikidata"] = CORREIOS["brand_wikidata"]
                 item["extras"]["post_office:type"] = PARTNER_TYPES.get(unit_type, name.split()[0])
                 apply_category(Categories.GENERIC_POI, item)
             yield item
