@@ -122,6 +122,7 @@ class Categories(Enum):
     LEISURE_MINIATURE_GOLF = {"leisure": "miniature_golf"}
     LEISURE_GOLF_COURSE = {"leisure": "golf_course"}
     LEISURE_ESCAPE_GAME = {"leisure": "escape_game"}
+    MEDITATION_CENTRE = {"amenity": "meditation_centre"}
 
     SHOP_AGRARIAN = {"shop": "agrarian"}
     SHOP_ALCOHOL = {"shop": "alcohol"}
@@ -1183,6 +1184,47 @@ class Sport(Enum):
     BOULES = "boules"
     MULTI = "multi"
     PETANQUE = "petanque"
+    AEROBICS = "aerobics"
+    AIKIDO = "aikido"
+    BOXING = "boxing"
+    CROSSFIT = "crossfit"
+    DANCE = "dance"
+    FITNESS = "fitness"
+    GYMNASTICS = "gymnastics"
+    JUDO = "judo"
+    KARATE = "karate"
+    KICKBOXING = "kickboxing"
+    POLE_DANCE = "pole_dance"
+    RUNNING = "running"
+    SQUASH = "squash"
+    TAEKWONDO = "taekwondo"
+    WEIGHTLIFTING = "weightlifting"
+    CURLING = "curling"
+    DARTS = "darts"
+    HAPKIDO = "hapkido"
+    HOCKEY = "hockey"
+    LACROSSE = "lacrosse"
+    MINIATURE_GOLF = "miniature_golf"
+    PAINTBALL = "paintball"
+    PICKLEBALL = "pickleball"
+    POWERLIFTING = "powerlifting"
+    ROWING = "rowing"
+    SOFTBALL = "softball"
+    TEQBALL = "teqball"
+    ICE_STOCK = "ice_stock"
+    BILLIARDS = "billiards"
+    TRAMPOLINE = "trampoline"
+    SAILING = "sailing"
+    DIVING = "diving"
+    CANOE = "canoe"
+    SURFING = "surfing"
+    WINDSURFING = "windsurfing"
+    KITESURFING = "kitesurfing"
+    WATER_SKI = "water_ski"
+    WATER_POLO = "water_polo"
+    ULTIMATE = "ultimate"
+    HIKING = "hiking"
+    TENPIN = "10pin"
 
 
 def add_sport(sport: Sport | Iterable[Sport], item: Feature | dict) -> None:

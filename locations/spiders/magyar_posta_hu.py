@@ -1,11 +1,11 @@
 import re
-from typing import Any
+from typing import Iterator
 
 from scrapy import Spider
-from scrapy.http import Response
+from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS_HU, OpeningHours
+from locations.dict_parser import DictParser
 from locations.items import Feature
 
 MAGYAR_POSTA = {"operator": "Magyar Posta", "operator_wikidata": "Q145614"}
@@ -18,46 +18,36 @@ POST_PARTNER = {
 
 class MagyarPostaHUSpider(Spider):
     name = "magyar_posta_hu"
-    allowed_domains = ["httpmegosztas.posta.hu"]
-    # Daily export of all service points that Magyar Posta publishes for webshops
-    start_urls = ["https://httpmegosztas.posta.hu/PartnerExtra/OUT/PostInfo.xml"]
+    allowed_domains = ["net.posta.hu"]
+    start_urls = [
+        "https://net.posta.hu/postoffice/public/postoffice-api/rest/postoffice/list"
+        f"?searchText={digit}&types=posta,postamachine,postapoint&timestamp=0"
+        for digit in "0123456789"
+    ]
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        for post in response.xpath("/postInfo/post"):
-            item = Feature()
-            item["ref"] = post.xpath("ID/text()").get()
-            name = post.xpath("name/text()").get()
-            item["postcode"] = post.xpath("@zipCode").get()
-            item["city"] = post.xpath("city/text()").get()
-            item["street"] = " ".join(post.xpath("street/name/text() | street/type/text()").getall())
-            item["housenumber"] = post.xpath("street/houseNumber/text()").get()
-            item["lat"] = post.xpath("gpsData/WGSLat/text()").get().replace(",", ".")
-            item["lon"] = post.xpath("gpsData/WGSLon/text()").get().replace(",", ".")
+    def parse(self, response: TextResponse) -> Iterator[Feature]:
+        data = response.json()
+        if data["count"] != len(data["items"]):
+            raise ValueError(f"Incomplete response from {response.url}")
 
-            item["opening_hours"] = OpeningHours()
-            for day in post.xpath("workingHours/days"):
-                for n in ("1", "2"):
-                    if start := day.xpath(f"From{n}/text()").get():
-                        item["opening_hours"].add_range(
-                            DAYS_HU[day.xpath("day/text()").get()], start, day.xpath(f"To{n}/text()").get()
-                        )
+        for post in data["items"]:
+            item = DictParser.parse(post)
+            item["street_address"] = item.pop("addr_full")
 
-            point_type = post.xpath("ServicePointType/text()").get()
-            if point_type == "CS":
+            if post["type"] == "postamachine":
                 item.update({"brand": "MPL", "brand_wikidata": "Q131431491"} | MAGYAR_POSTA)
                 apply_category(Categories.PARCEL_LOCKER, item)
-            elif point_type == "PP":
-                # PostaPont counters in MOL filling stations and Coop shops, e.g. "45254 sz. MOL töltőállomás"
-                item["name"] = re.sub(r"^\d+ sz\. ", "", name)
+            elif post["type"] == "postapoint":
+                item["name"] = re.sub(r"^\d+ sz\. ", "", post["name"])
                 item["extras"].update(POST_PARTNER)
                 apply_category(Categories.GENERIC_POI, item)
-            elif point_type == "PM":
-                item["name"] = name
-                if name.lower().endswith("postapartner"):
+            elif post["type"] == "posta":
+                if post["name"].lower().endswith("postapartner"):
                     item["extras"].update(POST_PARTNER)
                 else:
                     item.update(MAGYAR_POSTA)
                 apply_category(Categories.POST_OFFICE, item)
             else:
-                continue
+                raise ValueError(f"Unknown service point type: {post['type']}")
+
             yield item
