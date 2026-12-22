@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -21,6 +21,8 @@ class EdoJapanCASpider(JSONBlobSpider):
         if feature["locationStatus"] != "Open":
             return
         item["ref"] = str(feature["locationNumber"])
+        item["street_address"] = item.pop("addr_full")
+        item["facebook"] = feature.get("socialFacebookUrl")
         item["website"] = None
         oh = OpeningHours()
         for day, day_name in zip(DAYS, DAYS_LOWER):
@@ -30,4 +32,7 @@ class EdoJapanCASpider(JSONBlobSpider):
                 oh.set_closed(day)
         item["opening_hours"] = oh
         apply_category(Categories.FAST_FOOD, item)
+        apply_yes_no(Extras.DELIVERY, item, feature["delivery"], False)
+        apply_yes_no(Extras.TAKEAWAY, item, feature["takeOut"], False)
+        apply_yes_no(Extras.INDOOR_SEATING, item, feature["dineIn"], False)
         yield item
