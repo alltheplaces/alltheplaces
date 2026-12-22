@@ -15,6 +15,7 @@ class IntersportCentralEuropeSpider(Spider):
     name = "intersport_central_europe"
     item_attributes = {"brand": "Intersport", "brand_wikidata": "Q666888"}
     countries = ["at", "cz", "hu", "sk"]
+    custom_settings = {"ROBOTSTXT_OBEY": False}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for country in self.countries:
