@@ -12,7 +12,7 @@ from locations.items import Feature
 
 class ShichirinboJPSpider(Spider):
     name = "shichirinbo_jp"
-    item_attributes = {"brand": "七輪房"}
+    item_attributes = {"brand": "七輪房", "name": "七輪房"}
     allowed_domains = ["www.anrakutei.co.jp"]
     start_urls = ["https://www.anrakutei.co.jp/7_rinbo/map/map_menu.php"]
 
