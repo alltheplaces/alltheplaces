@@ -21,5 +21,7 @@ class SportClipsCASpider(scrapy.Spider):
         ):
             location.update(location.pop("location"))
             item = DictParser.parse(location)
+            if item["name"].startswith("Sport Clips "):
+                item["branch"] = item.pop("name").removeprefix("Sport Clips ")
             item["ref"] = item["website"] = location["permalink"]
             yield item
