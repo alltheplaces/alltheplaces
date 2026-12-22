@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
+from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -18,6 +19,15 @@ class NetworkTRSpider(JSONBlobSpider):
         item["branch"] = feature["MAGAZATITLE"].replace(" NetWork", "")
         item["addr_full"] = feature["ADRES"]
         item["city"] = feature["IL"]
-        item["phone"] = feature["MAGAZATEL"]
+        if feature["MAGAZATEL"] != "4443662":
+            item["phone"] = feature["MAGAZATEL"]
+        if hours := feature["WorkingTime"]:
+            regular, _, sunday = hours.partition("Pazar günleri")
+            item["opening_hours"] = OpeningHours()
+            item["opening_hours"].add_days_range(
+                DAYS[:6] if sunday else DAYS, *regular.rstrip(", ").replace(" ", "").split("-")
+            )
+            if sunday:
+                item["opening_hours"].add_range("Su", *sunday.strip().split("-"))
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item
