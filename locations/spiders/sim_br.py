@@ -56,10 +56,10 @@ class SimBRSpider(Spider):
 
             hours = remove_tags_with_content(station.get("horario_funcionamento") or "", which_ones=("style",))
             hours = remove_tags(hours).strip().lower().removeprefix("atendimento ").strip()
+            item["opening_hours"] = OpeningHours()
             if hours in ("24h", "24 horas"):
-                item["opening_hours"] = "24/7"
+                item["opening_hours"].add_days_range(DAYS, "00:00", "23:59")
             elif match := re.fullmatch(r"(\d{1,2}h|\d{1,2}:\d{2}) [àá]s (\d{1,2}h|\d{1,2}:\d{2})", hours):
-                item["opening_hours"] = OpeningHours()
                 item["opening_hours"].add_days_range(DAYS, *match.groups(), time_format=["%Hh", "%H:%M"])
 
             apply_category(Categories.FUEL_STATION, item)
