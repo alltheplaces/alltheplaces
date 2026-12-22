@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -13,7 +13,6 @@ class DelawareDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "Delaware Department of Transportation",
         "operator_wikidata": "Q3297972",
         "state": "DE",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["tmc.deldot.gov"]
     start_urls = ["https://tmc.deldot.gov/json/videocamera.json"]
@@ -27,4 +26,5 @@ class DelawareDepartmentOfTransportationUSSpider(JSONBlobSpider):
             filter(None, [feature["urls"].get("rtmp"), feature["urls"].get("rtsp"), feature["urls"].get("m3u8s")])
         )
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

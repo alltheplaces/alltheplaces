@@ -7,7 +7,7 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_WEEKDAY, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class CooplandsGBSpider(Spider):
@@ -31,6 +31,9 @@ class CooplandsGBSpider(Spider):
                 ("sundayHours", ["Su"]),
             ):
                 if value := store.get(field):
+                    if value.lower() == "opening soon":
+                        set_planned(item)
+                        break
                     if value.lower() == "closed":
                         opening_hours.set_closed(days)
                     elif ";" in value:
@@ -38,8 +41,8 @@ class CooplandsGBSpider(Spider):
                     else:
                         open_time, close_time = value.split("–")
                         opening_hours.add_days_range(days, open_time, close_time)
-
-            item["opening_hours"] = opening_hours
+            else:
+                item["opening_hours"] = opening_hours
 
             apply_category(Categories.SHOP_BAKERY, item)
             yield item

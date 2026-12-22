@@ -1,13 +1,15 @@
 from scrapy import Spider
 
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.pipelines.address_clean_up import merge_address_lines
+
+TRADEPOINT = {"brand": "TradePoint", "brand_wikidata": "Q115211017"}
 
 
 class TradePointGBSpider(Spider):
     name = "trade_point_gb"
-    item_attributes = {"brand": "TradePoint", "brand_wikidata": "Q115211017"}
     start_urls = ["https://api.kingfisher.com/v1/mobile/stores/TPUK?nearLatLong=0,0&page[size]=1000"]
     custom_settings = {
         "DEFAULT_REQUEST_HEADERS": {
@@ -44,5 +46,14 @@ class TradePointGBSpider(Spider):
             for rule in store["attributes"]["store"]["openingHoursSpecifications"]:
                 if rule.get("opens") and rule.get("closes"):
                     item["opening_hours"].add_range(rule["dayOfWeek"], rule["opens"][:5], rule["closes"][:5])
+
+            if item["name"].endswith(" (Closed)"):
+                item["name"] = item["name"].removesuffix(" (Closed)")
+                set_closed(item)
+
+            if item["name"].startswith("TradePoint ") or item["name"].startswith("Tradepoint "):
+                item["branch"] = item.pop("name").removeprefix("TradePoint ").removeprefix("Tradepoint ")
+                item.update(TRADEPOINT)
+                apply_category(Categories.SHOP_TRADE, item)
 
             yield item

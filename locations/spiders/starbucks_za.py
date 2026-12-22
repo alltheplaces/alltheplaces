@@ -1,6 +1,6 @@
 from scrapy.http import JsonRequest
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.geo import country_iseadgg_centroids
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.starbucks_us import STARBUCKS_SHARED_ATTRIBUTES
@@ -8,7 +8,7 @@ from locations.spiders.starbucks_us import STARBUCKS_SHARED_ATTRIBUTES
 
 class StarbucksZASpider(JSONBlobSpider):
     name = "starbucks_za"
-    item_attributes = STARBUCKS_SHARED_ATTRIBUTES | {"extras": Categories.COFFEE_SHOP.value}
+    item_attributes = STARBUCKS_SHARED_ATTRIBUTES
     locations_key = "data"
     custom_settings = {"ROBOTSTXT_OBEY": False}
 
@@ -26,4 +26,5 @@ class StarbucksZASpider(JSONBlobSpider):
         item["website"] = "/".join(
             ["https://www.starbucks.co.za/store-locator", location["storeNumber"], item["branch"].replace(" ", "-")]
         )
+        apply_category(Categories.COFFEE_SHOP, item)
         yield item

@@ -3,7 +3,7 @@ import collections
 import scrapy
 from scrapy.http import JsonRequest
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -39,4 +39,5 @@ class KfcNZSpider(scrapy.Spider):
                     day_list[int(hours_range["dayOfWeek"])], hours_range["start"], hours_range["end"]
                 )
 
+            apply_category(Categories.FAST_FOOD, item)
             yield item
