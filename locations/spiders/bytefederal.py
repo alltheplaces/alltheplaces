@@ -13,7 +13,7 @@ class BytefederalSpider(SitemapSpider):
     name = "bytefederal"
     item_attributes = {"brand": "ByteFederal", "brand_wikidata": "Q135284888"}
     allowed_domains = ["www.bytefederal.com"]
-    sitemap_urls = ["https://www.bytefederal.com/sitemap-0.xml"]
+    sitemap_urls = ["https://www.bytefederal.com/sitemap-atm-locations-0.xml"]
     sitemap_rules = [(r"^https:\/\/www\.bytefederal\.com\/bitcoin-atm-near-me\/[^\/]+\/[^\/]+/[^\/]+$", "parse")]
     custom_settings = {"DOWNLOAD_DELAY": 2}  # robots.txt doesn't specify a crawl delay but
     # after many requests at ~1/s, timeouts start to occur

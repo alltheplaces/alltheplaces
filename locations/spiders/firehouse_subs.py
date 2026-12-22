@@ -7,6 +7,7 @@ from scrapy.http import JsonRequest, Response
 from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_3_LETTERS, OpeningHours
+from locations.items import set_closed, set_planned
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -100,6 +101,12 @@ class FirehouseSubsSpider(Spider):
                     [location["address"]["address1"], location["address"]["address2"]]
                 )
                 item["branch"] = item.pop("name").removeprefix("Firehouse Subs ")
+                if item["branch"].startswith("CLOSED "):
+                    item["branch"] = item["branch"].removeprefix("CLOSED ")
+                    set_closed(item)
+                elif item["branch"].startswith("COMING SOON "):
+                    item["branch"] = item["branch"].removeprefix("COMING SOON ").removeprefix("- ")
+                    set_planned(item)
                 if isinstance(item["email"], list):
                     item["email"] = ";".join(item["email"])
                 if location["operator_id"]:

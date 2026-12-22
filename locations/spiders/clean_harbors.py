@@ -56,6 +56,7 @@ class CleanHarborsSpider(scrapy.Spider):
             "phone": phone,
             "lat": float(lat),
             "lon": float(lon),
+            "website": response.url,
         }
 
         item = Feature(**properties)

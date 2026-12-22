@@ -1,10 +1,10 @@
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.storefinders.stockist import StockistSpider
 
 
 class TheAflStoreAUSpider(StockistSpider):
     name = "the_afl_store_au"
-    item_attributes = {"brand": "The AFL Store", "brand_wikidata": "Q117851311", "extras": Categories.SHOP_SPORTS.value}
+    item_attributes = {"brand": "The AFL Store", "brand_wikidata": "Q117851311"}
     key = "u15982"
 
     def parse_item(self, item, location):
@@ -12,4 +12,5 @@ class TheAflStoreAUSpider(StockistSpider):
             if field["name"] == "Store Details":
                 item["website"] = field["value"]
                 break
+        apply_category(Categories.SHOP_SPORTS, item)
         yield item

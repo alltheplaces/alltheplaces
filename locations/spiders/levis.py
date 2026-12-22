@@ -1,47 +1,44 @@
-from json import loads
-from typing import Iterable
+import re
+from urllib.parse import urlsplit
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.items import Feature, set_closed
-from locations.pipelines.address_clean_up import merge_address_lines
+from locations.items import set_closed
 from locations.storefinders.rio_seo import RioSeoSpider
 
 
 class LevisSpider(RioSeoSpider):
     name = "levis"
     end_point = "https://maps.levi.com"
-
-    def parse(self, response, **kwargs) -> Iterable[Feature]:
-        # Overriding this method from RioSeoSpider because the source data contains
-        # unescaped control characters that cause a JSONDecodeError in the standard parser.
-        map_list = response.json().get("maplist", "")
-        if not map_list:
-            return
-
-        map_list = map_list.removeprefix('<div class="tlsmap_list">').removesuffix(",</div>").replace("\t", " ")
-
-        # fix for the JSONDecodeError: strict=False ignores literal tabs/newlines
-        for location in loads(f"[{map_list}]", strict=False):
-            item = DictParser.parse(location)
-
-            item["ref"] = location["fid"]
-            item["street_address"] = merge_address_lines([location["address_1"], location["address_2"]])
-            item["phone"] = location["local_phone"]
-            item["image"] = location.get("location_image")
-            item["located_in"] = location.get("shopping_center_name", location.get("location_shopping_center"))
-            item["extras"]["start_date"] = location.get("opening_date", location.get("grand_opening_date"))
-
-            if hours := location.get("hours_sets:primary"):
-                item["opening_hours"] = self.parse_hours(hours)
-
-            if location.get("location_closure_message"):
-                set_closed(item)
-
-            yield from self.post_process_feature(item, location)
+    COUNTRY_LOCALES = {
+        "AT": "de-at",
+        "BE": "en-be",
+        "CA": "en-ca",
+        "CH": "de-ch",
+        "DE": "de-de",
+        "DK": "da-dk",
+        "ES": "es-es",
+        "FI": "en-fi",
+        "FR": "fr-fr",
+        "GB": "en-gb",
+        "IE": "en-ie",
+        "IT": "it-it",
+        "NL": "nl-nl",
+        "NO": "en-no",
+        "PL": "pl-pl",
+        "US": "en-us",
+    }
 
     def post_process_feature(self, item, location):
         apply_category(Categories.SHOP_CLOTHES, item)
+        if (locale := self.COUNTRY_LOCALES.get(item.get("country"))) and (raw_url := location.get("url")):
+            parts = urlsplit(raw_url)
+            path = parts.path.lstrip("/")
+            if not path.startswith(f"{locale}/"):
+                item["website"] = f"{parts.scheme}://{parts.netloc}/{locale}/{path}"
+        if (cleaned := re.sub(r"^closed\s*[-–—]\s*", "", item["name"], flags=re.IGNORECASE)) != item["name"]:
+            item["name"] = cleaned
+            set_closed(item)
+
         if item["name"].startswith("Dockers® "):
             item["brand"] = "Dockers"
             item["brand_wikidata"] = "Q538792"

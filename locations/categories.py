@@ -47,6 +47,7 @@ class Categories(Enum):
     RAILWAY_SUBWAY_ENTRANCE = {"railway": "subway_entrance"}
 
     AMUSEMENT_ARCADE = {"leisure": "amusement_arcade"}
+    AMUSEMENT_ARCADE_LASER_TAG = {"leisure": "amusement_arcade", "sport": "laser_tag"}
     BOWLING = {"leisure": "bowling_alley"}
     GYM = {"leisure": "fitness_centre"}
     SAUNA = {"leisure": "sauna"}
@@ -64,6 +65,7 @@ class Categories(Enum):
     CLUB_SCOUT = {"club": "scout"}
 
     CRAFT_BUILDER = {"craft": "builder"}
+    CRAFT_BREWERY = {"craft": "brewery"}
     CRAFT_CAR_PAINTER = {"craft": "car_painter"}
     CRAFT_CARPENTER = {"craft": "carpenter"}
     CRAFT_CATERER = {"craft": "caterer"}
@@ -75,11 +77,13 @@ class Categories(Enum):
     CRAFT_KEY_CUTTER = {"craft": "key_cutter"}
     CRAFT_LOCKSMITH = {"craft": "locksmith"}
     CRAFT_PLUMBER = {"craft": "plumber"}
+    CRAFT_ROOFER = {"craft": "roofer"}
     CRAFT_SHOEMAKER = {"craft": "shoemaker"}
     CRAFT_SIGNMAKER = {"craft": "signmaker"}
     CRAFT_TAILOR = {"craft": "tailor"}
     CRAFT_UPHOLSTERER = {"craft": "upholsterer"}
     CRAFT_WATCHMAKER = {"craft": "watchmaker"}
+    CRAFT_WINDOW_CONSTRUCTION = {"craft": "window_construction"}
     CRAFT_WINERY = {"craft": "winery"}
 
     DARK_STORE_GROCERY = {"dark_store": "grocery"}
@@ -118,6 +122,7 @@ class Categories(Enum):
     LEISURE_MINIATURE_GOLF = {"leisure": "miniature_golf"}
     LEISURE_GOLF_COURSE = {"leisure": "golf_course"}
     LEISURE_ESCAPE_GAME = {"leisure": "escape_game"}
+    MEDITATION_CENTRE = {"amenity": "meditation_centre"}
 
     SHOP_AGRARIAN = {"shop": "agrarian"}
     SHOP_ALCOHOL = {"shop": "alcohol"}
@@ -128,6 +133,7 @@ class Categories(Enum):
     SHOP_BAG = {"shop": "bag"}
     SHOP_BAKERY = {"shop": "bakery"}
     SHOP_BATHROOM_FURNISHING = {"shop": "bathroom_furnishing"}
+    SHOP_BBQ = {"shop": "bbq"}
     SHOP_BEAUTY = {"shop": "beauty"}
     SHOP_BEAUTY_TATTOO_REMOVAL = {"shop": "beauty", "beauty": "tattoo_removal"}
     SHOP_BEAUTY_LASER_HAIR_REMOVAL = {"shop": "beauty", "beauty": "laser_hair_removal"}
@@ -216,6 +222,7 @@ class Categories(Enum):
     SHOP_MASSAGE = {"shop": "massage"}
     SHOP_MEDICAL_SUPPLY = {"shop": "medical_supply"}
     SHOP_MOBILE_PHONE = {"shop": "mobile_phone"}
+    SHOP_MOBILE_PHONE_ACCESSORIES = {"shop": "mobile_phone_accessories"}
     SHOP_MODEL = {"shop": "model"}
     SHOP_MONEY_LENDER = {"shop": "money_lender"}
     SHOP_MOTORCYCLE = {"shop": "motorcycle"}
@@ -281,9 +288,11 @@ class Categories(Enum):
     SHOP_WINDOW_BLIND = {"shop": "window_blind"}
     SHOP_WINE = {"shop": "wine"}
 
+    OFFICE_ACCOUNTANT = {"office": "accountant"}
     OFFICE_ARCHITECT = {"office": "architect"}
     OFFICE_ASSOCIATION = {"office": "association"}
     OFFICE_COMPANY = {"office": "company"}
+    OFFICE_CONSTRUCTION_COMPANY = {"office": "construction_company"}
     OFFICE_CONSULTING = {"office": "consulting"}
     OFFICE_COURIER = {"office": "courier"}
     OFFICE_COWORKING = {"office": "coworking"}
@@ -304,6 +313,7 @@ class Categories(Enum):
     OFFICE_ADMINISTRATIVE = {"office": "administrative"}
     OFFICE_SECURITY = {"office": "security"}
     OFFICE_SUPERVISED_INJECTION_SITE = {"office": "supervised_injection_site"}
+    OFFICE_TAX_ADVISOR = {"office": "tax_advisor"}
     OFFICE_TUTORING = {"office": "tutoring"}
 
     TOURISM_ARTWORK = {"tourism": "artwork"}
@@ -367,6 +377,7 @@ class Categories(Enum):
     DENTIST = {"amenity": "dentist"}
     DIALYSIS = {"healthcare": "dialysis"}
     DISASTER_HELP_POINT = {"emergency": "disaster_help_point"}
+    DOCTOR = {"amenity": "doctors"}
     DOCTOR_GP = {"amenity": "doctors", "healthcare:speciality": "community"}
     DRINKING_WATER = {"amenity": "drinking_water"}
     DOG_BOWL_FOUNTAIN = {"amenity": "drinking_water", "fountain": "dog_bowl"}
@@ -450,6 +461,7 @@ class Categories(Enum):
     AMENITY_BOAT_RENTAL = {"amenity": "boat_rental"}
     AMENITY_STUDIO = {"amenity": "studio"}
     TOOL_LIBRARY = {"amenity": "tool_library"}
+    TOY_LIBRARY = {"amenity": "toy_library"}
     VACCINATION_CENTRE = {"healthcare": "vaccination_centre"}
     VENDING_MACHINE = {"amenity": "vending_machine"}
     VETERINARY = {"amenity": "veterinary"}
@@ -783,6 +795,7 @@ class Extras(Enum):
     SANITARY_DUMP_STATION = "sanitary_dump_station"
     SCANNING = "service:scan"
     SELF_CHECKOUT = "self_checkout"
+    SELF_SERVICE = "self_service"
     SHOWERS = "shower"
     SMOKING = "smoking"
     SMOKING_AREA = "smoking=isolated"
@@ -1091,6 +1104,7 @@ class Vending(Enum):
     COIN_CHANGE_MACHINE = "coin_change_machine"
     DRINKS = "drinks"
     FOOD = "food"
+    ICE_CUBES = "ice_cubes"
     KEYS = "key"
     LAUNDRY = "laundry"
     PARKING_TICKETS = "parking_tickets"
@@ -1130,6 +1144,7 @@ class Sport(Enum):
     """
 
     SOCCER = "soccer"
+    FIVE_A_SIDE = "five-a-side"
     TENNIS = "tennis"
     BASKETBALL = "basketball"
     BASEBALL = "baseball"
@@ -1166,6 +1181,50 @@ class Sport(Enum):
     SKIING = "skiing"
     YOGA = "yoga"
     ARCHERY = "archery"
+    BOULES = "boules"
+    MULTI = "multi"
+    PETANQUE = "petanque"
+    AEROBICS = "aerobics"
+    AIKIDO = "aikido"
+    BOXING = "boxing"
+    CROSSFIT = "crossfit"
+    DANCE = "dance"
+    FITNESS = "fitness"
+    GYMNASTICS = "gymnastics"
+    JUDO = "judo"
+    KARATE = "karate"
+    KICKBOXING = "kickboxing"
+    POLE_DANCE = "pole_dance"
+    RUNNING = "running"
+    SQUASH = "squash"
+    TAEKWONDO = "taekwondo"
+    WEIGHTLIFTING = "weightlifting"
+    CURLING = "curling"
+    DARTS = "darts"
+    HAPKIDO = "hapkido"
+    HOCKEY = "hockey"
+    LACROSSE = "lacrosse"
+    MINIATURE_GOLF = "miniature_golf"
+    PAINTBALL = "paintball"
+    PICKLEBALL = "pickleball"
+    POWERLIFTING = "powerlifting"
+    ROWING = "rowing"
+    SOFTBALL = "softball"
+    TEQBALL = "teqball"
+    ICE_STOCK = "ice_stock"
+    BILLIARDS = "billiards"
+    TRAMPOLINE = "trampoline"
+    SAILING = "sailing"
+    DIVING = "diving"
+    CANOE = "canoe"
+    SURFING = "surfing"
+    WINDSURFING = "windsurfing"
+    KITESURFING = "kitesurfing"
+    WATER_SKI = "water_ski"
+    WATER_POLO = "water_polo"
+    ULTIMATE = "ultimate"
+    HIKING = "hiking"
+    TENPIN = "10pin"
 
 
 def add_sport(sport: Sport | Iterable[Sport], item: Feature | dict) -> None:

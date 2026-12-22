@@ -20,6 +20,6 @@ class VanDerValkSpider(Spider):
             item = DictParser.parse(hotel)
             item["ref"] = hotel["guid"]
             item["branch"] = name
-            item["website"] = hotel["toUrl"]
+            item["website"] = hotel["toUrl"].removesuffix("/nl")
             apply_category(Categories.HOTEL, item)
             yield item

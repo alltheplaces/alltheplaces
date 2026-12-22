@@ -111,7 +111,7 @@ class ClasOhlsonNOSpider(Spider):
             except Exception:
                 self.logger.error("Error parsing opening hours")
 
-            apply_category(Categories.SHOP_HARDWARE, item)
+            apply_category(Categories.SHOP_DOITYOURSELF, item)
             yield item
 
         page = response.meta["page"]

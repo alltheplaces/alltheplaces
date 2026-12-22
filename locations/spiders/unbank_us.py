@@ -3,7 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 
 from locations.brand_utils import extract_located_in
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.bp import BpSpider
@@ -74,7 +74,7 @@ class UnbankUSSpider(JSONBlobSpider):
             osm_currency_code = currencies_map[currency]
             item["extras"][f"currency:{osm_currency_code}"] = "yes"
         item["extras"]["currency:USD"] = "yes"
-        item["extras"]["cash_in"] = "yes"
-        item["extras"]["cash_out"] = "no"
+        apply_yes_no(Extras.CASH_IN, item, feature["is_buy"] == 1, apply_positive_only=False)
+        apply_yes_no(Extras.CASH_OUT, item, feature["is_sell"] == 1, apply_positive_only=False)
 
         yield item

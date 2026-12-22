@@ -228,8 +228,8 @@ class XianFamousFoodsSpider(scrapy.Spider):
 
         opening_hours = OpeningHours()
 
-        # Normalize hours format
-        hours = hours.strip()
+        # Normalize hours format, without a note such as "[CLOSED for renovations, about 2 weeks]"
+        hours = re.sub(r"\[.*?\]", "", hours).strip()
 
         # Try each hours format handler
         if self._handle_everyday_hours(opening_hours, hours):

@@ -6,6 +6,7 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.google_url import extract_google_position
+from locations.hours import DAYS, OpeningHours
 from locations.linked_data_parser import LinkedDataParser
 
 
@@ -29,6 +30,11 @@ class JerseyMikesCASpider(Spider):
                 if card.xpath(".//h3/text()").get("").strip() == item["city"]:
                     item["phone"] = card.xpath('.//p[@class="location-phone"]/a/text()').get()
                     extract_google_position(item, Selector(text=card.get()))
+                    hours = card.css(".location-hours::text").get("")
+                    if hours.startswith("Open daily "):
+                        start, end = hours.removeprefix("Open daily ").replace(".", "").split(" to ")
+                        item["opening_hours"] = OpeningHours()
+                        item["opening_hours"].add_days_range(DAYS, start, end, ("%I %p", "%I:%M %p"))
                 apply_category(Categories.FAST_FOOD, item)
 
                 yield item

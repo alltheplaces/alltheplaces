@@ -7,6 +7,7 @@ from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.linked_data_parser import LinkedDataParser
 from locations.structured_data_spider import StructuredDataSpider
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -29,7 +30,14 @@ class JcpenneySpider(CrawlSpider, StructuredDataSpider):
     wanted_types = ["Store"]
     requires_proxy = True
 
+    def iter_linked_data(self, response: Response) -> Iterable[dict]:
+        for ld_obj in LinkedDataParser.iter_linked_data(response):
+            for node in ld_obj.get("@graph", [ld_obj]):
+                if node.get("@type") == "Store":
+                    yield node
+
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["ref"] = response.url.removesuffix(".html").rsplit("-", 1)[-1]
         for ld in response.xpath('//script[@type="application/ld+json"]/text()').getall():
             if geo := json.loads(ld).get("credentialSubject", {}).get("geo"):
                 item["lat"] = geo["latitude"]
