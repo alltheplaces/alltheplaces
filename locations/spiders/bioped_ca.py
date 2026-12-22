@@ -11,6 +11,7 @@ class BiopedCASpider(Spider):
     def parse(self, response, **kwargs):
         for location in response.json():
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name").removeprefix("BIOPED ")
             item["street_address"] = item.pop("street")
             item["extras"]["fax"] = location["fax"]
             item["website"] = response.urljoin(location["page_url"])

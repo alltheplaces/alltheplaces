@@ -8,7 +8,7 @@ from locations.hours import DAYS_EN, OpeningHours
 from locations.items import Feature
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
-from locations.spiders.outdoor_supply_hardware_us import decode_email
+from locations.spiders.chiquito_gb import decode_email
 
 
 class TotalToolsAUSpider(PlaywrightSpider):
@@ -17,6 +17,7 @@ class TotalToolsAUSpider(PlaywrightSpider):
     allowed_domains = ["www.totaltools.com.au"]
     start_urls = ["https://www.totaltools.com.au/totaltools_storelocator/index/loadStoreRewrite"]
     custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
+    requires_proxy = "AU"  # Cloudflare Managed Challenge site-wide (cf-mitigated: challenge)
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for store in response.json()["storesjson"]:

@@ -21,18 +21,26 @@ class BurgerKingITSpider(Spider):
         data = loads(bytes(blob, "utf-8").decode("unicode_escape"))
 
         for store in data["stores"]:
-            if not store["storeId"]:
+            if not store["storeId"] or store["name"].startswith(("Store Test ", "Store Laboratorio Kiosk ")):
                 continue
+            for key in ("latitude", "longitude"):
+                value = store[key].replace(",", ".")
+                if value.count(".") == 2:
+                    value = "".join(value.rsplit(".", 1))
+                store[key] = value
             item = DictParser.parse(store)
             item["ref"] = store["storeId"]
             item["branch"] = item.pop("name")
             item["addr_full"] = store["address"]
             item["city"] = store["name"]
-            item["country"] = "IT"
+            postcode = store["address"].rsplit(",", 1)[-1].strip()
+            if len(postcode) in (4, 5) and postcode.isdigit():
+                item["postcode"] = postcode.zfill(5)
 
             apply_category(Categories.FAST_FOOD, item)
             apply_yes_no(Extras.DELIVERY, item, "HomeDelivery" in store["servizi"])
             apply_yes_no(Extras.DRIVE_THROUGH, item, "KingDrive" in store["servizi"])
+            apply_yes_no(Extras.PARKING, item, "Parking" in store["servizi"])
             apply_yes_no(Extras.WIFI, item, "WIFI" in store["servizi"])
 
             item["opening_hours"] = OpeningHours()

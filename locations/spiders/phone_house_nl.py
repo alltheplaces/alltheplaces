@@ -1,7 +1,7 @@
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import DAYS_NL, OpeningHours
 from locations.items import Feature
@@ -13,7 +13,6 @@ class PhoneHouseNLSpider(CrawlSpider):
     item_attributes = {
         "brand": "Phone House",
         "brand_wikidata": "Q325113",
-        "extras": Categories.SHOP_MOBILE_PHONE.value,
     }
     start_urls = ["https://www.phonehouse.nl/winkels"]
     allowed_domains = ["www.phonehouse.nl"]
@@ -26,16 +25,13 @@ class PhoneHouseNLSpider(CrawlSpider):
             "addr_full": clean_address(
                 " ".join(response.xpath('//ul[@class="contact-block__list"]//address/text()').getall())
             ),
-            "phone": response.xpath('//ul[@class="contact-block__list"]//a[contains(@href, "tel:")]/@href')
-            .get("")
-            .replace("tel:", ""),
-            "email": response.xpath('//ul[@class="contact-block__list"]//a[contains(@href, "mailto:")]/@href')
-            .get("")
-            .replace("mailto:", ""),
+            "phone": response.xpath('//ul[@class="contact-block__list"]//a[contains(@href, "tel:")]/@href').get(""),
+            "email": response.xpath('//ul[@class="contact-block__list"]//a[contains(@href, "mailto:")]/@href').get(""),
             "website": response.url,
             "opening_hours": OpeningHours(),
         }
         extract_google_position(properties, response)
         hours_text = " ".join(response.xpath('//ul[@class="timing__list"]//text()').getall())
         properties["opening_hours"].add_ranges_from_string(hours_text, days=DAYS_NL)
+        apply_category(Categories.SHOP_MOBILE_PHONE, properties)
         yield Feature(**properties)

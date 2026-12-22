@@ -8,6 +8,7 @@ from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import DAYS_PL, OpeningHours, sanitise_day
 from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class CastoramaPLSpider(CrawlSpider):
@@ -19,8 +20,9 @@ class CastoramaPLSpider(CrawlSpider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         item = Feature()
         item["name"] = response.xpath("//h1/text()").get()
-        item["street_address"] = response.xpath("//address//text()").get()
-        item["addr_full"] = ",".join(response.xpath("//address//text()").getall())
+        *street, locality = response.xpath("//address//text()[normalize-space()]").getall()
+        item["street_address"] = merge_address_lines(street)
+        item["postcode"], item["city"] = locality.split(None, 1)
         item["phone"] = response.xpath('//*[contains(@href,"tel:")]//text()').get()
         item["ref"] = item["website"] = response.url
         extract_google_position(item, response)

@@ -1,56 +1,27 @@
-import json
 from typing import Any
 
+import chompjs
 from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
-from locations.items import set_closed
+from locations.react_server_components import parse_rsc
 
 
 class LeonGBSpider(Spider):
     name = "leon_gb"
     item_attributes = {"brand": "LEON", "brand_wikidata": "Q6524851"}
-    start_urls = ["https://leon.co/find-leon/"]
+    start_urls = ["https://leon.co/find-leon/?lat=51.5073044&lng=-0.1281113&zoom=14&type=all"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        for store in DictParser.get_nested_key(
-            json.loads(response.xpath('//script[@type="application/json"][@id="__NEXT_DATA__"]/text()').get()),
-            "restaurants",
-        ):
-
-            store["address"] = store.pop("locationDetails")
-            store["address"]["city"] = store["address"].pop("townOrCity", "")
-            if not store["address"].get("country"):
-                store["address"]["country"] = "GB"
-
-            item = DictParser.parse(store)
-            item["branch"] = item.pop("name")
-
-            if item["ref"] == "a-title-for-this-restaurant-and-another-one":
-                continue
-
-            item["addr_full"] = store["address"].get("fullAddress")
-
-            oh = OpeningHours()
-            for rule in store.get("restaurantOpeningTimes", {}).get("openingTimes", []):
-                try:
-                    oh.add_range(rule["day"], rule["opensAt"], rule["closesAt"])
-                except:
-                    pass
-            item["opening_hours"] = oh
-
-            item["website"] = (
-                f'https://leon.co/restaurants/{store["slug"]}/'
-                if item["country"] == "GB"
-                else f'https://leon-nl.co/restaurants/{store["slug"]}/'
-            )
-
-            apply_category(Categories.FAST_FOOD, item)
-
-            if store.get("permanentlyClosed"):
-                set_closed(item)
-
-            yield item
+        scripts = response.xpath("//*[contains(text(),'geoLocation')]/text()").getall()
+        rsc = "".join(s for n, s in (chompjs.parse_js_object(script) for script in scripts) if isinstance(s, str))
+        for location in DictParser.get_nested_key(dict(parse_rsc(rsc.encode())), "payload"):
+            if location.get("geoLocation"):
+                location.update(location.pop("locationDetails"))
+                item = DictParser.parse(location)
+                item["city"] = location.get("townOrCity")
+                item["website"] = f'https://leon.co/restaurants/{location.get("slug")}/'
+                apply_category(Categories.FAST_FOOD, item)
+                yield item

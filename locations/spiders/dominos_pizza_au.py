@@ -1,42 +1,52 @@
-from typing import Any, AsyncIterator
+import re
+from typing import Any
 
-from scrapy.http import JsonRequest, Response
-from scrapy.spiders import Spider
+from scrapy.http import Response
+from scrapy.spiders import SitemapSpider
 
-from locations.dict_parser import DictParser
-from locations.geo import city_locations, point_locations
+from locations.hours import DAYS_FULL, OpeningHours
+from locations.items import Feature
 from locations.user_agents import BROWSER_DEFAULT
 
 
-# The CrawlSpider approach was avoided because crawling hundreds of store pages yields only a few unique location entries, with many pages containing duplicate data.
-class DominosPizzaAUSpider(Spider):
+class DominosPizzaAUSpider(SitemapSpider):
     name = "dominos_pizza_au"
     item_attributes = {"brand": "Domino's", "brand_wikidata": "Q839466"}
+    sitemap_urls = ["https://www.dominos.com.au/sitemap.aspx"]
+    sitemap_rules = [(r"/store/[a-z]+-[a-z0-9-]+-\d+/?$", "parse")]
     custom_settings = {"DOWNLOAD_TIMEOUT": 180, "USER_AGENT": BROWSER_DEFAULT}
 
-    async def start(self) -> AsyncIterator[JsonRequest]:
-        for lat, lon in point_locations("au_centroids_20km_radius.csv"):
-            # The API does not support a custom radius parameter and returns up to 10 records per request.
-            yield JsonRequest(
-                url=f"https://www.dominos.com.au/dynamicstoresearchapi/getstoresfromquery?lon={lon}&lat={lat}",
-            )
-
-        # Also, use city_locations to collect more locations
-        for city in city_locations("AU", min_population=15000):
-            yield JsonRequest(
-                url=f'https://www.dominos.com.au/dynamicstoresearchapi/getstoresfromquery?lon={city["longitude"]}&lat={city["latitude"]}',
-            )
-
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        for location in response.json().get("PickupSearchStore", []):
-            location.update(location.pop("locations")[0])
-            location.update(location["address"].pop("geoLocation"))
-            location["address"].update(
-                {attribute["key"]: attribute["value"] for attribute in location["address"].pop("attributes", [])}
-            )
-            item = DictParser.parse(location)
-            item["ref"] = location.get("storeNo")
-            item["branch"] = item.pop("name")
-            item["street_address"] = item.pop("street")
-            item["website"] = response.urljoin(location.get("properties", {}).get("storeUrl", ""))
-            yield item
+        item = Feature()
+        item["ref"] = re.search(r"-(\d+)/?$", response.url).group(1)
+        item["website"] = response.url
+        item["lat"] = response.xpath('//input[@id="store-lat"]/@value').get()
+        item["lon"] = response.xpath('//input[@id="store-lon"]/@value').get()
+        item["branch"] = response.xpath('//div[@class="storetitle"]/text()').get("").removeprefix("Domino's").strip()
+        if item["branch"].upper().startswith("ZZZ"):
+            return  # Test store
+        item["phone"] = response.xpath('//div[@id="store-tel"]/a/@href').get("").removeprefix("tel:")
+
+        address = [
+            line.strip(" ,\r\n\t")
+            for line in response.xpath('//a[@id="open-map-address"]/text()').getall()
+            if line.strip(" ,\r\n\t")
+        ]
+        if address and (m := re.fullmatch(r"(.+?)\s+([A-Z]{2,3})\s+(\d{4})", address[-1])):
+            item["city"], item["state"], item["postcode"] = m.groups()
+            item["street_address"] = ", ".join(address[:-1])
+
+        # A closure banner means the listed week is not the normal trading pattern.
+        if not response.xpath('//div[@class="store-closure"]'):
+            item["opening_hours"] = oh = OpeningHours()
+            for day in response.xpath('//span[contains(@class, "trading-time")]'):
+                day_name = day.xpath('normalize-space(.//span[@class="trading-day"])').get()
+                hours = day.xpath('normalize-space(.//span[@class="trading-hour"])').get()
+                if day_name not in DAYS_FULL:
+                    continue
+                if hours.upper() == "CLOSED":
+                    oh.set_closed(day_name)
+                elif " - " in hours:
+                    oh.add_range(day_name, *hours.split(" - "), time_format="%I:%M %p")
+
+        yield item

@@ -1,5 +1,6 @@
 from scrapy.http import Response
 
+from locations.categories import Extras, apply_yes_no
 from locations.hours import DAYS_EN, OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -16,10 +17,14 @@ class KronansApotekSESpider(JSONBlobSpider):
     def pre_process_data(self, feature: dict, **kwargs) -> None:
         feature["street-address"] = feature.pop("visitingAddress", None)
         feature["postcode"] = feature.pop("postalCode", None)
-        feature["phone"] = feature.pop("phoneNumber", None)
+        if (phone := feature.pop("phoneNumber", None)) != "0771-612 612":
+            feature["phone"] = phone
 
     def post_process_item(self, item: Feature, response: Response, feature: dict, **kwargs):
         item["branch"] = item.pop("name", None)
+        services = {service["name"] for service in feature["locationServices"]}
+        apply_yes_no(Extras.WHEELCHAIR, item, "Rullstolsanpassad åtkomst" in services)
+        apply_yes_no(Extras.PARKING, item, "Parkering" in services)
         item["state"] = None
         item["opening_hours"] = self.parse_opening_hours(feature.get("regularSchedule") or [])
         yield item

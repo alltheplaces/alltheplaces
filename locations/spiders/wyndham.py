@@ -1,3 +1,4 @@
+import json
 import re
 
 from scrapy.spiders import SitemapSpider
@@ -38,23 +39,27 @@ class WyndhamSpider(SitemapSpider):
     name = "wyndham"
     allowed_domains = ["www.wyndhamhotels.com"]
     sitemap_urls = ["https://www.wyndhamhotels.com/sitemap.xml"]
-    sitemap_follow = [r"https:\/\/www\.wyndhamhotels\.com\/sitemap_en-us_([\w]{2})_properties_\d\.xml"]
-    sitemap_rules = [(r"https:\/\/www\.wyndhamhotels\.com\/([-\w]+)\/([-\w]+)\/([-\w]+)\/overview", "parse_property")]
+    sitemap_follow = [r"\/content\/wyndham\.sitemap\.\w+-en-us-sitemap\.xml$"]
+    sitemap_rules = [(r"https:\/\/www\.wyndhamhotels\.com\/([-\w]+)\/([-\w]+)\/([-\w]+)$", "parse_property")]
     custom_settings = {"REDIRECT_ENABLED": False}
     drop_attributes = {"image"}
 
     def parse_property(self, response):
-        item = LinkedDataParser.parse(response, "Hotel")
+        ld = LinkedDataParser.find_linked_data(response, "Hotel")
 
-        if item is None:
+        # Brand pages such as /<brand>/about-us/... carry a Hotel block without an identifier
+        if ld is None or "identifier" not in ld:
             return
 
-        ref = re.search(r'var overview_propertyId = "([\d]+)";', response.text)
-
-        if ref:
-            item["ref"] = ref.group(1)
-        else:
-            item["ref"] = response.url.replace("https://www.wyndhamhotels.com/", "").replace("/overview", "")
+        item = LinkedDataParser.parse_ld(ld)
+        item["ref"] = ld["identifier"]
+        location = json.loads(
+            response.xpath(
+                '//div[@data-react="wyndham/components/molecules/propertylocationcard"]/@data-react-props'
+            ).get()
+        )
+        item["lat"] = location["latitude"]
+        item["lon"] = location["longitude"]
 
         brand_id = re.match(self.sitemap_rules[0][0], response.url).group(1)
 

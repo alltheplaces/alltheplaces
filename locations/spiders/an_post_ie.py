@@ -6,18 +6,21 @@ from scrapy.http import JsonRequest
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.spiders.central_england_cooperative import set_operator
 
 
 class AnPostIESpider(Spider):
     name = "an_post_ie"
+    requires_proxy = True
     AN_POST = {"brand": "An Post", "brand_wikidata": "Q482490"}
     start_urls = ["https://www.anpost.com/Store-Locator"]
 
     cats = {
         "Parcel Locker": Categories.PARCEL_LOCKER,
         "Post Office": Categories.POST_OFFICE,
+        "POSTBOX": Categories.POST_BOX,
     }
 
     def parse(self, response):
@@ -46,16 +49,25 @@ class AnPostIESpider(Spider):
                 ]
             )
             item["postcode"] = location["EirCode"]
-            item["country"] = "IE"
             item["website"] = urljoin("https://www.anpost.com/Store-Locator/", location["NameURL"])
-            item["extras"]["collection_times"] = location["LastTimeOfPosting"]
 
             if cat := self.cats.get(location["Type"]):
                 apply_category(cat, item)
                 set_operator(self.AN_POST, item)
+                if cat != Categories.POST_OFFICE:
+                    item["extras"]["collection_times"] = location["LastTimeOfPosting"]
+                elif (last_post := location["LastTimeOfPosting"]) and location.get("OpeningHours"):
+                    # A bare time means every day in OSM, so name the days the office is open.
+                    oh = OpeningHours()
+                    oh.add_ranges_from_string(location["OpeningHours"])
+                    open_days = [day for day in DAYS if oh.day_hours.get(day)]
+                    if open_days:
+                        item["extras"]["collection_times"] = f"{OpeningHours._format_days(open_days)} {last_post}"
             elif location["Type"].upper() == "POSTPOINT":
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = self.AN_POST["brand"]
+                item["extras"]["post_office:brand:wikidata"] = self.AN_POST["brand_wikidata"]
             else:
                 item["extras"]["type"] = location["Type"]
                 self.logger.error("Unexpected type: {}".format(location["Type"]))
