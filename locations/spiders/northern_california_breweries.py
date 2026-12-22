@@ -3,14 +3,14 @@ import re
 
 import scrapy
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 
 
 class NorthernCaliforniaBreweriesSpider(scrapy.Spider):
     name = "northern_california_breweries"
-    item_attributes = {"brand": "", "brand_wikidata": "", "extras": {"craft": "brewery"}}
     allowed_domains = ["projects.sfchronicle.com"]
-    start_urls = ("http://projects.sfchronicle.com/2017/brewery-map/",)
+    start_urls = ["http://projects.sfchronicle.com/2017/brewery-map/"]
 
     def parse(self, response):
         beer_data = response.xpath("//*[text()[contains(.,'beerData')]]").get()
@@ -28,7 +28,7 @@ class NorthernCaliforniaBreweriesSpider(scrapy.Spider):
             if item.get("Longitude") is not None:
                 longitude = float(item.get("Longitude"))
 
-            yield Feature(
+            item = Feature(
                 ref=item.get("Brewery"),
                 lat=latitude,
                 lon=longitude,
@@ -38,3 +38,5 @@ class NorthernCaliforniaBreweriesSpider(scrapy.Spider):
                 country="US",
                 website=item.get("Website"),
             )
+            apply_category(Categories.CRAFT_BREWERY, item)
+            yield item

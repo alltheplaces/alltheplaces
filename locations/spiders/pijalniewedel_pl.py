@@ -4,7 +4,7 @@ import chompjs
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_PL, OpeningHours
 from locations.items import Feature
 
@@ -16,7 +16,6 @@ class PijalniewedelPLSpider(Spider):
     item_attributes = {
         "brand": "Pijalnia Czekolady E.Wedel",
         "brand_wikidata": "Q1273613",
-        "extras": Categories.CAFE.value,
     }
     start_urls = ["https://wedelpijalnie.pl/lokale"]
 
@@ -51,4 +50,5 @@ class PijalniewedelPLSpider(Spider):
                 "image": image_url,
             }
 
+            apply_category(Categories.CAFE, properties)
             yield Feature(**properties)
