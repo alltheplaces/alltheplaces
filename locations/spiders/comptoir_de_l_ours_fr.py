@@ -14,18 +14,22 @@ class ComptoirDeLOursFRSpider(Spider):
     name = "comptoir_de_l_ours_fr"
     item_attributes = {"brand": "Comptoir de l'Ours", "brand_wikidata": "Q142533829"}
     start_urls = ["https://sl-front.proguscommerce.com/api/locations?shopId=4626"]
+    # Source addresses are unreliable for these refs; keep the locations without them.
+    no_address_refs = {4309901, 4309903, 4967344}
 
     def parse(self, response: TextResponse) -> Iterable[Feature]:
         for location in response.json():
             item = DictParser.parse(location)
-            item["branch"] = (
-                item.pop("name").removeprefix("Comptoir de l'Ours").removeprefix("Comptoir de l'ours").strip("- ")
-            )
+            item["branch"] = re.sub(r"(?i)^comptoir de l'ours\s*-?\s*", "", item.pop("name"))
             item["street_address"] = item.pop("addr_full")
-            if item.get("image") and not item["image"].startswith("http"):
-                item["image"] = None
-            if item.get("website") and not item["website"].startswith("http"):
-                item["website"] = None
+            if item["ref"] in self.no_address_refs:
+                for field in ("unit", "housenumber", "street", "street_address", "city", "state", "postcode"):
+                    item.pop(field, None)
+            if (website := item.get("website")) and not website.startswith("http"):
+                item["website"] = f"https://{website}"
+            # National brand page repeated on most locations, not branch-specific
+            if item.get("facebook") == "https://www.facebook.com/ComptoirdeloursNational":
+                item.pop("facebook")
 
             item["opening_hours"] = OpeningHours()
             for rule in location["openingHours"].splitlines():
