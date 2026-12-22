@@ -5,7 +5,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_BG, OpeningHours
+from locations.hours import DAYS, DAYS_BG, OpeningHours
 
 
 class DskBankBGSpider(Spider):
@@ -38,6 +38,8 @@ class DskBankBGSpider(Spider):
                 services = data.get("office_features", [])
                 apply_yes_no(Extras.CASH_IN, item, "Внасяне на пари" in services)
                 if "24 часовa зона" in services:
-                    item["opening_hours"] = "24/7"
+                    oh = OpeningHours()
+                    oh.add_days_range(DAYS, "00:00", "23:59")
+                    item["opening_hours"] = oh
 
             yield item
