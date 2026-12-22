@@ -1,8 +1,10 @@
 import json
 import logging
 import math
+import os
 import sys
 import traceback
+import urllib.request
 from argparse import ArgumentParser
 from logging import getLogger
 from pathlib import Path
@@ -51,8 +53,33 @@ def cgroup_memory_limit_bytes() -> int | None:
     return None
 
 
+def ecs_task_memory_limit_bytes() -> int | None:
+    # On Fargate the cgroup memory limit isn't readable from inside the container and
+    # psutil reports the larger host's RAM, so ask the ECS task metadata endpoint for the
+    # memory the task was actually allocated.
+    metadata_uri = os.environ.get("ECS_CONTAINER_METADATA_URI_V4")
+    if not metadata_uri:
+        return None
+    try:
+        with urllib.request.urlopen(f"{metadata_uri}/task", timeout=5) as response:
+            return int(json.load(response)["Limits"]["Memory"]) * 1024**2
+    except (OSError, KeyError, ValueError):
+        logger.warning("Couldn't read ECS task memory limit", exc_info=True)
+        return None
+
+
+def memory_limit_bytes() -> tuple[int, str]:
+    for source, limit in (
+        ("ECS task limit", ecs_task_memory_limit_bytes()),
+        ("cgroup limit", cgroup_memory_limit_bytes()),
+    ):
+        if limit is not None:
+            return limit, source
+    return psutil.virtual_memory().total, "total system RAM"
+
+
 def duckdb_memory_limit() -> str:
-    total_bytes = cgroup_memory_limit_bytes() or psutil.virtual_memory().total
+    total_bytes, _ = memory_limit_bytes()
     # Reserve 2 GB for Python, pyarrow, and OS overhead
     reserved_bytes = 2 * 1024**3
     duckdb_bytes = max(total_bytes - reserved_bytes, reserved_bytes)
@@ -93,10 +120,8 @@ def to_parquet(input_dir_path: Path, output_file_path: Path) -> None:
             logger.info("Spatial extension loaded successfully")
 
             logger.info("Configuring DuckDB settings...")
-            cgroup_limit = cgroup_memory_limit_bytes()
             memory_limit = duckdb_memory_limit()
-            source = "cgroup limit" if cgroup_limit is not None else "total system RAM"
-            detected_bytes = cgroup_limit if cgroup_limit is not None else psutil.virtual_memory().total
+            detected_bytes, source = memory_limit_bytes()
             logger.info(f"Setting DuckDB memory limit to {memory_limit} ({source}: {detected_bytes / 1024**3:.1f} GB)")
             con.execute(f"SET temp_directory='{temp_dir}'")
             con.execute(f"SET memory_limit='{memory_limit}'")
