@@ -1,6 +1,5 @@
-import re
 from datetime import datetime
-from typing import Any
+from typing import Any, Iterable
 
 import chompjs
 from scrapy.http import Response
@@ -10,6 +9,7 @@ from locations.categories import Drink, Extras, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.items import Feature
 from locations.react_server_components import parse_rsc
+from locations.structured_data_spider import StructuredDataSpider
 
 BRANDS = {
     "RRI": {"brand": "Red Roof Inn", "brand_wikidata": "Q7304949"},
@@ -26,11 +26,14 @@ def get_time_from_iso(s):
         return None
 
 
-class RedRoofUSSpider(SitemapSpider):
+class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
     name = "red_roof_us"
     item_attributes = {"brand_wikidata": "Q7304949"}
     sitemap_urls = ["https://www.redroof.com/sitemap.xml"]
-    sitemap_rules = [(r"^https://www.redroof.com/[\w/]*property/\w{2}/[\w-]+/(\w+)", "parse")]
+    sitemap_rules = [(r"^https://www.redroof.com/[\w/]*property/\w{2}/[\w-]+/(\w+)$", "parse")]
+    wanted_types = ["Hotel"]
+    search_for_facebook = False
+    search_for_twitter = False
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         scripts = response.xpath("//script[starts-with(text(), 'self.__next_f.push')]/text()").getall()
@@ -39,30 +42,26 @@ class RedRoofUSSpider(SitemapSpider):
         data = dict(parse_rsc(rsc))
 
         pms_data = DictParser.get_nested_key(data, "pmsData")
-        if pms_data:
-            item = DictParser.parse(pms_data)
-            item.update(BRANDS.get(pms_data["brand"], {}))
-            item["extras"]["check_in"] = get_time_from_iso(pms_data["checkInTime"])
-            item["extras"]["check_out"] = get_time_from_iso(pms_data["checkOutTime"])
-            item["name"] = pms_data["description"]
-            item["addr_full"] = pms_data["displayAddressWithZip"]
-            item["extras"]["fax"] = pms_data["faxNumber"]
-            item["ref"] = pms_data["propertyId"]
-            item["street_address"] = pms_data["street1"]
-            if pms_data["propertyName"] != pms_data["description"]:
-                item["branch"] = pms_data["propertyName"]
-        else:
-            item = Feature()
+        if not pms_data:
+            # Pages on the new site design only have JSON-LD, which has no coordinates.
+            yield from self.parse_sd(response)
+            return
 
+        item = DictParser.parse(pms_data)
+        item.update(BRANDS.get(pms_data["brand"], {}))
+        item["extras"]["check_in"] = get_time_from_iso(pms_data["checkInTime"])
+        item["extras"]["check_out"] = get_time_from_iso(pms_data["checkOutTime"])
+        item["name"] = pms_data["description"]
+        item["addr_full"] = pms_data["displayAddressWithZip"]
+        item["extras"]["fax"] = pms_data["faxNumber"]
+        item["ref"] = pms_data["propertyId"]
+        item["street_address"] = pms_data["street1"]
+        if pms_data["propertyName"] != pms_data["description"]:
+            item["branch"] = pms_data["propertyName"]
         item["website"] = response.url
-        if not item["ref"]:
-            for rule in self.sitemap_rules:
-                if match := re.search(rule[0], response.url):
-                    if len(match.groups()) > 0:
-                        item["ref"] = match.group(1).upper()
 
-        cms_data = DictParser.get_nested_key(data, "cmsData")["componentContent"]
-        if cms_data:
+        if cms := DictParser.get_nested_key(data, "cmsData"):
+            cms_data = cms["componentContent"]
             if property_image := cms_data.get("propertyImage"):
                 item["image"] = property_image["image"]["originalUrl"]
             del cms_data["roomDetails"]
@@ -90,4 +89,15 @@ class RedRoofUSSpider(SitemapSpider):
             if "SmokeFree" in amenities:
                 apply_yes_no(Extras.SMOKING, item, False, False)
 
+        yield item
+
+    def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["ref"] = response.url.rsplit("/", 1)[1].upper()
+        for brand in BRANDS.values():
+            if item["name"].startswith(brand["brand"]):
+                item.update(brand)
+        item["image"] = DictParser.get_nested_key(ld_data["image"], "url")
+        item["extras"]["check_in"] = ld_data["checkinTime"].removesuffix(":00")
+        item["extras"]["check_out"] = ld_data["checkoutTime"].removesuffix(":00")
+        apply_yes_no(Extras.PETS_ALLOWED, item, ld_data["petsAllowed"], False)
         yield item
