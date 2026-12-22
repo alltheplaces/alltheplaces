@@ -1,29 +1,29 @@
-from scrapy import Request, Spider
+import json
+import re
 
-from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from scrapy import Spider
+
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.react_server_components import parse_rsc
 
 
 class LAndLHawaiianBarbecueUSSpider(Spider):
     name = "l_and_l_hawaiian_barbecue_us"
-    item_attributes = {
-        "brand": "L&L Hawaiian Barbecue",
-        "brand_wikidata": "Q6455441",
-    }
-
-    async def start(self):
-        yield Request("https://www.hawaiianbarbecue.com/locations", headers={"rsc": "1"})
+    item_attributes = {"brand": "L&L Hawaiian Barbecue", "brand_wikidata": "Q6455441"}
+    start_urls = ["https://www.hawaiianbarbecue.com/locations"]
 
     def parse(self, response):
-        for location in DictParser.get_nested_key(dict(parse_rsc(response.body)), "locations"):
-            item = DictParser.parse(location)
-            item["ref"] = location["uid"]
-            item["website"] = response.urljoin(location["href"])
+        json_data = json.loads(
+            re.search(
+                r"locations\":\s*(\[.+?\])}\]}\]\]",
+                response.xpath('//*[contains(text(),"address")]/text()').get().replace("\\", ""),
+            ).group(1)
+        )
+        for restaurant in json_data:
+            item = DictParser.parse(restaurant)
+            item["ref"] = restaurant["uid"]
+            item["website"] = response.urljoin(restaurant["href"])
             item["branch"] = item.pop("name")
-
+            item["name"] = self.item_attributes["brand"]
             apply_category(Categories.FAST_FOOD, item)
-            apply_yes_no(Extras.TAKEAWAY, item, True)
-            item["extras"]["cuisine"] = "hawaiian"
-
             yield item

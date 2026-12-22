@@ -17,7 +17,8 @@ class CupertinoCityCouncilTreesUSSpider(ArcGISFeatureServerSpider):
     }
     host = "gis.cupertino.org"
     context_path = "cupgis"
-    service_id = "Public/AmazonData"
+    service_id = "Public/Trees"
+    server_type = "MapServer"
     layer_id = "29"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:

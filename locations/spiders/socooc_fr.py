@@ -26,7 +26,8 @@ class SocoocFRSpider(Spider):
     def parse_chunk(self, response: Response, **kwargs: Any) -> Any:
         if self.api_requested:
             return
-        if m := re.search(r'fournierWebservice:\{apiKey:"<Bearer>([^"]+)"', response.text):
+        # The store API key is embedded in one of the JS chunks, e.g. apiKey:`<Bearer>api_...`
+        if m := re.search(r"<Bearer>([\w-]{16,})", response.text):
             self.api_requested = True
             yield JsonRequest(
                 "https://api.socooc.com/elasticsearch?networkId=195&q=AllStores",
@@ -57,13 +58,15 @@ class SocoocFRSpider(Spider):
                 continue
 
             item = Feature()
-            item["ref"] = item["website"] = "https://www.socooc.com" + location["url"][0]
+            item["ref"] = location["field_custom_id"][0]
+            item["website"] = "https://www.socooc.com" + location["url"][0]
             item["lat"] = location["lat"][0]
             item["lon"] = location["lon"][0]
             item["street_address"] = merge_address_lines(
                 [location["field_adresse_1"][0], *location.get("field_adresse_2", [])]
             )
             item["postcode"] = location["field_code_postal"][0]
+            item["city"] = location["ville"][0]
             item["phone"] = location["field_tel"][0]
             item["branch"] = re.sub(r"^so\s?coo['’]?c\s*", "", location["title"][0], flags=re.IGNORECASE)
 

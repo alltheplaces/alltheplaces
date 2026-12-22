@@ -9,6 +9,7 @@ class MattressFirmUSSpider(RioSeoSpider):
     name = "mattress_firm_us"
     item_attributes = {"brand": "Mattress Firm", "brand_wikidata": "Q6791878"}
     end_point = "https://maps.stores.mattressfirm.com.prod.rioseo.com"
+    website_root = "https://www.mattressfirm.com/en-us/stores/"
     custom_settings = {"DOWNLOAD_TIMEOUT": 60}
 
     def post_process_feature(self, feature: Feature, location: dict) -> Iterable[Feature]:

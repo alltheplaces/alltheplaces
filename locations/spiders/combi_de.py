@@ -1,44 +1,33 @@
-import re
+from typing import Iterable
 
-from scrapy.http import Response
-from scrapy.linkextractors import LinkExtractor
-from scrapy.spiders import CrawlSpider, Rule
+import chompjs
+from scrapy.http import TextResponse
 
-from locations.hours import DAYS_DE, OpeningHours
+from locations.categories import Categories, apply_category
+from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.json_blob_spider import JSONBlobSpider
 
 
-class CombiDESpider(CrawlSpider):
+class CombiDESpider(JSONBlobSpider):
     name = "combi_de"
     item_attributes = {"brand": "Combi", "brand_wikidata": "Q1113618"}
 
     start_urls = ["https://www.combi.de/unseremaerkte/marktsuche"]
-    rules = [Rule(LinkExtractor(allow="/marktauswahl/"), follow=False, callback="parse")]
 
-    address_pattern = r"\W*?^(\w.+\w)\W*,\W*(\d{5})\W*(\w.+\w)\W*?$"
+    def extract_json(self, response: TextResponse) -> dict | list[dict]:
+        markets_javascript = response.xpath('//script/text()[contains(., "marketsData")]').get()
+        return chompjs.parse_js_object(markets_javascript)
 
-    def parse(self, response: Response):
-        address = response.xpath("//address/text()").get().strip()
-        street_address, postcode, city = re.findall(self.address_pattern, address)[0]
-        opening_hours = OpeningHours()
-        opening_hours.add_ranges_from_string(
-            response.xpath('string(//table[@class="opening-hours__table"])').get(), days=DAYS_DE
-        )
-        image_link = response.xpath('//img[contains(@src, "Marktbilder")]/@src').get()
-        image_link = "https://www.combi.de" + image_link if image_link else None
-        yield Feature(
-            ref=response.url.split("/")[-1],
-            website=response.url,
-            street_address=street_address,
-            lat=response.xpath("//@data-market-finder-detail-latitude-value").get(),
-            lon=response.xpath("//@data-market-finder-detail-longitude-value").get(),
-            postcode=postcode,
-            city=city,
-            addr_full=address,
-            opening_hours=opening_hours,
-            phone=response.xpath('string(//div[contains(@class, "contact__entry--phone")])')
-            .get()
-            .strip()
-            .replace("/", ""),
-            image=image_link,
-        )
+    def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["street_address"] = item.pop("street")
+        item["website"] = response.urljoin(item["website"])
+        item["name"] = None
+        item["branch"] = feature["shortName"]
+        oh = OpeningHours()
+        for weekday, intervals in feature["openingHoursJs"].items():
+            for interval in intervals:
+                oh.add_range(weekday, interval["opens"], interval["closes"])
+        item["opening_hours"] = oh
+        apply_category(Categories.SHOP_SUPERMARKET, item)
+        yield item

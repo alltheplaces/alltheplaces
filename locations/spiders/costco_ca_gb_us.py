@@ -3,7 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 from unidecode import unidecode
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -75,23 +75,45 @@ class CostcoCAGBUSSpider(JSONBlobSpider):
                 slug_branch_name = "".join(map(str.title, item["branch"].split())).removesuffix("Uk")
                 item["website"] = "https://www.costco.co.uk/store-finder/{}".format(slug_branch_name)
 
-        item["opening_hours"] = OpeningHours()
-        for day_hours in feature.get("hours", []):
-            if day_hours["title"][0]["value"].startswith("Business "):
-                continue
-            if "HOLIDAY" in day_hours["title"][0]["value"].upper():
-                continue
-            if day_hours["hoursType"]["code"] != "open":
-                # Not observed to be any other value in a way this spider
-                # would benefit from.
-                continue
-            for day_number in day_hours["weekDays"]:
-                item["opening_hours"].add_range(
-                    DAYS_FROM_SUNDAY[day_number - 1], day_hours["open"], day_hours["close"], "%H:%M:%S"
-                )
+        item["opening_hours"] = self.parse_hours(feature.get("hours", []))
+
+        services = {service["code"]: service for service in feature.get("services") or []}
+        if gas := services.get("gas"):
+            fuel_station = self.build_service_item(item, gas, "_FUEL")
+            apply_yes_no(Fuel.DIESEL, fuel_station, "diesel" in services)
+            apply_category(Categories.FUEL_STATION, fuel_station)
+            yield fuel_station
+        if pharmacy := services.get("pharmacy"):
+            pharmacy_item = self.build_service_item(item, pharmacy, "_PHARMACY")
+            apply_category(Categories.PHARMACY, pharmacy_item)
+            yield pharmacy_item
 
         apply_category(Categories.SHOP_WHOLESALE, item)
+        apply_yes_no(Extras.VEHICLE_TYRE_SERVICES, item, "auto" in services)
         if opening_date := feature.get("openingDate"):
             item["extras"]["start_date"] = opening_date
 
         yield item
+
+    def build_service_item(self, item: Feature, service: dict, ref_suffix: str) -> Feature:
+        service_item = item.deepcopy()
+        service_item["ref"] = f"{item['ref']}{ref_suffix}"
+        service_item.pop("name", None)
+        if phone := service.get("phone"):
+            service_item["phone"] = phone
+        service_item["opening_hours"] = self.parse_hours(service.get("hours", []))
+        return service_item
+
+    def parse_hours(self, rules: list[dict]) -> OpeningHours:
+        oh = OpeningHours()
+        for rule in rules:
+            title = rule["title"][0]["value"]
+            if title.startswith("Business ") or "HOLIDAY" in title.upper():
+                continue
+            for day_number in rule["weekDays"]:
+                day = DAYS_FROM_SUNDAY[day_number - 1]
+                if rule["hoursType"]["code"] == "open":
+                    oh.add_range(day, rule["open"], rule["close"], "%H:%M:%S")
+                elif rule["hoursType"]["code"] == "close":
+                    oh.set_closed(day)
+        return oh
