@@ -32,7 +32,7 @@ class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.redroof.com/sitemap.xml"]
     sitemap_rules = [(r"^https://www.redroof.com/[\w/]*property/\w{2}/[\w-]+/(\w+)$", "parse")]
     wanted_types = ["Hotel"]
-    time_format = "%H:%M:%S"
+    drop_attributes = {"opening_hours"}  # These are the breakfast hours.
     search_for_facebook = False
     search_for_twitter = False
 
