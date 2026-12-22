@@ -27,6 +27,10 @@ class PopeyesGBSpider(Spider):
             apply_yes_no(Extras.DRIVE_THROUGH, item, location["hasDriveThru"] is True)
             apply_yes_no(Extras.TOILETS, item, location["hasToilets"] is True or location["hasDisabledToilets"] is True)
             apply_yes_no(Extras.TOILETS_WHEELCHAIR, item, location["hasDisabledToilets"] is True)
-            apply_yes_no(Extras.WHEELCHAIR, item, location["hasDisabledAccess"] is True)
+            apply_yes_no(Extras.WHEELCHAIR, item, location["hasDisabledAccess"] or location["hasWheelchairAccess"])
+            apply_yes_no(Extras.PARKING, item, location["hasParking"])
+            apply_yes_no(
+                Extras.DELIVERY, item, location["isDeliveryAvailable"] or location["isExternalDeliveryAvailable"]
+            )
             apply_yes_no(Extras.WIFI, item, location["hasWiFi"] is True)
             yield item

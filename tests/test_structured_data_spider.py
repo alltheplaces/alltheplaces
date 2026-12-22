@@ -126,3 +126,18 @@ def test_extract_twitter_no_twitter():
     selector = Selector(text='<html><body><a href="https://netflix.com/movie">No social links</a></body></html>')
     extract_twitter(item, selector)
     assert item.get("twitter") is None
+
+
+def test_elsie_sante_fr_website_not_facebook():
+    from scrapy.http import HtmlResponse
+
+    from locations.spiders.elsie_sante_fr import ElsieSanteFRSpider
+
+    body = b"""<html><head><script type="application/ld+json">{"@context": "https://schema.org",
+    "@type": "LocalBusiness", "@id": "https://pharmacie.elsie-sante.fr/1-test",
+    "name": "Test", "url": "https://www.facebook.com/elsiesante"}</script></head><body></body></html>"""
+    response = HtmlResponse(url="https://pharmacie.elsie-sante.fr/1-test", body=body, encoding="utf-8")
+    spider = ElsieSanteFRSpider()
+    spider.crawler = get_crawler()
+    item = next(spider.parse_sd(response))
+    assert item["website"] == "https://pharmacie.elsie-sante.fr/1-test"
