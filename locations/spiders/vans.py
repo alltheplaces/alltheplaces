@@ -3,7 +3,7 @@ from typing import Iterable
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.storefinders.where2getit import Where2GetItSpider
 
 
@@ -30,5 +30,11 @@ class VansSpider(Where2GetItSpider):
                 oh.add_range(day, open_time, close_time)
         item["opening_hours"] = oh
         apply_category(Categories.SHOP_SHOES, item)
+
+        if (branch := item.get("branch")) and (
+            cleaned := re.sub(r"\s*[-–—]\s*closed$", "", branch, flags=re.IGNORECASE)
+        ) != branch:
+            item["branch"] = cleaned
+            set_closed(item)
 
         yield item

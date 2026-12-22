@@ -3,6 +3,7 @@ from typing import Any, AsyncIterator
 import scrapy
 from scrapy.http import JsonRequest, Response
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -46,4 +47,5 @@ class KfcSGSpider(scrapy.Spider):
             oh.add_ranges_from_string(opening_hours)
             item["opening_hours"] = oh
 
+            apply_category(Categories.FAST_FOOD, item)
             yield item

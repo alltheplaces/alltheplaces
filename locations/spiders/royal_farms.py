@@ -3,7 +3,7 @@ from typing import Any, AsyncIterator
 from pyproj import Geod
 from scrapy.http import JsonRequest, TextResponse
 
-from locations.categories import Categories, Extras, Fuel, apply_yes_no
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.geo import point_locations
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
@@ -12,7 +12,7 @@ WGS84 = Geod(ellps="WGS84")
 
 class RoyalFarmsSpider(WPStoreLocatorSpider):
     name = "royal_farms"
-    item_attributes = {"brand": "Royal Farms", "brand_wikidata": "Q7374169", "extras": Categories.FUEL_STATION.value}
+    item_attributes = {"brand": "Royal Farms", "brand_wikidata": "Q7374169"}
     allowed_domains = ["royalfarms.com"]
     searchable_points_files = ["us_centroids_10mile_radius_state.csv"]
     area_field_filter = ["MD", "DE", "VA", "PA", "NJ", "WV", "NC"]
@@ -52,4 +52,5 @@ class RoyalFarmsSpider(WPStoreLocatorSpider):
         apply_yes_no(Fuel.E15, item, "Ethanol 15 Percent" in amenities)
         apply_yes_no(Fuel.E85, item, "Flex Fuel" in amenities)
         apply_yes_no(Fuel.ELECTRIC, item, "EV Charging" in amenities)
+        apply_category(Categories.FUEL_STATION, item)
         yield item
