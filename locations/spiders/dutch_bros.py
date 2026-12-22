@@ -30,7 +30,7 @@ class DutchBrosSpider(scrapy.Spider):
 
             item = Feature(
                 ref=store["store_number"],
-                name=store["store_nickname"],
+                branch=store["store_nickname"],
                 lat=store["lat"],
                 lon=store["lon"],
                 street_address=store["stand_address"],
