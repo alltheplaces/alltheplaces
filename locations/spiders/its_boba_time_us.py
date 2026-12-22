@@ -45,8 +45,9 @@ class ItsBobaTimeUSSpider(Spider):
             for day, hours in re.findall(
                 r'width:30px;">(\w+)</span>.*?letter-spacing:1px;">\s*([^<]+?)\s*<', block, re.S
             ):
-                if "~" in hours:
-                    oh.add_range(day, *[t.strip() for t in hours.split("~")], time_format="%I:%M %p")
+                # Holiday notes can precede or follow the times, e.g. "7:00 PM Christmas Eve!"
+                if times := re.match(r"(\d+:\d\d [AP]M)\s*~\s*(\d+:\d\d [AP]M)", hours):
+                    oh.add_range(day, *times.groups(), time_format="%I:%M %p")
             item["opening_hours"] = oh
             apply_category(Categories.CAFE, item)
             yield item
