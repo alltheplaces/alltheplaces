@@ -15,10 +15,10 @@ class TacoBuenoSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"^https://locations\.tacobueno\.com/[^/]+/[^/]+/$", "parse_sd")]
     wanted_types = ["Restaurant"]
     drop_attributes = {"image", "twitter"}
+    name_is_branch = True
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> Iterable[Feature]:
         item["ref"] = response.xpath("//title/text()").re_first(r"Taco Bueno - (\d+)")
-        item["branch"] = item.pop("name")
         amenities = {amenity["name"] for amenity in ld_data["amenityFeature"]}
         apply_yes_no(Extras.INDOOR_SEATING, item, "Dine In" in amenities)
         apply_yes_no(Extras.DRIVE_THROUGH, item, "Drive Thru" in amenities)
