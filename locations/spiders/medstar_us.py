@@ -30,8 +30,9 @@ class MedstarUSSpider(scrapy.Spider):
             + response.xpath('//div[@class="field-city"]/text()').get()
         )
         item["phone"] = response.xpath('//div[@class="field-phone-number"]/a/@href').get()
-        item["lat"] = float(response.xpath('//div[@class="field-distance fieldlocation "]/span/@data-lat').get())
-        item["lon"] = float(response.xpath('//div[@class="field-distance fieldlocation "]/span/@data-lon').get())
+        coordinates = response.css(".fieldlocation > span[data-lat][data-lon]").attrib
+        item["lat"] = float(coordinates["data-lat"])
+        item["lon"] = float(coordinates["data-lon"])
         name = item["name"].lower()
         if ("hospital" in name or "medical center" in name) and " at " not in name:
             apply_category(Categories.HOSPITAL, item)
