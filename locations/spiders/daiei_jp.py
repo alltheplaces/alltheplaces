@@ -25,7 +25,7 @@ BANNERS = {
 
 class DaieiJPSpider(Spider):
     name = "daiei_jp"
-    item_attributes = {"operator": "ダイエー", "operator_wikidata": "Q3543891"}
+    item_attributes = {"operator": "ダイエー"}
     start_urls = ["https://www.daiei.co.jp/stores/"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
