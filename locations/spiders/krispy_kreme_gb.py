@@ -1,5 +1,6 @@
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.spiders.krispy_kreme_us import KrispyKremeUSSpider
 from locations.structured_data_spider import StructuredDataSpider
 
@@ -27,4 +28,5 @@ class KrispyKremeGBSpider(SitemapSpider, StructuredDataSpider):
         if item["opening_hours"]:
             # Only a location with opening hours is considered a non kiosk type venue.
             item["website"] = response.url
+            apply_category(Categories.FAST_FOOD, item)
             yield item

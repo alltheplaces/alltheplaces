@@ -22,6 +22,7 @@ class WolleRodelDESpider(Spider):
         for location in response.json()["data"]:
             location.pop("email", None)
             item = DictParser.parse(location)
+            item["website"] = location.get("detailPageUrl")
 
             branch = location["label"].removeprefix("Wolle Rödel").strip()
             if host := re.search(r"\s*\(([^)]+)\)\s*$", branch):

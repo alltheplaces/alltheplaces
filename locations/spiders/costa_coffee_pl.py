@@ -1,25 +1,25 @@
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Vending, add_vending, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
+from locations.spiders.costa_coffee import CostaCoffeeSpider
 
 
 class CostaCoffeePLSpider(scrapy.Spider):
     name = "costa_coffee_pl"
-    item_attributes = {"brand": "Costa", "brand_wikidata": "Q608845"}
     allowed_domains = ["costacoffee.pl"]
     start_urls = ["https://www.costacoffee.pl/api/cf/?content_type=storeLocatorStore&limit=1000"]
-    no_refs = True
     custom_settings = {"ROBOTSTXT_OBEY": False}  # robots.txt is a HTML 404 page, ignore to suppress errors
 
     def parse(self, response):
-        data = response.json()["items"]
-        for store in data:
+        data = response.json()
+        types = {entry["sys"]["id"]: entry["fields"]["name"] for entry in data["includes"]["Entry"]}
+        for store in data["items"]:
             properties = {
                 "name": store["fields"]["cmsLabel"],
                 "addr_full": store["fields"]["storeAddress"],
-                "country": "PL",
+                "ref": store["sys"]["id"],
                 "lat": store["fields"]["location"]["lat"],
                 "lon": store["fields"]["location"]["lon"],
                 "opening_hours": OpeningHours(),
@@ -32,6 +32,12 @@ class CostaCoffeePLSpider(scrapy.Spider):
                     continue
                 properties["opening_hours"].add_range(day_name.title(), opening_time, closing_time)
 
-            apply_category(Categories.CAFE, properties)
-
-            yield Feature(**properties)
+            item = Feature(**properties)
+            if types[store["fields"]["storeType"]["sys"]["id"]] == "Costa Express":
+                item.update(CostaCoffeeSpider.COSTA_EXPRESS)
+                apply_category(Categories.VENDING_MACHINE, item)
+                add_vending(Vending.COFFEE, item)
+            else:
+                item.update(CostaCoffeeSpider.COSTA)
+                apply_category(Categories.CAFE, item)
+            yield item

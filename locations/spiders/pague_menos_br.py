@@ -13,6 +13,7 @@ from locations.items import Feature
 class PagueMenosBRSpider(Spider):
     name = "pague_menos_br"
     item_attributes = {"brand": "Pague Menos", "brand_wikidata": "Q7124466"}
+    custom_settings = {"ROBOTSTXT_OBEY": False}
 
     def make_request(self, latitude: float, longitude: float, page: int) -> JsonRequest:
         return JsonRequest(

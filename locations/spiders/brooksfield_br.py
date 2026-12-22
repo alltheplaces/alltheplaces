@@ -11,6 +11,7 @@ from locations.user_agents import BROWSER_DEFAULT
 class BrooksfieldBRSpider(JSONBlobSpider):
     name = "brooksfield_br"
     item_attributes = {"brand": "Brooksfield", "brand_wikidata": "Q3645372"}
+    drop_attributes = {"email"}
     start_urls = ["https://www.brooksfield.com.br/onde-encontrar"]
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
@@ -21,6 +22,7 @@ class BrooksfieldBRSpider(JSONBlobSpider):
         return json_data
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        item["street"] = item.pop("street_address")
         item["housenumber"] = feature.get("AddressNumber")
         item["ref"] = feature.pop("PointOfSaleID")
         yield item
