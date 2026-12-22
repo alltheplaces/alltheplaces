@@ -26,7 +26,7 @@ class DeutscheBankBESpider(scrapy.Spider):
             yield Feature(
                 {
                     "ref": store.get("branchId"),
-                    "name": store.get("id"),
+                    "branch": store.get("id"),
                     "addr_full": street_address,
                     "phone": phone,
                     "website": website.get("fr"),
