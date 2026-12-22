@@ -42,6 +42,7 @@ class CvsVetsGBSpider(Spider):
             apply_category(Categories.VETERINARY, item)
 
             apply_yes_no(Extras.PARKING, item, location["parkingAvailable"])
+            apply_yes_no(Extras.WHEELCHAIR, item, location["wheelchairAccessible"])
             yield item
 
     def parse_opening_hours(self, location: dict) -> OpeningHours:
