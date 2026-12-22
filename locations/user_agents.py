@@ -4,14 +4,14 @@ from scrapy import __version__ as SCRAPY_VERSION
 from locations import __version__ as ATP_VERSION
 from locations.settings import BOT_NAME
 
-FIREFOX_ESR_140 = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
-FIREFOX_ESR_LATEST = FIREFOX_ESR_140
+FIREFOX_ESR_153 = "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
+FIREFOX_ESR_LATEST = FIREFOX_ESR_153
 
-FIREFOX_155 = "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0"
-FIREFOX_LATEST = FIREFOX_155
+FIREFOX_162 = "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+FIREFOX_LATEST = FIREFOX_162
 
-CHROME_152 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"
-CHROME_LATEST = CHROME_152
+CHROME_159 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+CHROME_LATEST = CHROME_159
 
 BROWSER_DEFAULT = FIREFOX_ESR_LATEST
 

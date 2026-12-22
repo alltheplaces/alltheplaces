@@ -11,20 +11,17 @@ class YoSushiSpider(SitemapSpider, StructuredDataSpider):
     name = "yo_sushi"
     item_attributes = {"brand": "YO! Sushi", "brand_wikidata": "Q3105441"}
     sitemap_urls = ["https://yosushi.com/sitemap.xml"]
-    sitemap_rules = [
-        (r"https://yosushi\.com/restaurants/[-\w]+", "parse"),
-        ("https://yosushi.com/aberdeen", "parse"),
-        ("https://yosushi.com/birmingham-selfridges", "parse"),
-        ("https://yosushi.com/luton-airport", "parse"),
-        ("https://yosushi.com/york-outlet", "parse"),
-    ]
-    wanted_types = ["Restaurant"]
+    sitemap_rules = [(r"/find-a-yo/[-\w]+$", "parse")]
+    wanted_types = ["Restaurant", "FoodEstablishment"]
     drop_attributes = {"facebook", "twitter", "email"}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
-        item["lat"], item["lon"] = ld_data["latitude"], ld_data["longitude"]
         item["branch"] = item.pop("name")
-        if (ld_data.get("description") and "kiosk" in ld_data["description"].lower()) or "-kiosk" in response.url:
+        if (
+            ld_data.get("@type") == "FoodEstablishment"
+            or (ld_data.get("description") and "kiosk" in ld_data["description"].lower())
+            or "-kiosk" in response.url
+        ):
             apply_category(Categories.FAST_FOOD, item)
         else:
             apply_category(Categories.RESTAURANT, item)

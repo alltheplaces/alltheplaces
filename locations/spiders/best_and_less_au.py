@@ -32,28 +32,16 @@ class BestAndLessAUSpider(Spider):
             item["state"] = item["state"].get("name")
             item["website"] = "https://www.bestandless.com.au" + quote(location["url"])
             try:
-                item["opening_hours"] = self.get_opening_hours(location)
+                oh = OpeningHours()
+                oh.add_ranges_from_sap_dict(location)
+                if oh:
+                    item["opening_hours"] = oh
             except Exception as e:
                 self.logger.warning(f"Failed to parse opening hours for {response.url}, {e}")
                 self.crawler.stats.inc_value("atp/hours/failed")
+
             yield item
 
         pagination = response.json()["pagination"]
         if pagination["currentPage"] < pagination["totalPages"]:
             yield self.make_request(pagination["currentPage"] + 1)
-
-    def get_opening_hours(self, location) -> OpeningHours:
-        o = OpeningHours()
-        if opening_hours := location.get("openingHours"):
-            for day in opening_hours["weekDayOpeningList"]:
-                if day["closed"]:
-                    o.set_closed(day["weekDay"])
-                else:
-                    o.add_range(
-                        day["weekDay"],
-                        day["openingTime"]["formattedHour"].upper(),
-                        day["closingTime"]["formattedHour"].upper(),
-                        "%I:%M %p",
-                    )
-
-        return o

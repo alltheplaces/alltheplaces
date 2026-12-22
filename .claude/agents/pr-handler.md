@@ -55,6 +55,8 @@ Read `.claude/REVIEW_RULES.md` then check:
 - `timeout` with 0 items = investigate before deciding
 - `success` with warnings = read the warning details
 - Item count much lower than prior runs = possible bot-blocking, investigate
+- Item count lower than the PR title's count is NOT a blocker on its own: the CI run is time-limited and often stops partway. Check whether the bot reports a timeout first. Only investigate if the run finished without timing out and still disagrees, or shows 0 items.
+- Before anything else, check whether the change has already landed on master (`git log origin/master --since="14 days ago" -- <changed files>`); if so, report SUPERSEDED.
 
 **Code checks:**
 - `.get()` return used without None guard before a method call (e.g. `.get("name").removesuffix(...)`)
@@ -81,6 +83,7 @@ Read `.claude/REVIEW_RULES.md` then check:
 - Brand + wikidata set and correct?
 - Category applied?
 - Location count looks plausible?
+- **Scraping full HTML page loads for a paginated listing when a lighter backend API exists**: check what request the page's own "Load More"/pagination control makes (often `wp-admin/admin-ajax.php` on WordPress, or a dedicated XHR/GraphQL call) — it's usually cheaper per page and can expose real pagination metadata (a `max_num_pages`-style field) that scraped-page DOM markers don't. This is worth flagging even when the spider already checked the site's public REST API and rejected it for being incomplete (missing address/geo fields) — the AJAX endpoint behind "Load More" is a separate option from the public REST API and can carry the missing fields. If you push this as a fixup yourself, verify any pagination parameter actually changes the response (request two different page values and diff the results) rather than trusting a plausible-looking field name — one can return `HTTP 200` with valid content while silently ignoring the parameter and always returning page 1 (confirmed on PR #18358, where `props[page]` looked right but was inert, and the real field was undocumented `defaults[paged]`).
 
 ## Step 3 — Decide
 

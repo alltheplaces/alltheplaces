@@ -1,14 +1,17 @@
+import re
+
 import scrapy
 
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed
 from locations.pipelines.address_clean_up import clean_address
 
 
 class BqSpider(scrapy.Spider):
     name = "bq"
     item_attributes = {"brand": "B&Q", "brand_wikidata": "Q707602"}
-    allowed_domains = ["www.diy.com"]
+    allowed_domains = ["www.diy.com", "kingfisher.com"]
     # To get a new atmosphere_app_id key, check Network calls within https://www.diy.com/find-a-store/ (call to api.kingfisher.com)
     custom_settings = {
         "DEFAULT_REQUEST_HEADERS": {"Authorization": "Atmosphere atmosphere_app_id=kingfisher-7c4QgmLEROp4PUh0oUebbI94"}
@@ -24,6 +27,10 @@ class BqSpider(scrapy.Spider):
             store["location"] = store["geoCoordinates"].pop("coordinates")
 
             item = DictParser.parse(store)
+
+            if re.search(r"\s*(\(Closed\)| - NOW CLOSED)$", item["name"]):
+                item["name"] = re.sub(r"\s*(\(Closed\)| - NOW CLOSED)$", "", item["name"])
+                set_closed(item)
 
             item["ref"] = data["id"]
             item["website"] = "https://www.diy.com/store/" + item["ref"]

@@ -28,7 +28,10 @@ class StBankUSSpider(Spider):
         item = DictParser.parse(location)
         item["ref"] = location["title"]
         item["addr_full"] = item.pop("street_address")
-        item["country"] = "US"
+        item["street_address"], item["city"], region, _ = item["addr_full"].rsplit(", ", 3)
+        item["state"], _, postcode = region.partition(" ")
+        if postcode:
+            item["postcode"] = postcode
 
         location_type = location.get("typeSelect", "")
         if location_type == "ATM":

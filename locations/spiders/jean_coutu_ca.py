@@ -31,8 +31,8 @@ class JeanCoutuCASpider(JSONBlobSpider):
 
         item["website"] = f"https://www.jeancoutu.com/en/store/{item['ref']}/"
 
-        item["extras"]["addr:street_address:en"] = feature.get("Address_e")
-        item["extras"]["addr:street_address:fr"] = feature.get("Address_f")
+        item["extras"]["@addr:street_address:en"] = feature.get("Address_e")
+        item["extras"]["@addr:street_address:fr"] = feature.get("Address_f")
 
         try:
             item["opening_hours"] = self.parse_opening_hours(feature)

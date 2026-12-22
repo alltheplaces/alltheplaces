@@ -1,130 +1,63 @@
-from typing import AsyncIterator, Iterable
+import json
+from typing import Iterable
 
-from pyproj import Geod
-from scrapy import Spider
-from scrapy.http import JsonRequest, Response
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.geo import bbox_split
-from locations.hours import OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
-
-WGS84 = Geod(ellps="WGS84")
-
-# A bounding box comfortably covering mainland Australia and Tasmania.
-AUSTRALIA_BBOX = ((-9.0, 112.0), (-44.5, 154.5))
-
-# The API silently caps results at 10 per request, sorted by proximity to
-# the queried point. Any tile returning the cap must be split into smaller
-# tiles (each queried with a correspondingly smaller search distance) and
-# re-queried, since there is no way to tell if stores beyond the 10th
-# nearest exist within the tile.
-RESULT_CAP = 10
-
-QUERY = """query getNearestLocations($lat: String!, $lon: String!, $distance: String!) {
-  nearestLocations(input: {lat: $lat, lon: $lon, distance: $distance}) {
-    locationId
-    publicName
-    phoneNumber
-    address1
-    address2
-    address3
-    city
-    state
-    postcode
-    latitude
-    longitude
-    tradingHours {
-      hours
-      weekDay
-      __typename
-    }
-    __typename
-  }
-}
-"""
+from locations.pipelines.address_clean_up import merge_address_lines
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.user_agents import BROWSER_DEFAULT
 
 
-class KmartAUSpider(Spider):
+class KmartAUSpider(SitemapSpider, PlaywrightSpider):
     name = "kmart_au"
     item_attributes = {"brand": "Kmart", "brand_wikidata": "Q6421682", "country": "AU"}
-    allowed_domains = ["api.kmart.com.au"]
-    requires_proxy = True
+    allowed_domains = ["kmart.com.au"]
+    sitemap_urls = ["https://www.kmart.com.au/sitemap/au/storelocation-sitemap.xml"]
+    sitemap_rules = [("/store-detail/", "parse")]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.seen_location_ids: set[str] = set()
-
-    async def start(self) -> AsyncIterator[JsonRequest]:
-        for bbox in bbox_split(AUSTRALIA_BBOX, lat_parts=8, lon_parts=8):
-            yield self.make_request(bbox)
-
-    def make_request(self, bbox: tuple[tuple[float, float], tuple[float, float]]) -> JsonRequest:
-        (nw_lat, nw_lon), (se_lat, se_lon) = bbox
-        lat = (nw_lat + se_lat) / 2
-        lon = (nw_lon + se_lon) / 2
-        distance_km = self.tile_radius_km(bbox)
-        payload = {
-            "operationName": "getNearestLocations",
-            "variables": {"lat": f"{lat:.5f}", "lon": f"{lon:.5f}", "distance": f"{distance_km:.0f}km"},
-            "query": QUERY,
-        }
-        return JsonRequest(
-            url="https://api.kmart.com.au/gateway/graphql",
-            method="POST",
-            data=payload,
-            callback=self.parse,
-            cb_kwargs={"bbox": bbox},
-        )
-
-    @staticmethod
-    def tile_radius_km(bbox: tuple[tuple[float, float], tuple[float, float]]) -> float:
-        """Distance in km from the centre of the tile to its farthest corner,
-        with a buffer added so the search distance fully covers the tile."""
-        (nw_lat, nw_lon), (se_lat, se_lon) = bbox
-        lat = (nw_lat + se_lat) / 2
-        lon = (nw_lon + se_lon) / 2
-        corners = [(nw_lat, nw_lon), (nw_lat, se_lon), (se_lat, nw_lon), (se_lat, se_lon)]
-        max_metres = max(WGS84.inv(lon, lat, corner_lon, corner_lat)[2] for corner_lat, corner_lon in corners)
-        return (max_metres / 1000) * 1.1
-
-    def parse(
-        self, response: Response, bbox: tuple[tuple[float, float], tuple[float, float]]
-    ) -> Iterable[Feature | JsonRequest]:
-        data = response.json()
-        locations = ((data or {}).get("data") or {}).get("nearestLocations") or []
-
-        if len(locations) >= RESULT_CAP:
-            for sub_bbox in bbox_split(bbox, lat_parts=2, lon_parts=2):
-                yield self.make_request(sub_bbox)
+    def parse(self, response: TextResponse, **kwargs) -> Iterable[Feature]:
+        # Store pages only include JSON-LD for some stores (it is missing for e.g. 24 hour stores), but the
+        # Next.js page data always has the location
+        next_data = json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get("{}"))
+        location = next_data.get("props", {}).get("pageProps", {}).get("location")
+        if not location:
             return
 
-        for location in locations:
-            location_id = location.get("locationId")
-            if not location_id or location_id in self.seen_location_ids:
-                continue
-            self.seen_location_ids.add(location_id)
+        if location.get("state") in ("North Island", "South Island"):
+            # The sitemap includes the odd New Zealand store
+            return
 
-            yield self.parse_item(location)
-
-    def parse_item(self, location: dict) -> Feature:
+        public_name = (location.get("publicName") or "").strip()
         item = DictParser.parse(location)
-        item["ref"] = location.get("locationId")
-        item["name"] = location.get("publicName")
-        item["street_address"] = ", ".join(
-            filter(None, [location.get("address1"), location.get("address2"), location.get("address3")])
+        item["branch"] = public_name.replace("K Hub", "").strip()
+        item["name"] = "K Hub" if "K Hub" in public_name else "Kmart"
+        item["street_address"] = merge_address_lines(
+            [location.get("address1"), location.get("address2"), location.get("address3")]
         )
-
-        oh = OpeningHours()
-        for trading_hours in location.get("tradingHours") or []:
-            weekday = trading_hours.get("weekDay")
-            hours = trading_hours.get("hours")
-            if weekday and hours:
-                oh.add_ranges_from_string(f"{weekday} {hours}")
-        if oh:
-            item["opening_hours"] = oh
+        item["website"] = response.url
+        item["opening_hours"] = self.parse_hours(location.get("tradingHours") or [])
 
         apply_category(Categories.SHOP_DEPARTMENT_STORE, item)
+        yield item
 
-        return item
+    @staticmethod
+    def parse_hours(trading_hours: list[dict]) -> OpeningHours:
+        oh = OpeningHours()
+        for rule in trading_hours:
+            if day := sanitise_day(rule.get("weekDay", "")):
+                hours = (rule.get("hours") or "").strip()
+                if hours.lower() == "24hr":
+                    oh.add_range(day, "00:00", "24:00")
+                elif hours.lower() == "closed":
+                    oh.set_closed(day)
+                elif "-" in hours:
+                    open_time, close_time = hours.split("-", 1)
+                    oh.add_range(day, open_time.strip(), close_time.strip(), "%I:%M%p")
+        return oh

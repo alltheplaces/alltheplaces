@@ -34,7 +34,7 @@ class CarinosSpider(scrapy.Spider):
                 day=day.xpath("./div/text()").get(),
                 open_time=day.xpath(".//li/text()").get().strip().split(" - ")[0],
                 close_time=day.xpath(".//li/text()").get().strip().split(" - ")[1],
-                time_format="%I:%M%p",
+                time_format=["%I:%M%p", "%I:%M %p"],
             )
 
         item = DictParser.parse(data)
