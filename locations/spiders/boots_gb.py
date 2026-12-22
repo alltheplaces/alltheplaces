@@ -14,6 +14,7 @@ class BootsGBSpider(JSONBlobSpider):
     name = "boots_gb"
     item_attributes = {"brand": "Boots", "brand_wikidata": "Q6123139"}
     locations_key = "searchResults"
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for record in postal_regions("GB", consolidate_cities=True):

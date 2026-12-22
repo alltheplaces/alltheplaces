@@ -20,7 +20,12 @@ class BensCookiesSpider(SitemapSpider):
         item["ref"] = item["website"] = response.url
         item["lat"] = response.xpath("//@data-lat").get()
         item["lon"] = response.xpath("//@data-lng").get()
-        apply_category(Categories.SHOP_CONFECTIONERY, item)
+        if (item["lat"], item["lon"]) == ("23.424076", "53.847818"):
+            # Placeholder at the centre of the UAE, used for several Gulf stores
+            item["lat"] = item["lon"] = None
+        item["addr_full"] = response.xpath("//h1/following-sibling::p[1]/text()").get()
+        item["phone"] = response.xpath('//a[starts-with(@href, "tel:")]/@href').get()
+        apply_category(Categories.SHOP_PASTRY, item)
 
         try:
             item["opening_hours"] = self.parse_opening_hours(response)

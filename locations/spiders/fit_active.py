@@ -1,3 +1,6 @@
+from datetime import datetime
+
+from locations.categories import Categories, apply_category
 from locations.hours import CLOSED_IT, DAYS_IT, OpeningHours
 from locations.items import SocialMedia, set_social_media
 from locations.json_blob_spider import JSONBlobSpider
@@ -21,12 +24,18 @@ class FitActiveSpider(JSONBlobSpider):
             set_social_media(item, SocialMedia.FACEBOOK, fb.strip())
         if insta := location.get("linkInsta"):
             set_social_media(item, SocialMedia.INSTAGRAM, insta.strip())
-        if start := location.get("dataApertura"):
-            if start != "SOON":
-                item["extras"]["start_date"] = start.strip()
+
+        start = location["dataApertura"].strip()
+        if "/" in start:
+            item["extras"]["start_date"] = datetime.strptime(start, "%d/%m/%Y").date().isoformat()
+        elif start != "SOON":
+            item["extras"]["start_date"] = start
+
         item["opening_hours"] = "24/7"
         if oph := location["orari"]:
             oh = OpeningHours()
             oh.add_ranges_from_string(oph, days=DAYS_IT, closed=CLOSED_IT)
             item["extras"]["opening_hours:office"] = oh.as_opening_hours()
+
+        apply_category(Categories.GYM, item)
         yield item

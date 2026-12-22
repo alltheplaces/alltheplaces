@@ -89,6 +89,19 @@ def test_ld_address_array():
     assert i["street_address"] == "first-in-array"
 
 
+def test_ld_type_array():
+    i = LinkedDataParser.parse_ld(json.loads("""
+            {
+                "@type": ["Hotel"],
+                "address": {"@type": ["PostalAddress"], "streetAddress": "Jewel Bagh"},
+                "geo": {"@type": ["GeoCoordinates"], "latitude": "26.737026", "longitude": "75.867898"}
+            }
+            """))
+    assert i["street_address"] == "Jewel Bagh"
+    assert i["lat"] == 26.737026
+    assert i["lon"] == 75.867898
+
+
 def test_ld_lowercase_attributes():
     i = LinkedDataParser.parse_ld(json.loads("""
             {

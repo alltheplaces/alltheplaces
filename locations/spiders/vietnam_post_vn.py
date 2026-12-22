@@ -19,11 +19,11 @@ NOT_PUBLIC = re.compile(
 )
 PARTNER = re.compile(r"^đl\b|^đlbđ\b|đại lý")  # "Đại lý (Bưu điện)": postal agencies run by third parties
 POST_BOX = re.compile(r"^thùng thư|^hòm thư")  # public letter boxes listed alongside the offices
+VIETNAM_POST = {"operator": "Vietnam Post", "operator_wikidata": "Q112150791"}
 
 
 class VietnamPostVNSpider(Spider):
     name = "vietnam_post_vn"
-    item_attributes = {"operator": "Vietnam Post", "operator_wikidata": "Q112150791"}
     allowed_domains = ["vietnampost.vn"]
     # The "Tìm Bưu Cục" finder on vietnampost.vn searches a province plus one commune/ward ("districts" returns the
     # post-2025 communes); a search without a commune adds the few offices that are not linked to one.
@@ -78,6 +78,7 @@ class VietnamPostVNSpider(Spider):
             item["state"] = state
 
             if POST_BOX.search(lower):
+                item.update(VIETNAM_POST)
                 apply_category(Categories.POST_BOX, item)
                 yield item
                 continue
@@ -88,8 +89,11 @@ class VietnamPostVNSpider(Spider):
                 item["name"] = name
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = VIETNAM_POST["operator"]
+                item["extras"]["post_office:brand:wikidata"] = VIETNAM_POST["operator_wikidata"]
             else:
                 item["branch"] = name
+                item.update(VIETNAM_POST)
                 apply_category(Categories.POST_OFFICE, item)
             yield item
 

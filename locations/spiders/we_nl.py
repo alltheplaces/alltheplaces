@@ -3,7 +3,7 @@ import re
 import scrapy
 
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_NL, OpeningHours, sanitise_day
+from locations.hours import DAYS_EN, OpeningHours
 
 
 class WeNLSpider(scrapy.Spider):
@@ -16,13 +16,10 @@ class WeNLSpider(scrapy.Spider):
     def parse(self, response):
         for store in response.json().get("data"):
             opening_hours = OpeningHours()
-            oh = store["store_hours"]
-            days_hours = re.findall(
-                r'<div class="floatLeft">(\w+)</div><div class="floatRight">(\d+:\d+)-(\d+:\d+)</div>', oh
-            )
-            for day_hour in days_hours:
-                day = sanitise_day(day_hour[0], DAYS_NL)
-                opening_hours.add_range(day=day, open_time=day_hour[1], close_time=day_hour[2])
+            for day, start, end in re.findall(r"(\w+),(\d+:\d+)-(\d+:\d+)", store["store_hours"]):
+                opening_hours.add_range(DAYS_EN[day.capitalize()], start, end)
             item = DictParser.parse(store)
+            item["street"] = item.pop("street_address")
+            item["housenumber"] = store["address2"]
             item["opening_hours"] = opening_hours
             yield item
