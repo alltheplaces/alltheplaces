@@ -4,22 +4,17 @@ from scrapy.spiders import SitemapSpider
 
 from locations.hours import OpeningHours
 from locations.items import Feature
-from locations.user_agents import BROWSER_DEFAULT
 
 
-class OreillyAutoSpider(
-    SitemapSpider,
-):
+class OreillyAutoSpider(SitemapSpider):
     name = "oreilly_auto"
     item_attributes = {"brand": "O'Reilly Auto Parts", "brand_wikidata": "Q7071951", "country": "US"}
     allowed_domains = ["locations.oreillyauto.com"]
     sitemap_urls = ["https://locations.oreillyauto.com/sitemap.xml"]
     sitemap_rules = [(r"autoparts-([0-9]+)\.html", "parse")]
     wanted_types = ["AutoPartsStore"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}  # | DEFAULT_PLAYWRIGHT_SETTINGS
 
     def parse(self, response):
-
         item = Feature()
         item["branch"] = response.xpath("//h1/text()").get().removeprefix("O'Reilly Auto Parts - ")
         item["city"] = response.xpath('//*[@name="city"]/@content').get()
@@ -34,6 +29,6 @@ class OreillyAutoSpider(
             opening_hours_text = re.search(r"openingHours\":\s*\"(.*?)\",", response.text).group(1)
             oh.add_ranges_from_string(opening_hours_text)
             item["opening_hours"] = oh
-        except:
+        except AttributeError:
             pass
         yield item
