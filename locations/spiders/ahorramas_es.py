@@ -3,7 +3,7 @@ import unicodedata
 
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours
 from locations.items import Feature
 
@@ -77,6 +77,10 @@ class AhorramasESSpider(Spider):
 
             item["opening_hours"] = self.parse_hours(store.get("horario"))
 
+            services = store.get("servicios") or ""
+            apply_yes_no(Extras.DELIVERY, item, "Servicio a Domicilio" in services)
+            apply_yes_no(Extras.SELF_CHECKOUT, item, "Cajas Autocobro" in services)
+            apply_yes_no(Extras.PARCEL_PICKUP, item, store.get("amazon"))
             apply_category(Categories.SHOP_SUPERMARKET, item)
 
             yield item
