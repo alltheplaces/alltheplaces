@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_DE, OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -30,5 +30,9 @@ class AnkerATSpider(JSONBlobSpider):
                 oh.set_closed(day)
         item["opening_hours"] = oh
 
+        apply_yes_no(Extras.OUTDOOR_SEATING, item, location["schanigarten"] == 1)
+        apply_yes_no(Extras.WIFI, item, location["wifi"] == 1)
+        apply_yes_no(Extras.WHEELCHAIR, item, location["barrierefrei"] == 1)
+        apply_yes_no(Extras.BREAKFAST, item, location["hasPremiumBreakfast"] == 1)
         apply_category(Categories.SHOP_BAKERY, item)
         yield item
