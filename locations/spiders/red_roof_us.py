@@ -32,6 +32,7 @@ class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.redroof.com/sitemap.xml"]
     sitemap_rules = [(r"^https://www.redroof.com/[\w/]*property/\w{2}/[\w-]+/(\w+)$", "parse")]
     wanted_types = ["Hotel"]
+    time_format = "%H:%M:%S"
     search_for_facebook = False
     search_for_twitter = False
 
@@ -103,6 +104,6 @@ class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
             apply_category(Categories.HOTEL, item)
         item["image"] = DictParser.get_nested_key(ld_data["image"], "url")
         item["extras"]["check_in"] = ld_data["checkinTime"].removesuffix(":00")
-        item["extras"]["check_out"] = ld_data["checkoutTime"].removesuffix(":00")
+        item["extras"]["check_out"] = ld_data.get("checkoutTime", "").removesuffix(":00")
         apply_yes_no(Extras.PETS_ALLOWED, item, ld_data["petsAllowed"], False)
         yield item
