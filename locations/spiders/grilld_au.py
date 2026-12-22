@@ -14,6 +14,8 @@ class GrilldAUSpider(Spider):
     def parse(self, response):
         for location in response.json():
             item = DictParser.parse(location)
+            if item["name"].startswith("Grill'd "):
+                item["branch"] = item.pop("name").removeprefix("Grill'd ")
             if location.get("slug"):
                 item["website"] = "https://grilld.com.au/restaurants/" + location["slug"]
 
