@@ -11,11 +11,10 @@ class CompassSelfStorageUSSpider(SitemapSpider, StructuredDataSpider):
         "brand_wikidata": "Q120719704",
         "name": "Compass Self Storage",
     }
-    sitemap_urls = ["https://www.compassselfstorage.com/sitemap_index.xml"]
-    sitemap_follow = ["page-sitemap"]
-    sitemap_rules = [(r"/self-storage/[^/]+/[^/]+/", "parse_sd")]
+    sitemap_urls = ["https://www.compassselfstorage.com/sitemap.xml"]
+    sitemap_rules = [(r"/locations/[^/]+/[^/]+/[^/]+$", "parse_sd")]
     wanted_types = ["SelfStorage"]
-    drop_attributes = {"image"}
+    drop_attributes = {"facebook", "image", "twitter"}
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["name"] = None
