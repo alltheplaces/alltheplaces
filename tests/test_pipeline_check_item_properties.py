@@ -2,6 +2,7 @@ from scrapy.utils.spider import DefaultSpider
 from scrapy.utils.test import get_crawler
 
 from locations.items import Feature
+from locations.linked_data_parser import LinkedDataParser
 from locations.pipelines.check_item_properties import CheckItemPropertiesPipeline
 
 
@@ -107,6 +108,41 @@ def test_invalid_geometry():
     pipeline.process_item(item)
     assert item.get("geometry") is None
     assert spider.crawler.stats.get_value("atp/field/geometry/invalid")
+
+
+def test_ld_zero_axis_geometry_preservation():
+    spider, pipeline = get_objects()
+
+    equator_item = LinkedDataParser.parse_ld(
+        {
+            "@type": "Place",
+            "geo": {"@type": "GeoCoordinates", "latitude": 0.0, "longitude": 109.3333},
+            "name": "Pontianak",
+        }
+    )
+    pipeline.process_item(equator_item)
+    assert equator_item.get("geometry") == {"type": "Point", "coordinates": [109.3333, 0.0]}
+
+    prime_meridian_item = LinkedDataParser.parse_ld(
+        {
+            "@type": "Place",
+            "geo": {"@type": "GeoCoordinates", "latitude": 5.6037, "longitude": 0},
+            "name": "Accra",
+        }
+    )
+    pipeline.process_item(prime_meridian_item)
+    assert prime_meridian_item.get("geometry") == {"type": "Point", "coordinates": [0.0, 5.6037]}
+
+    null_island_item = LinkedDataParser.parse_ld(
+        {
+            "@type": "Place",
+            "geo": {"@type": "GeoCoordinates", "latitude": 0.0, "longitude": 0.0},
+            "name": "Null Island",
+        }
+    )
+    pipeline.process_item(null_island_item)
+    assert null_island_item.get("geometry") is None
+    assert spider.crawler.stats.get_value("atp/geometry/null_island") == 1
 
 
 def test_twitter_field_check():

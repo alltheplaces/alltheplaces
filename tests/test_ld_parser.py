@@ -560,10 +560,56 @@ def test_flat_properties():
 
 
 def test_get_case_insensitive():
-    i = {"aaa": "aaa", "BBB": "BBB", "aAa": "aAa"}
+    i = {"aaa": "aaa", "BBB": "BBB", "aAa": "aAa", "zeroInt": 0, "ZeroFloat": 0.0, "empty": "", "nullStr": "null"}
 
     assert LinkedDataParser.get_case_insensitive(i, "aAa") == "aAa"
     assert LinkedDataParser.get_case_insensitive(i, "bbb") == "BBB"
+    assert LinkedDataParser.get_case_insensitive(i, "zeroint") == 0
+    assert LinkedDataParser.get_case_insensitive(i, "zerofloat") == 0.0
+    assert LinkedDataParser.get_case_insensitive(i, "empty") is None
+    assert LinkedDataParser.get_case_insensitive(i, "nullstr") is None
+
+
+def test_get_clean_preserves_zero():
+    assert LinkedDataParser.get_clean({"latitude": 0.0}, "latitude") == 0.0
+    assert LinkedDataParser.get_clean({"latitude": 0}, "latitude") == 0
+    assert LinkedDataParser.get_clean({"latitude": "0.0"}, "latitude") == "0.0"
+    assert LinkedDataParser.get_clean({"latitude": ""}, "latitude") is None
+    assert LinkedDataParser.get_clean({"latitude": "null"}, "latitude") is None
+    assert LinkedDataParser.get_clean({"latitude": False}, "latitude") is None
+    assert LinkedDataParser.get_clean({"latitude": []}, "latitude") is None
+
+
+def test_ld_zero_lat_lon():
+    prime_meridian = LinkedDataParser.parse_ld(
+        {
+            "@type": "Place",
+            "geo": {"@type": "GeoCoordinates", "latitude": 5.6037, "longitude": 0.0},
+            "name": "Accra",
+        }
+    )
+    assert prime_meridian["lat"] == 5.6037
+    assert prime_meridian["lon"] == 0.0
+
+    equator = LinkedDataParser.parse_ld(
+        {
+            "@type": "Place",
+            "geo": {"@type": "GeoCoordinates", "latitude": 0.0, "longitude": 109.3333},
+            "name": "Pontianak",
+        }
+    )
+    assert equator["lat"] == 0.0
+    assert equator["lon"] == 109.3333
+
+    integer_zero_ci = LinkedDataParser.parse_ld(
+        {
+            "@type": "Place",
+            "geo": {"@type": "GeoCoordinates", "Latitude": 51.48, "Longitude": 0},
+            "name": "Greenwich",
+        }
+    )
+    assert integer_zero_ci["lat"] == 51.48
+    assert integer_zero_ci["lon"] == 0
 
 
 def test_check_type():

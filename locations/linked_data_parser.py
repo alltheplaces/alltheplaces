@@ -283,22 +283,25 @@ class LinkedDataParser:
 
     @staticmethod
     def get_clean(obj, key):
-        if value := obj.get(key):
+        value = obj.get(key)
+        if value or (isinstance(value, (int, float)) and not isinstance(value, bool)):
             if isinstance(value, str):
                 if value == "null":
                     return None
                 return value.strip(" ,")
             return value
+        return None
 
     @staticmethod
     def get_case_insensitive(obj, key):
         # Prioritise the case correct key
-        if value := LinkedDataParser.get_clean(obj, key):
+        if (value := LinkedDataParser.get_clean(obj, key)) is not None:
             return value
 
         for real_key in obj:
             if real_key.lower() == key.lower():
                 return LinkedDataParser.get_clean(obj, real_key)
+        return None
 
     @staticmethod
     def check_type(type: str | list[str], wanted_type: str, default: bool = True) -> bool:
