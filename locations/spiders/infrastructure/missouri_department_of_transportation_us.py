@@ -20,6 +20,8 @@ class MissouriDepartmentOfTransportationUSSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         if "/rtplive/" in feature["html"]:
             item["ref"] = feature["html"].split("/rtplive/", 1)[1].split("/playlist.m3u8", 1)[0]
+        elif "/live/" in feature["html"]:
+            item["ref"] = feature["html"].split("/live/", 1)[1].split("/playlist.m3u8", 1)[0].removesuffix(".stream")
         elif "/CameraStream/" in feature["html"]:
             item["ref"] = feature["html"].split("/CameraStream/", 1)[1].removesuffix("-LQ")
         item["name"] = feature["location"]
