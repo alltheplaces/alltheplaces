@@ -41,7 +41,6 @@ class NoodleBoxAUSpider(Spider):
             apply_yes_no(Extras.DELIVERY, item, bool(order.get("delivery")))
             apply_category(Categories.FAST_FOOD, item)
             item["extras"]["cuisine"] = self.cuisine
-            item["extras"]["takeaway"] = "yes"
             if item["branch"].endswith(" (OPEN SOON)"):
                 item["branch"] = item["branch"].removesuffix(" (OPEN SOON)")
                 set_planned(item)
