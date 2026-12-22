@@ -1,5 +1,6 @@
 from scrapy.http import Response
 
+from locations.categories import Extras, apply_yes_no
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -39,7 +40,15 @@ class WoopsUSSpider(JSONBlobSpider):
         item.pop("street", None)
         item.pop("housenumber", None)
 
-        item["opening_hours"] = self.parse_hours(feature.get("opening_hours", {}))
+        hours = feature.get("opening_hours", {})
+        for service, tag in (
+            ("pickup", Extras.TAKEAWAY),
+            ("delivery", Extras.DELIVERY),
+            ("eatin", Extras.INDOOR_SEATING),
+        ):
+            available = any(isinstance(ranges, list) and ranges for ranges in hours.get(service, {}).values())
+            apply_yes_no(tag, item, available)
+        item["opening_hours"] = self.parse_hours(hours)
 
         yield item
 
