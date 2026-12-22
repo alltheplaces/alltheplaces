@@ -18,6 +18,6 @@ class BrealFRSpider(BeaumanoirSpider):
         # The locator also lists multi-brand Vib's shops.
         return store["custom"]["BMNR_libBrand"] == "BREAL"
 
-    def parse_item(self, item: Feature, feature: dict) -> Iterable[Feature]:
+    def post_process_feature(self, item: Feature, feature: dict) -> Iterable[Feature]:
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item

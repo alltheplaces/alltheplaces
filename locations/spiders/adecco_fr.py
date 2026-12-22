@@ -17,6 +17,6 @@ class AdeccoFRSpider(AdeccoSitecoreSpider):
     page_size = 1000
     custom_settings = {"DOWNLOAD_TIMEOUT": 60}
 
-    def parse_item(self, item: Feature, feature: dict) -> Iterable[Feature]:
+    def post_process_item(self, item: Feature, branch: dict) -> Iterable[Feature]:
         apply_category(Categories.OFFICE_EMPLOYMENT_AGENCY, item)
         yield item
