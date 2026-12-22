@@ -17,7 +17,17 @@ class SekiYakuhinJPSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
         shops = chompjs.parse_js_object(response.text[response.text.index("shops: [") + 7 :])
+        drugstores = {shop["number"] for shop in shops if shop["shop_category_id"] != "3"}
+
+        # A pharmacy inside a drugstore links to it with heisetsu_number. It is merged into the drugstore.
+        hosted_pharmacies = {}
         for shop in shops:
+            if shop["shop_category_id"] == "3" and shop["heisetsu_number"] in drugstores:
+                hosted_pharmacies[shop["heisetsu_number"]] = shop
+
+        for shop in shops:
+            if shop["shop_category_id"] == "3" and shop["heisetsu_number"] in drugstores:
+                continue
             item = Feature()
             item["ref"] = shop["number"]
             item["branch"] = shop["name"]
@@ -41,7 +51,20 @@ class SekiYakuhinJPSpider(Spider):
                 apply_category(Categories.SHOP_CHEMIST, item)
 
             item["opening_hours"] = self.parse_hours(shop["hours"], shop["comment"] or "")
+
+            if pharmacy := hosted_pharmacies.get(shop["number"]):
+                self.add_pharmacy(item, pharmacy)
             yield item
+
+    def add_pharmacy(self, item: Feature, pharmacy: dict) -> None:
+        """Tag a drugstore with the dispensing pharmacy inside it."""
+        apply_category(Categories.PHARMACY, item)
+        apply_yes_no(Extras.DISPENSING, item, True)
+        if hours := self.parse_hours(pharmacy["hours"], pharmacy["comment"] or ""):
+            item["extras"]["opening_hours:pharmacy"] = hours.as_opening_hours()
+        if tel := pharmacy["tel"]:
+            item["extras"]["phone:pharmacy"] = "+81 " + tel.removeprefix("0")
+        item["extras"]["website:pharmacy"] = f"https://www.sekiyakuhin.co.jp/shop/info.php?i={pharmacy['number']}"
 
     @staticmethod
     def parse_times(text: str) -> list[tuple[str, str]] | None:

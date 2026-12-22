@@ -4,7 +4,7 @@ from chompjs import parse_js_object
 from pyproj import Transformer
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -15,7 +15,6 @@ class WashingtonStateDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "Washington State Department of Transportation",
         "operator_wikidata": "Q834834",
         "state": "WA",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["data.wsdot.wa.gov"]
     start_urls = ["https://data.wsdot.wa.gov/travelcenter/Cameras.json"]
@@ -38,4 +37,5 @@ class WashingtonStateDepartmentOfTransportationUSSpider(JSONBlobSpider):
         )
         item["extras"]["contact:webcam"] = feature["attributes"]["ImageURL"]
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

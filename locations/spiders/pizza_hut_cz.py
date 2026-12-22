@@ -1,12 +1,12 @@
 from unidecode import unidecode
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.storefinders.amrest_eu import AmrestEUSpider
 
 
 class PizzaHutCZSpider(AmrestEUSpider):
     name = "pizza_hut_cz"
-    item_attributes = {"brand": "Pizza Hut", "brand_wikidata": "Q191615", "extras": Categories.FAST_FOOD.value}
+    item_attributes = {"brand": "Pizza Hut", "brand_wikidata": "Q191615"}
     api_brand_key = "PH"
     api_brand_country_key = "PH_CZ"
     api_source = "WEB"
@@ -21,4 +21,5 @@ class PizzaHutCZSpider(AmrestEUSpider):
             + "-"
             + unidecode(location["name"]).lower().replace(" ", "-")
         )
+        apply_category(Categories.FAST_FOOD, item)
         yield item
