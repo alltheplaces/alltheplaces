@@ -1,31 +1,16 @@
-import html
+from typing import Iterator
 
-from scrapy.linkextractors import LinkExtractor
-from scrapy.spiders import CrawlSpider, Rule
-from scrapy.utils.httpobj import urlparse_cached
+from scrapy.http import JsonRequest, Response
+from scrapy.spiders import Spider
 
 from locations.categories import Categories, apply_category
-from locations.spiders.morrisons_gb import set_operator
-from locations.structured_data_spider import StructuredDataSpider
+from locations.dict_parser import DictParser
+from locations.spiders.central_england_cooperative import set_operator
 
 
-def html_decode_dict(obj: dict):
-    for k, v in obj.items():
-        if isinstance(v, str):
-            obj[k] = html.unescape(v)
-        elif isinstance(v, dict):
-            html_decode_dict(v)
-
-
-class StonegateGBSpider(CrawlSpider, StructuredDataSpider):
+class StonegateGBSpider(Spider):
     name = "stonegate_gb"
     STONEGATE = {"brand": "Stonegate", "brand_wikidata": "Q7619176"}
-    start_urls = ["https://www.stonegategroup.co.uk/find-your-local/page/1/"]
-    rules = [
-        Rule(LinkExtractor(allow=r"/page/\d+/$")),
-        Rule(LinkExtractor(restrict_xpaths='//a[contains(., "View Site")]'), callback="parse_sd"),
-    ]
-    time_format = "%I:%M %p"
 
     brands = {
         "www.feverbars.co.uk": {"brand": "Fever", "cat": Categories.NIGHTCLUB},
@@ -44,21 +29,49 @@ class StonegateGBSpider(CrawlSpider, StructuredDataSpider):
         "www.heritagepubs.co.uk": {"brand": "Heritage Pubs"},
     }
 
-    def pre_process_data(self, ld_data, **kwargs):
-        html_decode_dict(ld_data)
-        if ld_data.get("openingHours"):
-            ld_data["openingHours"] = ld_data["openingHours"][0].replace("\r\n", "").split(",")
+    def make_request(self, page: int) -> JsonRequest:
+        return JsonRequest(
+            url="https://search.24social.io/multi_search",
+            data={
+                "searches": [
+                    {
+                        "collection": "0VzKJgPbwtrMiQJ8zPdj:production:place",
+                        "q": "*",
+                        "query_by": "name",
+                        "per_page": 250,
+                        "page": f"{page}",
+                    }
+                ]
+            },
+            method="POST",
+            headers={"X-TYPESENSE-API-KEY": "eywB1GhZN2pcaggw9Xxemuo4NpcyaEC8"},
+            cb_kwargs={"page": page},
+        )
 
-    def post_process_item(self, item, response, ld_data, **kwargs):
-        set_operator(self.STONEGATE, item)
+    async def start(self):
+        yield self.make_request(1)
 
-        brand = self.brands.get(urlparse_cached(response).netloc, {})
+    def parse(self, response: Response, page: int) -> Iterator[JsonRequest]:
+        if json_data := response.json().get("results")[0]["hits"]:
+            for location in json_data:  # response.json().get("results")[0].get("hits"):
+                location.update(location.pop("document"))
+                item = DictParser.parse(location)
+                item["city"] = location.get("address").get("cityOrTown")
+                item["state"] = location.get("address").get("county")
+                item["website"] = location.get("venueHref")
+                item["lat"], item["lon"] = location.get("_geoloc")
+                set_operator(self.STONEGATE, item)
+                apply_category(Categories.PUB, item)
+                for key, brand in self.brands.items():
+                    if key in item["website"]:
+                        item["brand"] = brand["brand"]
 
-        item["brand"] = brand.get("brand")
-        item["brand_wikidata"] = brand.get("brand_wikidata")
-        if cat := brand.get("cat"):
-            apply_category(cat, item)
-        else:
-            apply_category(Categories.PUB, item)
+                        if wikidata := brand.get("brand_wikidata"):
+                            item["brand_wikidata"] = wikidata
 
-        yield item
+                        if cat := brand.get("cat"):
+                            apply_category(cat, item)
+
+                        break
+                yield item
+            yield self.make_request(page + 1)
