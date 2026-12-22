@@ -8,7 +8,7 @@ from scrapy.http import Request, Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -65,6 +65,12 @@ class TrussellTrustGBSpider(Spider):
                 for times in day["openingHours"]:
                     if times["open"] and times["close"]:
                         item["opening_hours"].add_range(day["day"], times["open"], times["close"], "%I:%M %p")
+
+            # Dated one-off notices ("CLOSED 25th Dec") are left alone, only a temporary
+            # closure of the whole foodbank is marked.
+            if match := re.search(r"\s*\(\s*temporarily closed[^)]*\)", item["branch"], re.IGNORECASE):
+                item["branch"] = (item["branch"][: match.start()] + item["branch"][match.end() :]).strip()
+                set_temporarily_closed(item)
 
             apply_category(Categories.SOCIAL_FACILITY, item)
             yield item

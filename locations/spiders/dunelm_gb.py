@@ -3,7 +3,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -23,6 +23,11 @@ class DunelmGBSpider(Spider):
             item["website"] = "https://www.dunelm.com/stores/" + location["uri"]
 
             item["opening_hours"] = self.parse_opening_hours(location["openingHours"])
+            facilities = {entry["facility"] for entry in location["facilities"]}
+            apply_yes_no(Extras.PARKING, item, "Free Parking on Site" in facilities)
+            apply_yes_no(Extras.TOILETS, item, "Toilets" in facilities)
+            apply_yes_no(Extras.BABY_CHANGING_TABLE, item, "Baby Changing" in facilities)
+            apply_yes_no(Extras.WIFI, item, "Free Wi-Fi" in facilities)
             apply_category(Categories.SHOP_INTERIOR_DECORATION, item)
 
             yield item
