@@ -19,9 +19,9 @@ class BiscuitBellyUSSpider(JSONBlobSpider):
         item["branch"] = item.pop("name")
         item["street_address"] = item.pop("addr_full")
         item["website"] = f'https://biscuitbelly.com/locations/{feature["slug"]}'
-        apply_yes_no(Extras.TAKEAWAY, item, feature.get("supportsPickup"))
-        apply_yes_no(Extras.DELIVERY, item, feature.get("supportsDelivery"))
-        apply_yes_no(Extras.DRIVE_THROUGH, item, feature.get("supportsDriveThru"))
-        apply_yes_no(Extras.INDOOR_SEATING, item, feature.get("supportsDineIn"))
+        apply_yes_no(Extras.TAKEAWAY, item, feature["supportsPickup"])
+        apply_yes_no(Extras.DELIVERY, item, feature["supportsDelivery"])
+        apply_yes_no(Extras.DRIVE_THROUGH, item, feature["supportsDriveThru"])
+        apply_yes_no(Extras.INDOOR_SEATING, item, feature["supportsDineIn"])
         apply_category(Categories.RESTAURANT, item)
         yield item
