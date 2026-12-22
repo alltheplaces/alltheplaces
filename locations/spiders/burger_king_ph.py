@@ -5,6 +5,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 from locations.spiders.burger_king import BURGER_KING_SHARED_ATTRIBUTES
 
 
@@ -21,6 +22,15 @@ class BurgerKingPHSpider(Spider):
             item["lat"] = location["coordinates"][0]
             item["lon"] = location["coordinates"][1]
             item["phone"] = location["contactInfo"]["landline"]
+
+            hours = location["operatingHours"]["business"]
+            if hours["is24Hours"]:
+                item["opening_hours"] = "24/7"
+            elif hours.get("opensAt") and hours.get("closesAt"):
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_days_range(
+                    DAYS, hours["opensAt"].strip(), hours["closesAt"].strip().replace("MN", "AM"), "%I:%M%p"
+                )
 
             apply_category(Categories.FAST_FOOD, item)
             apply_yes_no(Extras.DELIVERY, item, "Delivery" in location["services"])

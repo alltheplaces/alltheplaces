@@ -1,6 +1,8 @@
+import re
 from urllib.parse import urlsplit
 
 from locations.categories import Categories, apply_category
+from locations.items import set_closed
 from locations.storefinders.rio_seo import RioSeoSpider
 
 
@@ -33,6 +35,10 @@ class LevisSpider(RioSeoSpider):
             path = parts.path.lstrip("/")
             if not path.startswith(f"{locale}/"):
                 item["website"] = f"{parts.scheme}://{parts.netloc}/{locale}/{path}"
+        if (cleaned := re.sub(r"^closed\s*[-–—]\s*", "", item["name"], flags=re.IGNORECASE)) != item["name"]:
+            item["name"] = cleaned
+            set_closed(item)
+
         if item["name"].startswith("Dockers® "):
             item["brand"] = "Dockers"
             item["brand_wikidata"] = "Q538792"
