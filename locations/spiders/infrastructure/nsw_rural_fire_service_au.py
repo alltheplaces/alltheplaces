@@ -17,7 +17,7 @@ class NswRuralFireServiceAUSpider(ArcGISFeatureServerSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = str(feature["objectid"])
-        item["name"] = feature["generalname"]
+        item["name"] = feature["generalname"] or ""  # One brigade station has no name.
         item["state"] = "NSW"
         if "ACT RFS " in item["name"]:
             item["state"] = "ACT"
