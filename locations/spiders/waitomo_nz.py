@@ -26,6 +26,8 @@ class WaitomoNZSpider(JSONBlobSpider):
         apply_category(Categories.FUEL_STATION, item)
 
         item["ref"] = feature["REFTITLE"]
+        item["street_address"] = item.pop("addr_full")
+        item.pop("street", None)
         item["opening_hours"] = OpeningHours()
         if feature["ALLTIME"] == "1":
             item["opening_hours"] = "24/7"
