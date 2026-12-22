@@ -1,30 +1,18 @@
-from typing import AsyncIterator, Iterable
+from typing import Iterable
 
-from scrapy import Selector
-from scrapy.http import Request, Response
-
+from locations.categories import Categories, apply_category
 from locations.items import Feature
-from locations.storefinders.amasty_store_locator import AmastyStoreLocatorSpider
+from locations.storefinders.stockist import StockistSpider
 
 
-class MephistoSpider(AmastyStoreLocatorSpider):
+class MephistoSpider(StockistSpider):
     name = "mephisto"
     item_attributes = {"brand": "Mephisto", "brand_wikidata": "Q822975"}
-    start_urls = ["https://www.mephisto.com/be-fr/points-de-vente/"]
+    key = "map_63vzj573"
 
-    async def start(self) -> AsyncIterator[Request]:
-        for url in self.start_urls:
-            yield Request(url=url, callback=self.parse_website)
-
-    def parse_website(self, response: Response) -> Iterable[Request]:
-        page = "https://www.mephisto.com/be-fr/amlocator/index/ajax/"
-        count_page = int(response.xpath('//*[@id="am-page-count"]/text()').get())
-        for p in range(1, count_page + 1):
-            yield Request(url=page + f"?p={p}", callback=self.parse)
-
-    def post_process_item(self, item: Feature, feature: dict, popup_html: Selector) -> Iterable[Feature]:
-        # We don't want resellers. Only brand shop.
-        if item["name"] in ("MEPHISTO-SHOP", "MEPHISTO SHOP"):
-            item["street_address"] = item["addr_full"]
-            item["addr_full"] = f"{item['addr_full']}, {item['postcode']} {item['city']}"
-            yield item
+    def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
+        if not location["filters"]:
+            return
+        item.pop("name", None)
+        apply_category(Categories.SHOP_SHOES, item)
+        yield item

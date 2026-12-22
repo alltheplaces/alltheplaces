@@ -29,6 +29,7 @@ class KappahlSpider(JSONBlobSpider):
         feature.update({key: value["$c"] for key, value in feature.pop("content").items()})
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        item["street_address"] = item.pop("street")
         item["branch"] = item.pop("name")
         item["website"] = response.urljoin(feature.get("url"))
         item["opening_hours"] = OpeningHours()

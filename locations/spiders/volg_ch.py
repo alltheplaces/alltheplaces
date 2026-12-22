@@ -17,8 +17,9 @@ class VolgCHSpider(Spider):
     item_attributes = {"brand": "Volg", "brand_wikidata": "Q2530746"}
     allowed_domains = ["www.volg.ch"]
     start_urls = [
-        "https://www.volg.ch/standorte-oeffnungszeiten/?tx_kochvolgstores_storelist[action]=search&tx_kochvolgstores_storelist[controller]=Stores"
+        "https://www.volg.ch/standorte-oeffnungszeiten/?tx_kochvolgstores_storelist%5Baction%5D=search&tx_kochvolgstores_storelist%5Bcontroller%5D=Stores"
     ]
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[FormRequest]:
         for lat, lon in country_iseadgg_centroids(["CH", "LI"], 24):
@@ -58,9 +59,7 @@ class VolgCHSpider(Spider):
             ),
             "phone": response.xpath(
                 '//div[contains(@class, "c-content__main")]/section[2]/div[contains(@class, "container")]/div[1]/div[2]/div[1]/div[1]/p[2]/a/@href'
-            )
-            .get()
-            .removeprefix("tel:"),
+            ).get(),
             "website": response.url,
             "opening_hours": OpeningHours(),
         }

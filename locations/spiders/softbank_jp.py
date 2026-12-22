@@ -7,6 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.geo import country_iseadgg_centroids
 from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
+from locations.user_agents import FIREFOX_LATEST
 
 # The API clamps its radius to about 38 km whatever `dist` asks for, so cells wider than that
 # leave gaps: 48 km centroids return 966 shops against 2157 from the 24 km set.
@@ -16,6 +17,7 @@ SEARCH_RADIUS_KM = 24
 class SoftbankJPSpider(Spider):
     name = "softbank_jp"
     item_attributes = {"brand": "SoftBank", "brand_wikidata": "Q2214105"}
+    custom_settings = {"USER_AGENT": FIREFOX_LATEST}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for latitude, longitude in country_iseadgg_centroids(["JP"], SEARCH_RADIUS_KM):
@@ -37,7 +39,6 @@ class SoftbankJPSpider(Spider):
         item["website"] = f"https://www.softbank.jp/shop/search/detail/{item['ref']}/"
         item["branch"] = (shop.get("shop_name") or {}).get("name")
 
-        item["country"] = "JP"
         item["addr_full"] = shop.get("address")
         item["phone"] = shop.get("tel")
 

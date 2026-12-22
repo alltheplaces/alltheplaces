@@ -1,3 +1,4 @@
+import copy
 from typing import Any, AsyncGenerator, Iterable, Iterator
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -9,7 +10,7 @@ from twisted.internet.defer import Deferred, DeferredList
 
 from locations.categories import Categories, PaymentMethods, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 
 # General Bikeshare Feed Specification
 # https://gbfs.mobilitydata.org/
@@ -416,6 +417,17 @@ class GbfsSpider(CSVFeedSpider):
             vehicle_types_categories[vehicle_type["vehicle_type_id"]] = cat
         return vehicle_types_categories
 
+    def get_system_fallback_category(self, vehicle_types_categories: dict[Any, dict[str, str]]) -> dict[str, str]:
+        """Determine the category to fall back on for stations whose own feed
+        data doesn't resolve to one. If every vehicle type declared by the
+        system shares a single amenity (e.g. a car sharing system only offers
+        cars), that amenity applies to the whole system. Otherwise assume a
+        bicycle rental, which is by far the most common kind of GBFS system."""
+        amenities = {cat["amenity"] for cat in vehicle_types_categories.values() if cat.get("amenity")}
+        if len(amenities) == 1:
+            return {"amenity": amenities.pop()}
+        return Categories.BICYCLE_RENTAL.value
+
     def get_station_status_categories(
         self, station_status: Any, vehicle_types_categories: dict[Any, dict[str, str]]
     ) -> dict[Any, list[dict[str, str]]]:
@@ -452,8 +464,8 @@ class GbfsSpider(CSVFeedSpider):
         # Information about each docking station
         has_station_information = self.defer_request_feed(feeds, "station_information", deferreds)
 
-        # Current status of each docking station.
-        # Only needed as fallback if station_information doesn't have vehicle type tags.
+        # Current status of each docking station: whether it is installed, and
+        # vehicle types as fallback if station_information doesn't have them.
         has_station_status = self.defer_request_feed(feeds, "station_status", deferreds)
 
         if not has_station_information:
@@ -483,11 +495,27 @@ class GbfsSpider(CSVFeedSpider):
             else self.get_station_status_categories(station_status, vehicle_types_categories)
         )
 
+        fallback_category = self.get_system_fallback_category(vehicle_types_categories)
+
+        not_installed = {
+            station["station_id"]
+            for station in DictParser.get_nested_key(station_status, "stations") or []
+            if station.get("is_installed") is False
+        }
+
         # Now scrape the stations.
         for station in DictParser.get_nested_key(station_information, "stations") or []:
-            yield self.parse_station(
-                station, shared_attributes, vehicle_types_categories, station_status_categories, **kwargs
+            item = self.parse_station(
+                station,
+                shared_attributes,
+                vehicle_types_categories,
+                station_status_categories,
+                fallback_category,
+                **kwargs,
             )
+            if station["station_id"] in not_installed:
+                set_temporarily_closed(item)
+            yield item
 
     def parse_station(
         self,
@@ -495,10 +523,11 @@ class GbfsSpider(CSVFeedSpider):
         shared_attributes: dict[str, Any],
         vehicle_types_categories: dict[Any, dict[str, str]],
         station_status_categories: dict[Any, list[dict[str, str]]],
+        fallback_category: dict[str, str],
         **kwargs,
     ) -> Feature:
         """Process an individual GBFS station."""
-        item = Feature(**shared_attributes)
+        item = Feature(**copy.deepcopy(shared_attributes))
         item["ref"] = item["extras"]["ref:gbfs"] = f"{kwargs['System ID']}:{station['station_id']}"
         item["extras"][f"ref:gbfs:{kwargs['System ID']}"] = str(station["station_id"])
         item["lat"] = station["lat"]
@@ -507,7 +536,6 @@ class GbfsSpider(CSVFeedSpider):
         item["postcode"] = station.get("post_code")
         item["city"] = station.get("city")
         item["opening_hours"] = station.get("station_opening_hours")
-        item["geometry"] = station.get("station_area")
         item["extras"]["parking"] = PARKING_TYPE_MAP.get(station.get("parking_type"))
         item["phone"] = station.get("contact_phone")
         item["website"] = station.get("rental_uris", {}).get("web")
@@ -555,8 +583,7 @@ class GbfsSpider(CSVFeedSpider):
             for cat in station_status_categories[station["station_id"]]:
                 apply_category(cat, item)
 
-        # If neither the vehicle type nor a brand preset were available, set a fallback category.
-        if "amenity" not in item["extras"] and not item.get("brand_wikidata"):
-            apply_category(Categories.BICYCLE_RENTAL, item)
+        if "amenity" not in item["extras"]:
+            apply_category(fallback_category, item)
 
         return item

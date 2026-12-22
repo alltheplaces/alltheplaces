@@ -5,7 +5,7 @@ from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN, OpeningHours, sanitise_day
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -24,7 +24,7 @@ class PitaPitCASpider(SitemapSpider):
         item["addr_full"] = merge_address_lines(
             response.xpath('//div[contains(concat(" ", @class, " "), " fusion-text-1 ")]//text()').getall()
         )
-        item["phone"] = response.xpath('//a[starts-with(@href, "tel:")]/@href').get("").removeprefix("tel:") or None
+        item["phone"] = response.xpath('//a[starts-with(@href, "tel:")]/@href').get("") or None
 
         item["extras"]["website:en"] = response.url
         item["extras"]["website:fr"] = response.xpath('//a[@title="Switch to FR"]/@href').get()
@@ -32,6 +32,9 @@ class PitaPitCASpider(SitemapSpider):
         item["opening_hours"] = self.parse_hours(response)
         apply_category(Categories.FAST_FOOD, item)
 
+        if item["branch"].endswith(" – PERMANENTLY CLOSED"):
+            item["branch"] = item["branch"].removesuffix(" – PERMANENTLY CLOSED")
+            set_closed(item)
         yield item
 
     def parse_hours(self, response: Response) -> OpeningHours:

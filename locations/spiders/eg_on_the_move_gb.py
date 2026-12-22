@@ -4,7 +4,7 @@ from urllib.parse import quote
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.items import Feature
 
 
@@ -17,7 +17,7 @@ class EgOnTheMoveGBSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json():
             brands = location["Brands"].split(", ")
-            if not ("EGOTM" in brands and "PFS" in brands):
+            if not (("EGOTM" in brands or "EGOTM2" in brands) and "PFS" in brands):
                 continue
 
             item = Feature()
@@ -32,5 +32,12 @@ class EgOnTheMoveGBSpider(Spider):
             item["website"] = "https://eg-otm.com/locations/{}/{}".format(quote(location["City"]), location["SiteCode"])
 
             apply_category(Categories.FUEL_STATION, item)
+            facilities = (location["Facilities"] or "").split(", ")
+            apply_yes_no(Extras.ATM, item, "ATM" in facilities)
+            apply_yes_no(Extras.TOILETS, item, "Toilets" in facilities)
+            apply_yes_no(Extras.CAR_WASH, item, "Car Wash" in facilities or "Jet Wash" in facilities)
+            apply_yes_no(Extras.COMPRESSED_AIR, item, "Air/Water" in facilities)
+            apply_yes_no(Extras.BABY_CHANGING_TABLE, item, "Baby Changing" in facilities)
+            apply_yes_no(Fuel.ELECTRIC, item, "EV" in facilities)
 
             yield item

@@ -1,5 +1,5 @@
 from locations.brand_utils import extract_located_in
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.bp import BpSpider
 from locations.spiders.buildit import BuilditSpider
@@ -19,11 +19,7 @@ from locations.spiders.usave_gb import UsaveGBSpider
 
 class CashExpressZASpider(JSONBlobSpider):
     name = "cash_express_za"
-    item_attributes = {
-        "brand": "Cash Express",
-        "brand_wikidata": "Q130262361",
-        "extras": Categories.ATM.value,
-    }
+    item_attributes = {"brand": "Cash Express", "brand_wikidata": "Q130262361"}
     start_urls = ["https://www.bidvestbank.co.za/assets/mock/cash-express-branded-atms.json"]
 
     LOCATED_IN_MAPPINGS = [
@@ -46,8 +42,8 @@ class CashExpressZASpider(JSONBlobSpider):
             {"brand": SPAR_BRANDS["Savemor"][0], "brand_wikidata": SPAR_BRANDS["Savemor"][1]["brand_wikidata"]},
         ),
         (["SPAR"], SPAR_BRANDS["SPAR"][1]),
-        (["SHOPRITE"], SHOPRITE_BRANDS["Shoprite"]),
-        (["CHECKERS"], SHOPRITE_BRANDS["Checkers"]),
+        (["SHOPRITE"], SHOPRITE_BRANDS["Shoprite"][0]),
+        (["CHECKERS"], SHOPRITE_BRANDS["Checkers"][0]),
         (["7-11"], SEVEN_ELEVEN_SHARED_ATTRIBUTES),
         (["BUILD IT", "BUILD-IT", "BUILDIT"], BuilditSpider.item_attributes),
         (["PICK N PAY", "PNP"], PICK_N_PAY_BRANDS["PNP"]),
@@ -71,6 +67,7 @@ class CashExpressZASpider(JSONBlobSpider):
 
     def post_process_item(self, item, response, location):
         item["located_in"], item["located_in_wikidata"] = extract_located_in(
-            location.get("branch", ""), self.LOCATED_IN_MAPPINGS, self
+            location.get("branch", "").upper(), self.LOCATED_IN_MAPPINGS, self
         )
+        apply_category(Categories.ATM, item)
         yield item

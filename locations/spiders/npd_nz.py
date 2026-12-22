@@ -1,5 +1,6 @@
 from locations.categories import Categories, Extras, Fuel, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import OpeningHours
+from locations.items import set_temporarily_closed
 from locations.storefinders.stockist import StockistSpider
 
 
@@ -10,25 +11,29 @@ class NpdNZSpider(StockistSpider):
 
     def parse_item(self, item, location):
         apply_category(Categories.FUEL_STATION, item)
-        item["branch"] = item.pop("name").removeprefix("NPD ").strip()
+        item["branch"] = (
+            item.pop("name").removeprefix("NPD ").removesuffix(" - Now Open!").removesuffix(" -  Now Open!").strip()
+        )
         if "Opening Soon" in item["branch"]:
             return
-        item["website"] = location["custom_fields"][0]["value"]
+        custom_fields = {field["name"]: field["value"] for field in location["custom_fields"]}
+        item["website"] = custom_fields.get("Learn more")
         if item["email"] == "info@npd.co.nz":
             item["email"] = ""
         if phone := item["phone"]:
             if phone.replace(" ", "") == "08005446162":
                 item["phone"] = ""
-        if "24/7" in location["custom_fields"][1]["value"]:
+        hours = custom_fields.get("Opening Hours", "")
+        if item["branch"].endswith(" - Temporarily closed"):
+            item["branch"] = item["branch"].removesuffix(" - Temporarily closed")
+            set_temporarily_closed(item)
+        elif "24/7" in hours:
             item["opening_hours"] = "24/7"
-        elif "Opening Soon" in location["custom_fields"][1]["value"]:
+        elif "Opening Soon" in hours:
             return
-        elif location["custom_fields"][1]["value"] in ["461462", "392674", "457966"]:
-            # observed gibberish values
-            pass
         else:
             item["opening_hours"] = OpeningHours()
-            if rules := location["custom_fields"][1]["value"]:
+            if rules := hours:
                 ruleset = rules.replace("Everyday", "Mo-Su").replace("Sat & Sun", "Sa-Su").split(",")
                 for rules in ruleset:
                     item["opening_hours"].add_ranges_from_string(rules)

@@ -6,7 +6,7 @@ from scrapy.spiders import Spider
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class LiquidLaundromatNZSpider(Spider):
@@ -22,6 +22,9 @@ class LiquidLaundromatNZSpider(Spider):
 
             raw_name = location.css("h5::text").get("").strip()
             item["branch"] = raw_name.removeprefix("Liquid Laundromat").lstrip(" -").strip()
+            if item["branch"].endswith(" (Under Construction)"):
+                item["branch"] = item["branch"].removesuffix(" (Under Construction)")
+                set_planned(item)
 
             address_text = location.css("address::text").get("").strip()
             self._parse_address(item, address_text)
@@ -47,7 +50,6 @@ class LiquidLaundromatNZSpider(Spider):
         if not parts:
             return
         item["street_address"] = parts[0]
-        item["country"] = "NZ"
         if len(parts) >= 2:
             last = parts[-1]
             pc_match = re.search(r"\b(\d{4})\b", last)

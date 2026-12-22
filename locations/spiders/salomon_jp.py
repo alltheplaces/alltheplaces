@@ -24,7 +24,7 @@ class SalomonJPSpider(Spider):
                 item["phone"] = f"+81 {store['extra_fields']['tel']}"
             if "郵便番号" in store["extra_fields"]:
                 item["postcode"] = store["extra_fields"]["郵便番号"]
-            if "直営店" in store["extra_fields"]["店舗種別"]:
+            if "直営店" in store["extra_fields"].get("店舗種別", ""):
                 item["brand_wikidata"] = "Q2120822"
             if "スポーツスタイル" in store["extra_fields"]:
                 apply_category(Categories.SHOP_CLOTHES, item)

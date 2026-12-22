@@ -3,13 +3,14 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import FormRequest, JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.spiders.pizza_hut_us import PizzaHutUSSpider
 
 
 class PizzaHutPESpider(Spider):
     name = "pizza_hut_pe"
-    item_attributes = PizzaHutUSSpider.PIZZA_HUT
+    item_attributes = PizzaHutUSSpider.item_attributes
 
     async def start(self) -> AsyncIterator[FormRequest]:
         yield FormRequest(
@@ -69,4 +70,5 @@ class PizzaHutPESpider(Spider):
             store = location["node"]["store"]
             item = DictParser.parse(store)
             item["lon"], item["lat"] = store["address"]["position"]["coordinates"]
+            apply_category(Categories.RESTAURANT, item)
             yield item
