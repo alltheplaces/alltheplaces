@@ -1,3 +1,5 @@
+import re
+
 import scrapy
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
@@ -24,6 +26,8 @@ class CarrefourBESpider(scrapy.Spider):
     }
     custom_settings = {"ROBOTSTXT_OBEY": False}
     requires_proxy = True  # Cloudflare blockage
+    # "Carrefour market Mortsel", "Hypermarkt Carrefour DIEST"
+    branch_prefix = re.compile(r"^(?:Hypermarkt\s+)?Carrefour(?:\s+(?:express|market))?\s*", re.IGNORECASE)
 
     def parse(self, response):
         for data in response.json():
@@ -32,6 +36,7 @@ class CarrefourBESpider(scrapy.Spider):
             data["id"] = data.get("externalId")
 
             item = DictParser.parse(data)
+            item["branch"] = self.branch_prefix.sub("", item.pop("name", None) or "") or None
 
             brand_slug = data.get("brandSlug")
             if not parse_brand_and_category_from_mapping(item, brand_slug, self.brands):

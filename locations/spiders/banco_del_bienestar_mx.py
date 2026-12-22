@@ -1,5 +1,6 @@
 import json
 from typing import Any
+from uuid import uuid4
 
 from scrapy import FormRequest, Spider
 from scrapy.http import Response
@@ -18,6 +19,11 @@ class BancoDelBienestarMXSpider(Spider):
     start_urls = ["https://directoriodesucursales.bancodelbienestar.gob.mx"]
     token = ""
     requires_proxy = True
+    # The search form's anti-forgery token is only accepted with its cookie, from the same IP address.
+    custom_settings = {
+        "ZYTE_API_EXPERIMENTAL_COOKIES_ENABLED": True,
+        "ZYTE_API_AUTOMAP_PARAMS": {"session": {"id": str(uuid4())}},
+    }
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         self.token = response.xpath('//input[@name="__RequestVerificationToken"]/@value').get()

@@ -1,5 +1,6 @@
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.sunglass_hut import SUNGLASS_HUT_SHARED_ATTRIBUTES
 
@@ -25,4 +26,5 @@ class SunglassHutINSpider(JSONBlobSpider):
         item["street_address"] = item.pop("addr_full")
         phone = [i for i in location["contacts"] if "number" in i.keys()][0]
         item["phone"] = f"+{phone['country_code']} {phone['number']}"
+        apply_category(Categories.SHOP_OPTICIAN, item)
         yield item

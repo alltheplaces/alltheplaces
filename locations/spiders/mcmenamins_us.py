@@ -2,7 +2,7 @@ import re
 
 import scrapy
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import DAYS
 from locations.items import Feature
@@ -13,7 +13,6 @@ class McmenaminsUSSpider(scrapy.Spider):
     item_attributes = {
         "brand": "McMenamins",
         "brand_wikidata": "Q6802345",
-        "extras": Categories.PUB.value,
     }
     allowed_domains = ["mcmenamins.com"]
     start_urls = ("https://www.mcmenamins.com/eat-drink",)
@@ -99,4 +98,5 @@ class McmenaminsUSSpider(scrapy.Spider):
         }
         extract_google_position(properties, response)
 
+        apply_category(Categories.PUB, properties)
         yield Feature(**properties)

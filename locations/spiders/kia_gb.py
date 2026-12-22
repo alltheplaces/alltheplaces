@@ -35,15 +35,16 @@ class KiaGBSpider(Spider):
                     ]
                 )
                 item["phone"] = location.get("salesPhone", location.get("aftersalesPhone"))
-                if location["url"].startswith("kia.com"):
-                    item["website"] = "https://www." + location["url"]
-                elif location["url"].startswith("www.kia.com"):
-                    item["website"] = "https://" + location["url"]
+                url = location.get("url") or ""
+                if url.startswith("kia.com"):
+                    item["website"] = "https://www." + url
+                elif url.startswith("www.kia.com"):
+                    item["website"] = "https://" + url
 
                 hours_text = " ".join(
                     [
                         "{}: {}".format(day_hours["name"], day_hours["hours"])
-                        for day_hours in location.get(f"{location_type}Hours", [])
+                        for day_hours in location.get(f"{location_type}Hours") or []
                     ]
                 )
                 item["opening_hours"] = OpeningHours()

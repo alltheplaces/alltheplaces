@@ -1,6 +1,13 @@
 version = 1
 revision = 5
 requires-python = "==3.11.*"
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'aarch64' and sys_platform == 'linux'",
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+    "platform_machine == 'x86_64' and sys_platform == 'darwin'",
+    "(platform_machine != 'aarch64' and platform_machine != 'arm64' and platform_machine != 'x86_64') or (platform_machine == 'aarch64' and sys_platform == 'darwin') or (platform_machine == 'arm64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')",
+]
 
 [manifest]
 overrides = [{ name = "camoufox", extras = ["geoip"], specifier = ">=0.5.7" }]
@@ -17,6 +24,50 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/b4/b0/667b5e7d345c4765a4b75dce8a6e50b2e5c4fb46f70a8752319a7938edd7/2captcha_python_async-1.5.1.tar.gz", hash = "sha256:c9d5b73ddac23a8bcdc1b96b075f7165945c0d79836f8370d3802d9c58ab3236", size = 32930, upload-time = "2025-07-12T17:05:12.805Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c4/d9/c0dda42c84c87f592dc853d0dfaedd30cc66800b6f104003db02364581aa/2captcha_python_async-1.5.1-py3-none-any.whl", hash = "sha256:44ee4d3f8152831c6f1b6103acdb8c2d59f0cc9bbc5ddb7e389adf66359d638f", size = 27647, upload-time = "2025-07-12T17:05:11.402Z" },
+]
+
+[[package]]
+name = "addressparser-native"
+version = "0.1.0"
+source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_10_12_x86_64.whl" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'darwin'",
+]
+wheels = [
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:2199587c0629501579361df4122fcf111234c6d1f822692d9bc2f6116b76def6" },
+]
+
+[[package]]
+name = "addressparser-native"
+version = "0.1.0"
+source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_11_0_arm64.whl" }
+resolution-markers = [
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
+wheels = [
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:df18276aed6bee858913ebb6220b4fee9a35c8c8ab7a1f792890a114ceab08cd" },
+]
+
+[[package]]
+name = "addressparser-native"
+version = "0.1.0"
+source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl" }
+resolution-markers = [
+    "platform_machine == 'aarch64' and sys_platform == 'linux'",
+]
+wheels = [
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:cf195d7341b3275b14d6a4c8ae56ee1aab84279ed453c663e92997c0fb5f672b" },
+]
+
+[[package]]
+name = "addressparser-native"
+version = "0.1.0"
+source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+]
+wheels = [
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c38456f479bb291835c32faeca516cdf375565c956259bdbd03a4abfa88e820a" },
 ]
 
 [[package]]
@@ -92,6 +143,10 @@ name = "alltheplaces"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "addressparser-native", version = "0.1.0", source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_10_12_x86_64.whl" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "addressparser-native", version = "0.1.0", source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_11_0_arm64.whl" }, marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
+    { name = "addressparser-native", version = "0.1.0", source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl" }, marker = "platform_machine == 'aarch64' and sys_platform == 'linux'" },
+    { name = "addressparser-native", version = "0.1.0", source = { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" }, marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "babel" },
     { name = "boto3" },
     { name = "brotli" },
@@ -146,6 +201,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "addressparser-native", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'", url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_11_0_arm64.whl" },
+    { name = "addressparser-native", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_10_12_x86_64.whl" },
+    { name = "addressparser-native", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl" },
+    { name = "addressparser-native", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" },
     { name = "babel" },
     { name = "boto3" },
     { name = "brotli" },

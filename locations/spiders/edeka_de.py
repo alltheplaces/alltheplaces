@@ -1,19 +1,20 @@
 import re
-from typing import Any
+from typing import Iterable
 
-import scrapy
-from scrapy import Request
 from scrapy.http import Response
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class EdekaDESpider(scrapy.Spider):
+class EdekaDESpider(SitemapSpider, StructuredDataSpider):
     name = "edeka_de"
-    start_urls = ["https://www.edeka.de/api/marketsearch/markets?size=100"]
+    sitemap_urls = ["https://www.edeka.de/sitemap/maerkte.xml"]
+    sitemap_rules = [(r"/maerkte/\d+/$", "parse_sd")]
+    wanted_types = ["GroceryStore"]
+    drop_attributes = {"facebook", "image"}
 
     NAH_UND_GUT = {"name": "nah und gut", "brand": "Edeka", "brand_wikidata": "Q701755"}
     AKTIV_MARKT = {"name": "Edeka aktiv markt", "brand": "Edeka", "brand_wikidata": "Q701755"}
@@ -28,35 +29,9 @@ class EdekaDESpider(scrapy.Spider):
     MARKT_BACKEREI = {"brand": "K&U Bäckerei", "brand_wikidata": "Q1719433"}
     ELLI = {"name": "Elli", "brand": "Elli", "brand_wikidata": "Q701755"}
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        for store in response.json()["markets"]:
-            store.update(store.pop("contact"))
-            store["address"]["postcode"] = store["address"]["city"]["zipCode"]
-            store["address"]["city"] = store["address"]["city"]["name"]
-            store["address"]["street_address"] = store["address"].pop("street")
-            store["address"]["state"] = store["address"]["federalState"]
-
-            item = DictParser.parse(store)
-
-            item["opening_hours"] = self.parse_hours(store)
-
-            self.apply_branding(item)
-
-            yield item
-
-        if next_page := response.json()["_links"].get("next"):
-            yield Request(response.urljoin(next_page["href"]))
-
-    def parse_hours(self, store_obj):
-        oh = OpeningHours()
-        for day in store_obj["businessHours"].values():
-            if not isinstance(day, dict) or not day["open"]:
-                continue
-
-            for rule in day["timeEntries"]:
-                oh.add_range(day["weekday"], rule["from"], rule["to"])
-
-        return oh
+    def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        self.apply_branding(item)
+        yield item
 
     def apply_branding(self, item: Feature):
         name = item["name"].lower().replace(" ", "").replace("und", "&").replace("-", "")
