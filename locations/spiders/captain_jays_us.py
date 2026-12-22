@@ -1,12 +1,15 @@
-from locations.categories import Categories
+from typing import Iterable
+
+from locations.categories import Categories, apply_category
+from locations.items import Feature
 from locations.storefinders.storelocatorwidgets import StoreLocatorWidgetsSpider
 
 
 class CaptainJaysUSSpider(StoreLocatorWidgetsSpider):
     name = "captain_jays_us"
-    item_attributes = {
-        "brand": "Captain Jay's",
-        "brand_wikidata": "Q119157361",
-        "extras": Categories.RESTAURANT.value,
-    }
+    item_attributes = {"brand": "Captain Jay's", "brand_wikidata": "Q119157361"}
     key = "3c3dd9d2b7bc80dce3f32d4985d28d5a"
+
+    def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
+        apply_category(Categories.RESTAURANT, item)
+        yield item

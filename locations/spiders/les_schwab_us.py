@@ -1,37 +1,45 @@
 import json
+from typing import Any
 
+from scrapy import Selector
+from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
-from locations.pipelines.address_clean_up import merge_address_lines
+from locations.items import set_planned
 
 
 # The shop webpages do have structured data, but they do not have coordinates,
 # so we need to use a different method.
 class LesSchwabUSSpider(SitemapSpider):
     name = "les_schwab_us"
-    item_attributes = {
-        "brand": "Les Schwab Tire Center",
-        "brand_wikidata": "Q6529977",
-    }
+    item_attributes = {"brand": "Les Schwab Tire Center", "brand_wikidata": "Q6529977"}
     sitemap_urls = ["https://www.lesschwab.com/sitemap-custom-stores.xml"]
     sitemap_rules = [
         (r"^https://www.lesschwab.com/stores/[a-z]{2}$", "parse"),
     ]
 
-    def parse(self, response):
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        stores = {
+            store["id"]: store
+            for store in json.loads(response.xpath('//*[contains(@class, "js-storeList")]/@data-json').get())["stores"]
+        }
         for location in json.loads(response.xpath("//@data-locations").get()):
+            store = stores[location["id"]]
             item = DictParser.parse(location)
-            if " - " in item["name"]:
-                item["name"], _, item["branch"] = item["name"].partition(" - ")
-            el = response.xpath(f"//div[@data-store-map-id={location['id']}]")
-            item["website"] = response.urljoin(el.css(".js-store-detail-url::attr(href)").get())
-            _, _, item["street_address"] = el.css(".storeDetails__streetName::text").get().partition(".")
-            _, _, item["addr_full"] = merge_address_lines(el.xpath(".//address//text()").getall()).partition(".")
+            if store["noPhoneMessage"] == "Opening Soon":
+                set_planned(item)
+            item.pop("addr_full", None)
+            item["branch"] = item.pop("name").removeprefix("Les Schwab Tire Center - ")
+            item["street_address"] = store["address1"]
+            item["city"] = store["city"]
+            item["state"] = store["stateCode"]
+            item["postcode"] = store["postalCode"]
+            item["website"] = response.urljoin(store["storeDetailsUrl"])
 
             oh = OpeningHours()
-            for line in el.xpath(".//h6/../div//text()").getall():
+            for line in Selector(text=store["hours"]).xpath("//p//text()").getall():
                 oh.add_ranges_from_string(line)
             item["opening_hours"] = oh
 
