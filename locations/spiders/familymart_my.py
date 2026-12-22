@@ -19,7 +19,8 @@ class FamilymartMYSpider(JSONBlobSpider):
         item["branch"] = item.pop("name")
         hours = feature.get("operating_hour") or ""
         if hours.lower() == "24 hours":
-            item["opening_hours"] = "24/7"
+            item["opening_hours"] = OpeningHours()
+            item["opening_hours"].add_days_range(DAYS, "00:00", "23:59")
         elif match := re.fullmatch(
             r"(\d{1,2}(?::\d{2})?[AP]M)(?:to|[-–])(\d{1,2}(?::\d{2})?[AP]M)(?:Midnight)?daily",
             hours.replace(" ", ""),
