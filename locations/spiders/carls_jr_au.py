@@ -19,6 +19,7 @@ class CarlsJrAUSpider(scrapy.Spider):
         ):
             store.update(store.pop("data"))
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
             item["lat"] = store.get("map_lat")
             item["lon"] = store.get("map_lng")
             yield item
