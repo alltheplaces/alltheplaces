@@ -22,6 +22,7 @@ class OakberrySpider(JSONBlobSpider):
         return [store for store in stores if not store["isDisabled"] and not store["isComingSoon"]]
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["street_address"] = item.pop("street", None)
         if feature.get("googleBusinessId"):
             item["extras"]["ref:google:place_id"] = feature["googleBusinessId"]
         apply_category(Categories.FAST_FOOD, item)
