@@ -3,6 +3,7 @@ from typing import Any, AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -52,4 +53,5 @@ class KfcHKSpider(Spider):
                     for time in rule["businessTimes"]:
                         item["opening_hours"].add_range(DAYS[day - 1], time["beginTime"], time["endTime"])
 
+            apply_category(Categories.FAST_FOOD, item)
             yield item

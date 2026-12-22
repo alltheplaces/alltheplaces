@@ -29,6 +29,8 @@ class SevenLeavesCafeUSSpider(JSONBlobSpider):
         item["ref"] = feature["name"]
         item["branch"] = item.pop("name")
         item["addr_full"] = feature["addr"]
+        if match := re.fullmatch(r"(.+), ([^,]+), ([A-Z]{2}),? (\d{5})", item["addr_full"]):
+            item["street_address"], item["city"], item["state"], item["postcode"] = match.groups()
         item["opening_hours"] = OpeningHours()
         for days, times in feature["schedule"]:
             item["opening_hours"].add_ranges_from_string(f"{days} {times}")

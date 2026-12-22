@@ -27,7 +27,8 @@ class AutogrillITSpider(scrapy.Spider):
                     store.get("Riga indirizzo 5"),
                 ]
             )
-            item["postcode"] = store.get("Codice postale")
+            if postcode := store.get("Codice postale"):
+                item["postcode"] = str(postcode).zfill(5)
             item["city"] = store.get("Località")
             item["phone"] = store.get("Telefono principale")
             item["state"] = store.get("Area amministrativa")
