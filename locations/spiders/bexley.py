@@ -30,6 +30,7 @@ class BexleySpider(JSONBlobSpider):
     def post_process_item(self, item, response, location):
         apply_category(Categories.SHOP_SHOES, item)
 
+        item["street_address"] = item.pop("street")
         item["country"] = location.get("country_id") or ""
 
         url_key = location.get("url_key")
