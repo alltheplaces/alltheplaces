@@ -1,21 +1,34 @@
-from typing import Iterable
+from typing import Any
 
-from scrapy.http import TextResponse
+from scrapy import Spider
+from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
-from locations.playwright_spider import PlaywrightSpider
-from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
-from locations.storefinders.amai_promap import AmaiPromapSpider
+from locations.dict_parser import DictParser
+from locations.hours import DAYS_FULL, OpeningHours
 
 
-class LegitZASpider(AmaiPromapSpider, PlaywrightSpider):
+class LegitZASpider(Spider):
     name = "legit_za"
-    start_urls = ["https://www.legit.co.za/pages/store-locator"]
     item_attributes = {"brand": "LEGiT", "brand_wikidata": "Q122959274"}
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS
+    start_urls = ["https://store-locator-shopify-app-d9f525452f2f.herokuapp.com/api/stores?brand=LEGIT"]
 
-    def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name").replace(self.item_attributes["brand"], "").strip()
-        apply_category(Categories.SHOP_CLOTHES, item)
-        yield item
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        for location in response.json():
+            if location["status"] != "Open":
+                continue
+            item = DictParser.parse(location)
+            item["ref"] = location["keywords_identifier"]
+            item["branch"] = item.pop("name").replace("LEGiT", "").strip()
+            item["country"] = location["country_name"]
+            item["state"] = location["province"]
+            item["phone"] = location.get("contact_number")
+            item["opening_hours"] = OpeningHours()
+            for day in DAYS_FULL:
+                hours = location["operating_hours"][day.lower()]
+                if hours["open"] and hours["close"]:
+                    item["opening_hours"].add_range(day, hours["open"], hours["close"], "%H:%M:%S")
+                else:
+                    item["opening_hours"].set_closed(day)
+            apply_category(Categories.SHOP_CLOTHES, item)
+            yield item

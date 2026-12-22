@@ -57,7 +57,7 @@ class BeaumanoirSpider(JSONBlobSpider):
                 oh.add_range(day, hours.get("ouverture_matin"), hours.get("fermeture_matin"), "%H%M")
                 oh.add_range(day, hours.get("ouverture_apresmidi"), hours.get("fermeture_apresmidi"), "%H%M")
             else:
-                oh.add_range(day, hours["ouverture_matin"], hours["fermeture_apresmidi"], "%H%M")
+                oh.add_range(day, hours.get("ouverture_matin"), hours.get("fermeture_apresmidi"), "%H%M")
         item["opening_hours"] = oh
 
         yield from self.post_process_feature(item, feature)

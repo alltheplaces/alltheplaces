@@ -26,7 +26,9 @@ class JustSaladUSSpider(Spider):
             item = DictParser.parse(location["address"])
             item["ref"] = location["store_num"]
             item["branch"] = location["name"]
-            item["phone"] = location.get("phone")
+            if location.get("phone") != "2122441111":
+                item["phone"] = location.get("phone")
+            item["extras"]["website:menu"] = location["order_link"]
             item["state"] = states.get(location["address"].get("state"))
             item["street_address"] = " ".join(
                 filter(None, [location["address"].get("address_1"), location["address"].get("address_2")])

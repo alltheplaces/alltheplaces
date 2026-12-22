@@ -63,7 +63,7 @@ class IxinaBESpider(SitemapSpider, StructuredDataSpider):
             for field, key in (
                 ("branch", "branch"),
                 ("city", "addr:city"),
-                ("street_address", "addr:street_address"),
+                ("street_address", "@addr:street_address"),
             ):
                 if localised["fr"][field] != localised["nl"][field]:
                     item["extras"][f"{key}:{code}"] = localised[code][field]

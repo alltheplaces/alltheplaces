@@ -1,4 +1,7 @@
+from typing import Any, AsyncIterator
+
 from scrapy import Spider
+from scrapy.http import JsonRequest, Response
 
 from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
@@ -8,9 +11,11 @@ from locations.hours import OpeningHours
 class GoodLoodPLSpider(Spider):
     name = "good_lood_pl"
     item_attributes = {"brand": "Good Lood", "brand_wikidata": "Q122978001"}
-    start_urls = ["https://mobile.goodlood.com/loodspots"]
 
-    def parse(self, response, **kwargs):
+    async def start(self) -> AsyncIterator[JsonRequest]:
+        yield JsonRequest(url="https://mobile.goodlood.com/loodspots")
+
+    def parse(self, response: Response, **kwargs: Any) -> Any:
         for feature in response.json():
             if not feature["visible"]:
                 continue

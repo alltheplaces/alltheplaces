@@ -18,7 +18,7 @@ class BuffaloExchangeUSSpider(StockistSpider):
         hours_raw = location.get("description")
         if hours_raw and "permanently closed" in hours_raw.lower():
             return
-        item["branch"] = item.pop("name").removeprefix("Buffalo Outlet ")
+        item["branch"] = item.pop("name").removeprefix("Buffalo Outlet ").removesuffix(" – Now Open!")
         item.pop("street_address")
         if hours_raw:
             item["opening_hours"] = OpeningHours()

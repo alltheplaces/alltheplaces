@@ -7,6 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
 from locations.items import Feature
 
+ISRAEL_POST = {"operator": "דואר ישראל", "operator_wikidata": "Q671700"}
 BRANCH = 2  # סניף: post office run by Israel Post
 AGENCY_TYPES = {
     3: "סוכנות א",  # agencies are franchised to third-party operators
@@ -19,7 +20,6 @@ VILLAGE_SECRETARIAT = 15  # מזכירות יישוב: postal counter run by a v
 
 class IsraelPostILSpider(Spider):
     name = "israel_post_il"
-    item_attributes = {"operator": "דואר ישראל", "operator_wikidata": "Q671700"}
     allowed_domains = ["mypostvouchars-prd.azureedge.net"]
     # Daily export behind the branch locator at https://doar.israelpost.co.il/locatebranch
     start_urls = ["https://mypostvouchars-prd.azureedge.net/branches/branches.json"]
@@ -48,10 +48,13 @@ class IsraelPostILSpider(Spider):
             item["opening_hours"] = self.parse_hours(unit["hours"] or [])
 
             if unit_type in (BRANCH, FRONT_COUNTER):
+                item.update(ISRAEL_POST)
                 apply_category(Categories.POST_OFFICE, item)
             else:
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = ISRAEL_POST["operator"]
+                item["extras"]["post_office:brand:wikidata"] = ISRAEL_POST["operator_wikidata"]
             yield item
 
     @staticmethod

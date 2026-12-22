@@ -1,4 +1,5 @@
 from locations.categories import Categories, apply_category
+from locations.items import set_closed
 from locations.storefinders.stockinstore import StockInStoreSpider
 
 
@@ -13,5 +14,8 @@ class CarlaZampattiSpider(StockInStoreSpider):
     def parse_item(self, item, location):
         if "David Jones" in item["name"].title():
             return
+        if item["name"].endswith(" (permanently closed)"):
+            item["name"] = item["name"].removesuffix(" (permanently closed)")
+            set_closed(item)
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item

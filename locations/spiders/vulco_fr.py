@@ -34,6 +34,9 @@ class VulcoFRSpider(Spider):
             item["street_address"] = item.pop("street", None)
             item.pop("housenumber", None)
             item["city"] = (dealer.get("city") or "").title() or None
+            if phone := item.get("phone"):
+                # Some numbers repeat the country code, e.g. "+33  +33 3 26 55 39 55"
+                item["phone"] = phone[phone.rfind("+") :] if "+" in phone else phone
 
             dealer_name = dealer["name"]
             item["name"] = "Vulco"

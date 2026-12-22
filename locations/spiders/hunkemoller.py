@@ -14,6 +14,20 @@ class HunkemollerSpider(SitemapSpider):
     item_attributes = {"brand": "Hunkemöller", "brand_wikidata": "Q2604175"}
     sitemap_urls = ["https://www.hunkemoller.be/nl/sitemap-stores.xml"]
     sitemap_rules = [(r"https://www.hunkemoller.be/nl/winkel/[^/]+/[^/]+\-(\d+)$", "parse")]
+    # Every country site lists all stores under the same city/street path
+    STORE_PAGES = {
+        "AT": "https://www.hunkemoller.at/filiale/",
+        "CH": "https://www.hunkemoller.ch/de/filiale/",
+        "DE": "https://www.hunkemoller.de/filiale/",
+        "DK": "https://www.hunkemoller.dk/butik/",
+        "ES": "https://www.hunkemoller.es/tiendas/",
+        "FR": "https://www.hunkemoller.fr/magasin/",
+        "LU": "https://www.hunkemoller.lu/magasin/",
+        "NL": "https://www.hunkemoller.nl/winkel/",
+        "NO": "https://www.hunkemoller.no/butikker/",
+        "PL": "https://www.hunkemoller.pl/stores/",
+        "SE": "https://www.hunkemoller.se/butik/",
+    }
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         data = json.loads(response.xpath('//script[@id="mobify-data"]/text()').get())
@@ -24,7 +38,10 @@ class HunkemollerSpider(SitemapSpider):
 
         item = DictParser.parse(poi)
         item["branch"] = item.pop("name")
-        item["website"] = response.url
+        if store_pages := self.STORE_PAGES.get(item["country"]):
+            item["website"] = response.url.replace("https://www.hunkemoller.be/nl/winkel/", store_pages)
+        else:
+            item["website"] = response.url
 
         item["opening_hours"] = OpeningHours()
         for day, rule in (poi.get("c_hoursObj") or {}).items():

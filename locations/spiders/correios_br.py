@@ -26,7 +26,7 @@ PARTNER_TYPES = {
     "CEL": "CEL",  # small counters in remote towns and resorts, listed apart from the "AC" agencies
 }
 
-CORREIOS = {"operator": "Empresa Brasileira de Correios e Telégrafos", "operator_wikidata": "Q3375004"}
+CORREIOS = {"brand": "Empresa Brasileira de Correios e Telégrafos", "brand_wikidata": "Q3375004"}
 
 
 class CorreiosBRSpider(Spider):
@@ -91,7 +91,6 @@ class CorreiosBRSpider(Spider):
                 item["branch"] = name.removeprefix("AC ")
                 apply_category(Categories.POST_OFFICE, item)
             elif name.startswith("LOCKER "):
-                item.update(CORREIOS)
                 item["name"] = name
                 apply_category(Categories.PARCEL_LOCKER, item)
             else:
@@ -101,8 +100,8 @@ class CorreiosBRSpider(Spider):
                     self.logger.warning("Unexpected unit type: %s (%s)", name, code)
                 item["name"] = name
                 item["extras"]["post_office"] = "post_partner"
-                item["extras"]["post_office:brand"] = CORREIOS["operator"]
-                item["extras"]["post_office:brand:wikidata"] = CORREIOS["operator_wikidata"]
+                item["extras"]["post_office:brand"] = CORREIOS["brand"]
+                item["extras"]["post_office:brand:wikidata"] = CORREIOS["brand_wikidata"]
                 item["extras"]["post_office:type"] = PARTNER_TYPES.get(unit_type, name.split()[0])
                 apply_category(Categories.GENERIC_POI, item)
             yield item
