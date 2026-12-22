@@ -1,8 +1,10 @@
 from urllib.parse import urljoin
 
+from scrapy import Selector
 from scrapy.spiders import Spider
 
 from locations.dict_parser import DictParser
+from locations.hours import OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -24,4 +26,8 @@ class SofologyGBSpider(Spider):
                 "https://www.sofology.co.uk/stores/", location["outlet"].lower().replace(" ", "-")
             )
 
+            if hours := location.get("openingTimes"):
+                item["opening_hours"] = OpeningHours()
+                for row in Selector(text=hours).css("li"):
+                    item["opening_hours"].add_ranges_from_string(row.xpath("normalize-space()").get())
             yield item

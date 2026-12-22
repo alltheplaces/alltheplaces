@@ -12,6 +12,7 @@ class ScapinoNLSpider(scrapy.Spider):
     def parse(self, response):
         for store in response.json()["pageProps"]["stores"]:
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name").removeprefix("Scapino ")
             item["opening_hours"] = OpeningHours()
             for hours in store["openingHours"]:
                 if hours["timeFrom"] and hours["timeTo"]:

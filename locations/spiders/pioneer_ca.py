@@ -3,7 +3,7 @@ from typing import Any
 import scrapy
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -28,6 +28,11 @@ class PioneerCASpider(scrapy.Spider):
             item["extras"]["website:fr"] = "https://journie.ca/pioneer/on-fr/locations/{}".format(
                 location["siteNumber"]
             )
+            services = {
+                service["serviceType"] for service in location["services"] if service["serviceStatus"] == "active"
+            }
+            apply_yes_no(Extras.CAR_WASH, item, "CarWash" in services)
+            apply_yes_no(Fuel.ELECTRIC, item, "EV" in services)
             apply_category(Categories.FUEL_STATION, item)
             item["opening_hours"] = OpeningHours()
             for day_time in location["siteRegularHours"]:

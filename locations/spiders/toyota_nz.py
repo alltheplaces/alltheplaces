@@ -1,15 +1,18 @@
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
+from locations.pipelines.address_clean_up import merge_address_lines
 from locations.spiders.toyota_au import TOYOTA_SHARED_ATTRIBUTES
 
 
 class ToyotaNZSpider(JSONBlobSpider):
     name = "toyota_nz"
     item_attributes = TOYOTA_SHARED_ATTRIBUTES
+    requires_proxy = True  # The dealer feed returns HTTP 403 in CI
     start_urls = ["https://www.toyota.co.nz/api/dealers/all/"]
 
     def post_process_item(self, item, response, location):
+        item["street_address"] = merge_address_lines([item.pop("street"), location.get("street2")])
         if location["branchType"] == 0:
             apply_category(Categories.SHOP_CAR, item)
         elif location["branchType"] == 1:
@@ -17,7 +20,7 @@ class ToyotaNZSpider(JSONBlobSpider):
         else:
             self.crawler.stats.inc_value(f"atp/{self.name}/unknown_branch_type/{location.get('branchType')}")
         if (slug := location.get("profileImageUrl")) is not None:
-            item["image"] = "https://www.toyota.co.nz/" + slug
+            item["image"] = response.urljoin(slug)
         for hours_key, tag_key in {
             "salesOpeningHours": "sales",
             "serviceOpeningHours": "service",
