@@ -12,9 +12,15 @@ class RapidPareBriseFRSpider(SitemapSpider, StructuredDataSpider):
     name = "rapid_pare_brise_fr"
     item_attributes = {"brand": "Rapid Pare-Brise", "brand_wikidata": "Q112064766"}
     sitemap_urls = ["https://www.rapidparebrise.fr/sitemap.xml"]
-    sitemap_rules = [(r"^https://www\.rapidparebrise\.fr/.*-\d+$", "parse_sd")]
+    sitemap_rules = [(r"^https://www\.rapidparebrise\.fr/centres/.+-\d+$", "parse_sd")]
     wanted_types = ["AutoRepair"]
     drop_attributes = {"image"}
+
+    def sitemap_filter(self, entries: Iterable[dict]) -> Iterable[dict]:
+        # The sitemap lists http:// URLs, which redirect to https://
+        for entry in entries:
+            entry["loc"] = entry["loc"].replace("http://", "https://", 1)
+            yield entry
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         if item.get("facebook") == "https://www.facebook.com/rapidparebrisefrance":
