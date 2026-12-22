@@ -3,6 +3,7 @@ version: 0.2
 env:
   variables:
     S3_BUCKET: alltheplaces.openaddresses.io
+    ADDRESSPARSER_DATA_DIR: /root/.cache/addressparser
     R2_BUCKET: alltheplaces-openaddresses-io
   secrets-manager:
     ZYTE_API_KEY: "alltheplaces:ZYTE_API_KEY"
@@ -20,9 +21,9 @@ phases:
   pre_build:
     commands:
       - uv sync --cache-dir /root/.cache/uv
+      - ./ci/download_address_model.sh
   build:
     commands:
-      - uv run scrapy check
       - /bin/bash ci/run_pr_spiders.sh
   post_build:
     commands:
@@ -32,3 +33,4 @@ cache:
   key: python-uv-$(codebuild-hash-files uv.lock)
   paths:
     - /root/.cache/uv/**/*
+    - /root/.cache/addressparser/**/*

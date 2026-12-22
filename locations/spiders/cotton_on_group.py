@@ -8,7 +8,7 @@ from scrapy.http import FormRequest, Request, Response
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 
 
 class CottonOnGroupSpider(Spider):
@@ -81,6 +81,10 @@ class CottonOnGroupSpider(Spider):
         for location in response.xpath('//div[contains(@class, "store-details")]'):
             data = loads(unescape(location.xpath("./@data-store").get()))
             item = DictParser.parse(data)
+            for suffix in (" (CLOSED)", " - CLOSED", " *CLOSED*"):
+                if item["name"].endswith(suffix):
+                    item["name"] = item["name"].removesuffix(suffix)
+                    set_closed(item)
 
             primary_brand = location.xpath('.//div[@class="store-brand"]/text()').get().strip()
             if primary_brand not in self.brands.keys():

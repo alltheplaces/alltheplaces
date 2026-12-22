@@ -9,7 +9,7 @@ from locations.storefinders.uberall import UberallSpider
 
 class GuessSpider(UberallSpider):
     name = "guess"
-    item_attributes = {"brand": "Guess", "brand_wikidata": "Q2470307", "extras": Categories.SHOP_CLOTHES.value}
+    item_attributes = {"brand": "Guess", "brand_wikidata": "Q2470307"}
     key = "m8ENkkDpRuAzBfF8t5yWOETCTZ61PY"
 
     def post_process_item(self, item: Feature, response: TextResponse, location: dict) -> Iterable[Feature]:
@@ -18,4 +18,5 @@ class GuessSpider(UberallSpider):
             apply_category(Categories.SHOP_FASHION_ACCESSORIES, item)
         elif name == "g by guess":
             item["brand_wikidata"] = "Q5515159"
+        apply_category(Categories.SHOP_CLOTHES, item)
         yield item

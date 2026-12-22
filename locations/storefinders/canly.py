@@ -5,7 +5,7 @@ from scrapy import Spider
 from scrapy.http import JsonRequest, Request, Response, TextResponse
 
 from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 
 
@@ -39,7 +39,13 @@ class CanlySpider(Spider):
             oh = OpeningHours()
             if item_hours := feature.get("businessHours"):
                 for day_hours in item_hours:
-                    oh.add_range(day_hours["name"], day_hours["openTime"], day_hours["closeTime"], "%H:%M:%S")
+                    # Public holiday entries (HOLIDAY, BEFORE_HOLIDAY) are skipped.
+                    if day := sanitise_day(day_hours["name"]):
+                        if day_hours.get("hourType") == 2:
+                            # hourType 2 is shown as 24時間営業 (open 24 hours) and has no times.
+                            oh.add_range(day, "00:00", "24:00")
+                        else:
+                            oh.add_range(day, day_hours["openTime"], day_hours["closeTime"], "%H:%M:%S")
             item["opening_hours"] = oh
 
             if self._fetches_detail_pages():

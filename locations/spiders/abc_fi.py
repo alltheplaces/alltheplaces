@@ -8,25 +8,13 @@ from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, Fuel, apply_category, apply_yes_no
-from locations.hours import OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 
 logger = logging.getLogger(__name__)
 
 # No open license is declared on S Group store data, so no
 # dataset_attributes license is declared here.
-
-# ABC is the S Group fuel-station chain (brand ABC / Q10397504, NSI
-# abc-1c8a41): service stations, unmanned automaattiasema points and the
-# marina fuel point. Crawls the first-party stations sitemap and reads the
-# Next.js __NEXT_DATA__ payload per page (abcasemat.fi serves Scrapy
-# normally, unlike s-kaupat.fi which 429s). Verified 2026-10-08.
-#
-# Companion to s_market_fi, which drops every abcasemat.fi record: ABC
-# station views of grocery stores (cf. ABC S-market Isojoki) are fuel POIs
-# here, not grocery items there. Lataus/carwash/parking/non-ABC pages drop
-# by brand below; ABC-lataus gets its own spider. Seasonally closed Inkoo
-# is dropped by the name rule until its signed name returns.
 
 
 class AbcFISpider(SitemapSpider):
@@ -141,30 +129,20 @@ class AbcFISpider(SitemapSpider):
         match = self.NEXT_DATA_RE.search(response.text)
         if not match:
             self.crawler.stats.inc_value("atp/abc_fi/dropped/no_nextdata")
-            logger.warning("abc_fi: no __NEXT_DATA__ on %s", response.url)
+            self.logger.warning("abc_fi: no __NEXT_DATA__ on %s", response.url)
             return None
         try:
             data = json.loads(match.group(1))
             location = data["props"]["pageProps"]["location"]
         except (ValueError, KeyError, TypeError):
             self.crawler.stats.inc_value("atp/abc_fi/dropped/bad_nextdata")
-            logger.warning("abc_fi: unparseable __NEXT_DATA__ on %s", response.url)
+            self.logger.warning("abc_fi: unparseable __NEXT_DATA__ on %s", response.url)
             return None
         if not isinstance(location, dict):
             self.crawler.stats.inc_value("atp/abc_fi/dropped/bad_nextdata")
-            logger.warning("abc_fi: unexpected __NEXT_DATA__ shape on %s", response.url)
+            self.logger.warning("abc_fi: unexpected __NEXT_DATA__ shape on %s", response.url)
             return None
         return location
-
-    DAY_MAP = {
-        "MON": "Mo",
-        "TUE": "Tu",
-        "WED": "We",
-        "THU": "Th",
-        "FRI": "Fr",
-        "SAT": "Sa",
-        "SUN": "Su",
-    }
 
     def parse_hours(self, opening_times: dict, today: str | None = None) -> OpeningHours | str | None:
         # defaults[] holds consecutive validity ranges: use the last entry
@@ -187,7 +165,7 @@ class AbcFISpider(SitemapSpider):
         for day_entry in days:
             if not isinstance(day_entry, dict):
                 continue
-            day = self.DAY_MAP.get(str(day_entry.get("day") or "").upper())
+            day = sanitise_day(str(day_entry.get("day") or ""))
             if not day:
                 self.crawler.stats.inc_value("atp/abc_fi/hours/unknown_day")
                 continue
