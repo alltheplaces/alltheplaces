@@ -75,8 +75,8 @@ class ZEnergyNZSpider(Spider):
             apply_yes_no(Extras.CAR_WASH, item, any("wash" in s["name"] for s in location["services"]))
             apply_yes_no(Extras.ATM, item, any("ATM" in s["name"] for s in location["services"]))
 
-            if postcode := item.get("postcode"):
-                item["postcode"] = str(postcode)
+            if (postcode := item.pop("postcode", None)) and str(postcode) != "0":
+                item["postcode"] = str(postcode).zfill(4)
 
             yield item
 

@@ -20,7 +20,8 @@ class McdonaldsTHSpider(Spider):
     def parse(self, response: Response) -> Iterable[Feature]:
         for store in json.loads(re.search(r"window\.storesJson = (\[.*?\]);\s*\n", response.text).group(1)):
             item = DictParser.parse(store)
-            item["branch"] = item.pop("name").title()
+            branch = re.sub(r" (?:\(RELOCATION\)|- RELOCATED|\(?RELOCATED FROM .+)$", "", item.pop("name"))
+            item["branch"] = branch.title()
             item["website"] = store["detailUrl"]
             if store["is24h"]:
                 item["opening_hours"] = "24/7"
