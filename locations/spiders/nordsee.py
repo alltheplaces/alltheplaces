@@ -11,6 +11,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class NordseeSpider(JSONBlobSpider):
     name = "nordsee"
     item_attributes = {"brand": "Nordsee", "brand_wikidata": "Q74866"}
+    name_is_branch = True
     start_urls = ["https://www.nordsee.com/de/filialen"]
 
     def extract_json(self, response: Response) -> list:
