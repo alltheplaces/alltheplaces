@@ -43,7 +43,7 @@ class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
 
         pms_data = DictParser.get_nested_key(data, "pmsData")
         if not pms_data:
-            # Pages on the new site design only have JSON-LD, which has no coordinates.
+            # Some requests get the new site design, which only has JSON-LD without coordinates.
             yield from self.parse_sd(response)
             return
 
@@ -99,6 +99,8 @@ class RedRoofUSSpider(SitemapSpider, StructuredDataSpider):
         for brand in BRANDS.values():
             if item["name"].startswith(brand["brand"]):
                 item.update(brand)
+        if not item["ref"].startswith("HTS"):
+            apply_category(Categories.HOTEL, item)
         item["image"] = DictParser.get_nested_key(ld_data["image"], "url")
         item["extras"]["check_in"] = ld_data["checkinTime"].removesuffix(":00")
         item["extras"]["check_out"] = ld_data["checkoutTime"].removesuffix(":00")
