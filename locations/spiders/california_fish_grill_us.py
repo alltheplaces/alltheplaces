@@ -1,9 +1,11 @@
 import re
 from html import unescape
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import chompjs
 from scrapy import Selector, Spider
+from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
@@ -15,8 +17,11 @@ class CaliforniaFishGrillUSSpider(Spider):
     name = "california_fish_grill_us"
     item_attributes = {"brand": "California Fish Grill", "brand_wikidata": "Q55606435"}
     start_urls = ["https://www.cafishgrill.com/pages/locations"]
+    custom_settings = {
+        "METAREFRESH_ENABLED": False
+    }  # Prevent meta refresh redirect to https://order.cafishgrill.com/selectRestaurant/
 
-    def parse(self, response, **kwargs):
+    def parse(self, response: Response, **kwargs: Any) -> Any:
         script = "".join(response.xpath('//script/text()[contains(., "storesObj.stores.push")]').getall())
         for m in re.findall(r"storesObj\.stores\.push\((\{.*?\})\);", script, re.S):
             location = chompjs.parse_js_object(m)
