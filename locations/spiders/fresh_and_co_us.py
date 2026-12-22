@@ -24,6 +24,9 @@ class FreshAndCOUSSpider(Spider):
         )
         for location in json_data:
             item = DictParser.parse(location)
+            if street := item.pop("street", None):
+                item["street_address"] = street
+                item.pop("addr_full", None)
             item["branch"] = item.pop("name")
             item["website"] = response.urljoin(item["website"])
             apply_category(Categories.FAST_FOOD, item)

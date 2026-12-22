@@ -32,7 +32,8 @@ class WestsideINSpider(JSONBlobSpider):
         item["phone"] = feature["store_mobile_number"]
         item["opening_hours"] = OpeningHours()
         for day in DAYS_FULL:
-            if hours := feature[f"{day.lower()}_time"]:
+            # A few stores give "Yes" instead of a time range
+            if (hours := feature[f"{day.lower()}_time"]) and " - " in hours:
                 item["opening_hours"].add_range(day, *hours.split(" - "))
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item

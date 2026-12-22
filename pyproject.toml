@@ -4,6 +4,7 @@ version = "0.0.0"
 description = "A set of spiders ato extract location information from places that post their location on the internet."
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "addressparser-native; (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'linux' and platform_machine == 'aarch64') or (sys_platform == 'darwin' and platform_machine == 'x86_64') or (sys_platform == 'darwin' and platform_machine == 'arm64')",
     "babel",
     "boto3",
     "brotli",
@@ -53,6 +54,12 @@ url = "https://pypi.python.org/simple"
 override-dependencies = ["camoufox[geoip]>=0.5.7"]
 
 [tool.uv.sources]
+addressparser-native = [
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_11_0_arm64.whl", marker = "sys_platform == 'darwin' and platform_machine == 'arm64'" },
+    { url = "https://github.com/openaddresses/extracter/releases/download/v0.1.0/addressparser_native-0.1.0-cp39-abi3-macosx_10_12_x86_64.whl", marker = "sys_platform == 'darwin' and platform_machine == 'x86_64'" },
+]
 
 [tool.black]
 line-length = 120
@@ -116,7 +123,6 @@ known-settings = [
 "locations/spiders/luminor_lt.py" = ["SCP27", "SCP40"]
 "locations/spiders/luminor_lv.py" = ["SCP27", "SCP40"]
 "locations/spiders/lunch_garden_be.py" = ["SCP03"]
-"locations/spiders/medstar_us.py" = ["SCP06"]
 "locations/spiders/naptan_gb.py" = ["SCP27"]
 "locations/spiders/norma_de.py" = ["SCP06"]
 "locations/spiders/omv.py" = ["SCP45"]

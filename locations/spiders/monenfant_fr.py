@@ -76,6 +76,18 @@ class MonenfantFRSpider(JSONBlobSpider):
         (r"collective", "crèche_collective"),
     ]
 
+    # Category prefixes at the start of the source "name" field: structure type
+    # codes (optionally preceded by a department/postcode number, e.g. "13-LAEP-")
+    # and their common French labels/abbreviations. Stripped iteratively, e.g.
+    # "LAEP - X" -> "X", "LINF-RPE X" -> "X", "HALTE GARDERIE X" -> "X".
+    NAME_CATEGORY_PREFIX = re.compile(
+        r"^(?:\d{2,5}-)?(?:ALSH|EAJE|LAEP|LINF|LRES|MAM|RPE|SMF|ER|RAM|RELAIS"
+        r"|MICRO[-\s]*CR[ÈE]CHE|MULTI[-\s]*ACCUEIL|HALTE[-\s]*GARDERIE|HALTE"
+        r"|JARDIN\s*D['’]ENFANTS|(?:PETITE|GRANDE)\s?CR[ÈE]CHE|CR[ÈE]CHE"
+        r"|MICRO|MULTI|MIC-PAJE|LPCR|MIC|MAC|MC|MA|CC|HG|COLLECTIVE|FAMILIALE|PARENTALE)"
+        r"[\s\-–—:/.]+"
+    )
+
     def extract_json(self, response: TextResponse) -> list[dict]:
         data = response.json()
         if data["numberReturned"] >= self.FEATURE_COUNT:
@@ -117,6 +129,17 @@ class MonenfantFRSpider(JSONBlobSpider):
                 if re.search(pattern, item["name"], re.IGNORECASE):
                     item["extras"]["kindergarten:FR"] = subtag
                     break
+        # strip category prefixes from the name only after the kindergarten:FR
+        # patterns above, which match on the original prefixed name
+        if name := item.get("name"):
+            cleaned = name
+            while True:
+                stripped = self.NAME_CATEGORY_PREFIX.sub("", cleaned, count=1).strip()
+                if not stripped or stripped == cleaned:
+                    break
+                cleaned = stripped
+            if cleaned:
+                item["name"] = cleaned
         # source coords are EPSG:3857; from_crs(3857, 4326) returns (lat, lon) (axis order)
         item["lat"], item["lon"] = Transformer.from_crs(3857, 4326).transform(*feature["geometry"]["coordinates"])
         item.pop("geometry", None)

@@ -1,4 +1,5 @@
 from locations.categories import Categories, apply_category
+from locations.items import set_closed
 from locations.storefinders.storelocatorwidgets import StoreLocatorWidgetsSpider
 
 
@@ -14,5 +15,9 @@ class BigLouiesUSSpider(StoreLocatorWidgetsSpider):
 
         apply_category(Categories.RESTAURANT, item)
         item["extras"]["cuisine"] = "pizza"
+
+        if (addr := item.get("addr_full")) and addr.lower().startswith("closed"):
+            item.pop("addr_full", None)
+            set_closed(item)
 
         yield item

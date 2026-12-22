@@ -2,6 +2,7 @@ import re
 
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.spiders.sunglass_hut import SUNGLASS_HUT_SHARED_ATTRIBUTES
 from locations.structured_data_spider import StructuredDataSpider
 
@@ -22,4 +23,5 @@ class SunglassHutGBSpider(SitemapSpider, StructuredDataSpider):
             r'"yextDisplayCoordinate":{"latitude":(-?\d+\.\d+),"longitude":(-?\d+\.\d+)}', response.text
         ):
             item["lat"], item["lon"] = m.groups()
+        apply_category(Categories.SHOP_OPTICIAN, item)
         yield item

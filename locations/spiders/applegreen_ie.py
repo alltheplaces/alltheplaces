@@ -4,6 +4,7 @@ from scrapy import Spider
 
 from locations.categories import Access, Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.items import set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -24,4 +25,7 @@ class ApplegreenIESpider(Spider):
             apply_yes_no(Extras.CAR_WASH, item, location["car_wash"])
             apply_yes_no(Extras.ICE_CREAM, item, location["icecream"])
             apply_yes_no(Access.HGV, item, location["hgv"])
+            if item["branch"].endswith(" (Temporarily Closed)"):
+                item["branch"] = item["branch"].removesuffix(" (Temporarily Closed)")
+                set_temporarily_closed(item)
             yield item
