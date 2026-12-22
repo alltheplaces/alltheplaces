@@ -40,5 +40,6 @@ COPY . .
 
 ARG GIT_COMMIT
 ENV GIT_COMMIT=$GIT_COMMIT
+ENV ATP_AWS_SECRET_ID=alltheplaces
 
 CMD ["./ci/run_all_spiders.sh"]

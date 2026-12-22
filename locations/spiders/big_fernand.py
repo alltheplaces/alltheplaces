@@ -9,10 +9,11 @@ class BigFernandSpider(JSONBlobSpider):
         "brand_wikidata": "Q19521346",
     }
     start_urls = ["https://restaurants.bigfernand.com/wp-content/uploads/ssf-wp-uploads/ssf-data.json"]
+    name_is_branch = True
     locations_key = "item"
 
     def pre_process_data(self, location):
-        location["name"] = location.pop("location")
+        location["name"] = location.pop("location").removeprefix("Big Fernand ")
         location["website"] = location.pop("exturl")
         # Let the country pipeline resolve overseas territories from coordinates.
         location.pop("country")
