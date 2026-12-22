@@ -16,11 +16,7 @@ class TjsamgorHKSpider(SitemapSpider):
     sitemap_rules = [(r"\?lang=en", "parse")]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        raw_data = json.loads(
-            re.search(r'locations":\[(.*)\]', response.xpath('//*[contains(text(),"storeMarker")]/text()').get()).group(
-                1
-            )
-        )
+        raw_data = json.loads(re.search(r'"locations":\[(\{.*?\})\]', response.text).group(1))
         item = DictParser.parse(raw_data)
         item["branch"] = raw_data["store"]
         item["website"] = response.url
