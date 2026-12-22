@@ -6,13 +6,15 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class AcuitisSpider(JSONBlobSpider):
     name = "acuitis"
-    item_attributes = {"brand": "Acuitis", "brand_wikidata": "Q123571368"}
+    item_attributes = {"name": "Acuitis", "brand": "Acuitis", "brand_wikidata": "Q123571368"}
     start_urls = ["https://sl.heron-colibri.fr/api/stores?entity=acuitis&include=custom"]
+    name_is_branch = True
     locations_key = "stores"
 
     def post_process_item(self, item, response, location):
         if location["address"]["country"] != "France":
             return
+        item["branch"] = item["branch"].removeprefix("Acuitis ")
         item["lat"] = location["coordinates"]["lat"]
         item["lon"] = location["coordinates"]["lng"]
         item["street_address"] = merge_address_lines([location["address"]["line1"], location["address"]["complement"]])
