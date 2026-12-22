@@ -2,7 +2,7 @@ import re
 
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours, day_range, sanitise_day
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -23,6 +23,10 @@ class HoneyDewDonutsUSSpider(scrapy.Spider):
                 item["branch"] = store["internal_store_code"]
                 item["street_address"] = merge_address_lines([store.get("address_line_1"), store.get("address_line_2")])
                 item["phone"] = store.get("primary_phone")
+                providers = store.get("delivery") or []
+                apply_yes_no(
+                    Extras.DELIVERY, item, bool({"door_dash", "grub_hub", "uber_eats"}.intersection(providers))
+                )
                 if hours := store.get("hours"):
                     item["opening_hours"] = OpeningHours()
                     for rule in hours:

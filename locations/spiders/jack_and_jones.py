@@ -20,7 +20,6 @@ class JackAndJonesSpider(scrapy.Spider):
         "https://www.jackjones.com/api/stores/en-fi?city=&type=json&redirect=false",
         "https://www.jackjones.com/api/stores/en-ie?city=&type=json&redirect=false",
         "https://www.jackjones.com/api/stores/en-pl?city=&type=json&redirect=false",
-        "https://www.jackjones.com/api/stores/en-pl?city=&type=json&redirect=false",
         "https://www.jackjones.com/api/stores/en-at?city=&type=json&redirect=false",
         "https://www.jackjones.com/api/stores/en-no?city=&type=json&redirect=false",
         "https://www.jackjones.com/api/stores/en-ch?city=&type=json&redirect=false",
@@ -31,7 +30,7 @@ class JackAndJonesSpider(scrapy.Spider):
         for row in response.json():
             item = Feature()
             item["ref"] = row.get("physicalId")
-            item["name"] = row.get("name")
+            item["branch"] = row.get("name")
             item["street_address"] = row.get("address", {}).get("street")
             item["city"] = row.get("address", {}).get("city")
             item["postcode"] = row.get("address", {}).get("postalCode")

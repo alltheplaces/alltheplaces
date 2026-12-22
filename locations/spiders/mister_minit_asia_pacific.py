@@ -46,5 +46,7 @@ class MisterMinitAsiaPacificSpider(Spider):
             if item["name"].endswith(" (Temporarily CLOSED)"):
                 item["name"] = item["name"].removesuffix(" (Temporarily CLOSED)")
                 set_temporarily_closed(item)
+            if item["name"].lower().startswith("mister minit "):
+                item["branch"] = item.pop("name").split(" ", 2)[2]
             apply_category(Categories.SHOP_LOCKSMITH, item)
             yield item
