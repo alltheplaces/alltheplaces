@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Request, Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -12,7 +12,6 @@ class Ontario511CASpider(JSONBlobSpider):
     item_attributes = {
         "operator": "Ministry of Transportation of Ontario",
         "operator_wikidata": "Q3315416",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["511on.ca"]
     start_urls = ["https://511on.ca/map/mapIcons/Cameras"]
@@ -24,6 +23,7 @@ class Ontario511CASpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Request]:
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield Request(
             url="https://511on.ca/tooltip/Cameras/{}?lang=en-US".format(item["ref"]),
             callback=self.parse_cameras,

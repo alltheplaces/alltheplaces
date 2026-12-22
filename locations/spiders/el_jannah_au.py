@@ -2,14 +2,14 @@ import re
 
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 
 
 class ElJannahAUSpider(Spider):
     name = "el_jannah_au"
-    item_attributes = {"brand": "El Jannah", "brand_wikidata": "Q96377069", "extras": Categories.FAST_FOOD.value}
+    item_attributes = {"brand": "El Jannah", "brand_wikidata": "Q96377069"}
     allowed_domains = ["eljannah.com.au"]
     start_urls = ["https://eljannah.com.au/locations/"]
 
@@ -48,4 +48,5 @@ class ElJannahAUSpider(Spider):
                 )
             )
             properties["opening_hours"].add_ranges_from_string(hours_string)
+            apply_category(Categories.FAST_FOOD, properties)
             yield Feature(**properties)
