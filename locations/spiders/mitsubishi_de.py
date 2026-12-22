@@ -57,7 +57,7 @@ class MitsubishiDESpider(JSONBlobSpider):
             if item.get("website") and not item["website"].startswith("http"):
                 item["website"] = "https://" + item["website"]
 
-            type_id = poi.get("partnerTypID")
+            type_id = str(poi["partnerTypID"])
 
             # Determine what services are available based on type_id
             sales_available = type_id in ["1", "2", "4", "5", "6"]
