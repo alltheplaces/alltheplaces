@@ -6,6 +6,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 class ChickenLickenSpider(JSONBlobSpider):
     name = "chicken_licken"
     item_attributes = {"brand": "Chicken Licken", "brand_wikidata": "Q4164819"}
+    name_is_branch = True
     start_urls = ["https://chickenlicken.co.za/api/stores"]
 
     def post_process_item(self, item, response, location):
