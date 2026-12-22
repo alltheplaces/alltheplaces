@@ -1,5 +1,6 @@
 from locations.categories import Categories, Extras, Fuel, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import OpeningHours
+from locations.items import set_temporarily_closed
 from locations.storefinders.stockist import StockistSpider
 
 
@@ -10,7 +11,9 @@ class NpdNZSpider(StockistSpider):
 
     def parse_item(self, item, location):
         apply_category(Categories.FUEL_STATION, item)
-        item["branch"] = item.pop("name").removeprefix("NPD ").strip()
+        item["branch"] = (
+            item.pop("name").removeprefix("NPD ").removesuffix(" - Now Open!").removesuffix(" -  Now Open!").strip()
+        )
         if "Opening Soon" in item["branch"]:
             return
         custom_fields = {field["name"]: field["value"] for field in location["custom_fields"]}
@@ -21,7 +24,10 @@ class NpdNZSpider(StockistSpider):
             if phone.replace(" ", "") == "08005446162":
                 item["phone"] = ""
         hours = custom_fields.get("Opening Hours", "")
-        if "24/7" in hours:
+        if item["branch"].endswith(" - Temporarily closed"):
+            item["branch"] = item["branch"].removesuffix(" - Temporarily closed")
+            set_temporarily_closed(item)
+        elif "24/7" in hours:
             item["opening_hours"] = "24/7"
         elif "Opening Soon" in hours:
             return

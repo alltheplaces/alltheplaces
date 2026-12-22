@@ -4,7 +4,7 @@ from locations.categories import Categories, Extras, apply_category, apply_yes_n
 from locations.items import set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
-KFC_SHARED_ATTRIBUTES = {"brand": "KFC", "brand_wikidata": "Q524757", "extras": Categories.FAST_FOOD.value}
+KFC_SHARED_ATTRIBUTES = {"brand": "KFC", "brand_wikidata": "Q524757"}
 
 
 class KfcUSSpider(SitemapSpider, StructuredDataSpider):
