@@ -28,7 +28,6 @@ class AlexDESpider(JSONBlobSpider):
                 continue
             oh.add_range(sanitise_day(day["name"]), day["from"], day["to"])
         item["opening_hours"] = oh
-        breakfast = feature.get("breakfastTimes") or {}
-        apply_yes_no(Extras.BREAKFAST, item, any(day["isOpen"] for day in breakfast.get("days", [])))
+        apply_yes_no(Extras.BREAKFAST, item, any(day["isOpen"] for day in feature["breakfastTimes"]["days"]))
         apply_category(Categories.RESTAURANT, item)
         yield item
