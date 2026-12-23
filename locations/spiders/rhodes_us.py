@@ -6,12 +6,14 @@ from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class RhodesUSSpider(scrapy.Spider):
     name = "rhodes_us"
     item_attributes = {"brand": "Rhodes", "brand_wikidata": "Q114570150"}
     start_urls = ["https://rhodes101.com/locations/"]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def parse(self, response, **kwargs):
         for store in response.css(".e-loop-item"):
