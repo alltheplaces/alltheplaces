@@ -4,15 +4,17 @@ from scrapy.http import TextResponse
 
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.structured_data_spider import StructuredDataSpider
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class RemaxDESpider(StructuredDataSpider):
+class RemaxDESpider(StructuredDataSpider, PlaywrightSpider):
     name = "remax_de"
     item_attributes = {"brand": "RE/MAX", "brand_wikidata": "Q965845"}
     start_urls = ["https://www.remax.de/en/real-estate-offices-agents"]
-    custom_settings = {"ROBOTSTXT_OBEY": False, "USER_AGENT": BROWSER_DEFAULT}
+    custom_settings = {"ROBOTSTXT_OBEY": False, "USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         if ld_data.get("openingHoursSpecification"):
