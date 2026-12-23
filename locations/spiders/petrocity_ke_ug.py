@@ -14,6 +14,9 @@ class PetrocityKEUGSpider(WPStoreLocatorSpider):
     item_attributes = {"brand": "Petrocity", "brand_wikidata": "Q134958497"}
     allowed_domains = ["petrocityafrica.com"]
     days = DAYS_EN
+    iseadgg_countries_list = ["KE", "UG"]
+    search_radius = 315
+    max_results = 100
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = feature["store"].removesuffix(" Service Station").removesuffix(" Station")

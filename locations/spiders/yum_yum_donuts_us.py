@@ -13,12 +13,14 @@ class YumYumDonutsUSSpider(SitemapSpider, StructuredDataSpider):
     item_attributes = {"brand": "Yum Yum Donuts", "brand_wikidata": "Q8061011"}
     sitemap_urls = ["https://locations.yumyumdonuts.com/sitemap.xml"]
     sitemap_rules = [(r"/california/[^/]+/\d+-[^/]+/$", "parse_sd")]
-    wanted_types = ["LocalBusiness"]
+    wanted_types = ["Restaurant"]
     drop_attributes = {"image"}
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["ref"] = response.url.rstrip("/").rsplit("/", 1)[-1]
         item["website"] = response.url
+        if item.get("facebook") == "https://www.facebook.com/yydonuts":
+            item["facebook"] = None  # The brand's page, not the shop's
         if not item.get("opening_hours"):
             rules = ld_data["openingHoursSpecification"]
             if len(rules) == 7 and all(rule["opens"] == rule["closes"] == "00:00:00" for rule in rules):

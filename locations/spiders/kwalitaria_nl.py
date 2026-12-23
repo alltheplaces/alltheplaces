@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -30,5 +30,8 @@ class KwalitariaNLSpider(JSONBlobSpider):
                 oh.set_closed(DAYS[day["day_of_week_iso"] - 1])
         item["opening_hours"] = oh
 
+        methods = {method["description"] for method in feature.get("delivery_methods", []) if method["is_active"]}
+        apply_yes_no(Extras.TAKEAWAY, item, "Pickup" in methods)
+        apply_yes_no(Extras.DELIVERY, item, "Delivery" in methods)
         apply_category(Categories.FAST_FOOD, item)
         yield item

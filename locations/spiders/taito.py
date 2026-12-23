@@ -1,9 +1,11 @@
+import re
 from typing import Any
 
 from scrapy import Spider
 from scrapy.http import Response
 
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 
 
 class TaitoSpider(Spider):
@@ -24,4 +26,8 @@ class TaitoSpider(Spider):
             item["image"] = "https://" + store.get("ImagePath") + store.get("MobileImageName01")
             item["extras"]["branch:ja-Hira"] = store.get("StoreNameCana")
             item["phone"] = store.get("TelephoneNo")
+            if store["FixedHoliday"] == "年中無休":
+                if hours := re.fullmatch(r"(\d{1,2}:\d{2})～(\d{1,2}:\d{2})", store["BusinessHours"]):
+                    item["opening_hours"] = OpeningHours()
+                    item["opening_hours"].add_days_range(DAYS, *hours.groups())
             yield item

@@ -49,7 +49,10 @@ class MazdaRUSpider(Spider):
                         continue
                     item["opening_hours"].add_range(schedule["dayOfWeek"], self.ns_to_time(start), self.ns_to_time(end))
 
-            apply_category(Categories.SHOP_CAR, item)
+            if department and department["departmentType"]["id"] == "service":
+                apply_category(Categories.SHOP_CAR_REPAIR, item)
+            else:
+                apply_category(Categories.SHOP_CAR, item)
 
             yield item
 

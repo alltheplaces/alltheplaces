@@ -15,6 +15,7 @@ class KiwokoSpider(Spider):
     def parse(self, response, **kwargs):
         for location in response.json()["stores"]:
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name").removeprefix("KIWOKO ")
             item["website"] = response.urljoin(f'/{location["ID"]}.html')
             item["street_address"] = merge_address_lines([location.get("address1"), location.get("address2")])
 

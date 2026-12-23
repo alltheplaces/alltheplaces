@@ -56,5 +56,5 @@ class MatalanGBSpider(SitemapSpider):
     def parse_hours(self, rules: list) -> OpeningHours:
         oh = OpeningHours()
         for rule in rules:
-            oh.add_range(rule["day"], rule["openingTime"][0:5], rule["closingTime"][0:5])
+            oh.add_range(rule["day"], rule["openingTime"].strip()[0:5], rule["closingTime"].strip()[0:5])
         return oh

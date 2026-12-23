@@ -1,5 +1,6 @@
 import scrapy
 
+from locations.categories import Extras, apply_yes_no
 from locations.hours import OpeningHours
 from locations.items import Feature
 
@@ -41,6 +42,9 @@ class DutchBrosSpider(scrapy.Spider):
                 opening_hours=self.parse_hours(store["hours"]),
             )
 
+            apply_yes_no(Extras.DRIVE_THROUGH, item, store["drivethru"] in ("1", "2"))
+            if place_id := store["google_place_id"]:
+                item["extras"]["ref:google:place_id"] = place_id
             yield item
 
     def parse_hours(self, hrs):

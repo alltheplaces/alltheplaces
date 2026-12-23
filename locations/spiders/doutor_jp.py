@@ -86,9 +86,6 @@ class DoutorJPSpider(LocationCloudSpider):
         elif flags["完全分煙"]:
             item["extras"]["smoking"] = "isolated"
 
-        if flags["カフェインレスコーヒー"]:
-            item["extras"]["drink:coffee:decaf"] = "yes"
-
         partners = []
         if flags["出前館対応"]:
             partners.append(("出前館", "Q11395551"))

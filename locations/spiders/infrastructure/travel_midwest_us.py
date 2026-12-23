@@ -29,7 +29,7 @@ class TravelMidwestUSSpider(JSONBlobSpider):
                 item["operator"] = "DuPage County Division of Transportation"
                 item["operator_wikidata"] = "Q132853083"
                 item["state"] = "IL"
-            case "IDOT D1 Camera" | "IDOT D4":
+            case "IDOT D1 Camera" | "IDOT D3" | "IDOT D4" | "IDOT D5" | "IDOT D6" | "IDOT D7" | "IDOT D8" | "IDOT D9":
                 # Camera from state of Illinois.
                 item["operator"] = "Illinois Department of Transportation"
                 item["operator_wikidata"] = "Q4925114"
@@ -48,6 +48,10 @@ class TravelMidwestUSSpider(JSONBlobSpider):
                 item["operator"] = "Iowa Department of Transportation"
                 item["operator_wikidata"] = "Q4925621"
                 item["state"] = "IA"
+            case "Kane County":
+                # Camera from Kane County, Illinois.
+                item["operator"] = "Kane County Division of Transportation"
+                item["state"] = "IL"
             case "KYTC":
                 # Camera from state of Kentucky.
                 item["operator"] = "Kentucky Transportation Cabinet"

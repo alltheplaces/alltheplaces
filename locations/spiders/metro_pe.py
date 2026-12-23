@@ -22,6 +22,7 @@ class MetroPESpider(Spider):
             if not location["active"]:
                 continue
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name").removeprefix("Metro ")
             item.pop("phone", None)
             item["opening_hours"] = OpeningHours()
             for schedule in location["schedule"]:

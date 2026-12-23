@@ -40,7 +40,7 @@ class DesigualESFRSpider(scrapy.Spider):
                 item["lat"], item["lon"] = item["lon"], item["lat"]
 
             item["opening_hours"] = OpeningHours()
-            for day in store.get("schedule", []):
+            for day in store.get("schedule") or []:  # null for some airport stores
                 if day.get("isOpen") and day.get("open") and day.get("close"):
                     item["opening_hours"].add_range(DAYS_FROM_SUNDAY[day["dayNumber"] - 1], day["open"], day["close"])
 

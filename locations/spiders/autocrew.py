@@ -18,7 +18,9 @@ class AutocrewSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["customerNumber"]
-        item["branch"] = item.pop("name")
+        item["name"] = feature["commercialName"] or feature["name1"]
+        item["phone"] = feature["contactData"]["phone"]
+        item["email"] = feature["contactData"]["email"]
         apply_category(Categories.SHOP_CAR_REPAIR, item)
 
         item["opening_hours"] = OpeningHours()

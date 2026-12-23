@@ -1,5 +1,6 @@
 import json
 import re
+from base64 import b64decode
 from typing import Any
 
 from scrapy import Spider
@@ -30,17 +31,11 @@ class BhPostaBaSpider(Spider):
     start_urls = ["https://www.posta.ba/postanska-mreza/"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        # The network map ("WP Google Map Gold" plugin) embeds every office as JSON: "places":[...].
-        decoder = json.JSONDecoder()
-        for match in re.finditer(r'"places":\[', response.text):
-            places, _ = decoder.raw_decode(response.text, match.end() - 1)
-            if not isinstance(places, list):
-                continue
-            for place in places:
-                if not isinstance(place, dict) or place.get("id") is None or not place.get("title"):
-                    continue
-                if item := self.parse_place(place):
-                    yield item
+        # The network map ("WP Google Map Gold" plugin) embeds every office as base64-encoded JSON.
+        map_data = re.search(r'wpgmp\.mapdata1 = "([^"]+)"', response.text).group(1)
+        for place in json.loads(b64decode(map_data))["places"]:
+            if item := self.parse_place(place):
+                yield item
 
     def parse_place(self, place: dict) -> Feature | None:
         location = place.get("location") or {}

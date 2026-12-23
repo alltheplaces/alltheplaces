@@ -37,7 +37,6 @@ class McdonaldsPLSpider(scrapy.Spider):
             self.parse_hours(item, poi)
             apply_yes_no(Extras.WIFI, item, poi.get("wifi"))
             apply_yes_no(Extras.DELIVERY, item, poi.get("mcDelivery"))
-            apply_yes_no(Extras.DRIVE_THROUGH, item, poi.get("mcDrive"))
 
             if poi.get("mcCafe"):
                 mccafe = item.deepcopy()
@@ -47,6 +46,7 @@ class McdonaldsPLSpider(scrapy.Spider):
                 apply_category(Categories.CAFE, mccafe)
                 yield mccafe
 
+            apply_yes_no(Extras.DRIVE_THROUGH, item, poi.get("mcDrive"))
             apply_yes_no(Extras.BREAKFAST, item, poi["breakfast"] == 1)
             apply_yes_no(Extras.KIDS_AREA, item, poi["gymAndFun"] == 1)
             apply_category(Categories.FAST_FOOD, item)

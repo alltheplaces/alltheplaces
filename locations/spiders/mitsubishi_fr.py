@@ -5,6 +5,7 @@ from scrapy.http import TextResponse
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class MitsubishiFRSpider(JSONBlobSpider):
@@ -14,7 +15,7 @@ class MitsubishiFRSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["name"] = feature["store"]
-        item["street_address"] = item.pop("addr_full")
+        item["street_address"] = merge_address_lines([item.pop("addr_full"), feature["address2"]])
         for dept in feature["store_type"].split(" et/ou "):
             if dept == "Ventes":
                 sales_item = item.deepcopy()

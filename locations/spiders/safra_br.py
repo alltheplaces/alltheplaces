@@ -16,6 +16,8 @@ class SafraBRSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name")
         item["street_address"] = feature["adress"]
+        item["state"] = feature.get("uf")
+        item["extras"]["addr:suburb"] = feature.get("neighborhood")
         item["postcode"] = feature["cep"]
         apply_category(Categories.BANK, item)
         yield item

@@ -27,6 +27,7 @@ class BembosPESpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: TextResponse, location: dict, **kwargs) -> Iterable[Feature]:
         item["ref"] = location["ngr_source_id"]
         item["branch"] = item.pop("name").split(") ", 1)[1]
+        item["street_address"] = item.pop("street")
         item["postcode"] = location["postal_code"]
         item["opening_hours"] = OpeningHours()
         for rule in json.loads(location["base_schedule"]):

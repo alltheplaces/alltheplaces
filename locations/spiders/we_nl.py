@@ -19,6 +19,7 @@ class WeNLSpider(scrapy.Spider):
             for day, start, end in re.findall(r"(\w+),(\d+:\d+)-(\d+:\d+)", store["store_hours"]):
                 opening_hours.add_range(DAYS_EN[day.capitalize()], start, end)
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
             item["street"] = item.pop("street_address")
             item["housenumber"] = store["address2"]
             item["opening_hours"] = opening_hours

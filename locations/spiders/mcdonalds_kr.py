@@ -68,6 +68,7 @@ class McdonaldsKRSpider(Spider):
             }
             apply_yes_no(Extras.DRIVE_THROUGH, item, services.get("McDrive") or store.get("mcdriveYn") == "Y")
             apply_yes_no(Extras.DELIVERY, item, services.get("McDelivery") or bool(store.get("deliveryInfo")))
+            apply_yes_no(Extras.BREAKFAST, item, services.get("McMorning"))
             apply_yes_no(Extras.PARKING, item, services.get("Parking") or store.get("parkInfo") == "P")
 
             apply_category(Categories.FAST_FOOD, item)

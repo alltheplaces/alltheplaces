@@ -29,6 +29,9 @@ class JigsawGBSpider(Spider):
             oh = oh.replace("<li>", "")
             oh = oh.replace("</li>", "")
             for range in oh.split(", "):
+                if range.startswith("<b>"):
+                    # Bold rows are one-off holiday hours.
+                    continue
                 day, time_range = range.split(": ")
                 time_range = time_range.replace(" ", "")
                 if "closed" not in time_range.lower():

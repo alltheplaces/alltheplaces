@@ -3,8 +3,8 @@ from typing import Iterable
 from scrapy.http import Request, Response
 
 from locations.categories import Categories, apply_category
-from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.linked_data_parser import LinkedDataParser
 from locations.storefinders.go_review_api import GoReviewApiSpider
 
 
@@ -24,12 +24,8 @@ class TopCarpetsAndFloorsZASpider(GoReviewApiSpider):
 
     def parse_opening_hours(self, response: Response) -> Iterable[Feature]:
         item = response.meta["item"]
-        item["opening_hours"] = OpeningHours()
-        for row in response.xpath('//div[contains(@class, "md:hidden")]/div[.//h3]'):
-            day = row.xpath("normalize-space(.//h3/text())").get()
-            times = row.xpath('normalize-space(.//span[contains(@class, "text-nowrap")])').get()
-            if times.lower() == "closed":
-                item["opening_hours"].set_closed(day)
-            else:
-                item["opening_hours"].add_ranges_from_string(f"{day} {times.replace(' - ', '-')}")
+        # The hours table shows this week's holiday closures as if they were the regular hours.
+        item["opening_hours"] = LinkedDataParser.parse_opening_hours(
+            LinkedDataParser.find_linked_data(response, "Store")
+        )
         yield item

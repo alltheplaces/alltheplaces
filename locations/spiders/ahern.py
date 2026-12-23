@@ -17,7 +17,7 @@ class AhernSpider(scrapy.Spider):
         for i in data:
             properties = {
                 "ref": i.get("name"),
-                "name": i.get("name"),
+                "branch": i["name"].removeprefix("Ahern "),
                 "street_address": i.get("address") + i.get("address2"),
                 "city": i.get("city"),
                 "state": i.get("state"),
