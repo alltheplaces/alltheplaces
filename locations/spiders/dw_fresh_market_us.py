@@ -12,4 +12,5 @@ class DwFreshMarketUSSpider(FreshopSpider):
     def parse_item(self, item, location):
         if "Pharmacy Phone:" in item["phone"]:
             item["phone"] = item["phone"].replace("Pharmacy Phone: ", "").split("\n")[0]
+        item["branch"] = item.pop("name").removeprefix("D&W Fresh Market - ")
         yield item
