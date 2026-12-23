@@ -11,4 +11,5 @@ class LincraftAUSpider(StockistSpider):
         item["website"] = location["custom_fields"][0]["value"].replace("lincraftau.myshopify.com", "lincraft.com.au")
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(location["description"])
+        item["branch"] = item.pop("name")
         yield item
