@@ -14,4 +14,5 @@ class DanielsJewelersUSSpider(StockistSpider):
             elif custom_field["id"] == 5350:
                 item["opening_hours"] = OpeningHours()
                 item["opening_hours"].add_ranges_from_string(custom_field["value"])
+        item["branch"] = item.pop("name")
         yield item
