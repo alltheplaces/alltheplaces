@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import TextResponse
@@ -7,6 +8,8 @@ from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
+
+BRAND_LABEL = re.compile(r"^(?:(?:carter['’]?s|oshkosh(?: b['’]gosh)?)\s+)+|\s+(?:carters|oshkosh)$", re.IGNORECASE)
 
 
 class CartersUSSpider(SitemapSpider, StructuredDataSpider):
@@ -19,17 +22,16 @@ class CartersUSSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"^https://www.carters.com/l/\w\w/[^/]+/[^/]+$", "parse_sd")]
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        if item["name"].startswith("Oshkosh "):
-            item["branch"] = item.pop("name").removeprefix("Oshkosh ").removesuffix(" OshKosh")
-            item["name"] = "Carter's OshKosh"
-        elif item["name"].startswith("Carter’s "):
-            item["branch"] = item.pop("name").removeprefix("Carter’s ").removesuffix(" Carters")
-            item["name"] = "Carter's"
+        # e.g. "Carter's Carter's Siegen Plaza", "OshKosh B'gosh OshKosh B'gosh Siegen Plaza"
+        name = item.pop("name")
+        item["branch"] = BRAND_LABEL.sub("", name)
+        item["name"] = "Carter's OshKosh" if name.lower().startswith("oshkosh") else "Carter's"
 
-        oh = OpeningHours()
-        for day_time in ld_data["openingHours"]:
-            oh.add_ranges_from_string(day_time)
-        item["opening_hours"] = oh
+        # Not every page has "openingHours".
+        if rules := ld_data.get("openingHours"):
+            item["opening_hours"] = OpeningHours()
+            for rule in rules:
+                item["opening_hours"].add_ranges_from_string(rule)
 
         apply_category(Categories.SHOP_CLOTHES, item)
 
