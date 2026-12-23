@@ -13,4 +13,5 @@ class GasNZSpider(StoreLocatorWidgetsSpider):
         apply_yes_no(Fuel.OCTANE_95, item, "Premium 95" in location["filters"])
         apply_yes_no(Fuel.DIESEL, item, "Diesel" in location["filters"])
         apply_category(Categories.FUEL_STATION, item)
+        item["branch"] = item.pop("name").removeprefix("GAS ")
         yield item
