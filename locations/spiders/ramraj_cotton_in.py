@@ -12,5 +12,9 @@ class RamrajCottonINSpider(StoreLocatorWidgetsSpider):
     def parse_item(self, item, location):
         item["addr_full"] = re.sub(r"\s+", " ", item["addr_full"])
         item["branch"] = item.pop("name")
+        for key in ("lat", "lon"):
+            if match := re.fullmatch(r"(\d+)°(\d+)'(\d+(?:\.\d+)?)", str(item[key])):
+                degrees, minutes, seconds = map(float, match.groups())
+                item[key] = degrees + minutes / 60 + seconds / 3600
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item
