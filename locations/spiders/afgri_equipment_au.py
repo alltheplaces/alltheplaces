@@ -8,4 +8,5 @@ class AfgriEquipmentAUSpider(StorepointSpider):
 
     def parse_item(self, item, location):
         item.pop("website")
+        item["branch"] = item.pop("name").removeprefix("AFGRI Equipment - ")
         yield item
