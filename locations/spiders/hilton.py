@@ -6,6 +6,7 @@ from scrapy import Request
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.country_utils import get_locale
 from locations.dict_parser import DictParser
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
@@ -30,6 +31,12 @@ class HiltonSpider(PlaywrightSpider):
         "RETRY_TIMES": 5,
     }
     requires_proxy = "US"
+
+    # Hotel page alternatives published in https://www.hilton.com/sitemap.xml
+    WEBSITE_LANGUAGES = (
+        "ar bg cs de en-gb es et fi fr id it ja ko lt lv nl pl pt ro ru sv th tr uk vi zh-hans zh-hant"
+    ).split()
+    LOCALE_OVERRIDES = {"GB": "en-gb", "CN": "zh-hans", "HK": "zh-hant", "MO": "zh-hant", "TW": "zh-hant"}
 
     # More details about brand codes is in filters section of https://www.hilton.com/en/locations/hilton-hotels/
     BRANDS_MAPPING = {
@@ -115,8 +122,10 @@ class HiltonSpider(PlaywrightSpider):
                 item = DictParser.parse(poi)
                 item["ref"] = poi["ctyhocn"]
                 item["website"] = poi.get("facilityOverview", {}).get("homeUrlTemplate")
-                if item["country"] == "FR" and item["website"]:
-                    item["website"] = item["website"].replace("hilton.com/en/hotels/", "hilton.com/fr/hotels/", 1)
+                if (url := item["website"]) and item["country"] and (locale := get_locale(item["country"])):
+                    language = self.LOCALE_OVERRIDES.get(item["country"], locale.split("-")[0])
+                    if language in self.WEBSITE_LANGUAGES and url.startswith("https://www.hilton.com/en/hotels/"):
+                        item["website"] = url.replace("/en/", f"/{language}/", 1)
                 item["lat"] = poi.get("localization", {}).get("coordinate", {}).get("latitude")
                 item["lon"] = poi.get("localization", {}).get("coordinate", {}).get("longitude")
 
