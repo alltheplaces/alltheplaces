@@ -14,3 +14,7 @@ class SuperverdESSpider(WPStoreLocatorSpider):
         "https://www.superverd.es/wp-admin/admin-ajax.php?action=store_search&lat=41.385064&lng=2.173404&autoload=1&distance_unit=km"
     ]
     custom_settings = {"ROBOTSTXT_OBEY": False}
+
+    def post_process_item(self, item, response, feature):
+        item["branch"] = item.pop("name")
+        yield item
