@@ -1,52 +1,25 @@
-from typing import Any, AsyncIterator
+from typing import Iterable
 
-from scrapy import Spider
-from scrapy.http import FormRequest, Response
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.hours import DAYS_EN, OpeningHours, day_range
+from locations.items import Feature
+from locations.structured_data_spider import StructuredDataSpider
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class FirstHorizonBankUSSpider(Spider):
+class FirstHorizonBankUSSpider(SitemapSpider, StructuredDataSpider):
     name = "first_horizon_bank_us"
     item_attributes = {"brand": "First Horizon Bank", "brand_wikidata": "Q5453875"}
+    sitemap_urls = ["https://www.firsthorizon.com/sitemap-locations.xml"]
+    sitemap_rules = [(r"/locations/[A-Z]{2}/[^/]+/[^/]+/\d+$", "parse_sd")]
+    wanted_types = ["BankOrCreditUnion"]
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
-    async def start(self) -> AsyncIterator[FormRequest]:
-        yield FormRequest(
-            url="https://www.firsthorizon.com/api/locations/branches",
-            formdata={"Latitude": "0", "Longitude": "0", "SearchRadiusInMiles": "50000"},
-            callback=self.parse_branch,
-        )
-
-    def parse_branch(self, response: Response, **kwargs: Any) -> Any:
-        for location in response.json()["Branches"]:
-            location["street_address"] = location.pop("Street")
-            item = DictParser.parse(location)
-            item["branch"] = item.pop("name")
-            item["ref"] = location.get("LocationId")
-            self.opening_hours(location.get("Hours"), item)
-            apply_category(Categories.BANK, item)
-            yield item
-
-    def opening_hours(self, data, item):
-        if not data:
-            return
-
-        oh = OpeningHours()
-        for d in data:
-            if time := d.get("Time"):
-                if time != "Closed":
-                    start_time, end_time = time.split("-")
-
-                    if "-" in d.get("Day"):
-                        days = d.get("Day").split("-")
-                        oh.add_days_range(
-                            day_range(DAYS_EN[days[0]], DAYS_EN[days[1]]), start_time, end_time, "%I:%M%p"
-                        )
-                    else:
-                        oh.add_range(DAYS_EN[d.get("Day")], start_time, end_time, "%I:%M%p")
-
-        item["opening_hours"] = oh
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["ref"] = response.url.rsplit("/", 1)[-1]
+        item["website"] = response.url
+        item["branch"] = item.pop("name")
+        apply_category(Categories.BANK, item)
+        yield item
