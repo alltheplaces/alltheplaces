@@ -22,6 +22,7 @@ class TimesCarJPSpider(Spider):
         "operator_wikidata": "Q115248773",
     }
     requires_proxy = True  # Akamai blocks datacentre IPs
+    custom_settings = {"ROBOTSTXT_OBEY": False}  # robots.txt disallows the teeda.ajax endpoint
 
     # The map endpoint only returns a limited number of stations per bounding
     # box, so boxes that hit the limit are subdivided and re-queried.
@@ -47,6 +48,9 @@ class TimesCarJPSpider(Spider):
 
     def parse(self, response: Response, lat: float, lon: float, half_side_km: float) -> Iterable[Any]:
         locations = response.json()
+        if isinstance(locations, dict):
+            # ajaxViewMap wraps the station list in an "s" key, per the site's stationMap.js.
+            locations = locations["s"]
         if len(locations) >= self.MAX_RESULTS:
             if half_side_km <= self.MIN_HALF_SIDE_KM:
                 self.logger.warning(f"Results may be truncated at {lat}, {lon}")
