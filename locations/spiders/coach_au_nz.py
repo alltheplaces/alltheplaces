@@ -12,4 +12,5 @@ class CoachAUNZSpider(StockInStoreSpider):
     def parse_item(self, item, location):
         if "David Jones" in item["name"].title():
             return
+        item["branch"] = item.pop("name")
         yield item
