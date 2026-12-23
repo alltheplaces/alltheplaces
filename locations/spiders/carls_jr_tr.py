@@ -17,6 +17,7 @@ class CarlsJrTRSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json():
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name")
             item["addr_full"] = clean_address(location.get("content").replace("<br>", ", ").replace("</br>", ""))
             location_html = Selector(text=location.get("address", ""))
             extract_google_position(item, location_html)
