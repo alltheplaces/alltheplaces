@@ -15,4 +15,5 @@ class BrumbysBakeriesAUSpider(StorepointSpider):
 
     def parse_item(self, item: Feature, location: dict, **kwargs) -> Iterable[Feature]:
         apply_category(Categories.SHOP_BAKERY, item)
+        item["branch"] = item.pop("name").removeprefix("Brumby's ")
         yield item
