@@ -10,4 +10,5 @@ class TonysFreshMarketUSSpider(FreshopSpider):
     def parse_item(self, item, location):
         item["phone"] = item["phone"].split("\n", 1)[0]
         apply_category(Categories.SHOP_SUPERMARKET, item)
+        item["branch"] = item.pop("name")
         yield item
