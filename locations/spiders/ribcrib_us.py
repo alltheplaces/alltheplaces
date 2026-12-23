@@ -10,4 +10,5 @@ class RibcribUSSpider(StoreRocketSpider):
     def parse_item(self, item, location):
         item["website"] = "https://ribcrib.com/locations/?location=" + location.get("slug")
         apply_category(Categories.RESTAURANT, item)
+        item["branch"] = item.pop("name")
         yield item
