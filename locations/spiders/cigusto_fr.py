@@ -12,8 +12,7 @@ class CigustoFRSpider(SitemapSpider, StructuredDataSpider, CamoufoxSpider):
     item_attributes = {"brand": "Cigusto", "brand_wikidata": "Q120785690"}
     sitemap_urls = ["https://www.cigusto.com/sitemap.xml"]
     sitemap_rules = [("/magasins/magasin-", "parse_sd")]
-    captcha_type = "cloudflare_turnstile"
-    captcha_selector_indicating_success = '//script[@type="application/ld+json"] | //*[local-name()="urlset"]'
+    requires_proxy = True
     # Let the first store clear the challenge before other tabs compete for the same session.
     custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE | {"CAMOUFOX_MAX_PAGES_PER_CONTEXT": 1}
     handle_httpstatus_list = [403]
