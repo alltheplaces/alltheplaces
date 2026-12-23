@@ -12,4 +12,5 @@ class BedsRUSAUSpider(StoremapperSpider):
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
         apply_category(Categories.SHOP_BED, item)
+        item["branch"] = item.pop("name").removeprefix("Beds R Us ")
         yield item
