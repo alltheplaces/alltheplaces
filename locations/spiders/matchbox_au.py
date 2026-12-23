@@ -8,7 +8,7 @@ from locations.hours import OpeningHours
 
 class MatchboxAUSpider(Spider):
     name = "matchbox_au"
-    item_attributes = {"brand": "Matchbox", "brand_wikidata": "Q117854120"}
+    item_attributes = {"name": "Matchbox", "brand": "Matchbox", "brand_wikidata": "Q117854120"}
     allowed_domains = ["matchbox.com.au"]
     start_urls = ["https://matchbox.com.au/pages/store-locator"]
 
@@ -16,6 +16,7 @@ class MatchboxAUSpider(Spider):
         data_json = chompjs.parse_js_object(response.xpath("//script[@data-store-locator-json]/text()").get())
         for location in data_json.values():
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name")
             item["website"] = "https://matchbox.com.au" + item["website"]
             if location["lat"] not in ['Number("Matchbox Kitchenware Store - Greensborough")', 'Number("DFO Perth")']:
                 item["lat"] = float(location["lat"].replace('Number("', "").replace('")', ""))
