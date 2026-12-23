@@ -10,4 +10,5 @@ class JimmyTheGreekAECASpider(StoreRocketSpider):
 
     def parse_item(self, item: Feature, location: dict, **kwargs):
         apply_category(Categories.FAST_FOOD, item)
+        item["branch"] = item.pop("name")
         yield item
