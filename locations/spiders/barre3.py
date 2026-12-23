@@ -1,3 +1,4 @@
+from locations.categories import Categories, apply_category
 from locations.storefinders.storerocket import StoreRocketSpider
 
 
@@ -8,4 +9,5 @@ class Barre3Spider(StoreRocketSpider):
 
     def parse_item(self, item, location):
         item["branch"] = item.pop("name")
+        apply_category(Categories.GYM, item)
         yield item
