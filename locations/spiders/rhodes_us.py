@@ -13,6 +13,7 @@ class RhodesUSSpider(scrapy.Spider):
     name = "rhodes_us"
     item_attributes = {"brand": "Rhodes", "brand_wikidata": "Q114570150"}
     start_urls = ["https://rhodes101.com/locations/"]
+    requires_proxy = True
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def parse(self, response, **kwargs):
