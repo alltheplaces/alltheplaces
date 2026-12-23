@@ -19,7 +19,7 @@ class CigustoFRSpider(SitemapSpider, StructuredDataSpider, CamoufoxSpider):
 
     def _parse_sitemap(self, response):
         for request in super()._parse_sitemap(response):
-            # The challenge can clear without ever showing a checkbox.
+            request.meta["camoufox_page_goto_kwargs"] = {"timeout": 90000}
             request.meta["camoufox_page_methods"] = [
                 PageMethod("wait_for_selector", 'script[type="application/ld+json"]', state="attached", timeout=90000)
             ]
