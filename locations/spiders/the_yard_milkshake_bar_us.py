@@ -1,3 +1,5 @@
+from scrapy.utils.url import add_http_if_no_scheme
+
 from locations.storefinders.storepoint import StorepointSpider
 
 
@@ -10,4 +12,7 @@ class TheYardMilkshakeBarUSSpider(StorepointSpider):
         if item["email"] is not None:
             if "@" not in item["email"]:
                 item.pop("email")
+        item["branch"] = item.pop("name")
+        if website := item.get("website"):
+            item["website"] = add_http_if_no_scheme(website)
         yield item
