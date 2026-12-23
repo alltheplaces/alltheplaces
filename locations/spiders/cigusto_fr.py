@@ -13,7 +13,8 @@ class CigustoFRSpider(SitemapSpider, StructuredDataSpider, CamoufoxSpider):
     sitemap_rules = [("/magasins/magasin-", "parse_sd")]
     captcha_type = "cloudflare_turnstile"
     captcha_selector_indicating_success = '//script[@type="application/ld+json"] | //*[local-name()="urlset"]'
-    custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE
+    # Let the first store clear the challenge before other tabs compete for the same session.
+    custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE | {"CAMOUFOX_MAX_PAGES_PER_CONTEXT": 1}
     handle_httpstatus_list = [403]
 
     def post_process_item(self, item, response, ld_data, **kwargs):
