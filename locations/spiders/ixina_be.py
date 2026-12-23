@@ -28,6 +28,12 @@ class IxinaBESpider(SitemapSpider, StructuredDataSpider):
         (r"/trouvez-votre-magasin/magasin-de-cuisine-ixina-", "parse_sd"),
     ]
 
+    def iter_linked_data(self, response: TextResponse) -> Iterable[dict]:
+        # Some pages describe the store twice, first in a block with only its reviews and an empty address.
+        for ld_data in super().iter_linked_data(response):
+            if (ld_data.get("address") or {}).get("streetAddress"):
+                yield ld_data
+
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable:
         self.clean_item(item)
         if nl_url := response.xpath('//link[@rel="alternate"][@hreflang="nl-BE"]/@href').get():
