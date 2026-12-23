@@ -32,6 +32,9 @@ class CartersUSSpider(SitemapSpider, StructuredDataSpider):
             item["opening_hours"] = OpeningHours()
             for rule in rules:
                 item["opening_hours"].add_ranges_from_string(rule)
+        # The hours are for the current week. A missing day means a holiday week, so they aren't the regular hours.
+        if (oh := item.get("opening_hours")) and len(oh.day_hours) < 7:
+            item["opening_hours"] = None
 
         apply_category(Categories.SHOP_CLOTHES, item)
 
