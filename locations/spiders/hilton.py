@@ -115,6 +115,8 @@ class HiltonSpider(PlaywrightSpider):
                 item = DictParser.parse(poi)
                 item["ref"] = poi["ctyhocn"]
                 item["website"] = poi.get("facilityOverview", {}).get("homeUrlTemplate")
+                if item["country"] == "FR" and item["website"]:
+                    item["website"] = item["website"].replace("hilton.com/en/hotels/", "hilton.com/fr/hotels/", 1)
                 item["lat"] = poi.get("localization", {}).get("coordinate", {}).get("latitude")
                 item["lon"] = poi.get("localization", {}).get("coordinate", {}).get("longitude")
 
