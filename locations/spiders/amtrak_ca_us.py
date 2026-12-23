@@ -39,6 +39,8 @@ class AmtrakCAUSSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json()["StationsDataResponse"]["features"]:
+            if location["properties"]["StaType"] == "Pseudo Station":
+                continue
             item = DictParser.parse(location["properties"])
             item["street_address"] = merge_address_lines(
                 [location["properties"]["Address1"], location["properties"]["Address2"]]
