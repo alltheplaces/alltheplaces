@@ -21,6 +21,7 @@ class IntersportESSpider(scrapy.Spider):
             store["name"] = store["name"].title()
             store["website"] = "https://www.intersport.es/tiendas?idStore=" + str(store["ref"])
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name").removeprefix("Intersport ")
             if "business_hours" in store and store["business_hours"] is not None:
                 try:
                     item["opening_hours"] = self.parse_opening_hours(store["business_hours"])

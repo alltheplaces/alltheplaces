@@ -23,4 +23,6 @@ class PiadaUSSpider(Spider):
             location["address"] = merge_address_lines(Selector(text=location["address"]).xpath("//text()").getall())
             location["website"] = f'https://mypiada.com/locations/{location["slug"]}'
 
-            yield DictParser.parse(location)
+            item = DictParser.parse(location)
+            item["branch"] = item.pop("name")
+            yield item

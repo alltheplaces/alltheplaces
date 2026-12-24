@@ -1,3 +1,7 @@
+from typing import Iterable
+
+from locations.categories import Categories, apply_category
+from locations.items import Feature
 from locations.storefinders.beaumanoir import BeaumanoirSpider
 
 
@@ -13,3 +17,7 @@ class BonoboFRSpider(BeaumanoirSpider):
     def include_store(self, store: dict) -> bool:
         # The locator also lists multi-brand Vib's shops.
         return store["custom"]["BMNR_libBrand"] == "BONOBO"
+
+    def post_process_feature(self, item: Feature, feature: dict) -> Iterable[Feature]:
+        apply_category(Categories.SHOP_CLOTHES, item)
+        yield item

@@ -21,6 +21,9 @@ class NissanCZSpider(JSONBlobSpider):
         item["street_address"] = item.pop("addr_full", None)
         if item.get("phone"):
             item["phone"] = item["phone"].replace("Telefon:", "").replace("Mobil:", "").replace("\n", ";")
+        service_email = None
+        if (website := item.get("website")) and website.startswith("servis.") and "@" in website:
+            service_email = item.pop("website")
         service_phone = feature.get("phone2")
         item["extras"]["fax"] = feature.get("fax")
 
@@ -32,6 +35,8 @@ class NissanCZSpider(JSONBlobSpider):
         if feature.get("Service #SC#"):
             car_service = item.deepcopy()
             car_service["ref"] += "_car_service"
+            if service_email:
+                car_service["email"] = service_email
             if service_phone:
                 car_service["phone"] = service_phone
             apply_category(Categories.SHOP_CAR_REPAIR, car_service)

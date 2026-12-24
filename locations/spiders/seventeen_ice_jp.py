@@ -67,6 +67,7 @@ class SeventeenIceJPSpider(Spider):
         "USER_AGENT": BROWSER_DEFAULT,
         "COOKIES_ENABLED": True,
         "CONCURRENT_REQUESTS": 1,
+        "DOWNLOAD_TIMEOUT": 60,
     }
 
     async def start(self) -> AsyncIterator[Request]:

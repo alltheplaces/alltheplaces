@@ -7,4 +7,5 @@ class Cloud9SmokeShopAustraliaAUSpider(StockistSpider):
     key = "u19322"
 
     def parse_item(self, item, location):
+        item["branch"] = item.pop("name").removeprefix("Cloud 9 Smoke Shop ")
         yield item

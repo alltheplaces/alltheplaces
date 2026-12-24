@@ -19,6 +19,8 @@ class CcbankBGSpider(Spider):
             if data["workhours"]:
                 item["opening_hours"].add_ranges_from_string(data["workhours"].replace(" - ", ","), days=DAYS_BG)
             if data["type"] == "3" or data["type"] == "4":
+                if item.get("name") == item.get("city"):
+                    item.pop("name", None)
                 apply_category(Categories.ATM, item)
                 apply_yes_no(
                     "cash_in", item, data["type"] == "4", False

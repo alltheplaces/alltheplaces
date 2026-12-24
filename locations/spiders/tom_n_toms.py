@@ -29,6 +29,7 @@ class TomNTomsSpider(JSONBlobSpider):
             service_ids = [service["id"] for service in services]
             apply_yes_no(Extras.WIFI, item, 3 in service_ids)
             apply_yes_no(Extras.OUTDOOR_SEATING, item, 5 in service_ids)
+            apply_yes_no(Extras.PARKING, item, 6 in service_ids)
             apply_yes_no(Extras.DRIVE_THROUGH, item, 9 in service_ids)
             apply_yes_no(Extras.DELIVERY, item, 11 in service_ids)
         yield item

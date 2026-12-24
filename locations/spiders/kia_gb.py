@@ -18,7 +18,7 @@ class KiaGBSpider(Spider):
     def parse(self, response):
         for location in response.json()["data"]["list"]:
             for location_type in ["sales", "service"]:
-                if location_type == "service" and "servicingYn" == "N":
+                if location_type == "service" and location["servicingYn"] == "N":
                     continue  # Servicing not available at this location
 
                 item = DictParser.parse(location)
@@ -34,7 +34,9 @@ class KiaGBSpider(Spider):
                         location.get("address6"),
                     ]
                 )
-                item["phone"] = location.get("salesPhone", location.get("aftersalesPhone"))
+                item["phone"] = location["salesPhone"]
+                if location_type == "service" and location["aftersalesPhone"]:
+                    item["phone"] = location["aftersalesPhone"]
                 url = location.get("url") or ""
                 if url.startswith("kia.com"):
                     item["website"] = "https://www." + url

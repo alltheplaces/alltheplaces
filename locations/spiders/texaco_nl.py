@@ -1,4 +1,4 @@
-import ast
+import re
 
 from scrapy.spiders import SitemapSpider
 
@@ -23,14 +23,13 @@ class TexacoNLSpider(SitemapSpider):
         item["phone"] = response.xpath('//section[@class="locationDetail noHero"]//a/text()').get()
         oh = OpeningHours()
         for k, v in zip(DAYS_3_LETTERS, DAYS):
-            start, end = [t.strip() for t in response.xpath(f'//*[@id="{k.lower()}"]/text()').get().split("-")]
-            try:
-                oh.add_range(v, start, end)
-            except:
-                pass
+            # A day can have several ranges, e.g. "6:30 - 12.30 - 14:00 - 18:00"
+            times = response.xpath(f'//*[@id="{k.lower()}"]/text()').get()
+            for start, end in re.findall(r"(\d+[:.]\d\d)\s*-\s*(\d+[:.]\d\d)", times):
+                oh.add_range(v, start.replace(".", ":"), end.replace(".", ":"))
         item["opening_hours"] = oh
-        item["lat"], item["lon"] = ast.literal_eval(
-            response.xpath('//*[contains(text(), "setView")]/text()').re_first(r"setView\((\[.*\])")
-        )
+        # Stations without coordinates have "setView([, ]"
+        if coords := re.search(r"setView\(\[([\d.]+), ([\d.]+)\]", response.text):
+            item["lat"], item["lon"] = coords.groups()
         apply_category(Categories.FUEL_STATION, item)
         yield item

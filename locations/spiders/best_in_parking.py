@@ -18,6 +18,7 @@ class BestInParkingSpider(scrapy.Spider):
             item["country"] = poi["country"]
             item["website"] = poi["link"]
             item["street_address"] = poi["address_street"]
+            item["city"] = poi["address_city"]
             item["postcode"] = poi["address_postcode"]
             item["image"] = poi.get("image", {}).get("media_image")
             item["extras"]["capacity"] = poi["parking_car_spaces"]

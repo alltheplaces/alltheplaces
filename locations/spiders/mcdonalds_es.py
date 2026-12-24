@@ -36,6 +36,8 @@ class McdonaldsESSpider(scrapy.Spider):
 
                 self.parse_opening_hours(item, location["schedules"].get("restaurant"))
 
+                apply_yes_no(Extras.BREAKFAST, item, "breakfast" in location["services"])
+                apply_yes_no(Extras.PARKING, item, "parking" in location["services"])
                 apply_yes_no(Extras.DELIVERY, item, "delivery" in location["services"])
                 apply_yes_no(Extras.TAKEAWAY, item, "takeaway" in location["services"])
                 apply_yes_no(Extras.OUTDOOR_SEATING, item, "terrace" in location["services"])

@@ -10,4 +10,5 @@ class BillyTacosSpider(StoreRocketSpider):
     def parse_item(self, item, location):
         apply_category(Categories.FAST_FOOD, item)
         item["extras"]["cuisine"] = "mexican;taco"
+        item["branch"] = item.pop("name")
         yield item

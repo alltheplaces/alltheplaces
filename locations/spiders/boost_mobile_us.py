@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
@@ -14,12 +16,20 @@ class BoostMobileUSSpider(SitemapSpider, StructuredDataSpider):
         "brand_wikidata": "Q4943790",
     }
     sitemap_urls = ["https://www.boostmobile.com/locations/sitemap.xml"]
-    sitemap_rules = [(r"/locations/bd/boost-mobile-[a-z]{2}-[-\w]", "parse_sd")]
+    # Store pages are no longer in the sitemap, so walk state -> city -> store.
+    sitemap_rules = [(r"/locations/[a-z]{2}$", "parse_directory")]
     custom_settings = {
         "USER_AGENT": BROWSER_DEFAULT,
         "CONCURRENT_REQUESTS": 1,
         "DOWNLOAD_DELAY": 5,
     }
+
+    def parse_directory(self, response: Response):
+        for url in response.xpath("//a/@href").getall():
+            if "/locations/bd/boost-mobile-" in url:
+                yield response.follow(url, self.parse_sd)
+            elif url.startswith(urlsplit(response.url).path + "/"):
+                yield response.follow(url, self.parse_directory)
 
     def pre_process_data(self, ld_data: dict, **kwargs):
         if opening_hours_specification := ld_data.pop("openingHoursSpecification", None):

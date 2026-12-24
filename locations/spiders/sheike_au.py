@@ -15,4 +15,5 @@ class SheikeAUSpider(StockistSpider):
             hours_string = f"{hours_string} " + day_hours["name"] + ": " + day_hours["value"]
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(hours_string)
+        item["branch"] = item.pop("name")
         yield item

@@ -501,6 +501,14 @@ def test_ld_lat_lon():
     assert i["lon"] == -73.98
 
 
+def test_ld_zero_coordinates():
+    i = LinkedDataParser.parse_ld({"geo": {"Latitude": 1, "latitude": 0, "longitude": 109.3333}})
+    assert i["lat"] == 0
+
+    i = LinkedDataParser.parse_ld({"geo": {"latitude": 5.6037, "Longitude": 0.0}})
+    assert i["lon"] == 0.0
+
+
 def test_funky_coords():
     i = LinkedDataParser.parse_ld(json.loads("""
             {

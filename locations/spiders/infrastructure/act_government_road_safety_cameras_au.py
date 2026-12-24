@@ -25,12 +25,15 @@ class ActGovernmentRoadSafetyCamerasAUSpider(Spider):
                 # them as they don't seem to provide any value to ATP users.
                 continue
 
+            if location.get("latitude") == "-35292233":
+                location["latitude"] = "-35.292233"  # The source is missing the decimal point.
+
             properties = {
                 "name": location.get("location_code", location.get("camera_location_code")),
                 "addr_full": location.get("location_description"),
                 "state": "Australian Capital Territory",
-                "lat": location["latitude"],
-                "lon": location["longitude"],
+                "lat": location.get("latitude"),
+                "lon": location.get("longitude"),
             }
             if location["camera_type"] == "FIXED ONLY SPEED CAMERA":
                 apply_category({"highway": "speed_camera", "enforcement": "maxspeed"}, properties)
@@ -43,5 +46,8 @@ class ActGovernmentRoadSafetyCamerasAUSpider(Spider):
                 apply_category({"highway": "speed_camera", "enforcement": "maxspeed", "permanent": "no"}, properties)
             else:
                 self.logger.warning("Unknown traffic camera type: {}".format(location["camera_type"]))
+
+            if end_date := location.get("decommissioned_camera_date"):
+                properties["extras"]["end_date"] = end_date.split("T")[0]
 
             yield Feature(**properties)

@@ -14,6 +14,7 @@ class DecathlonSGSpider(Spider):
         for store in response.json():
             store.update(store.pop("address"))
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
             item["street_address"] = item.pop("street", None)
             item["opening_hours"] = OpeningHours()
             for hours in store["workingHours"]:

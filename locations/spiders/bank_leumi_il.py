@@ -5,6 +5,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
 from locations.user_agents import BROWSER_DEFAULT
 
 
@@ -30,5 +31,11 @@ class BankLeumiILSpider(Spider):
                 # Normal offices
                 apply_yes_no(Extras.ATM, item, poi.get("atm"))
                 apply_category(Categories.BANK, item)
-                # TODO: Add opening hours
+                item["opening_hours"] = OpeningHours()
+                for hours in poi.get("hours") or []:
+                    day = DAYS_FROM_SUNDAY[int(hours["day"]) - 1]
+                    for period in ("Mor", "Eve"):
+                        start, end = hours.get("open" + period), hours.get("close" + period)
+                        if start and end and start != end:
+                            item["opening_hours"].add_range(day, start, end)
                 yield item
