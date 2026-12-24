@@ -1,5 +1,6 @@
 from chompjs import parse_js_object
 
+from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import clean_address
 
@@ -20,4 +21,5 @@ class StarbucksReserveSpider(JSONBlobSpider):
     def post_process_item(self, item, response, location):
         item["addr_full"] = clean_address([location["address1"], location["address2"]])
         item["extras"]["ref:google:place_id"] = location.get("placeId")
+        apply_category(Categories.CAFE, item)
         yield item
