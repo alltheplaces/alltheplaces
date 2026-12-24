@@ -32,8 +32,9 @@ class AdairsSpider(Spider):
             item = DictParser.parse(location)
             if " - CLOSED" in item["name"].upper():
                 continue
-            if "Adairs Kids" in item["name"]:
-                item["brand"] = "Adairs Kids"
+            label = item.pop("name")
+            item["name"] = item["brand"] = "Adairs Kids" if label.startswith("Adairs Kids ") else "Adairs"
+            item["branch"] = label.removeprefix(item["brand"] + " ")
             if "adairs.com.au" in response.url:
                 item["website"] = "https://www.adairs.com.au" + location["link"]["url"]
             elif "adairs.co.nz" in response.url:
