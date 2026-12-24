@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   fetch-data:
+    if: github.repository == 'alltheplaces/alltheplaces'
     runs-on: ubuntu-latest
 
     steps:

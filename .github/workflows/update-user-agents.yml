@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   update-user-agents:
+    if: github.repository == 'alltheplaces/alltheplaces'
     runs-on: ubuntu-latest
 
     steps:
