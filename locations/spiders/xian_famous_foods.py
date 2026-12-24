@@ -13,6 +13,7 @@ from locations.items import Feature
 class XianFamousFoodsSpider(scrapy.Spider):
     name = "xian_famous_foods"
     item_attributes = {
+        "name": "Xi'an Famous Foods",
         "brand": "Xi'an Famous Foods",
         "brand_wikidata": "Q8044020",
     }
@@ -58,7 +59,7 @@ class XianFamousFoodsSpider(scrapy.Spider):
 
         item = Feature(
             ref=ref,
-            name=f"Xi'an Famous Foods - {location_name.strip()}",
+            branch=location_name.strip(),
             street_address=street_address,
             city=city,
             state=state,
