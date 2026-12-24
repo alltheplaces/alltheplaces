@@ -8,4 +8,5 @@ class FamilyFareUSSpider(FreshopSpider):
 
     def parse_item(self, item, location):
         item["phone"] = item.get("phone", "").split("\n", 1)[0].strip()
+        item["branch"] = item.pop("name").removeprefix("Family Fare - ")
         yield item

@@ -6,7 +6,7 @@ from scrapy.http import JsonRequest
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.searchable_points import open_searchable_points
 from locations.spiders.albertsons import AlbertsonsSpider
 from locations.spiders.ampm_us import AmpmUSSpider
@@ -300,4 +300,10 @@ class CitiSpider(Spider):
                 Extras.DRIVE_THROUGH, properties, additional.get("DriveUpTeller") or additional.get("driveupATM")
             )
 
-            yield Feature(**properties)
+            item = Feature(**properties)
+            if (name := item.get("name")) and (
+                cleaned := re.sub(r"\s*[-–—]\s*closed$", "", name, flags=re.IGNORECASE)
+            ) != name:
+                item["name"] = cleaned
+                set_closed(item)
+            yield item

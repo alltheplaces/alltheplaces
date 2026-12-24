@@ -16,6 +16,7 @@ class PizzaHutSGSpider(scrapy.Spider):
         for poi in response.json()["result"]:
             poi.update(poi.pop("collectionPointGeoLocation"))
             item = DictParser.parse(poi)
+            item["branch"] = item.pop("name")
             item["ref"] = poi.get("autoId")
             item["addr_full"] = poi.get("collectionPointAddress1")
             item["postcode"] = poi.get("collectionPointPostalCode")

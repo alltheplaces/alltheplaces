@@ -91,7 +91,7 @@ def process_file(path: Path) -> tuple[int, int]:
 
 
 def update_stats(stats_path: Path, candidates: int, parsed: int) -> None:
-    stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
+    stats = json.loads(stats_path.read_text())
     stats["atp/address/addressparser/candidates"] = candidates
     stats["atp/address/addressparser/parsed"] = parsed
     stats_path.write_text(json.dumps(stats, indent=1, sort_keys=True))
@@ -128,7 +128,7 @@ def main() -> None:
             nd_candidates, nd_parsed = process_file(ndgeojson)
             if not (geojson and geojson.exists()):
                 candidates, parsed = nd_candidates, nd_parsed
-        if stats and candidates:
+        if stats and stats.exists() and candidates:
             update_stats(stats, candidates, parsed)
 
 
