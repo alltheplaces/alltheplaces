@@ -13,4 +13,5 @@ class BiMartUSSpider(KiboSpider):
     def parse_item(self, item, location):
         item.pop("email", None)
         apply_category(Categories.SHOP_DEPARTMENT_STORE, item)
+        item["branch"] = item.pop("name")
         yield item
