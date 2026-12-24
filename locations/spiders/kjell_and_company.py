@@ -32,6 +32,8 @@ class KjellAndCompanySpider(Spider):
             for location in component.get("stores", []):
                 item = DictParser.parse(location)
                 item["country"] = country
+                if website := item.get("website"):
+                    item["website"] = response.urljoin(website)
                 item["opening_hours"] = self.parse_hours(location)
                 item["branch"] = item.pop("name")
                 apply_yes_no(PaymentMethods.CASH, item, not location.get("noCash", False))
