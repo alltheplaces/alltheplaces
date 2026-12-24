@@ -8,7 +8,7 @@ from locations.items import Feature
 
 class SquiresLoftAUSpider(SitemapSpider):
     name = "squires_loft_au"
-    item_attributes = {"brand": "Squires Loft", "brand_wikidata": "Q141237587"}
+    item_attributes = {"name": "Squires Loft", "brand": "Squires Loft", "brand_wikidata": "Q141237587"}
     sitemap_urls = ["https://squiresloft.com.au/our-locations-sitemap.xml"]
     sitemap_rules = [(r"/our-locations/[^/]+/$", "parse")]
 
