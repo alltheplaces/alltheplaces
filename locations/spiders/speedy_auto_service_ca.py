@@ -16,4 +16,5 @@ class SpeedyAutoServiceCASpider(WPStoreLocatorSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         apply_category(Categories.SHOP_CAR_REPAIR, item)
+        item["branch"] = item.pop("name")
         yield item
