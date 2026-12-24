@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class EarlOfSandwichSpider(JSONBlobSpider):
     name = "earl_of_sandwich"
-    item_attributes = {"brand": "Earl of Sandwich", "brand_wikidata": "Q5326366"}
+    item_attributes = {"name": "Earl of Sandwich", "brand": "Earl of Sandwich", "brand_wikidata": "Q5326366"}
     allowed_domains = ["earlofsandwichusa.com"]
     start_urls = ["https://earlofsandwichusa.com/locations/"]
 
