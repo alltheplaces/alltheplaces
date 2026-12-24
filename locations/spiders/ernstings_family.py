@@ -26,7 +26,8 @@ class ErnstingsFamilySpider(Spider):
                 location["country"] = location.pop("regionCode")
                 location["phone"] = location.pop("primaryPhone")
                 item = DictParser.parse(location)
-                item["opening_hours"] = self.format_opening_hours(location["regularHours"]["periods"])
+                if location["regularHours"]:
+                    item["opening_hours"] = self.format_opening_hours(location["regularHours"]["periods"])
                 item["extras"]["ref:google:place_id"] = location["placeid"]
 
                 yield item
