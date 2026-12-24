@@ -24,4 +24,5 @@ class GrainDeMaliceFRSpider(SitemapSpider, StructuredDataSpider):
         if match := re.fullmatch(r"https://www\.graindemalice\.fr/fr-fr/magasins/(\d+)/?", response.url):
             item["ref"] = match.group(1)
             item["opening_hours"] = ld_data["opening_hours"]
+            item["branch"] = item.pop("name").removeprefix("Grain de Malice - ")
             yield item
