@@ -45,6 +45,7 @@ class BydAutoAUSpider(Spider):
                 case (
                     "Experience Centre"
                     | "Experience Center"
+                    | "Sales Centre"
                     | "Flagship Store"
                     | "Megastore"
                     | "Test Drive & Delivery Centre"
