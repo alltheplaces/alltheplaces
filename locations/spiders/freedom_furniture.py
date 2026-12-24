@@ -3,6 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -38,4 +39,5 @@ class FreedomFurnitureSpider(Spider):
             if oh:
                 item["opening_hours"] = oh
 
+            apply_category(Categories.SHOP_FURNITURE, item)
             yield item
