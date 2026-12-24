@@ -42,4 +42,5 @@ class ShurgardSpider(CrawlSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
         apply_category(Categories.SHOP_STORAGE_RENTAL, item)
+        item["branch"] = item.pop("name").removeprefix("Shurgard ")
         yield item
