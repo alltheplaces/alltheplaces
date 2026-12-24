@@ -31,4 +31,5 @@ class GallAndGallNLSpider(Spider):
             for day in location["storeHoursJSON"]:
                 item["opening_hours"].add_ranges_from_string(day["day"] + " " + day["time"], days=DAYS_NL)
 
+            item["branch"] = item.pop("name")
             yield item
