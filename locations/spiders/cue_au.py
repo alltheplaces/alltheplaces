@@ -12,7 +12,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class CueAUSpider(Spider):
     name = "cue_au"
-    item_attributes = {"brand": "Cue", "brand_wikidata": "Q5192554"}
+    item_attributes = {"name": "Cue", "brand": "Cue", "brand_wikidata": "Q5192554"}
     start_urls = ["https://www.cue.com/stores"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
