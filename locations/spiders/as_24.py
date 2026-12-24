@@ -106,6 +106,10 @@ class As24Spider(JSONBlobSpider):
         elif PARKING in services:
             apply_category(Categories.PARKING, item)
             self.parse_hours(item, poi["parkingOpeningHours"])
+            if facilities := poi["facilities"]:
+                apply_yes_no(Extras.WIFI, item, "WIFI" in facilities)
+                apply_yes_no(Extras.TOILETS, item, "TOILETS" in facilities)
+                apply_yes_no(Extras.SHOWERS, item, "SHOWERS" in facilities)
             if booking := PARKING_BOOKING_MAPPING.get(poi["parkingBooking"]):
                 apply_yes_no(booking, item, True)
         else:

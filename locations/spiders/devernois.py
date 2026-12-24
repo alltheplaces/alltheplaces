@@ -13,4 +13,7 @@ class DevernoisSpider(StockistSpider):
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("DEVERNOIS ")
         apply_category(Categories.SHOP_CLOTHES, item)
+        for field in location["custom_fields"]:
+            if field["name"] == "Voir la page de la boutique":
+                item["website"] = field["value"]
         yield item

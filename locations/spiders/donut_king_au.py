@@ -10,4 +10,5 @@ class DonutKingAUSpider(StorepointSpider):
     def parse_item(self, item, location):
         item["website"] = "https://donutking.com.au/"
         apply_category(Categories.FAST_FOOD, item)
+        item["branch"] = item.pop("name").removeprefix("Donut King ")
         yield item

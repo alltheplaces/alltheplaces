@@ -17,6 +17,7 @@ class JapanPostJPSpider(EMapSpider):
     name = "japan_post_jp"
     map_id = "search"
     host = "map.japanpost.jp"
+    custom_settings = {"DOWNLOAD_TIMEOUT": 60}
 
     def make_request(
         self,

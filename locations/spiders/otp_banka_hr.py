@@ -43,7 +43,7 @@ class OtpBankaHRSpider(Spider):
 
             item["opening_hours"] = OpeningHours()
             for day, day_name in zip(DAYS, DAYS_FULL):
-                hours = row[day_name.lower()].strip()
+                hours = row[day_name.lower()].strip().replace(".", ":")
                 if hours.lower() == "ne radi":
                     item["opening_hours"].set_closed(day)
                 elif "-" in hours:

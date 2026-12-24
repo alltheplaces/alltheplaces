@@ -15,6 +15,7 @@ class A1BGSpider(scrapy.Spider):
     def parse(self, response):
         for store in response.json()["response"]:
             item = DictParser.parse(store)
+            item["branch"] = item.pop("name").removeprefix("А1 ").removeprefix("A1 Store ")
             apply_yes_no(Extras.PARKING, item, store["parking"] == "1")
             item["opening_hours"] = self.get_opening_hours(store)
             yield item

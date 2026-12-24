@@ -4,7 +4,7 @@ from typing import AsyncIterator, Iterable
 from scrapy import Request, Selector, Spider
 from scrapy.http import TextResponse
 
-from locations.categories import apply_yes_no
+from locations.categories import Categories, apply_category, apply_yes_no
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
 from locations.items import Feature
 
@@ -56,5 +56,5 @@ class AigleFRSpider(Spider):
                 times = re.findall(r"\d{1,2}:\d{2}", hours)
                 for open_time, close_time in zip(times[::2], times[1::2]):
                     item["opening_hours"].add_range(day, open_time, close_time)
-
+            apply_category(Categories.SHOP_CLOTHES, item)
             yield item

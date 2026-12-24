@@ -4,7 +4,7 @@ from typing import Any, Iterable
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature, set_planned
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -36,9 +36,11 @@ class NoodleBoxAUSpider(Spider):
                 self.extract_address_parts(item, location.get("address") or [])
             item["phone"] = (location.get("contact") or {}).get("phone")
 
+            order = location.get("order") or {}
+            apply_yes_no(Extras.TAKEAWAY, item, bool(order.get("pickup")))
+            apply_yes_no(Extras.DELIVERY, item, bool(order.get("delivery")))
             apply_category(Categories.FAST_FOOD, item)
             item["extras"]["cuisine"] = self.cuisine
-            item["extras"]["takeaway"] = "yes"
             if item["branch"].endswith(" (OPEN SOON)"):
                 item["branch"] = item["branch"].removesuffix(" (OPEN SOON)")
                 set_planned(item)

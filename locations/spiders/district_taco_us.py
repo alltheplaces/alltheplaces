@@ -18,6 +18,7 @@ class DistrictTacoUSSpider(JSONBlobSpider):
         item["street_address"] = item.pop("addr_full")
         item["opening_hours"] = OpeningHours()
         for day in DAYS_FULL:
-            item["opening_hours"].add_range(day, *location[day].split(" - "), time_format="%I:%M %p")
+            if location[day]:
+                item["opening_hours"].add_range(day, *location[day].split(" - "), time_format="%I:%M %p")
         apply_category(Categories.FAST_FOOD, item)
         yield item

@@ -54,7 +54,7 @@ class KrysSpider(Spider):
             location.update(location.pop("common"))
             location.update(location.pop("address"))
             location.update(location.pop("fields"))
-            location.update(location.pop("card"))
+            location.update(location.pop("card") or {})  # null for some stores
             item = DictParser.parse(location)
             name = item.pop("name", "") or ""
             item["branch"] = (

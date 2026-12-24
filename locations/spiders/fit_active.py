@@ -38,4 +38,6 @@ class FitActiveSpider(JSONBlobSpider):
             item["extras"]["opening_hours:office"] = oh.as_opening_hours()
 
         apply_category(Categories.GYM, item)
+        if location["placeid"] and location["placeid"] != "UNKNOWN":
+            item["extras"]["ref:google:place_id"] = location["placeid"]
         yield item

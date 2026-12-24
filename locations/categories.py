@@ -452,6 +452,10 @@ class Categories(Enum):
     SHELTER = {"amenity": "shelter"}
     SOCIAL_CENTRE = {"amenity": "social_centre"}
     SOCIAL_FACILITY = {"amenity": "social_facility"}
+    SOCIAL_FACILITY_FOOD_BANK = {
+        "amenity": "social_facility",
+        "social_facility": "food_bank",
+    }
     SOCIAL_FACILITY_OUTREACH = {"amenity": "social_facility", "social_facility": "outreach"}
     SPEECH_THERAPIST = {"healthcare": "speech_therapist"}
     TAXI = {"amenity": "taxi"}

@@ -16,4 +16,5 @@ class StrandbagsAUSpider(StockistSpider):
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(hours_text)
         apply_category(Categories.SHOP_BAG, item)
+        item["branch"] = item.pop("name")
         yield item

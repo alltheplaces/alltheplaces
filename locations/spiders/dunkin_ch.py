@@ -13,4 +13,5 @@ class DunkinCHSpider(StoreRocketSpider):
         # remove unused/non-store-specific-value fields
         item.pop("website")
         item.pop("phone")
+        item["branch"] = item.pop("name").removeprefix("Dunkin' ")
         yield item

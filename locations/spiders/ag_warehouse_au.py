@@ -6,3 +6,7 @@ class AgWarehouseAUSpider(AgileStoreLocatorSpider):
     item_attributes = {"brand": "AG Warehouse", "brand_wikidata": "Q119261591"}
     allowed_domains = ["www.agwarehouse.com.au"]
     drop_attributes = {"website"}
+
+    def post_process_item(self, item, response, feature):
+        item["branch"] = item.pop("name")
+        yield item

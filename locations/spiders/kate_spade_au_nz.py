@@ -9,3 +9,7 @@ class KateSpadeAUNZSpider(StockInStoreSpider):
     api_widget_type = "sis"
     api_origin = "https://katespade.com.au"
     custom_settings = {"ROBOTSTXT_OBEY": False}
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

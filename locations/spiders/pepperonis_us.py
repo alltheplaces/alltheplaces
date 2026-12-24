@@ -9,4 +9,5 @@ class PepperonisUSSpider(StoreRocketSpider):
     def parse_item(self, item, location):
         if "COMING SOON" in item["name"].upper():
             return
+        item["branch"] = item.pop("name").removeprefix("Pepperoni's - ").removeprefix("Pepperoni's Pizza - ")
         yield item
