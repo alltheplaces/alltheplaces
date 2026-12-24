@@ -1,5 +1,6 @@
 from scrapy import Spider
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
@@ -27,4 +28,5 @@ class MamasAndPapasGBSpider(Spider):
             if "at Next Home" in item["name"]:
                 item["located_in"] = "Next Home"
                 item["located_in_wikidata"] = "Q116897680"
+            apply_category(Categories.SHOP_BABY_GOODS, item)
             yield item
