@@ -29,7 +29,7 @@ class CorepowerYogaUSSpider(Spider):
                 continue
             properties = {
                 "ref": location["sys"]["id"],
-                "name": location["fields"]["title"],
+                "branch": location["fields"]["title"],
                 "lat": location["fields"]["coordinates"]["lat"],
                 "lon": location["fields"]["coordinates"]["lon"],
                 "website": "https://www.corepoweryoga.com/yoga-studios/" + location["fields"]["slug"],
