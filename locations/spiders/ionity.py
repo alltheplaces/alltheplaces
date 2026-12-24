@@ -10,7 +10,7 @@ from locations.dict_parser import DictParser
 
 class IonitySpider(Spider):
     name = "ionity"
-    item_attributes = {"brand": "Ionity", "brand_wikidata": "Q42717773"}
+    item_attributes = {"name": "IONITY", "brand": "Ionity", "brand_wikidata": "Q42717773"}
     start_urls = ["https://www.ionity.eu/network"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -25,4 +25,5 @@ class IonitySpider(Spider):
             item["extras"]["capacity"] = str(location["connectorsTotal"]) if location.get("connectorsTotal") else None
             item["ref"] = item["name"]
             apply_category(Categories.CHARGING_STATION, item)
+            item["branch"] = item.pop("name").removeprefix("IONITY ")
             yield item
