@@ -24,4 +24,12 @@ class TheNorthFaceEUSpider(Where2GetItSpider):
 
     def parse_item(self, item: Feature, location: dict, **kwargs):
         if location["icon"] != "RetailStore":
+            if website := item.get("website"):
+                if "@" in website and "://" not in website:
+                    item["email"] = item.get("email") or website
+                    item.pop("website")
+                elif website.lower().startswith("www."):
+                    item["website"] = "https://" + website
+                elif "." not in website:
+                    item.pop("website")
             yield item
