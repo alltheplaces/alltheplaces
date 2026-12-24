@@ -11,6 +11,7 @@ class LadbrokesGBSpider(Spider):
     name = "ladbrokes_gb"
     item_attributes = {"brand": "Ladbrokes", "brand_wikidata": "Q1799875"}
     start_urls = ["https://viewer.blipstar.com/searchdbnew?uid=2470030&lat=53.79&lng=-1.54&type=nearest&value=2000"]
+    custom_settings = {"ROBOTSTXT_OBEY": False}
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         yield from self.parse_response(response)
