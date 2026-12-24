@@ -9,7 +9,7 @@ from locations.storefinders.storerocket import StoreRocketSpider
 
 class NormsUSSpider(StoreRocketSpider):
     name = "norms_us"
-    item_attributes = {"brand": "NORMS", "brand_wikidata": "Q7053150"}
+    item_attributes = {"name": "NORMS", "brand": "NORMS", "brand_wikidata": "Q7053150"}
     storerocket_id = "MZponDn8DN"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
