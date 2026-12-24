@@ -29,4 +29,5 @@ class HitDESpider(Spider):
                     )
 
             apply_category(Categories.SHOP_SUPERMARKET, item)
+            item["branch"] = item.pop("name")
             yield item
