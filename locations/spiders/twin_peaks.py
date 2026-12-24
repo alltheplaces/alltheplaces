@@ -1,5 +1,6 @@
 import scrapy
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
@@ -24,4 +25,5 @@ class TwinPeaksSpider(scrapy.Spider):
                     "website": row["link"],
                 }
             )
+            apply_category(Categories.RESTAURANT, item)
             yield item
