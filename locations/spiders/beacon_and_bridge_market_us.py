@@ -12,6 +12,7 @@ from locations.pipelines.address_clean_up import clean_address
 class BeaconAndBridgeMarketUSSpider(Spider):
     name = "beacon_and_bridge_market_us"
     item_attributes = {
+        "name": "Beacon & Bridge Market",
         "brand": "Beacon & Bridge Market",
         "brand_wikidata": "Q122209684",
     }
