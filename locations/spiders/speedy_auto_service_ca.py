@@ -6,7 +6,6 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN
 from locations.items import Feature
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class SpeedyAutoServiceCASpider(WPStoreLocatorSpider):
@@ -17,7 +16,7 @@ class SpeedyAutoServiceCASpider(WPStoreLocatorSpider):
         "https://www.speedy.com/wp-admin/admin-ajax.php?lang=en-ca&action=store_search"
         "&lat=45.668896&lng=-73.872875&max_results=120&search_radius=25000"
     ]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True  # Direct requests from CodeBuild return HTTP 202 without JSON.
     days = DAYS_EN
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
