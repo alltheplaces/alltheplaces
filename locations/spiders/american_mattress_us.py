@@ -21,4 +21,7 @@ class AmericanMattressUSSpider(AmaiPromapSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         apply_category(Categories.SHOP_BED, item)
+        if website := item.get("website"):
+            website = website.replace(" › ", "/")
+            item["website"] = "https://" + website if website.startswith("www.") else website
         yield item
