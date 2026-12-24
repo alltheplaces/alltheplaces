@@ -8,4 +8,6 @@ class LibertyZASpider(LocationBankSpider):
 
     def post_process_item(self, item, response, location):
         item["name"] = item.pop("branch")
+        if (website := item.get("website")) and website.lower().startswith("www."):
+            item["website"] = "https://" + website
         yield item
