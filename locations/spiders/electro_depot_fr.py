@@ -17,4 +17,5 @@ class ElectroDepotFRSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         apply_category(Categories.SHOP_ELECTRONICS, item)
+        item["branch"] = item.pop("name").removeprefix("ELECTRO DEPOT ")
         yield item
