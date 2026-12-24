@@ -147,15 +147,21 @@ class BmoCASpider(Where2GetItSpider):
     api_brand_name = "bmobranch"
     api_key = "343095D0-C235-11E6-93AB-1BF70C70A832"
     api_filter_admin_level = 2
+    # Responses for the largest states can take longer than the default 15 seconds.
+    custom_settings = Where2GetItSpider.custom_settings | {"DOWNLOAD_TIMEOUT": 60}
 
     # flake8: noqa: C901
     def parse_item(self, item: Feature, location: dict, **kwargs) -> Iterable[Feature]:
+        if not location["grouptype"]:
+            # A few records have no type, website or phone number, so it is unclear what they are.
+            return
+
         item["lat"] = location.get("latitude")
         item["lon"] = location.get("longitude")
         item["ref"] = location["clientkey"]
         item["street_address"] = clean_address([location.get("address1"), location.get("address2")])
 
-        if isinstance(location.get("links", None), list):
+        if location.get("links"):
             # Sometimes multiple websites are listed in different locales.
             # English is observed to be the first in the list, so use that.
             item["website"] = location["links"][0]
