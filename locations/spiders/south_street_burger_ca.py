@@ -10,3 +10,7 @@ class SouthStreetBurgerCASpider(SuperStoreFinderSpider):
     allowed_domains = [
         "southstreetburger.com",
     ]
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item
