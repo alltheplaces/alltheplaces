@@ -7,7 +7,7 @@ from locations.items import Feature
 
 class GailsBakeryGBSpider(Spider):
     name = "gails_bakery_gb"
-    item_attributes = {"brand": "GAIL's Bakery", "brand_wikidata": "Q110662562"}
+    item_attributes = {"name": "GAIL's Bakery", "brand": "GAIL's Bakery", "brand_wikidata": "Q110662562"}
     start_urls = ["https://gails.com/pages/find-us"]
     drop_attributes = {"image"}
 
