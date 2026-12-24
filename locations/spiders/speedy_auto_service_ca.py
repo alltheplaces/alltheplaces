@@ -1,12 +1,12 @@
 from typing import Iterable
 
 from scrapy.http import TextResponse
-from scrapy.settings.default_settings import RETRY_HTTP_CODES
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN
 from locations.items import Feature
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class SpeedyAutoServiceCASpider(WPStoreLocatorSpider):
@@ -17,8 +17,7 @@ class SpeedyAutoServiceCASpider(WPStoreLocatorSpider):
         "https://www.speedy.com/wp-admin/admin-ajax.php?lang=en-ca&action=store_search"
         "&lat=45.668896&lng=-73.872875&max_results=120&search_radius=25000"
     ]
-    # The locator sometimes returns HTTP 202 without the JSON store list.
-    custom_settings = {"RETRY_HTTP_CODES": RETRY_HTTP_CODES + [202]}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
     days = DAYS_EN
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
