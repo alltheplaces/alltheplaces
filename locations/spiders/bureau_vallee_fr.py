@@ -10,6 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class BureauValleeFRSpider(SitemapSpider, StructuredDataSpider):
     name = "bureau_vallee_fr"
+    name_is_branch = True
     item_attributes = {"brand": "Bureau Vallée", "brand_wikidata": "Q18385014"}
     sitemap_urls = ["https://magasins.bureau-vallee.fr/sitemap_pois.xml"]
     sitemap_rules = [(r"https://magasins\.bureau-vallee\.fr/fr/france-FR/[^/]+/[^/]+/[^/]+$", "parse_sd")]
