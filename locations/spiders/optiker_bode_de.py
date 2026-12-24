@@ -5,6 +5,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class OptikerBodeDESpider(SitemapSpider, StructuredDataSpider):
     name = "optiker_bode_de"
+    name_is_branch = True
     item_attributes = {"brand": "Optiker Bode", "brand_wikidata": "Q22671892"}
     sitemap_urls = ["https://www.optiker-bode.de/sitemap.xml"]
     sitemap_rules = [(r"/filiale/", "parse_sd")]
