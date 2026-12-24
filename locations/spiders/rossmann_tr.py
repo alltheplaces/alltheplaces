@@ -14,4 +14,5 @@ class RossmannTRSpider(Spider):
             location["id"] = location.pop("gmaps_id")
             location["address_region"] = location.pop("distinct")
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name")
             yield item
