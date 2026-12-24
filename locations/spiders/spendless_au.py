@@ -42,4 +42,5 @@ class SpendlessAUSpider(Spider):
             if hours_string:
                 item["opening_hours"] = OpeningHours()
                 item["opening_hours"].add_ranges_from_string(hours_string)
+            item["branch"] = item.pop("name")
             yield item
