@@ -3,6 +3,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_IT, OpeningHours, sanitise_day
 
@@ -24,4 +25,5 @@ class ArdDiscountSpider(Spider):
             for rule in location["openings"]:
                 for times in rule["time"].split(" / "):
                     item["opening_hours"].add_range(sanitise_day(rule["day"], DAYS_IT), *times.split(" - "))
+            apply_category(Categories.SHOP_SUPERMARKET, item)
             yield item
