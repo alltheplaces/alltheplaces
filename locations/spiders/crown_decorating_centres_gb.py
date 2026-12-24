@@ -22,6 +22,8 @@ class CrownDecoratingCentresGBSpider(Spider):
     def parse(self, response):
         for location in response.json()["Stockists"]:
             item = DictParser.parse(location)
+            if location.get("Country") == "NI":
+                item["country"] = "GB"
             item["ref"] = location["StoreCode"]
             item.pop("name", None)
             item["street_address"] = merge_address_lines(
