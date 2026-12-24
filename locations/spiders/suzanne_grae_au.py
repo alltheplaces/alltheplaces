@@ -8,3 +8,7 @@ class SuzanneGraeAUSpider(StockInStoreSpider):
     api_widget_id = "59"
     api_widget_type = "cnc"
     api_origin = "https://www.suzannegrae.com.au"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item
