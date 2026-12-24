@@ -11,7 +11,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class DoorsPlusAUSpider(JSONBlobSpider):
     name = "doors_plus_au"
-    item_attributes = {"brand": "Doors Plus", "brand_wikidata": "Q78945358"}
+    item_attributes = {"name": "Doors Plus", "brand": "Doors Plus", "brand_wikidata": "Q78945358"}
     start_urls = ["https://www.doorsplus.com.au/pages/store-locator"]
     name_is_branch = True
 
