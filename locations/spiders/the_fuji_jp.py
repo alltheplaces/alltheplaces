@@ -44,9 +44,6 @@ class TheFujiJPSpider(CrawlSpider):
         item["brand"], item["brand_wikidata"] = self.BRANDS[name]
         item["postcode"], item["addr_full"] = data["住所"].removeprefix("〒").split(maxsplit=1)
         item["phone"] = data["電話番号"]
-        # Google centres place embeds about 0.0025749 degrees west of the pin. The other embeds are off by varying amounts.
-        if coords := re.search(r"pb=!1m18!.*?!2d(\d+\.\d{8,})!3d([\d.]+)", response.text):
-            item["lon"], item["lat"] = float(coords.group(1)) + 0.0025749, coords.group(2)
 
         # The food floor comes first, followed by other floors and the medicine counter.
         item["opening_hours"] = OpeningHours()
