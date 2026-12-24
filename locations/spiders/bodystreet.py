@@ -34,4 +34,5 @@ class BodystreetSpider(Spider):
                 )
                 apply_category(Categories.GYM, item)
 
+                item["branch"] = item.pop("name").removeprefix("Bodystreet ")
                 yield item
