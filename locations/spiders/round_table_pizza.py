@@ -26,8 +26,8 @@ class RoundTablePizzaSpider(scrapy.Spider):
                 postcode = address_groups[2]
 
             feature = Feature(
-                lat=store.attrib.get("data-latitude"),
-                lon=store.attrib.get("data-longitude"),
+                lat=store.attrib.get("data-latitude") or None,
+                lon=store.attrib.get("data-longitude") or None,
                 name=store.attrib.get("data-name"),
                 street_address=store.attrib.get("data-address1"),
                 city=city,
