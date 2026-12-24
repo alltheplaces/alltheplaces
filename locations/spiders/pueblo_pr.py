@@ -15,4 +15,5 @@ class PuebloPRSpider(ElfsightSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         apply_category(Categories.SHOP_SUPERMARKET, item)
+        item["branch"] = item.pop("name").removeprefix("Supermercado Pueblo ")
         yield item
