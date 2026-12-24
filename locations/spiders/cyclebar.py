@@ -1,3 +1,4 @@
+from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -14,4 +15,5 @@ class CyclebarSpider(JSONBlobSpider):
         item["street_address"] = item.pop("addr_full")
         item["branch"] = item.pop("name")
         item["website"] = location["site_url"]
+        apply_category(Categories.GYM, item)
         yield item
