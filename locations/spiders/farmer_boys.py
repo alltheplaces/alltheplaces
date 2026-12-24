@@ -10,6 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class FarmerBoysSpider(JSONBlobSpider):
     name = "farmer_boys"
     item_attributes = {"brand": "Farmer Boys", "brand_wikidata": "Q5435711"}
+    name_is_branch = True
     allowed_domains = ["farmerboys.com"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
 
@@ -21,7 +22,6 @@ class FarmerBoysSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: scrapy.http.Response, location: dict):
         item["ref"] = location["location_id"]
-        item["name"] = location["location_name"]
         item["street_address"] = location["location_address1"]
         item["city"] = location["location_city"]
         item["state"] = location["location_state"]
