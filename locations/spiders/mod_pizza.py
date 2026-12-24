@@ -31,4 +31,5 @@ class ModPizzaSpider(scrapy.spiders.SitemapSpider):
         item["state"] = response.css(".Address-field.Address-region::text").get()
         item["postcode"] = response.css(".Address-field.Address-postalCode::text").get()
 
+        item["branch"] = item.pop("name").removeprefix("MOD Pizza ")
         yield item
