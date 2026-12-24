@@ -7,6 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class PureGymDKSpider(StructuredDataSpider):
     name = "pure_gym_dk"
+    name_is_branch = True
     item_attributes = {"brand": "PureGym", "brand_wikidata": "Q12311466"}
     start_urls = ["https://www.puregym.dk/find-center"]
     wanted_types = ["ExerciseGym"]
