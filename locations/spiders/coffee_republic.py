@@ -10,3 +10,7 @@ class CoffeeRepublicSpider(SuperStoreFinderSpider):
     allowed_domains = [
         "coffeerepublic.co.uk",
     ]
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item
