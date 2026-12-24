@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   remove-requires-proxy:
+    if: github.repository == 'alltheplaces/alltheplaces'
     runs-on: ubuntu-latest
 
     steps:

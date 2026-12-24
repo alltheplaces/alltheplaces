@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    if: github.repository == 'alltheplaces/alltheplaces'
     name: Build Image
     runs-on: ubuntu-latest
 
