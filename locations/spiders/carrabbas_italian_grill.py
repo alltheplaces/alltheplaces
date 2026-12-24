@@ -18,3 +18,7 @@ class CarrabbasItalianGrillSpider(SitemapSpider, StructuredDataSpider):
         )
     ]
     wanted_types = ["Restaurant"]
+
+    def post_process_item(self, item, response, ld_data, **kwargs):
+        item["branch"] = item.pop("name").removeprefix("Carrabba's Italian Grill ")
+        yield item
