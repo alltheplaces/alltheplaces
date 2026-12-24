@@ -48,6 +48,7 @@ class FantasticFurnitureAUSpider(Spider):
                     "%I:%M %p",
                 )
 
+            item["branch"] = item.pop("name")
             yield item
 
         if response.meta["page"] == 0:
