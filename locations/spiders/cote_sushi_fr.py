@@ -9,6 +9,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class CoteSushiFRSpider(SitemapSpider, StructuredDataSpider):
     name = "cote_sushi_fr"
     item_attributes = {
+        "name": "Côté Sushi",
         "brand": "Côté Sushi",
         "brand_wikidata": "Q130731390",
     }
