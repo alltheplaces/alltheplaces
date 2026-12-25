@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class KitchenWarehouseAUSpider(JSONBlobSpider):
     name = "kitchen_warehouse_au"
-    item_attributes = {"brand": "Kitchen Warehouse", "brand_wikidata": "Q63603149"}
+    item_attributes = {"name": "Kitchen Warehouse", "brand": "Kitchen Warehouse", "brand_wikidata": "Q63603149"}
     allowed_domains = ["kwh-kitchenwarehouse.frontastic.live"]
     stores_api = "https://kwh-kitchenwarehouse.frontastic.live/frontastic/action"
     access_token = ""
