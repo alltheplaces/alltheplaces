@@ -366,7 +366,8 @@ class DictParser:
                 #   "location" style of named dictionary.
                 item["lat"] = DictParser.get_first_key(location, DictParser.lat_keys, allow_zero=True)
                 item["lon"] = DictParser.get_first_key(location, DictParser.lon_keys, allow_zero=True)
-            if item.get("lat", None) is None or item.get("lon", None) is None:
+            lat, lon = item.get("lat", None), item.get("lon", None)
+            if lat is None or lon is None or (lat == 0 and lon == 0):
                 # Second attempt to find coordinates if first attempt failed:
                 #   Latitude/longitude are properties of the root dictionary
                 #   or any other nested dictionary of any name.

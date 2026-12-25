@@ -268,3 +268,8 @@ def test_empty_coordinate_fallbacks():
     item = DictParser.parse({"latitude": False, "lat": 5, "longitude": "", "lon": 8, "name": 0})
     assert (item["lat"], item["lon"]) == (5, 8)
     assert item["name"] is None
+
+
+def test_zero_pair_falls_back_to_root_coordinates():
+    item = DictParser.parse({"location": {"lat": 0, "lon": 0.0}, "lat": 51.5, "lon": -0.1})
+    assert (item["lat"], item["lon"]) == (51.5, -0.1)
