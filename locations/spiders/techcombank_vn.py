@@ -37,6 +37,8 @@ class TechcombankVNSpider(Spider):
             item["addr_full"] = location["adrLine"]["plaintext"]
             item["lat"] = location["lat"]
             item["lon"] = location["long"]
+            if item["lat"] and float(item["lat"]) > 90:
+                item["lat"], item["lon"] = item["lon"], item["lat"]
             item["phone"] = location.get("phone")
             apply_category(Categories.BANK, item)
             yield item
