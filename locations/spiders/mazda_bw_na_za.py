@@ -18,6 +18,8 @@ class MazdaBWNAZASpider(JSONBlobSpider):
         return chompjs.parse_js_object(response.text.split("var dealers = ", 1)[1], json_params={"strict": False})
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        if feature["name"] == "Sentracor Mazda Ladysmith":  # Same workshop as "Mazda Ladysmith"
+            return
         item["branch"] = item.pop("name").removeprefix("Mazda ")
         item["phone"] = feature["contact"]
         if feature["website"].startswith("www."):
