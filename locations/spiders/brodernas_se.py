@@ -13,6 +13,7 @@ from locations.items import Feature
 class BrodernasSESpider(Spider):
     name = "brodernas_se"
     item_attributes = {
+        "name": "Brödernas",
         "brand": "Brödernas",
         "brand_wikidata": "Q136644088",
         "country": "SE",
