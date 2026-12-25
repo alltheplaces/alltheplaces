@@ -10,7 +10,7 @@ from locations.storefinders.agile_store_locator import AgileStoreLocatorSpider
 
 class BunBurgersSpider(AgileStoreLocatorSpider):
     name = "bun_burgers"
-    item_attributes = {"brand": "Bun Burgers", "brand_wikidata": "Q140876293"}
+    item_attributes = {"name": "Bun Burgers", "brand": "Bun Burgers", "brand_wikidata": "Q140876293"}
     allowed_domains = ["bunburgers.com"]
     skip_auto_cc_domain = True
 
