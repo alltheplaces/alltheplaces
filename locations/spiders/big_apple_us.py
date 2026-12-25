@@ -31,11 +31,10 @@ class BigAppleUSSpider(scrapy.Spider):
             item["addr_full"] = address
             if match := re.match(r"^(.*),\s*([A-Za-z ]+?),?\s+(\d{5})$", address):
                 parts = match.group(1).split(", ")
-                item["street_address"] = parts[0]
-                if len(parts) > 1:
+                # Some addresses have no comma before the town, so it can't be told apart from the street
+                if len(parts) > 1 and not parts[-1].startswith("Ste "):
+                    item["street_address"] = parts[0]
                     item["city"] = parts[-1]
-                else:
-                    item["city"] = store_name.split(" - ", 1)[1]
                 item["state"] = match.group(2)
                 item["postcode"] = match.group(3)
             apply_category(Categories.SHOP_CONVENIENCE, item)
