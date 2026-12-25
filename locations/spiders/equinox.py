@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 from scrapy import Spider
 from scrapy.http import Request, Response
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -28,7 +29,7 @@ class EquinoxSpider(Spider):
         data = response.json()
         for item in data["items"]:
             fields = item["fields"]
-            yield Feature(
+            feature = Feature(
                 branch=fields["name"].removeprefix("Equinox "),
                 street_address=fields["address"],
                 city=fields["city"],
@@ -39,6 +40,8 @@ class EquinoxSpider(Spider):
                 ref=fields["facilityId"],
                 website=urljoin("https://www.equinox.com/", fields["clubDetailPageURL"]),
             )
+            apply_category(Categories.GYM, feature)
+            yield feature
         records_read = data["skip"] + data["limit"]
         if records_read < data["total"]:
             yield Request(
