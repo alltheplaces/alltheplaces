@@ -12,7 +12,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class RohanGBSpider(JSONBlobSpider):
     name = "rohan_gb"
-    item_attributes = {"brand": "Rohan", "brand_wikidata": "Q17025822"}
+    item_attributes = {"name": "Rohan", "brand": "Rohan", "brand_wikidata": "Q17025822"}
     start_urls = ["https://www.rohan.co.uk/shopfinder/"]
 
     def extract_json(self, response: Response) -> list[dict]:
