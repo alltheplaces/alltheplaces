@@ -23,4 +23,5 @@ class AutourDeBebeFRSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         apply_category(Categories.SHOP_BABY_GOODS, item)
+        item["branch"] = item.pop("name").removeprefix("adbb autour de bébé ").removeprefix("Autour de bébé ")
         yield item
