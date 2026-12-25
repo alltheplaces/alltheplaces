@@ -476,3 +476,17 @@ def test_alternating_days_are_grouped():
         o.add_range(day, "12:30", "15:30")
     o.set_closed(["Tu", "Th", "Sa", "Su"])
     assert o.as_opening_hours() == "Mo,We,Fr 08:00-12:00,12:30-15:30; Tu,Th,Sa-Su closed"
+
+
+def test_parsed_midnight_closing_time():
+    hours = OpeningHours()
+    hours.add_range("Su", time.strptime("18:00", "%H:%M"), time.strptime("00:00", "%H:%M"))
+    hours.set_closed("Mo")
+    assert hours.as_opening_hours() == "Mo closed; Su 18:00-24:00"
+
+
+def test_parsed_midnight_to_midnight_is_ignored():
+    hours = OpeningHours()
+    midnight = time.strptime("00:00", "%H:%M")
+    hours.add_range("Mo", midnight, midnight)
+    assert hours.as_opening_hours() == ""
