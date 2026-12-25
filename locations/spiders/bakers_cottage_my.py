@@ -33,10 +33,6 @@ class BakersCottageMYSpider(Spider):
                 r"waze://\?ll=\s*([\d.]+),([\d.]+)", location.xpath('.//a[contains(@href, "waze")]/@href').get("")
             ):
                 item["lat"], item["lon"] = match.groups()
-            elif match := re.search(
-                r"!2d([\d.]+)!3d([\d.]+)", location.xpath('.//a[contains(@href, "google_map")]/@href').get("")
-            ):
-                item["lon"], item["lat"] = match.groups()
             hours_text = " ".join(
                 location.xpath(
                     './/i[contains(@class, "fa-clock-o")]/parent::div/following-sibling::div[contains(@class, "loc-txt")]/text()'
