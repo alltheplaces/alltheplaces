@@ -11,6 +11,7 @@ class ChungchunRiceDogCASpider(AgileStoreLocatorSpider):
     name = "chungchun_rice_dog_ca"
     item_attributes = {"brand": "Chungchun Rice Dog", "brand_wikidata": "Q115803477"}
     allowed_domains = ["chungchunricedog.ca"]
+    requires_proxy = True
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name")
