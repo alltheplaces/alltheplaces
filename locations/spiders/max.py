@@ -1,5 +1,5 @@
+import json
 import re
-from json import loads
 from typing import AsyncIterator
 
 from scrapy import Spider
@@ -12,7 +12,6 @@ from locations.dict_parser import DictParser
 class MaxSpider(Spider):
     name = "max"
     item_attributes = {"brand": "Max", "brand_wikidata": "Q1912172"}
-    no_refs = True
 
     async def start(self) -> AsyncIterator[Request]:
         start_urls = {
@@ -25,11 +24,10 @@ class MaxSpider(Spider):
             yield Request(url, cb_kwargs={"country": country})
 
     def parse(self, response, country=None):
-        raw_data = response.xpath("//div[@data-app='RestaurantList']").get()
-        for location in loads(re.search(r'"restaurants":\s*(.*?),\s*"i18n"', raw_data).group(1)):
+        raw_data = response.xpath("//*[contains(text(),'latitude')]").get().replace("\\", "")
+        for location in json.loads(re.search(r"\"restaurants\":\s*(.*?),\s*\"filters", raw_data).group(1)):
             item = DictParser.parse(location)
-            item["postcode"] = location["postalCode"].strip(location["city"]).strip()
-            item["country"] = country
-            apply_yes_no(Extras.DRIVE_THROUGH, item, location["hasDriveIn"])
+            item["website"] = response.urljoin(location.get("href"))
+            apply_yes_no(Extras.DRIVE_THROUGH, item, location["driveIn"])
 
             yield item
