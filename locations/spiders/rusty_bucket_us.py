@@ -7,7 +7,11 @@ from locations.items import Feature
 
 class RustyBucketUSSpider(Spider):
     name = "rusty_bucket_us"
-    item_attributes = {"brand": "Rusty Bucket Restaurant & Tavern", "brand_wikidata": "Q7382574"}
+    item_attributes = {
+        "name": "Rusty Bucket Restaurant & Tavern",
+        "brand": "Rusty Bucket Restaurant & Tavern",
+        "brand_wikidata": "Q7382574",
+    }
     start_urls = ["https://myrustybucket.com/wp-json/wp/v2/locations?per_page=100&_fields=id,link,title,location_info"]
 
     def parse(self, response):
