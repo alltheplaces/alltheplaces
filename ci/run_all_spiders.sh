@@ -179,34 +179,38 @@ do
 
     feature_count=$(jq --raw-output '.item_scraped_count' "${statistics_json}")
     retval=$?
-    if [ ! $retval -eq 0 ] || [ "${feature_count}" == "null" ]; then
+    if [ ! $retval -eq 0 ] || [ -z "${feature_count}" ] || [ "${feature_count}" == "null" ]; then
         feature_count="0"
     fi
 
     error_count=$(jq --raw-output '."log_count/ERROR"' "${statistics_json}")
     retval=$?
-    if [ ! $retval -eq 0 ] || [ "${error_count}" == "null" ]; then
+    if [ ! $retval -eq 0 ] || [ -z "${error_count}" ] || [ "${error_count}" == "null" ]; then
         error_count="0"
     fi
 
     elapsed_time=$(jq --raw-output '.elapsed_time_seconds' "${statistics_json}")
     retval=$?
-    if [ ! $retval -eq 0 ] || [ "${elapsed_time}" == "null" ]; then
+    if [ ! $retval -eq 0 ] || [ -z "${elapsed_time}" ] || [ "${elapsed_time}" == "null" ]; then
         elapsed_time="0"
     fi
 
     spider_filename=$(uv run scrapy spider_filename "${spider}")
 
     # use JQ to create an overall results JSON
-    jq --compact-output \
+    if jq --compact-output \
         --arg spider_name "${spider}" \
-        --arg spider_feature_count ${feature_count} \
-        --arg spider_error_count ${error_count} \
-        --arg spider_elapsed_time ${elapsed_time} \
-        --arg spider_filename ${spider_filename} \
+        --arg spider_feature_count "${feature_count}" \
+        --arg spider_error_count "${error_count}" \
+        --arg spider_elapsed_time "${elapsed_time}" \
+        --arg spider_filename "${spider_filename}" \
         '.results += [{"spider": $spider_name, "filename": $spider_filename, "errors": $spider_error_count | tonumber, "features": $spider_feature_count | tonumber, "elapsed_time": $spider_elapsed_time | tonumber}]' \
         "${SPIDER_RUN_DIR}/stats/_results.json" > "${SPIDER_RUN_DIR}/stats/_results.json.tmp"
-    mv "${SPIDER_RUN_DIR}/stats/_results.json.tmp" "${SPIDER_RUN_DIR}/stats/_results.json"
+    then
+        mv "${SPIDER_RUN_DIR}/stats/_results.json.tmp" "${SPIDER_RUN_DIR}/stats/_results.json"
+    else
+        (>&2 echo "Couldn't add ${spider} to the summary JSON")
+    fi
 done
 (>&2 echo "Wrote out summary JSON")
 
