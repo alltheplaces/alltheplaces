@@ -21,7 +21,6 @@ class BricomanSpider(SitemapSpider, StructuredDataSpider):
     search_for_facebook = False
     drop_attributes = {"image"}
     # DataDome blocks the store pages without a proxy, and bans the project user agent even through it.
-    requires_proxy = True
     custom_settings = {"USER_AGENT": None}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
