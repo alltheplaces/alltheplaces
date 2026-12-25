@@ -18,4 +18,5 @@ class EatSaladFRSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         apply_category(Categories.FAST_FOOD, item)
+        item["branch"] = item.pop("name").removeprefix("Eat Salad - ")
         yield item
