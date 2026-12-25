@@ -11,7 +11,7 @@ from locations.items import Feature
 
 class SaladStoryPLSpider(Spider):
     name = "salad_story_pl"
-    item_attributes = {"brand": "Salad Story", "brand_wikidata": "Q137426017"}
+    item_attributes = {"name": "Salad Story", "brand": "Salad Story", "brand_wikidata": "Q137426017"}
     start_urls = ["https://www.saladstory.com/lokale"]
     locals_url_base = "https://www.saladstory.com/restapi/restaurants/"
     allowed_domains = ["www.saladstory.com"]
@@ -47,6 +47,7 @@ class SaladStoryPLSpider(Spider):
             apply_category(Categories.FAST_FOOD, item)
             item["extras"]["cuisine"] = "salad;soup"
             item["extras"]["diet:vegetarian"] = "yes"
+            item["branch"] = item.pop("name").removeprefix("Salad Story ")
             yield item
 
     def fix_streets(self, item) -> Feature:
