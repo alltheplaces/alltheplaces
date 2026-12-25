@@ -55,7 +55,7 @@ class AuBonPainSpider(scrapy.Spider):
             "ref": ref,
             "website": response.url,
             "lat": float(lat),
-            "lon": float(lon),
+            "lon": -abs(float(lon)) if state == "VA" else float(lon),
         }
         hours = json.loads(re.search(r".*var\shours\s*=\s*(.*?);.*", scripts).groups()[0])
         hours = self.parse_hours(hours)
