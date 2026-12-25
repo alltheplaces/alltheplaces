@@ -364,14 +364,14 @@ class DictParser:
                 # First attempt to find coordinates:
                 #   Latitude/longitude are wrapped inside a "coordinates" /
                 #   "location" style of named dictionary.
-                item["lat"] = DictParser.get_first_key(location, DictParser.lat_keys)
-                item["lon"] = DictParser.get_first_key(location, DictParser.lon_keys)
+                item["lat"] = DictParser.get_first_key(location, DictParser.lat_keys, allow_zero=True)
+                item["lon"] = DictParser.get_first_key(location, DictParser.lon_keys, allow_zero=True)
             if item.get("lat", None) is None or item.get("lon", None) is None:
                 # Second attempt to find coordinates if first attempt failed:
                 #   Latitude/longitude are properties of the root dictionary
                 #   or any other nested dictionary of any name.
-                item["lat"] = DictParser.get_first_key(obj, DictParser.lat_keys)
-                item["lon"] = DictParser.get_first_key(obj, DictParser.lon_keys)
+                item["lat"] = DictParser.get_first_key(obj, DictParser.lat_keys, allow_zero=True)
+                item["lon"] = DictParser.get_first_key(obj, DictParser.lon_keys, allow_zero=True)
 
         address = DictParser.get_first_key(obj, DictParser.full_address_keys)
 
@@ -410,12 +410,13 @@ class DictParser:
         return item
 
     @staticmethod
-    def get_first_key(obj: dict, keys: list[str]) -> Any:
+    def get_first_key(obj: dict, keys: list[str], *, allow_zero: bool = False) -> Any:
         for key in keys:
             variations = KeyVariations.get_variations(key)
             for variation in variations:
-                if obj.get(variation):
-                    return obj[variation]
+                value = obj.get(variation)
+                if value or (allow_zero and type(value) in (int, float)):
+                    return value
 
     @staticmethod
     def get_variations(key: str) -> set[str]:

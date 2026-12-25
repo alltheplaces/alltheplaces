@@ -255,3 +255,16 @@ def test_geometry_parse():
     src = {"geometry": {"coordinates": [-77.0633046, 38.9069966], "type": "Point"}}
     item = DictParser.parse(src)
     assert item["geometry"]["coordinates"] == [-77.0633046, 38.9069966]
+
+
+def test_zero_coordinates():
+    for lat, lon in [(0, 37.1), (51.48, 0.0)]:
+        for source in [{"lat": lat, "lon": lon}, {"location": {"lat": lat, "lon": lon}}]:
+            item = DictParser.parse(source)
+            assert (item["lat"], item["lon"]) == (lat, lon)
+
+
+def test_empty_coordinate_fallbacks():
+    item = DictParser.parse({"latitude": False, "lat": 5, "longitude": "", "lon": 8, "name": 0})
+    assert (item["lat"], item["lon"]) == (5, 8)
+    assert item["name"] is None
