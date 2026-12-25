@@ -13,6 +13,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class FonehouseGBSpider(CrawlSpider, StructuredDataSpider):
     name = "fonehouse_gb"
     item_attributes = {
+        "name": "fonehouse",
         "brand": "fonehouse",
         "brand_wikidata": "Q130535827",
         "country": "GB",
