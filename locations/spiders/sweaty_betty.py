@@ -5,6 +5,7 @@ from urllib.parse import urljoin
 from scrapy.http import Response
 from scrapy.spiders import Spider
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -25,4 +26,5 @@ class SweatyBettySpider(Spider):
                 slug = "-".join(s.split()).lower() + "-" + location["storeId"]
                 item["website"] = urljoin("https://www.sweatybetty.com/shop-details/", slug)
                 item["branch"] = item.pop("name")
+                apply_category(Categories.SHOP_CLOTHES, item)
                 yield item
