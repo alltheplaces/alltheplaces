@@ -10,3 +10,7 @@ class AkachanJPSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://stores.akachan.jp/sitemap.xml"]
     sitemap_rules = [(r"stores\.akachan\.jp/\d+$", "parse_sd")]
     drop_attributes = {"image"}
+
+    def post_process_item(self, item, response, ld_data, **kwargs):
+        item["branch"] = item.pop("name").removeprefix("アカチャンホンポ ")
+        yield item
