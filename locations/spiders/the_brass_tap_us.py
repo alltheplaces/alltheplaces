@@ -34,4 +34,5 @@ class TheBrassTapUSSpider(Spider):
         hours_string = " ".join(filter(None, response.xpath('//div[@id="MainContent_divHours"]//text()').getall()))
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(hours_string)
+        item["branch"] = item.pop("name")
         yield item
