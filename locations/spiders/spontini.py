@@ -12,7 +12,7 @@ from locations.items import Feature
 
 class SpontiniSpider(scrapy.Spider):
     name = "spontini"
-    item_attributes = {"brand": "Spontini", "brand_wikidata": "Q105643882"}
+    item_attributes = {"name": "Spontini", "brand": "Spontini", "brand_wikidata": "Q105643882"}
     start_urls = ["https://spontinimilano.com/pizzerie/"]
     skip_auto_cc_domain = True
 
