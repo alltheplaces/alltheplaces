@@ -8,7 +8,7 @@ from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 
-class Fit4LessCASpider(SitemapSpider, StructuredDataSpider):
+class Fit4lessCASpider(SitemapSpider, StructuredDataSpider):
     name = "fit4less_ca"
     item_attributes = {"brand": "Fit4Less", "brand_wikidata": "Q64821050"}
     sitemap_urls = ["https://www.fit4less.ca/robots.txt"]
