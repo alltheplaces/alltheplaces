@@ -29,9 +29,9 @@ class ToyokoInnJPSpider(Spider):
         for region in response.json()["result"]["data"]["json"]["list"]:
             for area in region["list"]:
                 for hotel in area["hotels"]:
-                    # Hotels in other countries are on separate websites. Other statuses are for hotels
-                    # that are not open yet or are closed for renovation.
-                    if hotel["country"] == 1 and hotel["hotelStatus"] in ("operation", "opened"):
+                    # Hotels in other countries are on separate websites. "renewal" is closed for renovation,
+                    # and other statuses are for hotels that are not open yet.
+                    if hotel["country"] == 1 and hotel["hotelStatus"] in ("operation", "opened", "renewal"):
                         yield self.api_request("byId", {"hotelCode": hotel["hotelCode"]}, callback=self.parse_hotel)
 
     def parse_hotel(self, response: TextResponse) -> Iterable[Feature]:
@@ -45,7 +45,8 @@ class ToyokoInnJPSpider(Spider):
         item["website"] = f"https://www.toyoko-inn.com/search/detail/{hotel['hotelCode']}/"
         item["extras"]["fax"] = hotel["faxNumber"]
         # Over a third of the hotels have a date in the last week of September 2007, which can't be right.
-        if not hotel["openDate"].startswith("2007-09"):
+        # For hotels under renovation it is the reopening date.
+        if hotel["hotelStatus"] != "renewal" and not hotel["openDate"].startswith("2007-09"):
             item["extras"]["start_date"] = hotel["openDate"]
         apply_yes_no(Extras.WIFI, item, hotel["amenity"]["room"]["WIFI"])
         apply_category(Categories.HOTEL, item)
