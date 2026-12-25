@@ -29,6 +29,8 @@ class GrandSeikoSpider(Spider):
         for location in response.json()["stores"]:
             if not any(t["store_type_name"] == "Grand Seiko Boutique" for t in location["store_type"]):
                 continue
+            if location["id"] == "785dc45e7ecc42afb22302087dcfee9b":  # Second listing of the Beverly Hills boutique
+                continue
             item = DictParser.parse(location)
             item["street_address"] = item.pop("addr_full", None)
             item["city"] = location["city"][0]["name"] if location["city"] else None
