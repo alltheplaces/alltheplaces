@@ -12,7 +12,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class BoomBattleBarSpider(StructuredDataSpider):
     name = "boom_battle_bar"
-    item_attributes = {"brand": "Boom Battle Bar", "brand_wikidata": "Q113503635"}
+    item_attributes = {"name": "Boom Battle Bar", "brand": "Boom Battle Bar", "brand_wikidata": "Q113503635"}
     # The main UK locations page - regions JSON is embedded in the page HTML
     start_urls = ["https://boombattlebar.com/uk/"]
     wanted_types = ["BarOrPub", "EntertainmentBusiness"]
