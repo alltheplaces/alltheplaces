@@ -12,7 +12,7 @@ from locations.linked_data_parser import LinkedDataParser
 
 class BoyersFoodMarketsUSSpider(Spider):
     name = "boyers_food_markets_us"
-    item_attributes = {"brand": "Boyer's Food Markets", "brand_wikidata": "Q16985059"}
+    item_attributes = {"name": "Boyer's Food Markets", "brand": "Boyer's Food Markets", "brand_wikidata": "Q16985059"}
     start_urls = ["https://www.boyersfood.com/store-locator.php"]
 
     def parse(self, response: Response) -> Iterable[Feature]:
