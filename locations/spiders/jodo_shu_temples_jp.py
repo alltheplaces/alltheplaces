@@ -61,11 +61,6 @@ class JodoShuTemplesJPSpider(Spider):
 
         item["image"] = response.xpath('//div[@class="temple_pict"]//a/@href').get()
 
-        if coords := re.search(
-            r"!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)", response.xpath('//div[@id="map"]/iframe/@src').get() or ""
-        ):
-            item["lon"], item["lat"] = coords.groups()
-
         apply_category(Categories.PLACE_OF_WORSHIP, item)
         item["extras"]["religion"] = "buddhist"
         item["extras"]["denomination"] = "jodo_shu"
