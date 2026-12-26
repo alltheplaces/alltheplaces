@@ -148,6 +148,21 @@ def test_hours_over_midnight_overide_closed_days_on_next_day():
     assert o.as_opening_hours() == "Mo 07:00-24:00; Tu 00:00-02:00"
 
 
+def test_formatting_does_not_clear_a_closed_day_after_overnight_hours():
+    o = OpeningHours()
+    o.add_range("Mo", "18:00", "02:00")
+    o.set_closed("Tu")
+    assert o.as_opening_hours() == "Mo 18:00-24:00; Tu 00:00-02:00"
+    o.set_closed("Mo")
+    assert o.as_opening_hours() == "Mo-Tu closed"
+
+
+def test_formatting_empty_hours_keeps_them_empty():
+    o = OpeningHours()
+    assert o.as_opening_hours() == ""
+    assert not o
+
+
 def test_hours_over_midnight_removed_when_start_day_set_to_closed():
     o = OpeningHours()
     o.add_range("Mo", "07:00", "02:00")
