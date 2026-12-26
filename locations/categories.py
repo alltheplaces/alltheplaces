@@ -474,6 +474,7 @@ class Categories(Enum):
 
     DATA_CENTRE = {"telecom": "data_center"}
 
+    TRADE_AGRICULTURAL_EQUIPMENT = {"trade": "agricultural_equipment"}
     TRADE_AGRICULTURAL_SUPPLIES = {"trade": "agricultural_supplies"}
     TRADE_BATHROOM = {"trade": "bathroom"}
     TRADE_BUILDING_SUPPLIES = {"trade": "building_supplies"}
