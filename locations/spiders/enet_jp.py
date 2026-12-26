@@ -4,6 +4,7 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.storefinders.location_cloud import LocationCloudSpider
+from locations.lang_utils import katakana_to_hiragana
 
 
 class EnetJPSpider(LocationCloudSpider):
@@ -17,7 +18,7 @@ class EnetJPSpider(LocationCloudSpider):
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
 
         item["branch"] = source_feature.get("name").removesuffix("　共同出張所")
-        item["extras"]["branch:ja-Hira"] = source_feature.get("ruby")
+        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(source_feature.get("ruby"))
         apply_category(Categories.ATM, item)
 
         texts = {
