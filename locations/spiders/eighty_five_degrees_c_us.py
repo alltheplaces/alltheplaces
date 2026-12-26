@@ -4,7 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 
@@ -20,6 +20,9 @@ class EightyFiveDegreesCUSSpider(WPStoreLocatorSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("85°C ")
+        if item["branch"].upper().endswith(" *COMING SOON*"):
+            item["branch"] = item["branch"][: -len(" *COMING SOON*")].rstrip()
+            set_planned(item)
         item["extras"]["website:orders"] = feature["order_url"]
         del item["website"]
 
