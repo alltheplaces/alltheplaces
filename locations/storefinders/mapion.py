@@ -7,6 +7,7 @@ from scrapy.http import Request, Response
 
 from locations.dict_parser import DictParser
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 
 
 class MapionSpider(Spider):
@@ -98,7 +99,7 @@ class MapionSpider(Spider):
         item = DictParser.parse(data)
         item["extras"]["addr:province"] = data.get("kenname")
         if ruby := data.get("poi_name_yomi"):
-            item["extras"]["branch:ja-Hira"] = ruby
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
         item["website"] = website
         yield from self.post_process_item(item, data, response) or []
 
