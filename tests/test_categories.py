@@ -40,6 +40,7 @@ def test_shop_tag_sanity():
     for cat in Categories:
         if cat in {
             Categories.SHOP_E_CIGARETTE,
+            Categories.SHOP_BEAUTY_NAILS,
             Categories.SHOP_BEAUTY_SPA,
             Categories.SHOP_BEAUTY_LASER_HAIR_REMOVAL,
             Categories.SHOP_BEAUTY_TATTOO_REMOVAL,
