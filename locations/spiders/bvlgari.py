@@ -6,11 +6,13 @@ from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.structured_data_spider import StructuredDataSpider
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class BvlgariSpider(SitemapSpider, StructuredDataSpider):
+class BvlgariSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
     name = "bvlgari"
     allowed_domains = ["www.bulgari.com"]
     item_attributes = {"brand": "Bulgari", "brand_wikidata": "Q752515"}
@@ -18,8 +20,7 @@ class BvlgariSpider(SitemapSpider, StructuredDataSpider):
     sitemap_follow = ["/sitemap-pages-en-gb"]
     sitemap_rules = [(r"/en-gb/storelocator/country-region/[^/]+/[^/]+/[^/]+/[^/]+$", "parse")]
     wanted_types = ["JewelryStore"]
-    requires_proxy = True
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT, "ROBOTSTXT_OBEY": False} | DEFAULT_PLAYWRIGHT_SETTINGS
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         # Pages carry both ld+json and Microdata; the ld+json has duplicate refs and no
