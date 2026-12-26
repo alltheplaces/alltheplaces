@@ -9,6 +9,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class HavasVoyagesFRSpider(SitemapSpider, StructuredDataSpider):
     name = "havas_voyages_fr"
     item_attributes = {"brand": "Havas Voyages", "brand_wikidata": "Q57628091", "name": "Havas Voyages"}
+    drop_attributes = {"facebook"}  # national brand page on every agency page
     allowed_domains = ["agences.havas-voyages.fr"]
     sitemap_urls = ["https://agences.havas-voyages.fr/locationsitemap1.xml"]
     wanted_types = ["LocalBusiness"]

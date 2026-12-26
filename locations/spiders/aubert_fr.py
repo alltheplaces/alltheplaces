@@ -10,6 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class AubertFRSpider(SitemapSpider, StructuredDataSpider):
     name = "aubert_fr"
     item_attributes = {"brand": "Aubert", "brand_wikidata": "Q62964657"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     allowed_domains = ["magasins.aubert.com"]
     sitemap_urls = ["https://magasins.aubert.com/sitemap_geo.xml"]
     sitemap_rules = [(r"magasins\.aubert\.com/.*/.*/.*/results$", "discover_store_details")]

@@ -14,6 +14,7 @@ class Assu2000FRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/assu-?2000-[^/]+-\d+$", "parse_sd")]
     wanted_types = ["InsuranceAgency"]
     search_for_twitter = False
+    drop_attributes = {"facebook"}  # national brand page on every store page
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         item["branch"] = item.pop("name").removeprefix("ASSU 2000 ").removeprefix("ASSU2000 ")

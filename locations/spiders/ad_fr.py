@@ -7,6 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class AdFRSpider(SitemapSpider, StructuredDataSpider):
     name = "ad_fr"
     item_attributes = {"brand": "AD", "brand_wikidata": "Q108753388"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     sitemap_urls = ["https://www.ad.fr/sitemap.xml"]
     sitemap_rules = [(r"/garage/[^/]+$", "parse")]
     wanted_types = ["AutoRepair"]

@@ -40,4 +40,7 @@ class HumanImmobilierFRSpider(StructuredDataSpider):
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item.update(response.meta["point"])
         item["branch"] = item.pop("name")
+        # National brand page embedded in every agency page's structured data, not branch-specific
+        if item.get("facebook") == "https://www.facebook.com/AgencesHuman":
+            item["facebook"] = None
         yield item
