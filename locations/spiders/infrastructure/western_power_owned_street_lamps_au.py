@@ -17,7 +17,7 @@ class WesternPowerOwnedStreetLampsAUSpider(ArcGISFeatureServerSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["PICK_ID"]
-        item["street_address"] = item.pop("addr_full")
+        item["street_address"] = item.pop("addr_full", None)
         item["state"] = "WA"
         apply_category(Categories.STREET_LAMP, item)
         item["extras"]["alt_ref"] = feature["POLE_PID"]
