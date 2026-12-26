@@ -22,5 +22,7 @@ class MartinAuerATSpider(StructuredDataSpider):
                 yield response.follow(url, callback=self.parse_sd)
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        if item.get("phone"):
+            item["phone"] = item["phone"].replace(" /", "")  # PhoneCleanUpPipeline splits on "/ "
         apply_category(Categories.SHOP_BAKERY, item)
         yield item
