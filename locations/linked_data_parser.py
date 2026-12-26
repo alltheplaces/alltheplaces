@@ -65,11 +65,10 @@ class LinkedDataParser:
     def parse_ld(ld, time_format: str = "%H:%M") -> Feature:  # noqa: C901
         item = Feature()
 
-        if (
-            (geo := LinkedDataParser.get_case_insensitive(ld, "geo"))
-            or "location" in [key.lower() for key in ld]
-            and (geo := LinkedDataParser.get_case_insensitive(ld["location"], "geo"))
-        ):
+        geo = LinkedDataParser.get_case_insensitive(ld, "geo")
+        if not geo and isinstance(location := LinkedDataParser.get_case_insensitive(ld, "location"), dict):
+            geo = LinkedDataParser.get_case_insensitive(location, "geo")
+        if geo:
             if isinstance(geo, list):
                 geo = geo[0]
 
