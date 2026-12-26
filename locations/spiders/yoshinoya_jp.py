@@ -7,6 +7,7 @@ from locations.categories import Categories, Extras, apply_category, apply_yes_n
 from locations.hours import DAYS_JP, OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.storefinders.location_cloud import LocationCloudSpider
+from locations.lang_utils import katakana_to_hiragana
 
 FLAGS = {
     "テイクアウト": Extras.TAKEAWAY,
@@ -27,7 +28,7 @@ class YoshinoyaJPSpider(LocationCloudSpider):
             return  # skip offices
 
         item["branch"] = source_feature.get("name").removeprefix("吉野家 ")
-        item["extras"]["branch:ja-Hira"] = source_feature.get("ruby").removeprefix("ヨシノヤ ")
+        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(source_feature.get("ruby").removeprefix("ヨシノヤ "))
         item["phone"] = f"+81 {source_feature.get('phone')}"
 
         apply_category(Categories.FAST_FOOD, item)
