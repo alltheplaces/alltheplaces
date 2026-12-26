@@ -1,17 +1,48 @@
-from scrapy.linkextractors import LinkExtractor
-from scrapy.spiders import CrawlSpider, Rule
+import re
 
-from locations.structured_data_spider import StructuredDataSpider
-from locations.user_agents import BROWSER_DEFAULT
+import scrapy
+from scrapy.spiders import Spider
+
+from locations.dict_parser import DictParser
 
 
-class BelkSpider(CrawlSpider, StructuredDataSpider):
+class BelkSpider(Spider):
     name = "belk"
     item_attributes = {"brand": "Belk", "brand_wikidata": "Q127428"}
-    allowed_domains = ["www.belk.com"]
-    start_urls = ["https://www.belk.com/customer-service/store-directory/"]
-    rules = [Rule(LinkExtractor(allow=r"\/store\/.+\/?StoreID=\d+$"), callback="parse_sd")]
-    # source JSON is malformed, use json5
-    json_parser = "json5"
-    requires_proxy = True
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    start_urls = ["https://www.belk.com/stores/"]
+
+    def parse(self, response):
+        src_link = response.xpath('//*[contains(@src,"/_next/static/chunks/")][48]/@src').get()
+        yield scrapy.Request(response.urljoin(src_link), callback=self.parse_states)
+
+    def parse_states(self, response):
+        for state_code in re.findall(r'value:"([^"]+)"', response.text):
+            yield scrapy.FormRequest(
+                url="https://www.belk.com/stores-near-you",
+                formdata={
+                    "dwfrm_storelocator_countryCode": "US",
+                    "dwfrm_storelocator_distanceUnit": "mi",
+                    "dwfrm_storelocator_postalCode": "",
+                    "dwfrm_storelocator_state": f"{state_code}",
+                    "dwfrm_storelocator_findbystate": "Search",
+                },
+                callback=self.parse_details,
+            )
+
+    def parse_details(self, response):
+        for store in response.json().get("stores"):
+            item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
+            item["website"] = f'https://www.belk.com{store["storeDetailUrl"]}'
+            yield scrapy.Request(
+                url=item["website"],
+                callback=self.parse_lat_lon,
+                meta={"item": item},
+            )
+
+    def parse_lat_lon(self, response):
+        item = response.meta["item"]
+        if lat_lon := re.search(r"q=(\d+\.\d+),(-?\d+\.\d+)", response.text):
+            item["lat"] = lat_lon.group(1)
+            item["lon"] = lat_lon.group(2)
+        yield item
