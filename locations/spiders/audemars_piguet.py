@@ -12,7 +12,7 @@ from locations.storefinders.yext_answers import YextAnswersSpider
 
 class AudemarsPiguetSpider(SitemapSpider):
     name = "audemars_piguet"
-    item_attributes = {"brand": "Audemars Piguet", "brand_wikidata": "Q667425"}
+    item_attributes = {"brand": "Audemars Piguet", "brand_wikidata": "Q667425", "name": "Audemars Piguet"}
     sitemap_urls = ["https://www.audemarspiguet.com/en/sitemap.xml"]
     sitemap_rules = [(r"/en/stores/[^/]+$", "parse")]
 
@@ -22,12 +22,12 @@ class AudemarsPiguetSpider(SitemapSpider):
             return
         item = DictParser.parse(store)
         item["ref"] = store["meta"]["id"]
+        item["branch"] = item.pop("name").removeprefix("Audemars Piguet ").removeprefix("Boutique ")
         item["website"] = response.url
-        if emails := store.get("emails"):
-            item["email"] = emails[0]
-        if gallery := store.get("photoGallery"):
-            if "XbNhCNYe8y__TqUL2sxJCsKdCReuOZdONWTrIcbMUgs" not in (image := gallery[0]["image"]["url"]):
-                item["image"] = image
+        item["email"] = store["emails"][0]
         item["opening_hours"] = YextAnswersSpider.parse_opening_hours(store["hours"])
+        image = store["photoGallery"][0]["image"]["url"]
+        if "XbNhCNYe8y__TqUL2sxJCsKdCReuOZdONWTrIcbMUgs" not in image:  # Placeholder shared by a dozen boutiques
+            item["image"] = image
         apply_category(Categories.SHOP_WATCHES, item)
         yield item
