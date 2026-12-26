@@ -11,6 +11,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class FroizSpider(JSONBlobSpider):
     name = "froiz"
     item_attributes = {"brand": "Froiz", "brand_wikidata": "Q17070775"}
+    requires_proxy = True
     start_urls = ["https://localizador.froiz.com/api/stores"]
     locations_key = "hydra:member"
 
