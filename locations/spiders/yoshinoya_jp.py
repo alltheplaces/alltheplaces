@@ -6,8 +6,8 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_JP, OpeningHours, sanitise_day
 from locations.items import Feature
-from locations.storefinders.location_cloud import LocationCloudSpider
 from locations.lang_utils import katakana_to_hiragana
+from locations.storefinders.location_cloud import LocationCloudSpider
 
 FLAGS = {
     "テイクアウト": Extras.TAKEAWAY,
