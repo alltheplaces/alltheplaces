@@ -19,6 +19,8 @@ class SowindSpider(Spider):
     multi-brand dealers the same type, so boutiques are told apart by name.
     """
 
+    item_attributes: dict[str, str]
+
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
         scripts = response.xpath("//script[starts-with(text(), 'self.__next_f.push')]/text()").getall()
         rsc = "".join(s for _, s in (chompjs.parse_js_object(script) for script in scripts) if isinstance(s, str))
