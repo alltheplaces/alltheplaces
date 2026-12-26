@@ -3,8 +3,8 @@ from typing import Iterable
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
-from locations.storefinders.location_cloud import LocationCloudSpider
 from locations.lang_utils import katakana_to_hiragana
+from locations.storefinders.location_cloud import LocationCloudSpider
 
 
 class EnetJPSpider(LocationCloudSpider):
