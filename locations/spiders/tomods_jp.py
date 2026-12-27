@@ -4,6 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
 
@@ -25,7 +26,7 @@ class TomodsJPSpider(CanlySpider):
                 .removeprefix("トモズ")
                 .removeprefix("薬局トモズ")
             )
-            item["extras"]["branch:ja-Hira"] = feature.get("nameKana")
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(feature.get("nameKana"))
         elif "AP" in feature["nameKanji"]:
             item["branch"] = feature.get("nameKanji").removeprefix("AP by AMERICAN PHARMACY ")
             item["brand"] = "AP"
