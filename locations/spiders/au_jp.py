@@ -31,7 +31,12 @@ class AuJPSpider(Spider):
 
             item = Feature()
             item["ref"] = shop["shopNo"]
-            item["name"] = shop.get("storeNameDisp") or shop.get("storeName")
+            name = shop.get("storeNameDisp") or shop.get("storeName")
+            if match := re.fullmatch(r"(ａｕショップ|au Style)\s+(.+)", name):
+                item["name"] = "auショップ" if match.group(1) == "ａｕショップ" else match.group(1)
+                item["branch"] = match.group(2)
+            else:
+                item["name"] = name
             item["lat"] = shop.get("latitude")
             item["lon"] = shop.get("longitude")
             item["state"] = shop.get("address1")
