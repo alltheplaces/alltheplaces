@@ -5,20 +5,12 @@ from scrapy.spiders import SitemapSpider
 
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class CedeoFRSpider(SitemapSpider, StructuredDataSpider):
     name = "cedeo_fr"
-    # Default pacing triggered 403s; serial five-second requests recovered the missing pages.
-    custom_settings = {
-        "USER_AGENT": BROWSER_DEFAULT,
-        "DOWNLOAD_DELAY": 5,
-        "CONCURRENT_REQUESTS_PER_DOMAIN": 1,
-        "RANDOMIZE_DOWNLOAD_DELAY": False,
-        # Agency pages fail through Zyte when our User-Agent is forwarded.
-        "ZYTE_API_SKIP_HEADERS": ["Cookie", "User-Agent"],
-    }
+    # Agency pages fail through Zyte when our User-Agent is forwarded.
+    custom_settings = {"ZYTE_API_SKIP_HEADERS": ["Cookie", "User-Agent"]}
     requires_proxy = True
     item_attributes = {"brand": "CEDEO", "brand_wikidata": "Q137972079"}
     sitemap_urls = ["https://www.cedeo.fr/agences.xml"]
