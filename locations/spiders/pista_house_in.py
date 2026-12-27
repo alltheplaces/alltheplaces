@@ -23,6 +23,8 @@ class PistaHouseINSpider(Spider):
             panels[handle] = text
 
         for marker in response.css("li[data-latitude]"):
+            if not marker.attrib.get("data-name"):
+                continue
             item = Feature()
             item["ref"] = marker.attrib["data-id"]
             item["branch"] = marker.attrib["data-name"]
