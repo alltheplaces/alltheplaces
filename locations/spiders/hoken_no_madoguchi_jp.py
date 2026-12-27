@@ -6,6 +6,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 FLAGS = {
@@ -34,7 +35,7 @@ class HokenNoMadoguchiJPSpider(LocationCloudSpider):
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = source_feature["name"].removesuffix("店")
         if ruby := source_feature.get("ruby"):
-            item["extras"]["branch:ja-Hira"] = ruby
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
 
         apply_category(Categories.OFFICE_INSURANCE, item)
 
