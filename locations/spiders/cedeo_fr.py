@@ -16,7 +16,10 @@ class CedeoFRSpider(SitemapSpider, StructuredDataSpider):
         "DOWNLOAD_DELAY": 5,
         "CONCURRENT_REQUESTS_PER_DOMAIN": 1,
         "RANDOMIZE_DOWNLOAD_DELAY": False,
+        # Agency pages fail through Zyte when our User-Agent is forwarded.
+        "ZYTE_API_SKIP_HEADERS": ["Cookie", "User-Agent"],
     }
+    requires_proxy = True
     item_attributes = {"brand": "CEDEO", "brand_wikidata": "Q137972079"}
     sitemap_urls = ["https://www.cedeo.fr/agences.xml"]
     sitemap_rules = [(r"/infos-agence/[\w-]+-(\d+)$", "parse_sd")]
