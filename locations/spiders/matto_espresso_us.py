@@ -15,7 +15,7 @@ class MattoEspressoUSSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.matto.com/robots.txt"]
     sitemap_rules = [(r"/locations/[^/]+$", "parse_sd")]
     wanted_types = ["CafeOrCoffeeShop"]
-    drop_attributes = {"phone", "image"}
+    drop_attributes = {"phone", "image", "email"}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> None:
         if item.get("name"):
