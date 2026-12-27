@@ -1,6 +1,8 @@
 import re
+from datetime import datetime
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.items import set_planned, set_temporarily_closed
 from locations.storefinders.yext_answers import YextAnswersSpider
 
 
@@ -17,5 +19,12 @@ class TropicalSmoothieCafeUSSpider(YextAnswersSpider):
             item["email"] = re.sub(r"[;,].*", "", email)
         if amenities := location.get("c_locationPageServices"):
             apply_yes_no(Extras.WIFI, item, "Wifi" in amenities, False)
+        if item["name"].endswith(" - Temp Closed"):
+            item["name"] = item["name"].removesuffix(" - Temp Closed")
+            set_temporarily_closed(item)
+        if open_date := location.get("c_openDate"):
+            open_date = datetime.strptime(open_date, "%Y-%m-%d")
+            if open_date > datetime.now():
+                set_planned(item, open_date)
         apply_category(Categories.FAST_FOOD, item)
         yield item
