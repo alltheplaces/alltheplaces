@@ -582,7 +582,9 @@ class WelciaJPSpider(LocationCloudSpider):
         if ruby := source_feature.get("ruby"):
             item["extras"]["branch:ja-Hira"] = ruby
             for prefix in brand.get("ruby_prefixes", []):
-                item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(item["extras"]["branch:ja-Hira"].removeprefix(prefix))
+                item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(
+                    item["extras"]["branch:ja-Hira"].removeprefix(prefix)
+                )
 
     def parse_detail_page(self, response, item, source_feature):
         """Parse the detail page, extracting the embedded ``spotDetailBean`` object.
