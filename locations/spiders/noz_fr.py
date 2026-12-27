@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 import chompjs
@@ -6,6 +7,7 @@ from scrapy.http import TextResponse
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class NozFRSpider(JSONBlobSpider):
@@ -22,9 +24,13 @@ class NozFRSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["branch"] = item["branch"].removeprefix("NOZ").strip()
         item["lat"], item["lon"] = feature["latlng"]
-        address = response.xpath(f'//div[@data-id="{feature["id"]}"]//strong')
-        item["street_address"] = address.xpath("./text()").get()
-        item["phone"] = address.xpath('./text()[last()][starts-with(., "0")]').get()
+        lines = response.xpath(f'//div[@data-id="{feature["id"]}"]//strong/text()').getall()
+        # The page drops the last letter of some cities
+        city = feature["city"][:-1]
+        city_line = next((i for i, line in enumerate(lines) if city and line.startswith(city)), 1)
+        item["street_address"] = merge_address_lines(lines[:city_line])
+        if re.fullmatch(r"[\d ]{9,}", lines[-1]):
+            item["phone"] = lines[-1]
         if feature["zip"]:
             item["postcode"] = feature["zip"].zfill(5)
         apply_category(Categories.SHOP_VARIETY_STORE, item)
