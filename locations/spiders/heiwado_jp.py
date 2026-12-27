@@ -23,7 +23,8 @@ class HeiwadoJPSpider(CanlySpider):
 
         item["name"] = feature.get("brand").get("name")
         item["branch"] = feature.get("nameKanji")
-        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(feature.get("nameKana"))
+        if kana := feature.get("nameKana"):
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(kana)
         item["website"] = f"https://shoplist.heiwado.jp/detail/{feature.get('storeCode')}/"
 
         apply_category(Categories.SHOP_SUPERMARKET, item)
