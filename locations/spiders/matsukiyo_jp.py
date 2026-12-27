@@ -1,4 +1,6 @@
 import re
+import unicodedata
+from collections import defaultdict
 from typing import Any
 
 from scrapy import Spider
@@ -29,6 +31,52 @@ class MatsukiyoJPSpider(Spider):
     country_code = "JP"
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
+        branches = defaultdict(list)
+        for item in self.parse_stores(response):
+            if not item.get("addr_full") or not item.get("branch"):
+                yield item
+                continue
+
+            branch = unicodedata.normalize("NFKC", item["branch"]).strip()
+            address = unicodedata.normalize("NFKC", item["addr_full"])
+            street, _, building = address.partition(" ")
+            street = street.removesuffix("号").removesuffix("番地")
+            building = building.replace("地下", "B").replace("階", "F").replace(" ", "")
+            floor = re.findall(r"B?\d+F", building)
+            unit = re.findall(r"(\d+(?:-\d+)*)号?$", building)
+            key = street, branch.removesuffix("店").removesuffix("薬局")
+            branches[key].append((item, floor, unit))
+
+        for entries in branches.values():
+            items, floors, units = zip(*entries)
+            if len(items) != 2 or any(a and b and a != b for a, b in (floors, units)):
+                yield from items
+                continue
+
+            pharmacies = [item for item in items if item["extras"]["dispensing"] == "yes"]
+            if len(pharmacies) == 2:
+                pharmacies = [item for item in pharmacies if "phone:pharmacy" in item["extras"]]
+            if len(pharmacies) != 1:
+                yield from items
+                continue
+
+            pharmacy = pharmacies[0]
+            chemist = items[1] if pharmacy is items[0] else items[0]
+            extras = chemist["extras"]
+            if extras["dispensing"] == "yes":
+                del extras["amenity"]
+                apply_category(Categories.SHOP_CHEMIST, chemist)
+            extras["dispensing"] = "yes"
+            extras["website:pharmacy"] = pharmacy["website"]
+            if phone := pharmacy["extras"].get("phone:pharmacy") or pharmacy.get("phone"):
+                extras["phone:pharmacy"] = phone
+            if hours := pharmacy["opening_hours"]:
+                extras["opening_hours:pharmacy"] = (
+                    hours.as_opening_hours() if isinstance(hours, OpeningHours) else hours
+                )
+            yield chemist
+
+    def parse_stores(self, response: Response):
         for store in response.json():
 
             item = DictParser.parse(store)
