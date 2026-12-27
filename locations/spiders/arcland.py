@@ -7,6 +7,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import DAYS, DAYS_JP, OpeningHours, day_range
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 
@@ -26,20 +27,20 @@ class ArclandSpider(LocationCloudSpider):
                 if name := source_feature.get("name"):
                     item["branch"] = name.removeprefix("かつや ")
                 if ruby := source_feature.get("ruby"):
-                    item["extras"]["branch:ja-Hira"] = ruby.removeprefix("カツヤ ")
+                    item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby.removeprefix("カツヤ "))
                 apply_category(Categories.FAST_FOOD, item)
             case "からやま":
                 item["brand_wikidata"] = "Q96145071"
                 if name := source_feature.get("name"):
                     item["branch"] = name.removeprefix("からやま ")
                 if ruby := source_feature.get("ruby"):
-                    item["extras"]["branch:ja-Hira"] = ruby.removeprefix("カラヤマ ")
+                    item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby.removeprefix("カラヤマ "))
                 apply_category(Categories.RESTAURANT, item)
             case _:
                 item["brand"] = source_feature["categories"][0]["name"]
                 item["branch"] = source_feature.get("name")
                 if ruby := source_feature.get("ruby"):
-                    item["extras"]["branch:ja-Hira"] = ruby
+                    item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
                 apply_category(Categories.RESTAURANT, item)
 
         yield item
