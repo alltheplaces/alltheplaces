@@ -30,7 +30,7 @@ class LifeJPSpider(CanlySpider):
             case _:
                 pass
 
-        item["branch"] = feature.get("nameKanji")
+        item["branch"] = feature.get("nameKanji").removeprefix("ライフ")
         item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(feature.get("nameKana")).removeprefix("らいふ")
         item["brand"] = brand
         item["website"] = f"https://store.lifecorp.jp/detail/{feature.get('storeCode')}/"
