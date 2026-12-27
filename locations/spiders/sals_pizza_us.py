@@ -15,4 +15,5 @@ class SalsPizzaUSSpider(StoreLocatorWidgetsSpider):
         item["addr_full"] = re.sub(r"\s+", " ", item["addr_full"])
         item.pop("website")
         apply_category(Categories.RESTAURANT, item)
+        item["branch"] = item.pop("name")
         yield item

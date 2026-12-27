@@ -1320,11 +1320,9 @@ class OpeningHours:
             open_time = _strptime(open_time, time_format)
         if not isinstance(close_time, time.struct_time):
             close_time = _strptime(close_time, time_format)
-            if close_time.tm_hour == 0 and close_time.tm_min == 0:
-                # weird format not caught by checks above
-                # may be 0:00 or even more divergent if time_format
-                # parameter was used with some exotic value
-                close_time = time.strptime("23:59", "%H:%M")
+        if close_time.tm_hour == close_time.tm_min == 0 and (open_time.tm_hour or open_time.tm_min):
+            # Parsed times and custom formats can also end at midnight.
+            close_time = time.strptime("23:59", "%H:%M")
         if open_time.tm_hour == close_time.tm_hour and open_time.tm_min == close_time.tm_min:
             # A single time of day was provided, not a range. Ignore request.
             # Sometimes source data uses 00:00-00:00 as a range denoting a

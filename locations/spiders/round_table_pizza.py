@@ -2,6 +2,7 @@ import re
 
 import scrapy
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 
 
@@ -24,9 +25,9 @@ class RoundTablePizzaSpider(scrapy.Spider):
                 state = address_groups[1]
                 postcode = address_groups[2]
 
-            yield Feature(
-                lat=store.attrib.get("data-latitude"),
-                lon=store.attrib.get("data-longitude"),
+            feature = Feature(
+                lat=store.attrib.get("data-latitude") or None,
+                lon=store.attrib.get("data-longitude") or None,
                 name=store.attrib.get("data-name"),
                 street_address=store.attrib.get("data-address1"),
                 city=city,
@@ -36,3 +37,5 @@ class RoundTablePizzaSpider(scrapy.Spider):
                 website=store.attrib.get("data-url"),
                 ref=store.attrib.get("data-companyseq"),
             )
+            apply_category(Categories.RESTAURANT, feature)
+            yield feature

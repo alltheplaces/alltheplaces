@@ -9,4 +9,7 @@ class TheBodyShopAUSpider(StockistSpider):
 
     def parse_item(self, item: Feature, location: dict):
         item["branch"] = item.pop("name").removeprefix("The Body Shop ")
+        for field in location["custom_fields"]:
+            if field["name"] == "Store Details":
+                item["website"] = field["value"]
         yield item

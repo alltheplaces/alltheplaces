@@ -8,3 +8,8 @@ class BlueIllusionAUNZSpider(StockistSpider):
         "brand": "Blue Illusion",
     }
     key = "u17747"
+
+    def parse_item(self, item, location):
+        name = item.pop("name").removeprefix("Blue Illusion ").removeprefix("Blue illusion ")
+        item["branch"] = name.removeprefix("- ")
+        yield item

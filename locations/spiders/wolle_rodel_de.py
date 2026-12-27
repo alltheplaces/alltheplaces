@@ -31,4 +31,6 @@ class WolleRodelDESpider(Spider):
             item["branch"] = branch
 
             apply_category({"shop": "fabric"}, item)
+            if place_id := location.get("googlePlaceID"):
+                item["extras"]["ref:google:place_id"] = place_id
             yield item

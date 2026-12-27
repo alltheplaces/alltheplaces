@@ -1,5 +1,6 @@
 import scrapy
 
+from locations.categories import Categories, apply_category
 from locations.linked_data_parser import LinkedDataParser
 
 
@@ -18,4 +19,5 @@ class FuddruckersSpider(scrapy.Spider):
     def parse_store(self, response):
         item = LinkedDataParser.parse(response, "Restaurant")
         item["ref"] = item["website"]
+        apply_category(Categories.RESTAURANT, item)
         yield item

@@ -27,4 +27,6 @@ class WimpyGBSpider(Spider):
             )
             apply_category(Categories.FAST_FOOD, item)
 
+            if place_id := location.get("google_place_id"):
+                item["extras"]["ref:google:place_id"] = place_id
             yield item

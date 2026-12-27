@@ -34,10 +34,13 @@ class GoOutdoorsGBSpider(Spider):
             if image := data["photo_1"]:
                 item["image"] = image.split(",", 1)[0]
 
-            item["opening_hours"] = OpeningHours()
-            for day, rules in data.get("hours_sets", "").get("primary", "").get("days").items():
-                for rule in rules:
-                    item["opening_hours"].add_range(day, rule["open"], rule["close"])
+            days = data["hours_sets"]["primary"]["days"]
+            # The hours are for the current week. A closed day means a bank holiday week, so they aren't the regular hours.
+            if "closed" not in days.values():
+                item["opening_hours"] = OpeningHours()
+                for day, rules in days.items():
+                    for rule in rules:
+                        item["opening_hours"].add_range(day, rule["open"], rule["close"])
 
             if item["name"].startswith("GO Outdoors Express "):
                 item["branch"] = item.pop("name").removeprefix("GO Outdoors Express ")

@@ -21,7 +21,6 @@ class TelenorDKSpider(Spider):
         "country": "DK",
     }
     custom_settings = {"ROBOTSTXT_OBEY": False}
-    no_refs = True
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(
@@ -57,7 +56,7 @@ class TelenorDKSpider(Spider):
                 )
 
             if website := item.get("website"):
-                item["website"] = urljoin("https://telenor.dk", website)
+                item["ref"] = item["website"] = urljoin("https://telenor.dk", website)
 
             apply_category(Categories.SHOP_MOBILE_PHONE, item)
             yield item

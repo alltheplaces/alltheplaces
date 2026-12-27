@@ -30,6 +30,10 @@ class MicaHardwareSpider(Spider):
             else:
                 item["lon"] = response.xpath(f'//div[@data-marker="{item["ref"]}"]/@data-markerlon').get()
 
+            # Some South African stores have their axes reversed.
+            if item["lat"] and item["lon"] and float(item["lat"]) > 0 > float(item["lon"]):
+                item["lat"], item["lon"] = item["lon"], item["lat"]
+
             item["name"] = location.xpath("@data-marker-title").get()  # This is used as fascia, not just branch
             item["website"] = location.xpath(".//h2/a/@href").get()
             item["phone"] = "; ".join(location.xpath('.//a[contains(@href, "tel:")]/@href').getall())

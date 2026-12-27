@@ -1,3 +1,4 @@
+from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.storefinders.stockist import StockistSpider
 
@@ -9,4 +10,8 @@ class TheBodyShopCASpider(StockistSpider):
 
     def parse_item(self, item: Feature, location: dict):
         item["branch"] = item.pop("name")
+        for field in location["custom_fields"]:
+            if field["name"] == "Hours":
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_ranges_from_string(field["value"])
         yield item

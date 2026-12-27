@@ -18,6 +18,8 @@ class AutocrewSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["customerNumber"]
+        if not item.get("housenumber"):
+            item["street_address"] = item.pop("street")
         item["name"] = feature["commercialName"] or feature["name1"]
         item["phone"] = feature["contactData"]["phone"]
         item["email"] = feature["contactData"]["email"]

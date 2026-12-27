@@ -26,4 +26,6 @@ class PatheNLSpider(Spider):
                 item["lon"] = theater["gpsPosition"]["y"]
                 item["website"] = "https://www.pathe.nl/nl/bioscopen/{}".format(cinema["slug"])
                 apply_category(Categories.CINEMA, item)
+                if item["name"].startswith("Pathé "):
+                    item["branch"] = item.pop("name").removeprefix("Pathé ")
                 yield item

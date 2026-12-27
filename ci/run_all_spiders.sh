@@ -25,7 +25,7 @@ RUN_S3_PREFIX="s3://${S3_BUCKET}/${RUN_KEY_PREFIX}"
 RUN_R2_PREFIX="s3://${R2_BUCKET}/${RUN_KEY_PREFIX}"
 RUN_URL_PREFIX="https://alltheplaces-data.openaddresses.io/${RUN_KEY_PREFIX}"
 SPIDER_RUN_DIR="${GITHUB_WORKSPACE}/output"
-PARALLELISM=${PARALLELISM:-24}
+PARALLELISM=${PARALLELISM:-12}
 SPIDER_TIMEOUT=${SPIDER_TIMEOUT:-28800} # default to 8 hours
 
 mkdir -p "${SPIDER_RUN_DIR}"
@@ -39,7 +39,7 @@ do
     # The CLOSESPIDER_TIMEOUT setting is used to limit the maximum run time of each spider.
     # Sometimes spiders can hang during network operations, so we use the timeout command to enforce
     # a hard limit slightly longer than CLOSESPIDER_TIMEOUT to ensure the spider is killed.
-    echo "timeout -k 15m 495m uv run scrapy crawl --output ${SPIDER_RUN_DIR}/output/${spider}.geojson:geojson --output ${SPIDER_RUN_DIR}/output/${spider}.ndgeojson:ndgeojson --logfile ${SPIDER_RUN_DIR}/logs/${spider}.txt --loglevel ERROR --set TELNETCONSOLE_ENABLED=0 --set SPIDER_MODULES=${module} --set CLOSESPIDER_TIMEOUT=${SPIDER_TIMEOUT} --set LOGSTATS_FILE=${SPIDER_RUN_DIR}/stats/${spider}.json ${spider}" >> ${SPIDER_RUN_DIR}/commands.txt
+    echo "timeout -k 15m 495m uv run scrapy crawl --output ${SPIDER_RUN_DIR}/output/${spider}.geojson:geojson --output ${SPIDER_RUN_DIR}/output/${spider}.ndgeojson:ndgeojson --logfile ${SPIDER_RUN_DIR}/logs/${spider}.txt --loglevel ERROR --set TELNETCONSOLE_ENABLED=0 --set SPIDER_MODULES=${module} --set CLOSESPIDER_TIMEOUT=${SPIDER_TIMEOUT} --set LOGSTATS_FILE=${SPIDER_RUN_DIR}/stats/${spider}.json ${spider}; echo ${spider} \$? >> ${SPIDER_RUN_DIR}/exit_codes.txt" >> ${SPIDER_RUN_DIR}/commands.txt
 done < "${SPIDER_RUN_DIR}/spider_list.txt"
 
 mkdir -p "${SPIDER_RUN_DIR}/logs"
@@ -85,6 +85,8 @@ monitor() {
         (>&2 echo "monitor: load $(cut -d' ' -f1-3 /proc/loadavg)" \
             "cpu_psi [$(grep -m1 some /proc/pressure/cpu 2>/dev/null)] mem_psi [$(grep -m1 some /proc/pressure/memory 2>/dev/null)]" \
             "mem_available_mb $(awk '/MemAvailable/ {print int($2 / 1024)}' /proc/meminfo)" \
+            "task_mem_mb $(curl -s --max-time 5 "${ECS_CONTAINER_METADATA_URI_V4}/task/stats" | jq -r '[.[] | .memory_stats.usage] | add / 1048576 | floor')" \
+            "top_rss_mb [$(ps -eo rss=,args= --sort=-rss | awk '/bin\/scrapy crawl/ && n++ < 3 {printf "%s:%d ", $NF, $1 / 1024}')]" \
             "tcp_established $(cat /proc/net/tcp /proc/net/tcp6 | awk '$4 == "01"' | wc -l)" \
             "scrapy_procs $(pgrep -fc 'bin/scrapy crawl')" \
             "overdue [$(ps -eo etimes=,args= | awk '/bin\/scrapy crawl/ && $1 > 29000 {print $NF}' | tr '\n' ' ')]")
@@ -98,6 +100,9 @@ xargs -P "${PARALLELISM}" -a "${SPIDER_RUN_DIR}/commands.txt" -I CMD sh -c "CMD 
 retval=$?
 kill "${MONITOR_PID}"
 (>&2 echo "Spiders took ${SECONDS}s wall time; CPU time (user sys) of this shell then its children: $(times | tr '\n' ' ')")
+# 137 is a SIGKILL (usually the OOM killer), 124 and 143 are timeout's limit and SIGTERM.
+(>&2 echo "Spider exit codes (count code): $(awk '$2 != 0 {print $2}' "${SPIDER_RUN_DIR}/exit_codes.txt" | sort | uniq -c | tr '\n' ' ')")
+(>&2 echo "Spiders killed or timed out: $(awk '$2 >= 124 {print $1 ":" $2}' "${SPIDER_RUN_DIR}/exit_codes.txt" | tr '\n' ' ')")
 (>&2 echo "cgroup memory events: $(tr '\n' ' ' < /sys/fs/cgroup/memory.events 2>/dev/null)")
 
 if [ ! $retval -eq 0 ]; then
@@ -174,34 +179,38 @@ do
 
     feature_count=$(jq --raw-output '.item_scraped_count' "${statistics_json}")
     retval=$?
-    if [ ! $retval -eq 0 ] || [ "${feature_count}" == "null" ]; then
+    if [ ! $retval -eq 0 ] || [ -z "${feature_count}" ] || [ "${feature_count}" == "null" ]; then
         feature_count="0"
     fi
 
     error_count=$(jq --raw-output '."log_count/ERROR"' "${statistics_json}")
     retval=$?
-    if [ ! $retval -eq 0 ] || [ "${error_count}" == "null" ]; then
+    if [ ! $retval -eq 0 ] || [ -z "${error_count}" ] || [ "${error_count}" == "null" ]; then
         error_count="0"
     fi
 
     elapsed_time=$(jq --raw-output '.elapsed_time_seconds' "${statistics_json}")
     retval=$?
-    if [ ! $retval -eq 0 ] || [ "${elapsed_time}" == "null" ]; then
+    if [ ! $retval -eq 0 ] || [ -z "${elapsed_time}" ] || [ "${elapsed_time}" == "null" ]; then
         elapsed_time="0"
     fi
 
     spider_filename=$(uv run scrapy spider_filename "${spider}")
 
     # use JQ to create an overall results JSON
-    jq --compact-output \
+    if jq --compact-output \
         --arg spider_name "${spider}" \
-        --arg spider_feature_count ${feature_count} \
-        --arg spider_error_count ${error_count} \
-        --arg spider_elapsed_time ${elapsed_time} \
-        --arg spider_filename ${spider_filename} \
+        --arg spider_feature_count "${feature_count}" \
+        --arg spider_error_count "${error_count}" \
+        --arg spider_elapsed_time "${elapsed_time}" \
+        --arg spider_filename "${spider_filename}" \
         '.results += [{"spider": $spider_name, "filename": $spider_filename, "errors": $spider_error_count | tonumber, "features": $spider_feature_count | tonumber, "elapsed_time": $spider_elapsed_time | tonumber}]' \
         "${SPIDER_RUN_DIR}/stats/_results.json" > "${SPIDER_RUN_DIR}/stats/_results.json.tmp"
-    mv "${SPIDER_RUN_DIR}/stats/_results.json.tmp" "${SPIDER_RUN_DIR}/stats/_results.json"
+    then
+        mv "${SPIDER_RUN_DIR}/stats/_results.json.tmp" "${SPIDER_RUN_DIR}/stats/_results.json"
+    else
+        (>&2 echo "Couldn't add ${spider} to the summary JSON")
+    fi
 done
 (>&2 echo "Wrote out summary JSON")
 

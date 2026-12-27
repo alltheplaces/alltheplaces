@@ -25,4 +25,5 @@ class DiscoArgentinaSpider(Spider):
             item = DictParser.parse(shop)
             item["lat"] = shop["geocoordinates"].split(",")[0]
             item["lon"] = shop["geocoordinates"].split(",")[1]
+            item["branch"] = item.pop("name").removeprefix("Disco ")
             yield item

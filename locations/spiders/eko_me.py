@@ -15,4 +15,5 @@ class EkoMESpider(LighthouseSpider):
 
     def parse_item(self, item: Feature, location: Selector) -> Iterable[Feature]:
         apply_category(Categories.FUEL_STATION, item)
+        item["branch"] = item.pop("name")
         yield item

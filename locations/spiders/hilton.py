@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from chompjs import parse_js_object
@@ -6,6 +7,7 @@ from scrapy import Request
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.country_utils import get_locale
 from locations.dict_parser import DictParser
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
@@ -30,6 +32,17 @@ class HiltonSpider(PlaywrightSpider):
         "RETRY_TIMES": 5,
     }
     requires_proxy = "US"
+
+    # Hotel page alternatives published in https://www.hilton.com/sitemap.xml
+    WEBSITE_LANGUAGES = (
+        "ar bg cs de en-gb es et fi fr id it ja ko lt lv nl pl pt ro ru sv th tr uk vi zh-hans zh-hant"
+    ).split()
+    LOCALE_OVERRIDES = {"GB": "en-gb", "CN": "zh-hans", "HK": "zh-hant", "MO": "zh-hant", "TW": "zh-hant"}
+    # Multilingual countries, by postcode pattern
+    POSTCODE_LANGUAGES = {
+        "BE": {r"1[0-4]|[4-7]": "fr", r"": "nl"},
+        "CH": {r"6[5-9]": "it", r"[12]|39[67]": "fr", r"": "de"},
+    }
 
     # More details about brand codes is in filters section of https://www.hilton.com/en/locations/hilton-hotels/
     BRANDS_MAPPING = {
@@ -115,6 +128,14 @@ class HiltonSpider(PlaywrightSpider):
                 item = DictParser.parse(poi)
                 item["ref"] = poi["ctyhocn"]
                 item["website"] = poi.get("facilityOverview", {}).get("homeUrlTemplate")
+                if (url := item["website"]) and item["country"] and (locale := get_locale(item["country"])):
+                    language = self.LOCALE_OVERRIDES.get(item["country"], locale.split("-")[0])
+                    if patterns := self.POSTCODE_LANGUAGES.get(item["country"]):
+                        # Some postcodes are zero padded or prefixed with the country code
+                        postcode = re.search(r"[1-9]\d{3}", item["postcode"] or "")
+                        language = postcode and next(v for k, v in patterns.items() if re.match(k, postcode[0]))
+                    if language in self.WEBSITE_LANGUAGES and url.startswith("https://www.hilton.com/en/hotels/"):
+                        item["website"] = url.replace("/en/", f"/{language}/", 1)
                 item["lat"] = poi.get("localization", {}).get("coordinate", {}).get("latitude")
                 item["lon"] = poi.get("localization", {}).get("coordinate", {}).get("longitude")
 

@@ -15,6 +15,8 @@ class PizzaHutHKSpider(scrapy.Spider):
 
     def parse(self, response, **kwargs):
         for store in response.json()["data"]:
+            if store["name"] == str(store["id"]):
+                continue
             item = DictParser.parse(store)
             item["addr_full"] = store.get("location").get("line")
             item["opening_hours"] = OpeningHours()

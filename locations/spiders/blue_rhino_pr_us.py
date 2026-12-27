@@ -1,9 +1,9 @@
-from typing import AsyncIterator
+import math
+from typing import Any, AsyncIterator
 
 from scrapy import Spider
-from scrapy.http import JsonRequest
+from scrapy.http import JsonRequest, TextResponse
 
-from locations.geo import country_iseadgg_centroids
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -14,31 +14,31 @@ class BlueRhinoPRUSSpider(Spider):
     allowed_domains = ["bluerhino.com"]
 
     async def start(self) -> AsyncIterator[JsonRequest]:
-        # API only appears to support <=5 mile search radiuses, which renders
-        # this spider fairly useless due to the huge number of API calls
-        # required to search all of US and PR combined.
-        for lat, lon in country_iseadgg_centroids(["US", "PR"], 24):
-            yield JsonRequest(
-                url=f"https://bluerhino.com/api/propane/GetRetailersNearPoint?latitude={lat}&longitude={lon}&radius=15&name=&type=&top=100000&cache=false"
-            )
+        yield self.make_request(24, -125, 50, -66)  # Contiguous US
+        yield self.make_request(51, -180, 72, -129)  # Alaska
+        yield self.make_request(18, -161, 23, -154)  # Hawaii
+        yield self.make_request(17, -68, 19, -64)  # Puerto Rico
 
-    def parse(self, response):
+    def make_request(self, south: float, west: float, north: float, east: float) -> JsonRequest:
+        lat, lon = (south + north) / 2, (west + east) / 2
+        # The circle around the box in miles, at 69.2 miles per degree. The API only accepts whole miles.
+        radius = 69.2 * math.hypot(north - lat, (east - lon) * math.cos(math.radians(south)))
+        return JsonRequest(
+            url=f"https://bluerhino.com/api/propane/getretailersnearpoint?latitude={lat:.6f}&longitude={lon:.6f}&radius={math.ceil(radius)}&name=&type=&top=100000&cache=false",
+            cb_kwargs={"box": (south, west, north, east), "radius": radius},
+        )
+
+    def parse(self, response: TextResponse, box: tuple[float, float, float, float], radius: float) -> Any:
         locations = response.json()["Data"]
 
-        # A maximum of 10 locations are returned at once. The search radius is
-        # set to avoid receiving 10 locations in a single response. If 10
-        # locations were to be returned, it is a sign that some locations have
-        # most likely been truncated.
-        if len(locations) >= 10:
-            raise RuntimeError(
-                "Locations have probably been truncated due to 10 (or more) locations being returned by a single geographic radius search, and the API restricts responses to 10 results only. Use a smaller search radius."
-            )
-
-        if len(locations) > 0:
-            self.crawler.stats.inc_value("atp/geo_search/hits")
-        else:
-            self.crawler.stats.inc_value("atp/geo_search/misses")
-        self.crawler.stats.max_value("atp/geo_search/max_features_returned", len(locations))
+        # Only the 10 nearest locations are returned, so split the box until they reach its corners.
+        if response.json()["TotalCount"] > len(locations) and locations[-1]["Distance"] < radius:
+            south, west, north, east = box
+            lat, lon = (south + north) / 2, (west + east) / 2
+            yield self.make_request(south, west, lat, lon)
+            yield self.make_request(south, lon, lat, east)
+            yield self.make_request(lat, west, north, lon)
+            yield self.make_request(lat, lon, north, east)
 
         for row in locations:
             properties = {

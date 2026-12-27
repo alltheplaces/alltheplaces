@@ -12,6 +12,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 class BerlinDonerKebapPLSpider(JSONBlobSpider):
     name = "berlin_doner_kebap_pl"
     item_attributes = {"brand": "Berlin Döner Kebap", "brand_wikidata": "Q126195313"}
+    name_is_branch = True
     start_urls = ["https://www.berlindonerkebap.com/restauracje/wszystkie/"]
 
     def extract_json(self, response):

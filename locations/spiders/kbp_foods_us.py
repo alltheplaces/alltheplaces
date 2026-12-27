@@ -22,6 +22,7 @@ brands_map = {
     "Sonic": [SonicDriveinUSSpider.item_attributes],
     "Arbys": [ArbysUSSpider.item_attributes],
     "TB": [TACO_BELL_SHARED_ATTRIBUTES],
+    "Taco Bell": [TACO_BELL_SHARED_ATTRIBUTES],
 }
 
 

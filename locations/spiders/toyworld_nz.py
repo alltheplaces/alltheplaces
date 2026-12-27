@@ -8,3 +8,7 @@ class ToyworldNZSpider(StockInStoreSpider):
     api_widget_id = "51"
     api_widget_type = "storelocator"
     api_origin = "https://www.toyworld.co.nz"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name").removeprefix("Toyworld ")
+        yield item

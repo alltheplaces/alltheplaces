@@ -21,4 +21,5 @@ class WefixFRBESpider(SitemapSpider, StructuredDataSpider):
         if item.get("phone") == "+33 1 76 50 76 50":
             item.pop("phone", None)
 
+        item["branch"] = item.pop("name").removeprefix("WeFix - ").removeprefix("Wefix - ").removeprefix("Wefix ")
         yield item

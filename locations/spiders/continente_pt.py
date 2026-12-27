@@ -48,4 +48,6 @@ class ContinentePTSpider(Spider):
             apply_yes_no(Extras.DELIVERY, item, "Glovo" in amenities or "UberEats" in amenities)
             apply_category(Categories.SHOP_SUPERMARKET, item)
 
+            if place_id := location.get("googlePlaceId"):
+                item["extras"]["ref:google:place_id"] = place_id
             yield item

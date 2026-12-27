@@ -11,4 +11,5 @@ class GuessAUSpider(StoremapperSpider):
         item.pop("email")
         item.pop("website")
         apply_category(Categories.SHOP_CLOTHES, item)
+        item["branch"] = item.pop("name")
         yield item

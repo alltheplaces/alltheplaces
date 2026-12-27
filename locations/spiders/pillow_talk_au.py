@@ -10,3 +10,7 @@ class PillowTalkAUSpider(LocalisrSpider):
     search_coordinates = [
         (-33.863276, 151.107977),
     ]
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item
