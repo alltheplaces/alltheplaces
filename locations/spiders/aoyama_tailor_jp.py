@@ -4,6 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
 
@@ -18,7 +19,7 @@ class AoyamaTailorJPSpider(CanlySpider):
 
         item["branch"] = feature["nameKanji"].removeprefix("洋服の青山").strip(" 　")
         if kana := feature.get("nameKana"):
-            item["extras"]["branch:ja-Hira"] = kana.removeprefix("ヨウフクノアオヤマ").strip(" 　")
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(kana.removeprefix("ヨウフクノアオヤマ").strip(" 　"))
         item["website"] = f"https://stores.y-aoyama.jp/detail/{feature['storeCode']}/"
 
         apply_category(Categories.SHOP_CLOTHES, item)
