@@ -8,7 +8,6 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_JP, OpeningHours
 from locations.items import Feature
 from locations.storefinders.location_cloud import LocationCloudSpider
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class NantoBankJPSpider(LocationCloudSpider):
@@ -21,12 +20,12 @@ class NantoBankJPSpider(LocationCloudSpider):
     api_endpoint = "https://pkg.navitime.co.jp/nantobank/api/proxy2/shop/list"
     additional_args = "&category=01.02.03"
     website_formatter = "https://pkg.navitime.co.jp/nantobank/spot/detail?code={}"
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True
+
+    def include_location(self, location: dict) -> bool:
+        return bool(location.get("categories"))
 
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
-        if not source_feature.get("categories"):
-            return
-
         if phone := source_feature.get("phone"):
             item["phone"] = phone
 
