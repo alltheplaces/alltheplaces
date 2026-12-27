@@ -17,6 +17,9 @@ class BankOfYokohamaJPSpider(MapionSpider):
     website_template = "https://sasp.mapion.co.jp/b/boy/info/{}/"
 
     def post_process_item(self, item: Feature, data: dict, response: Response) -> Iterable[Feature]:
+        # Relocated branches share the premises of a host branch, which has its own location.
+        if data.get("shop_kind") == "3" or re.search(r"(支店|営業部)内[）)]", data["full_address"]):
+            return
 
         item["name"] = "横浜銀行"
         item["branch"] = data.get("name")
