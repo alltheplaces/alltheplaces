@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
 
@@ -23,7 +24,7 @@ class MeganesuperJPSpider(CanlySpider):
             .removesuffix("本店")
             .removesuffix("店")
         )
-        item["extras"]["branch:ja-Hira"] = (
+        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(
             feature.get("nameKana")
             .removeprefix("メガネスーパーコンタクト")
             .removeprefix("メガネスーパー　")
