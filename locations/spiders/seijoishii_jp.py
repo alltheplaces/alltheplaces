@@ -43,7 +43,8 @@ class SeijoishiiJPSpider(LocationCloudSpider):
 
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = source_feature["name"]
-        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(source_feature.get("ruby"))
+        if ruby := source_feature.get("ruby"):
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
         item["phone"] = f"+81 {source_feature['phone']}"
 
         apply_category(Categories.SHOP_SUPERMARKET, item)
