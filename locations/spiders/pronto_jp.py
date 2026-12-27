@@ -4,6 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
 
@@ -27,7 +28,7 @@ class ProntoJPSpider(CanlySpider):
         elif "PRONTO" in feature["nameKanji"]:
             item["brand_wikidata"] = "Q11336224"
             item["branch"] = feature.get("nameKanji").removeprefix("PRONTO　")
-            item["extras"]["branch:ja-Hira"] = feature.get("nameKana").removeprefix("プロント ")
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(feature.get("nameKana").removeprefix("プロント "))
         else:
             item["name"] = feature.get("nameKanji")
             apply_category(Categories.RESTAURANT, item)
