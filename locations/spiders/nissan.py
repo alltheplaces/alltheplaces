@@ -12,8 +12,8 @@ from locations.hours import DAYS, OpeningHours
 
 # The Nissan API returns `address.state` as a 4-character code for Japanese
 # dealers, where the first two digits are the JIS prefecture code, e.g. "06a3"
-# for a dealer in Yamagata Prefecture. Map those codes to the prefecture names
-# used in Japanese addresses.
+# for a dealer in Yamagata Prefecture. Map those codes to the Japanese
+# prefecture names expected in `addr:province` (not `addr:state`).
 PREFECTURES = {
     "01": "北海道",
     "02": "青森県",
@@ -110,10 +110,16 @@ class NissanSpider(scrapy.Spider):
             state = item["state"]
             if state in self._countries:
                 item["country"] = item.pop("state")
-            elif isinstance(state, str) and re.fullmatch(r"[0-9a-z]{4}", state.lower()):
+            elif (
+                isinstance(state, str)
+                and state[:2] in PREFECTURES
+                and re.fullmatch(r"[0-9]{2}[0-9a-z]{2}", state.lower())
+            ):
                 # Japanese dealer addresses use a 4-character state code whose
                 # first two digits are the JIS prefecture code, e.g. "06a3".
-                item["state"] = PREFECTURES.get(state[:2], state)
+                # Japanese prefectures are tagged as addr:province, not addr:state.
+                item["extras"]["addr:province"] = PREFECTURES[state[:2]]
+                item.pop("state")
             for w in dealer["contact"].get("websites", []):
                 item["website"] = w.get("url")
                 break
