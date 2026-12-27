@@ -149,6 +149,8 @@ class JapanPostJPSpider(EMapSpider):
             if collection_times := self.get_collection_times(row):
                 item["extras"]["collection_times"] = collection_times
             item["extras"]["post_box:design"] = f"差出箱{row[14]}"
+            if "コンビニ" in row[14]:
+                item["extras"]["indoor"] = "yes"
 
             apply_category(Categories.POST_BOX, item)
             item["operator_wikidata"] = "Q11509260"
