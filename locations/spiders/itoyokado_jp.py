@@ -21,7 +21,6 @@ class ItoyokadoJPSpider(CanlySpider):
             return
 
         item["branch"] = feature.get("nameKanji").removeprefix("イトーヨーカドー ")
-        item["extras"]["branch:ja-Hira"] = feature.get("nameKana").removeprefix("イトーヨーカドー ")
         item["website"] = f"https://stores.itoyokado.co.jp/detail/{feature.get('storeCode')}/"
 
         apply_category(Categories.SHOP_SUPERMARKET, item)
