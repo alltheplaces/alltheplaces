@@ -7,6 +7,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 
@@ -42,7 +43,8 @@ class SeijoishiiJPSpider(LocationCloudSpider):
 
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = source_feature["name"]
-        item["extras"]["branch:ja-Hira"] = source_feature.get("ruby")
+        if ruby := source_feature.get("ruby"):
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
         item["phone"] = f"+81 {source_feature['phone']}"
 
         apply_category(Categories.SHOP_SUPERMARKET, item)
