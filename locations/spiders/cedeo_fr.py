@@ -30,4 +30,6 @@ class CedeoFRSpider(SitemapSpider, StructuredDataSpider):
         # Coordinates are on the business itself, not under "geo"
         item["lat"] = ld_data["latitude"]
         item["lon"] = ld_data["longitude"]
+        # The source replaces some apostrophes with "?"
+        item["street_address"] = item["street_address"].replace("?", "'")
         yield item
