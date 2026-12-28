@@ -7,6 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class MartinsFoodUSSpider(SitemapSpider, StructuredDataSpider):
     name = "martins_food_us"
     item_attributes = {
+        "name": "Martin's",
         "brand": "Martin's",
         "brand_wikidata": "Q123028492",
     }
