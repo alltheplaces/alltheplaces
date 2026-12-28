@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class VerveCoffeeRoastersUSSpider(JSONBlobSpider):
     name = "verve_coffee_roasters_us"
-    item_attributes = {"brand": "Verve Coffee Roasters", "brand_wikidata": "Q17030230"}
+    item_attributes = {"name": "Verve Coffee Roasters", "brand": "Verve Coffee Roasters", "brand_wikidata": "Q17030230"}
     allowed_domains = ["cdn5.editmysite.com"]
     start_urls = [
         "https://cdn5.editmysite.com/app/store/api/v28/editor/users/131224020/sites/408214956867749809/store-locations"
