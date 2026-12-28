@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class FostersFreezeUSSpider(JSONBlobSpider):
     name = "fosters_freeze_us"
-    item_attributes = {"brand": "Fosters Freeze", "brand_wikidata": "Q5473851"}
+    item_attributes = {"name": "Fosters Freeze", "brand": "Fosters Freeze", "brand_wikidata": "Q5473851"}
     start_urls = [
         "https://www.fostersfreeze.com/api/trpc/locations.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D"
     ]
