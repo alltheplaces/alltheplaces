@@ -9,7 +9,7 @@ from locations.storefinders.stockist import StockistSpider
 
 class RainsSpider(StockistSpider):
     name = "rains"
-    item_attributes = {"brand": "Rains", "brand_wikidata": "Q119440481"}
+    item_attributes = {"name": "Rains", "brand": "Rains", "brand_wikidata": "Q119440481"}
     key = "map_63vme57q"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
