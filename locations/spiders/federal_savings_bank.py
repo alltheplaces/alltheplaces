@@ -8,7 +8,7 @@ from locations.items import Feature
 
 class FederalSavingsBankSpider(SitemapSpider):
     name = "federal_savings_bank"
-    item_attributes = {"brand": "Federal Savings Bank", "brand_wikidata": "Q116161036"}
+    item_attributes = {"name": "Federal Savings Bank", "brand": "Federal Savings Bank", "brand_wikidata": "Q116161036"}
     allowed_domains = ["thefederalsavingsbank.com"]
     sitemap_urls = ["https://www.thefederalsavingsbank.com/robots.txt"]
     sitemap_rules = [(r"location\/.*\/$", "parse_store")]
@@ -28,7 +28,7 @@ class FederalSavingsBankSpider(SitemapSpider):
         state_city = intro_text[1].split(", ")[1]
         properties = {
             "ref": re.search(r".+/(.+?)/?(?:\.html|$)", response.url).group(1),
-            "name": " ".join(response.xpath("//h1/text()").getall()),
+            "branch": " ".join(response.xpath("//h1/text()").getall()),
             "street_address": intro_text[0],
             "city": intro_text[1].split(",")[0],
             "state": state_city.split(" ")[0],
