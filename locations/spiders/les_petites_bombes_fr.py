@@ -7,7 +7,7 @@ from locations.items import Feature
 
 class LesPetitesBombesFRSpider(Spider):
     name = "les_petites_bombes_fr"
-    item_attributes = {"brand": "Les Petites Bombes", "brand_wikidata": "Q141190957"}
+    item_attributes = {"name": "Les Petites Bombes", "brand": "Les Petites Bombes", "brand_wikidata": "Q141190957"}
 
     allowed_domains = ["lespetitesbombes.com"]
 
