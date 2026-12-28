@@ -12,7 +12,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class SamsicEmploiFRSpider(CrawlSpider, StructuredDataSpider):
     name = "samsic_emploi_fr"
-    item_attributes = {"brand": "Samsic Emploi", "brand_wikidata": "Q136431282"}
+    item_attributes = {"name": "Samsic Emploi", "brand": "Samsic Emploi", "brand_wikidata": "Q136431282"}
     allowed_domains = ["www.samsic-emploi.fr"]
     start_urls = ["https://www.samsic-emploi.fr/nos-agences/tous-nos-etablissements"]
     rules = [Rule(LinkExtractor(allow=r"samsic-emploi.fr/nos-agences/[^/]+/[^/]+/[^/]+$"), callback="parse_sd")]
