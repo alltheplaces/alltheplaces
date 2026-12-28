@@ -22,5 +22,7 @@ class PingoDocePTSpider(JSONBlobSpider):
             # Some days only carry {"unavailable": true}.
             for period in ("morning", "afternoon"):
                 if hours.get(period + "Open") and hours.get(period + "Close"):
-                    item["opening_hours"].add_range(day, hours[period + "Open"], hours[period + "Close"])
+                    item["opening_hours"].add_range(
+                        day, hours[period + "Open"].replace("h", ":"), hours[period + "Close"].replace("h", ":")
+                    )
         yield item
