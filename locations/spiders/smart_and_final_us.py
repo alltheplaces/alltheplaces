@@ -4,7 +4,7 @@ from locations.storefinders.storefrontgateway import StorefrontgatewaySpider
 
 class SmartAndFinalUSSpider(StorefrontgatewaySpider):
     name = "smart_and_final_us"
-    item_attributes = {"brand": "Smart & Final", "brand_wikidata": "Q7543916"}
+    item_attributes = {"name": "Smart & Final", "brand": "Smart & Final", "brand_wikidata": "Q7543916"}
     start_urls = ["https://storefrontgateway.smartandfinal.com/api/stores"]
 
     def post_process_item(self, item, response, location):
