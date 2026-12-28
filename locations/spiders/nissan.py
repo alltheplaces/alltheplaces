@@ -115,11 +115,7 @@ class NissanSpider(scrapy.Spider):
                 and state[:2] in PREFECTURES
                 and re.fullmatch(r"[0-9]{2}[0-9a-z]{2}", state.lower())
             ):
-                # Japanese dealer addresses use a 4-character state code whose
-                # first two digits are the JIS prefecture code, e.g. "06a3".
-                # Japanese prefectures are tagged as addr:province, not addr:state.
-                item["extras"]["addr:province"] = PREFECTURES[state[:2]]
-                item.pop("state")
+                item["state"] = PREFECTURES[state[:2]]
             for w in dealer["contact"].get("websites", []):
                 item["website"] = w.get("url")
                 break
