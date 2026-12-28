@@ -23,7 +23,6 @@ class JetGBSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["name"] = feature["title"]["rendered"]
-        item["website"] = feature["link"]
         item["addr_full"] = feature["_station_address"]
         item["lat"] = feature["_station_lat"]
         item["lon"] = feature["_station_lng"]
