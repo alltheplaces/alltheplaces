@@ -13,6 +13,7 @@ from locations.pipelines.address_clean_up import clean_address
 class TrucklineAUSpider(Spider):
     name = "truckline_au"
     item_attributes = {
+        "name": "Truckline",
         "brand": "Truckline",
         "brand_wikidata": "Q126179590",
     }
