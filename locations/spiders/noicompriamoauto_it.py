@@ -7,6 +7,7 @@ from locations.linked_data_parser import LinkedDataParser
 class NoicompriamoautoITSpider(scrapy.Spider):
     name = "noicompriamoauto_it"
     item_attributes = {
+        "name": "Noi Compriamo Auto",
         "brand": "Noi Compriamo Auto",
         "brand_wikidata": "Q106502060",
     }
