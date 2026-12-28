@@ -23,7 +23,11 @@ class LowesFoodsSpider(SitemapSpider):
 
         item = Feature(
             ref=response.url.split("/")[-1],
-            name=response.xpath("//div[@class='store-details__heading']/h1/text()").get().strip(),
+            branch=response.xpath("//div[@class='store-details__heading']/h1/text()")
+            .get()
+            .strip()
+            .removeprefix("Lowes Foods of ")
+            .removeprefix("Lowes Foods at "),
             lat=re.search(r".*lat: (-?\d+\.\d+),.*", map_data).group(1),
             lon=re.search(r".*lng: (-?\d+\.\d+).*", map_data).group(1),
             street_address=response.xpath("//div[@class='store-details__store-info']/ul/li[2]/text()").get().strip(),
