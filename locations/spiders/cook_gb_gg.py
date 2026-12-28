@@ -13,7 +13,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class CookGBGGSpider(SitemapSpider):
     name = "cook_gb_gg"
-    item_attributes = {"brand": "Cook", "brand_wikidata": "Q113457474"}
+    item_attributes = {"name": "Cook", "brand": "Cook", "brand_wikidata": "Q113457474"}
     allowed_domains = ["www.cookfood.net"]
     sitemap_urls = ["https://www.cookfood.net/sitemap.xml"]
     sitemap_rules = [(r"^https:\/\/www\.cookfood\.net\/shops\/[\w\-]+$", "parse")]
