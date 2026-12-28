@@ -3,12 +3,13 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
+from locations.categories import apply_category
 from locations.items import Feature
 
 
 class ScooterHutAUSpider(Spider):
     name = "scooter_hut_au"
-    item_attributes = {"brand": "Scooter Hut", "brand_wikidata": "Q117747623", "extras": {"shop": "scooter"}}
+    item_attributes = {"brand": "Scooter Hut", "brand_wikidata": "Q117747623"}
     start_urls = ["https://scooterhut.com.au/pages/store-locator"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -26,5 +27,7 @@ class ScooterHutAUSpider(Spider):
                 r"destination=([\d.-]+,[\d.-]+)"
             ):
                 item["lat"], item["lon"] = destination.split(",")
+
+            apply_category({"shop": "scooter"}, item)
 
             yield item
