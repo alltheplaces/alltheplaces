@@ -4,6 +4,7 @@ from typing import Iterable
 import chompjs
 from scrapy.http import Response, TextResponse
 
+from locations.categories import apply_category, Categories
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.dunkin_at import DUNKIN_SHARED_ATTRIBUTES
@@ -24,4 +25,5 @@ class DunkinBENLSpider(JSONBlobSpider):
         item["branch"] = item.pop("name").removeprefix("Dunkin' ").removeprefix("Dunkin ")
         item["street"] = location["address"]
         item["addr_full"] = location["full_address"]
+        apply_category(Categories.FAST_FOOD, item)
         yield item
