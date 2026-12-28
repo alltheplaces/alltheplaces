@@ -13,7 +13,7 @@ from locations.items import Feature
 
 class MastrosRestaurantsUSSpider(Spider):
     name = "mastros_restaurants_us"
-    item_attributes = {"brand": "Mastro's Restaurants", "brand_wikidata": "Q108485669"}
+    item_attributes = {"name": "Mastro's Restaurants", "brand": "Mastro's Restaurants", "brand_wikidata": "Q108485669"}
     allowed_domains = ["www.mastrosrestaurants.com"]
     start_urls = ["https://www.mastrosrestaurants.com/store-locator/"]
 
