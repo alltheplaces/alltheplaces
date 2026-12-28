@@ -23,6 +23,8 @@ class GeorgJensenSpider(JSONBlobSpider):
             try:
                 item["opening_hours"] = OpeningHours()
                 for timings in feature["OpeningHours"]:
+                    if not timings.get("TimeFrom") or not timings.get("TimeTo"):
+                        continue
                     item["opening_hours"].add_range(
                         DAYS_EN[timings["Day"]],
                         timings["TimeFrom"].strip(),
