@@ -10,7 +10,11 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class PathfinderEducationCentreINSpider(JSONBlobSpider):
     name = "pathfinder_education_centre_in"
-    item_attributes = {"brand": "Pathfinder Education Centre", "brand_wikidata": "Q142415936"}
+    item_attributes = {
+        "name": "Pathfinder Education Centre",
+        "brand": "Pathfinder Education Centre",
+        "brand_wikidata": "Q142415936",
+    }
     start_urls = ["https://api.pathfinder.edu.in/api/centres/"]
     name_is_branch = True
 
