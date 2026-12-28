@@ -13,13 +13,13 @@ from locations.json_blob_spider import JSONBlobSpider
 class CavaUSSpider(JSONBlobSpider):
     name = "cava_us"
     item_attributes = {"brand": "CAVA", "brand_wikidata": "Q85751038"}
-    start_urls = ["https://cava.com/locations"]
+    start_urls = ["https://cava.com/locations#AL"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
     requires_proxy = True
 
     def extract_json(self, response: Response) -> list[dict]:
         return DictParser.get_nested_key(
-            json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get()), "stores"
+            json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get()), "restaurants"
         )
 
     def pre_process_data(self, feature: dict) -> None:
@@ -29,7 +29,7 @@ class CavaUSSpider(JSONBlobSpider):
         feature.update(feature.pop("communication", {}))
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        item["ref"] = feature.get("storeNumber")
+        item["ref"] = feature.get("restaurantNumber")
         item["branch"] = item.pop("name")
         item["phone"] = feature.get("telephones", {}).get("primary", {}).get("number")
         item["email"] = feature.get("emailAddresses", {}).get("primary", {}).get("address")
