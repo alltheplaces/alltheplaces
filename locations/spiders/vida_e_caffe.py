@@ -8,6 +8,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class VidaECaffeSpider(JSONBlobSpider):
     name = "vida_e_caffe"
     item_attributes = {
+        "name": "Vida e Caffè",
         "brand": "Vida e Caffè",
         "brand_wikidata": "Q7927650",
     }
