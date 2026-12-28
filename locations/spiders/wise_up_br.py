@@ -11,7 +11,7 @@ from locations.items import set_planned
 
 class WiseUpBRSpider(Spider):
     name = "wise_up_br"
-    item_attributes = {"brand": "Wise Up", "brand_wikidata": "Q123166153"}
+    item_attributes = {"name": "Wise Up", "brand": "Wise Up", "brand_wikidata": "Q123166153"}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(url="https://api.wiseup.com/v1/franchises/regions?brand=Wise%20Up&country=BR")
