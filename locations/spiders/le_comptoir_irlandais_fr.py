@@ -9,7 +9,7 @@ from locations.items import Feature
 
 class LeComptoirIrlandaisFRSpider(Spider):
     name = "le_comptoir_irlandais_fr"
-    item_attributes = {"brand": "Le Comptoir Irlandais", "brand_wikidata": "Q3221668"}
+    item_attributes = {"name": "Le Comptoir Irlandais", "brand": "Le Comptoir Irlandais", "brand_wikidata": "Q3221668"}
 
     allowed_domains = ["comptoir-irlandais.com"]
 
