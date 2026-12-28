@@ -10,7 +10,7 @@ from locations.storefinders.canly import CanlySpider
 
 class MeganeHompoJPSpider(CanlySpider):
     name = "megane_hompo_jp"
-    item_attributes = {"brand": "メガネ本舗", "brand_wikidata": "Q11343509"}
+    item_attributes = {"name": "メガネ本舗", "brand": "メガネ本舗", "brand_wikidata": "Q11343509"}
     api_endpoint = "https://api.site.can-ly.com/v2/directories/45/shops/search"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
