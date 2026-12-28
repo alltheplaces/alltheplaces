@@ -9,7 +9,7 @@ from locations.storefinders.storeify import StoreifySpider
 
 class HimalayaOpticalINSpider(StoreifySpider):
     name = "himalaya_optical_in"
-    item_attributes = {"brand": "Himalaya Optical", "brand_wikidata": "Q142415753"}
+    item_attributes = {"name": "Himalaya Optical", "brand": "Himalaya Optical", "brand_wikidata": "Q142415753"}
     api_key = "himalaya-optical.myshopify.com"
     domain = "https://himalayaoptical.com"
 
