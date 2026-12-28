@@ -8,8 +8,8 @@ from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 
-class MooyahSpider(SitemapSpider, StructuredDataSpider):
-    name = "mooyah"
+class MooyahUSSpider(SitemapSpider, StructuredDataSpider):
+    name = "mooyah_us"
     item_attributes = {"brand": "Mooyah", "brand_wikidata": "Q6908759"}
     sitemap_urls = ["https://www.mooyah.com/locations/sitemap.xml"]
     sitemap_rules = [(r"/locations/[^/]+-\d+/?$", "parse_sd")]
