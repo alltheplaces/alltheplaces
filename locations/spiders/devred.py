@@ -11,7 +11,7 @@ from locations.storefinders.yext_answers import YextAnswersSpider
 
 class DevredSpider(Spider):
     name = "devred"
-    item_attributes = {"brand": "Devred", "brand_wikidata": "Q3025542"}
+    item_attributes = {"name": "Devred", "brand": "Devred", "brand_wikidata": "Q3025542"}
     start_urls = ["https://devred.com/pages/nos-boutiques"]
     requires_proxy = True
 
