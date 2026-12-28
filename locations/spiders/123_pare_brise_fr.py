@@ -2,7 +2,6 @@ import json
 import re
 from collections.abc import Iterable
 from typing import Any
-from urllib.parse import urljoin
 
 from scrapy import Request, Spider
 from scrapy.http import Response, TextResponse
@@ -29,7 +28,7 @@ class OnehundredtwentythreePareBriseFRSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Request]:
         stores_by_url: dict[str, list[dict[str, Any]]] = {}
         for store in json.loads(response.text)["features"]:
-            store_url = urljoin(response.url, store["properties"]["company_url"])
+            store_url = response.urljoin(store["properties"]["company_url"])
             stores_by_url.setdefault(store_url, []).append(store)
         for store_url, stores in stores_by_url.items():
             yield Request(store_url, callback=self.parse_store, cb_kwargs={"stores": stores})
