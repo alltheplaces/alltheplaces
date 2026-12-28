@@ -12,6 +12,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class PatriziaPepeSpider(JSONBlobSpider):
     name = "patrizia_pepe"
     item_attributes = {
+        "name": "Patrizia Pepe",
         "brand": "Patrizia Pepe",
         "brand_wikidata": "Q3897831",
     }
