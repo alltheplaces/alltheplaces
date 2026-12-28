@@ -5,6 +5,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class TaifnkRUSpider(JSONBlobSpider):
     name = "taifnk_ru"
     item_attributes = {
+        "name": "Таиф-НК",
         "brand": "Таиф-НК",
         "brand_wikidata": "Q112960401",
     }
