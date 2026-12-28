@@ -10,7 +10,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class DuneLondonSpider(JSONBlobSpider):
     name = "dune_london"
-    item_attributes = {"brand": "Dune London", "brand_wikidata": "Q65557112"}
+    item_attributes = {"name": "Dune London", "brand": "Dune London", "brand_wikidata": "Q65557112"}
     start_urls = [
         "https://www.dunelondon.com/on/demandware.store/Sites-DuneUK-Site/en_GB/Stores-FindStores?showMap=false&radius=12000&lat=30.5072178&long=-1.1275862&src=store",
     ]
