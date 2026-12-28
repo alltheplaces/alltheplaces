@@ -21,7 +21,7 @@ class DunkinBENLSpider(JSONBlobSpider):
         ]
 
     def post_process_item(self, item: Feature, response: Response, location: dict) -> Iterable[Feature]:
-        item["branch"] = item.pop("name").removeprefix("Dunkin' ")
+        item["branch"] = item.pop("name").removeprefix("Dunkin' ").removeprefix("Dunkin ")
         item["street"] = location["address"]
         item["addr_full"] = location["full_address"]
         yield item
