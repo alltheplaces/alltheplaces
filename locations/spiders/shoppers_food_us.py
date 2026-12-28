@@ -12,7 +12,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class ShoppersFoodUSSpider(SitemapSpider, JSONBlobSpider):
     name = "shoppers_food_us"
-    item_attributes = {"brand": "Shoppers", "brand_wikidata": "Q7501183"}
+    item_attributes = {"name": "Shoppers", "brand": "Shoppers", "brand_wikidata": "Q7501183"}
     allowed_domains = ["shoppersfood.com"]
     sitemap_urls = ["https://www.shoppersfood.com/sitemap.xml"]
     sitemap_rules = [(r"/stores/\d+$", "parse")]
