@@ -13,7 +13,11 @@ ENDPOINTS_URL = "https://d162qya9roxth5.cloudfront.net/v4/endpoints/safeguard-se
 
 class SafeguardSelfStorageUSSpider(Spider):
     name = "safeguard_self_storage_us"
-    item_attributes = {"brand": "Safeguard Self Storage", "brand_wikidata": "Q127390353"}
+    item_attributes = {
+        "name": "Safeguard Self Storage",
+        "brand": "Safeguard Self Storage",
+        "brand_wikidata": "Q127390353",
+    }
 
     async def start(self) -> AsyncIterator[Request]:
         yield Request(f"{ENDPOINTS_URL}/v4_api_atlas_locations.json")
