@@ -10,7 +10,7 @@ from locations.hours import OpeningHours
 
 class TopsPizzaGBSpider(Spider):
     name = "tops_pizza_gb"
-    item_attributes = {"brand": "Tops Pizza", "brand_wikidata": "Q24439136"}
+    item_attributes = {"name": "Tops Pizza", "brand": "Tops Pizza", "brand_wikidata": "Q24439136"}
     start_urls = ["https://topspizza.co.uk/api/stores"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
 
