@@ -9,7 +9,7 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class GoGrillBGSpider(WPStoreLocatorSpider):
     name = "go_grill_bg"
-    item_attributes = {"brand": "Go Grill", "brand_wikidata": "Q122839782"}
+    item_attributes = {"name": "Go Grill", "brand": "Go Grill", "brand_wikidata": "Q122839782"}
     allowed_domains = ["gogrill.bg"]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
