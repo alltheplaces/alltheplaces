@@ -10,7 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class OscarCarRentalUSSpider(SitemapSpider, StructuredDataSpider):
     name = "oscar_car_rental_us"
-    item_attributes = {"brand": "Oscar Car Rental", "brand_wikidata": "Q127731404"}
+    item_attributes = {"name": "Oscar Car Rental", "brand": "Oscar Car Rental", "brand_wikidata": "Q127731404"}
     sitemap_urls = ["https://driveoscar.com/robots.txt"]
     sitemap_rules = [(r"https://driveoscar.com/locations/([^/]+)$", "parse")]
     wanted_types = ["AutoRental"]
