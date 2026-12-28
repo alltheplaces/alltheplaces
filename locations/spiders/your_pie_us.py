@@ -12,7 +12,7 @@ from locations.items import Feature
 
 class YourPieUSSpider(Spider):
     name = "your_pie_us"
-    item_attributes = {"brand": "Your Pie", "brand_wikidata": "Q17060193"}
+    item_attributes = {"name": "Your Pie", "brand": "Your Pie", "brand_wikidata": "Q17060193"}
     allowed_domains = ["yourpie.com"]
     start_urls = ["https://yourpie.com/locations/"]
 
