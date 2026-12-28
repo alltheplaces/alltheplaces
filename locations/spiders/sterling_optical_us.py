@@ -13,7 +13,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class SterlingOpticalUSSpider(Spider):
     name = "sterling_optical_us"
-    item_attributes = {"brand": "Sterling Optical", "brand_wikidata": "Q7611451"}
+    item_attributes = {"name": "Sterling Optical", "brand": "Sterling Optical", "brand_wikidata": "Q7611451"}
     start_urls = ["https://www.sterlingoptical.com/locations/"]
 
     def parse(self, response: Response) -> Iterable[Feature]:
