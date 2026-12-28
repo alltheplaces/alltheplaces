@@ -9,7 +9,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class ThePizzaCompanyTHSpider(JSONBlobSpider):
     name = "the_pizza_company_th"
-    item_attributes = {"brand": "The Pizza Company", "brand_wikidata": "Q2413520"}
+    item_attributes = {"name": "The Pizza Company", "brand": "The Pizza Company", "brand_wikidata": "Q2413520"}
     start_urls = ["https://api2.1112.com/api/v1/store-service?store_type=RBD,DLC,DWS,FSR"]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
