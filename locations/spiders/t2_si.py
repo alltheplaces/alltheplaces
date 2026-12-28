@@ -13,7 +13,7 @@ from locations.user_agents import BROWSER_DEFAULT
 
 class T2SISpider(CrawlSpider):
     name = "t2_si"
-    item_attributes = {"brand": "T-2", "brand_wikidata": "Q7667755"}
+    item_attributes = {"name": "T-2", "brand": "T-2", "brand_wikidata": "Q7667755"}
     start_urls = ["https://www.t-2.net/poslovalnice"]
     rules = [
         Rule(
