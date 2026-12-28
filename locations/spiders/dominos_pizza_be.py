@@ -18,7 +18,7 @@ class DominosPizzaBESpider(SitemapSpider):
     def parse_store(self, response: Response, **kwargs: Any) -> Any:
         properties = {
             "ref": response.url,
-            "name": response.xpath('//h1[@class="storetitle"]/text()').get(),
+            "branch": response.xpath('//h1[@class="storetitle"]/text()').get("").removeprefix("Domino's Pizza "),
             "street_address": response.xpath('//a[@id="open-map-address"]/text()').get(),
             "addr_full": response.xpath('//a[@id="open-map-address"]').xpath("normalize-space()").getall(),
             "lat": response.xpath('//input[@id="store-lat"]/@value').get().replace(",", "."),
