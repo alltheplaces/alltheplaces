@@ -13,7 +13,7 @@ from locations.items import Feature
 
 class CoffeeFellowsSpider(scrapy.Spider):
     name = "coffee_fellows"
-    item_attributes = {"brand": "Coffee Fellows", "brand_wikidata": "Q23461429"}
+    item_attributes = {"name": "Coffee Fellows", "brand": "Coffee Fellows", "brand_wikidata": "Q23461429"}
     start_urls = ["https://coffee-fellows.com/locations"]
     RE_TIME = re.compile(r"(\d\d):00")
 
