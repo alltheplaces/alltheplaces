@@ -4,7 +4,7 @@ from typing import Iterable
 import chompjs
 from scrapy.http import Response, TextResponse
 
-from locations.categories import apply_category, Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.dunkin_at import DUNKIN_SHARED_ATTRIBUTES
