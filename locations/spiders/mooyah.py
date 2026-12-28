@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import apply_category, Categories
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
@@ -17,4 +18,5 @@ class MooyahSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["branch"] = item.pop("name").split(" (Now Open")[0]
+        apply_category(Categories.FAST_FOOD, item)
         yield item
