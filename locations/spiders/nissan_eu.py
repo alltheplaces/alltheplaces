@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator
 
 from scrapy import Spider
@@ -51,6 +52,9 @@ class NissanEUSpider(Spider):
     def parse(self, response):
         for data in response.json().get("dealers"):
             item = DictParser.parse(data)
+            # Some French Guiana dealers list short internal numbers (e.g. "322600") instead of full phone numbers.
+            if len(re.sub(r"\D", "", str(item.get("phone") or ""))) < 7:
+                item["phone"] = None
             item["name"] = data.get("tradingName")
             item["country"] = data.get("country").upper()
             item["website"] = data.get("contact", {}).get("website") or "https://www.nissan-europe.com/"
