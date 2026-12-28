@@ -7,6 +7,7 @@ from locations.storefinders.where2getit import Where2GetItSpider
 class Via313USSpider(Where2GetItSpider):
     name = "via_313_us"
     item_attributes = {
+        "name": "Via 313",
         "brand": "Via 313",
         "brand_wikidata": "Q115699944",
         "nsi_id": "N/A",
