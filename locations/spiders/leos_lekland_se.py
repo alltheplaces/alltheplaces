@@ -14,7 +14,7 @@ from locations.react_server_components import parse_rsc
 
 class LeosLeklandSESpider(Spider):
     name = "leos_lekland_se"
-    item_attributes = {"brand": "Leo's Lekland", "brand_wikidata": "Q133225932"}
+    item_attributes = {"name": "Leo's Lekland", "brand": "Leo's Lekland", "brand_wikidata": "Q133225932"}
     allowed_domains = ["leoslekland.se"]
     start_urls = ["https://www.leoslekland.se/lekland"]
 
