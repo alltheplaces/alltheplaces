@@ -8,7 +8,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class Apk2ESSpider(CrawlSpider, StructuredDataSpider):
     name = "apk2_es"
     start_urls = ["https://apk2gestion.com/es/buscar"]
-    item_attributes = {"brand": "APK2", "brand_wikidata": "Q124151387"}
+    item_attributes = {"name": "APK2", "brand": "APK2", "brand_wikidata": "Q124151387"}
     rules = [
         Rule(
             LinkExtractor(restrict_xpaths='//div[@class="c-search-list__wrapper"]/a', allow="/es/parking/"),
