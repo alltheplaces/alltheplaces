@@ -348,6 +348,10 @@ def test_add_ranges_from_string():
     assert o.as_opening_hours() == "Mo-Th 08:00-20:00; Fr 08:00-22:00; Sa 09:00-22:00; Su 09:00-20:00"
 
     o = OpeningHours()
+    o.add_ranges_from_string("Mon-Thu: 9-5 PM, Fri: 12-8 AM, Sat: 12:30-6, Sun: 12-5 PM")
+    assert o.as_opening_hours() == "Mo-Th 09:00-17:00; Fr 00:00-08:00; Sa 12:30-18:00; Su 12:00-17:00"
+
+    o = OpeningHours()
     o.add_ranges_from_string(
         "Lunes a Domingo: 11:00 a 20:30 / Viernes y Sábado: 11:00 a 21:00",
         days=DAYS_ES,

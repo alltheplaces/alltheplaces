@@ -1813,8 +1813,10 @@ class OpeningHours:
                     if time_range[2]:
                         time_start = f"{time_start}{time_range[2].upper()}".replace(".", "")
                     else:
-                        # If AM/PM is not specified, it is almost always going to be AM for start times.
-                        time_start = f"{time_start}AM"
+                        # If AM/PM is not specified, it is almost always going to be AM for start times,
+                        # except that "12-5 PM" starts at noon.
+                        starts_at_noon = time_range[0] == "12" and not time_range[5].upper().startswith("A")
+                        time_start = f"{time_start}{'PM' if starts_at_noon else 'AM'}"
                     time_start_24h = time.strptime(time_start, "%I:%M%p")
                     time_start_24h = time.strftime("%H:%M", time_start_24h)
                     time_end_hour = time_range[3]
