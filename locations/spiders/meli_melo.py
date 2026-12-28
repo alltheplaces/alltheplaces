@@ -10,7 +10,7 @@ from locations.items import Feature
 
 class MeliMeloSpider(Spider):
     name = "meli_melo"
-    item_attributes = {"brand": "Meli Melo", "brand_wikidata": "Q134389410"}
+    item_attributes = {"name": "Meli Melo", "brand": "Meli Melo", "brand_wikidata": "Q134389410"}
     start_urls = ["https://www.melimeloparis.ro/magazine"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
