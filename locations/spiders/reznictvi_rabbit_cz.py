@@ -17,7 +17,7 @@ INVISIBLE_CHARS_PATTERN = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
 
 class ReznictviRabbitCZSpider(Spider):
     name = "reznictvi_rabbit_cz"
-    item_attributes = {"brand": "Řeznictví RABBIT", "brand_wikidata": "Q140309856"}
+    item_attributes = {"name": "Řeznictví RABBIT", "brand": "Řeznictví RABBIT", "brand_wikidata": "Q140309856"}
     allowed_domains = ["www.reznictvirabbit.cz"]
     start_urls = ["https://www.reznictvirabbit.cz/vase-reznictvi/"]
 
