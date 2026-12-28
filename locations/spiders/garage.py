@@ -11,7 +11,7 @@ from locations.items import Feature
 
 class GarageSpider(Spider):
     name = "garage"
-    item_attributes = {"brand": "Garage", "brand_wikidata": "Q5521860"}
+    item_attributes = {"name": "Garage", "brand": "Garage", "brand_wikidata": "Q5521860"}
     organization_id = "f_ecom_bksx_prd"
     site_id = "DynamiteGarageUS"
 
