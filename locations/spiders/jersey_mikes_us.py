@@ -46,7 +46,11 @@ class JerseyMikesUSSpider(PlaywrightSpider):
             # DictParser has no key for "subdivisionCode" ("US-WI").
             item["state"] = (location["address"].get("subdivisionCode") or "").removeprefix("US-") or None
             item["ref"] = location["number"]
-            item["website"] = "https://www.jerseymikes.com/{}".format(item["ref"])
+            item["website"] = (
+                "https://www.jerseymikes.com/{}/{}-{}".format(item["ref"], item["city"], item["state"])
+                .replace(" ", "-")
+                .lower()
+            )
 
             item["opening_hours"] = OpeningHours()
             for day, times in location["standardHours"].items():
