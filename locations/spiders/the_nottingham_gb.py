@@ -7,7 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class TheNottinghamGBSpider(SitemapSpider, StructuredDataSpider):
     name = "the_nottingham_gb"
-    item_attributes = {"brand": "The Nottingham", "brand_wikidata": "Q7063598"}
+    item_attributes = {"name": "The Nottingham", "brand": "The Nottingham", "brand_wikidata": "Q7063598"}
     sitemap_urls = ["https://www.thenottingham.com/sitemap.xml"]
     sitemap_rules = [(r"/branches/[\w-]+$", "parse_sd")]
     wanted_types = ["LocalBusiness"]
