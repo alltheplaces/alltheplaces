@@ -10,7 +10,7 @@ from locations.hours import DAYS, OpeningHours
 
 class DiaBRSpider(Spider):
     name = "dia_br"
-    item_attributes = {"brand": "Dia", "brand_wikidata": "Q925132"}
+    item_attributes = {"name": "Dia", "brand": "Dia", "brand_wikidata": "Q925132"}
     start_urls = ["https://www.dia.com.br/page-data/lojas/page-data.json"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
