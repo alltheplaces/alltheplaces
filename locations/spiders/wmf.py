@@ -9,7 +9,7 @@ from locations.storefinders.uberall import UberallSpider
 
 class WmfSpider(UberallSpider):
     name = "wmf"
-    item_attributes = {"brand": "WMF", "brand_wikidata": "Q451423"}
+    item_attributes = {"name": "WMF", "brand": "WMF", "brand_wikidata": "Q451423"}
     key = "7vItLYDhiz1DaaxSxXBEXBFzi9RILC"
 
     def post_process_item(self, item: Feature, response: Response, location: dict) -> Iterable[Feature]:
