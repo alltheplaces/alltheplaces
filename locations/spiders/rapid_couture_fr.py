@@ -13,7 +13,12 @@ from locations.items import Feature
 
 class RapidCoutureFRSpider(scrapy.Spider):
     name = "rapid_couture_fr"
-    item_attributes = {"brand": "Rapid' Couture", "brand_wikidata": "Q120664654", "country": "FR"}
+    item_attributes = {
+        "name": "Rapid' Couture",
+        "brand": "Rapid' Couture",
+        "brand_wikidata": "Q120664654",
+        "country": "FR",
+    }
     start_urls = ["https://www.rapid-couture.com/les-ateliers/"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
