@@ -7,7 +7,7 @@ from locations.storefinders.yext import YextSpider
 
 class TheGoodFeetStoreSpider(YextSpider):
     name = "the_good_feet_store"
-    item_attributes = {"brand": "The Good Feet Store", "brand_wikidata": "Q122031157"}
+    item_attributes = {"name": "The Good Feet Store", "brand": "The Good Feet Store", "brand_wikidata": "Q122031157"}
     api_key = "a066029e87b7dcbd3ae30028efc31e28"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
