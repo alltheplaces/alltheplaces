@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class TherapieClinicSpider(Spider):
     name = "therapie_clinic"
-    item_attributes = {"brand": "Thérapie Clinic", "brand_wikidata": "Q123034602"}
+    item_attributes = {"name": "Thérapie Clinic", "brand": "Thérapie Clinic", "brand_wikidata": "Q123034602"}
     start_urls = ["https://therapieclinic.com/api/clinic/locations"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
 
