@@ -1,14 +1,20 @@
-from locations.storefinders.storerocket import StoreRocketSpider
+from typing import Iterable
+
+from scrapy.http import TextResponse
+
+from locations.hours import DAYS_DE
+from locations.items import Feature
+from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 DUNKIN_SHARED_ATTRIBUTES = {"brand": "Dunkin'", "brand_wikidata": "Q847743"}
 
 
-class DunkinATSpider(StoreRocketSpider):
+class DunkinATSpider(WPStoreLocatorSpider):
     name = "dunkin_at"
     item_attributes = DUNKIN_SHARED_ATTRIBUTES
-    storerocket_id = "BkJ1v2z8qR"
+    allowed_domains = ["dunkin.at"]
+    days = DAYS_DE
 
-    def parse_item(self, item, location):
-        # remove unused/non-store-specific-value fields
-        item.pop("website")
+    def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        item["branch"] = item.pop("name").removeprefix("DUNKIN‘ ")
         yield item
