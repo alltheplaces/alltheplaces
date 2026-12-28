@@ -13,7 +13,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class PalaisDesThesSpider(JSONBlobSpider):
     name = "palais_des_thes"
-    item_attributes = {"brand": "Palais des Thés", "brand_wikidata": "Q3225161"}
+    item_attributes = {"name": "Palais des Thés", "brand": "Palais des Thés", "brand_wikidata": "Q3225161"}
     start_urls = ["https://www.palaisdesthes.com/fr/boutiques"]
     name_is_branch = True
 
