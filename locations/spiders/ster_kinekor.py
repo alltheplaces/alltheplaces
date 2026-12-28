@@ -11,7 +11,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class SterKinekorSpider(JSONBlobSpider):
     name = "ster_kinekor"
-    item_attributes = {"brand": "Ster-Kinekor", "brand_wikidata": "Q130179"}
+    item_attributes = {"name": "Ster-Kinekor", "brand": "Ster-Kinekor", "brand_wikidata": "Q130179"}
     start_urls = ["https://www.sterkinekor.com/locator"]
 
     def extract_json(self, response: Response) -> list[dict]:
