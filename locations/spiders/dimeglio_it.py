@@ -10,7 +10,7 @@ from locations.items import Feature
 
 class DimeglioITSpider(Spider):
     name = "dimeglio_it"
-    item_attributes = {"brand": "DiMeglio", "brand_wikidata": "Q3706393"}
+    item_attributes = {"name": "DiMeglio", "brand": "DiMeglio", "brand_wikidata": "Q3706393"}
     start_urls = ["https://www.dimegliosupermercati.com/punti-vendita-dimeglio/"]
 
     def parse(self, response: Response):
