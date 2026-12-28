@@ -33,7 +33,7 @@ class OscarWyleeSpider(CrawlSpider):
             return
         properties = {
             "ref": response.url,
-            "name": response.xpath('//h1[@class="static-location-header"]/text()')
+            "branch": response.xpath('//h1[@class="static-location-header"]/text()')
             .get()
             .replace("Optometrist", "")
             .strip(),
