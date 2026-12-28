@@ -9,7 +9,7 @@ from locations.spiders.tyreplus_au import TyreplusAUSpider
 
 class TyremoreKRSpider(TyreplusAUSpider):
     name = "tyremore_kr"
-    item_attributes = {"brand": "Tyremore", "brand_wikidata": "Q131681197"}
+    item_attributes = {"name": "Tyremore", "brand": "Tyremore", "brand_wikidata": "Q131681197"}
     allowed_domains = ["www.tyremore.co.kr"]
     start_urls = ["https://www.tyremore.co.kr/ko/%EC%84%BC%ED%84%B0"]
 
