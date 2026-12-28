@@ -9,11 +9,13 @@ from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class SterlingOpticalUSSpider(Spider):
     name = "sterling_optical_us"
-    item_attributes = {"brand": "Sterling Optical", "brand_wikidata": "Q7611451"}
+    item_attributes = {"name": "Sterling Optical", "brand": "Sterling Optical", "brand_wikidata": "Q7611451"}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
     start_urls = ["https://www.sterlingoptical.com/locations/"]
 
     def parse(self, response: Response) -> Iterable[Feature]:
