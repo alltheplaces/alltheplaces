@@ -2,6 +2,7 @@ import time
 
 import pytest
 
+from locations import hours
 from locations.hours import (
     CLOSED_IT,
     DAYS,
@@ -294,6 +295,21 @@ def test_sanitise_days():
     assert sanitise_day("пн", DAYS_UA) == "Mo"
     assert sanitise_day("Нд.", DAYS_UA) == "Su"
     assert sanitise_day("середа", DAYS_UA) == "We"
+
+
+DAY_MAPPERS = {
+    name: value for name, value in vars(hours).items() if isinstance(value, dict) and name.startswith("DAYS_")
+}
+
+
+@pytest.mark.parametrize("days", DAY_MAPPERS.values(), ids=DAY_MAPPERS.keys())
+def test_day_names_in_any_case(days):
+    for name, day in days.items():
+        for text in (name, name.lower(), name.upper()):
+            assert sanitise_day(text, days) == day, text
+            o = OpeningHours()
+            o.add_ranges_from_string(f"{text}: 09:00-17:00", days=days)
+            assert o.as_opening_hours() == f"{day} 09:00-17:00", text
 
 
 def test_opening_hours_closed():
