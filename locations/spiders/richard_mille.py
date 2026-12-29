@@ -41,13 +41,11 @@ class RichardMilleSpider(Spider):
             acf = store["acf"]
             if acf["store_type"]["value"] != "store":
                 continue
+            del acf["position"]  # Google Map field, so its values are Google place data
             item = DictParser.parse(acf)
             item["ref"] = store["id"]
             item["branch"] = item.pop("name").removeprefix("Richard Mille ").removeprefix("RICHARD MILLE ")
             item["addr_full"] = merge_address_lines(re.split(r"<br\s*/?>|\r?\n", acf["address"]))
-            item["postcode"] = acf["position"].get("post_code")
-            if country := acf["position"].get("country_short"):
-                item["country"] = country
             item["website"] = f"https://www.richardmille.com/storelocator/{store['slug']}"
             if (gallery := acf.get("images")) and images[gallery[0]["url"]] == 1:
                 item["image"] = gallery[0]["url"]
