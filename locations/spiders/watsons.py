@@ -49,6 +49,16 @@ class WatsonsSpider(Spider):
             item["street"] = item["housenumber"] = None
             if item["country"] in ("HK", "MO"):
                 item["brand"] = item["name"] = "屈臣氏 Watsons"
+            if item["country"] == "MY":
+                item["state"], item["city"] = item["city"], None
+            elif item["country"] == "SG":
+                item["state"] = item["city"] = None
+            elif item["country"] == "TH":
+                item["city"] = None
+            elif "~" in item["city"]:
+                item["state"], item["city"] = item["city"].split("~")
+            if item["city"] == item["state"]:
+                item["city"] = None
             item["website"] = response.urljoin(location["url"].split("?")[0]).replace("//api.", "//www.")
             if images := location.get("storeImages"):
                 item["image"] = response.urljoin(images[0]["url"])
