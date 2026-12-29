@@ -40,12 +40,13 @@ class PetroCanadaCASpider(CamoufoxSpider):
     ]
     custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE | {
         "ROBOTSTXT_OBEY": False,
-        "USER_AGENT": BROWSER_DEFAULT,
+        "USER_AGENT": None,
         "CONCURRENT_REQUESTS": 1,
     }
     captcha_type = "cloudflare_turnstile"
     captcha_selector_indicating_success = "//body/pre"
     handle_httpstatus_list = [403]
+    requires_proxy = True
 
     def parse(self, response: Response) -> Iterable[JsonRequest]:
         try:
