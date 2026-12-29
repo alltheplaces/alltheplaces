@@ -11,8 +11,6 @@ class OllcaFRSpider(Spider):
     allowed_domains = ["cache-api.ollca.com"]
 
     # Ollca is a marketplace: every shop is an independent merchant, so no brand/operator is set.
-    # Category of a shop is its source-designated primaryCategory ("Les Halles" is a location
-    # type, never a primary category).
     CATEGORY_MAP = {
         "Poissonnerie": Categories.SHOP_SEAFOOD,
         "Boucherie Charcuterie": Categories.SHOP_BUTCHER,
@@ -37,7 +35,6 @@ class OllcaFRSpider(Spider):
             raise ValueError(f"Result cap hit, increase size parameter: {data['page']}")
         for entry in data["content"]:
             shop = entry["entity"]
-            # The shop page URL is resolved by the SEO API, like the web app does.
             yield Request(
                 f"https://cache-api.ollca.com/seo-api/v2/public/seo/page/target/{shop['id']}?pageProjectionType=CANONICAL",
                 callback=self.parse_shop,
@@ -62,10 +59,8 @@ class OllcaFRSpider(Spider):
         item["street_address"] = props["street"]
         item["postcode"] = props["zipCode"]
         item["city"] = props["city"]
-        if phone := props.get("phone"):
-            item["phone"] = phone
-        if email := props.get("email"):
-            item["email"] = email
+        item["phone"] = props.get("phone")
+        item["email"] = props.get("email")
         item["lon"], item["lat"] = shop["address"]["geometry"]["coordinates"]
         if photos := shop.get("photos"):
             item["image"] = photos[0]["url"]
