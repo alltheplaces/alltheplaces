@@ -1,3 +1,4 @@
+import re
 from typing import ClassVar
 
 from scrapy import Request
@@ -5,7 +6,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.country_utils import get_locale
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.linked_data_parser import LinkedDataParser
 from locations.storefinders.woosmap import WoosmapSpider
 
@@ -123,8 +124,9 @@ class AccorSpider(WoosmapSpider):
     }
 
     def parse_item(self, item, feature, **kwargs):
-        if "COMING SOON" in item["name"].upper():
-            return
+        item["name"], planned = re.subn(r"\s*[(（](?:opening|coming soon)\b[^)）]*[)）]", "", item["name"], flags=re.I)
+        if planned:
+            set_planned(item)
         brand_id = feature["properties"]["types"][0]
         if match := self.brand_mapping.get(brand_id):
             item.update(match)
@@ -168,7 +170,9 @@ class AccorSpider(WoosmapSpider):
 
     def parse_hotel_page(self, response: Response, item: Feature):
         if ld := LinkedDataParser.find_linked_data(response, "Hotel"):
-            if phone := LinkedDataParser.get_case_insensitive(ld, "telephone"):
+            phone = LinkedDataParser.get_case_insensitive(ld, "telephone")
+            # Skip French premium-rate 089x lines, used by ibis budget and hotelF1 hotels
+            if phone and not phone.startswith("+3389"):
                 item["phone"] = phone
             if email := LinkedDataParser.get_case_insensitive(ld, "email"):
                 item["email"] = email

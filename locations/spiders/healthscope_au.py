@@ -2,14 +2,14 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, HealthcareSpecialities, apply_healthcare_specialities
+from locations.categories import Categories, HealthcareSpecialities, apply_category, apply_healthcare_specialities
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
 class HealthscopeAUSpider(JSONBlobSpider):
     name = "healthscope_au"
-    item_attributes = {"operator": "Healthscope", "operator_wikidata": "Q5691366", "extras": Categories.HOSPITAL.value}
+    item_attributes = {"operator": "Healthscope", "operator_wikidata": "Q5691366"}
     allowed_domains = ["healthscopeassist.com.au"]
     start_urls = ["https://healthscopeassist.com.au/getBoundedSites.asp?n=90&e=180&s=-90&w=-180&u=ALL&x="]
     locations_key = "data"
@@ -32,4 +32,5 @@ class HealthscopeAUSpider(JSONBlobSpider):
             apply_healthcare_specialities([HealthcareSpecialities.EMERGENCY], item)
         else:
             item["extras"]["emergency"] = "no"
+        apply_category(Categories.HOSPITAL, item)
         yield item

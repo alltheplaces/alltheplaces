@@ -1,23 +1,20 @@
+from scrapy.http import Response
+from scrapy.linkextractors import LinkExtractor
+from scrapy.spiders import CrawlSpider, Rule
+
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
-from locations.storefinders.storemapper import StoremapperSpider
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class BridgeheadCASpider(StoremapperSpider):
+class BridgeheadCASpider(CrawlSpider, StructuredDataSpider):
     name = "bridgehead_ca"
     item_attributes = {"brand": "Bridgehead", "brand_wikidata": "Q4966509"}
-    company_id = "26992-8fhpesVgKnaQ5aIJ"
+    start_urls = ["https://www.bridgehead.ca/pages/locations"]
+    rules = [Rule(LinkExtractor(allow=r"/pages/coffeehouse-[\w-]+$"), callback="parse_sd")]
+    wanted_types = ["CafeOrCoffeeShop"]
 
-    def parse_item(self, item: Feature, location: dict):
-        item["branch"] = item.pop("name", None)
-        item["opening_hours"] = OpeningHours()
-        for day_hours in location["store_business_hours"]:
-            if day_hours["open_24hrs"] is not None:
-                item["opening_hours"].add_range(DAYS_FULL[int(day_hours["week_day"]) - 1], "00:01", "23:59")
-            else:
-                item["opening_hours"].add_range(
-                    DAYS_FULL[int(day_hours["week_day"]) - 1], day_hours["open_time"], day_hours["close_time"]
-                )
+    def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
+        item["branch"] = item.pop("name").removeprefix("Bridgehead ")
         apply_category(Categories.COFFEE_SHOP, item)
         yield item

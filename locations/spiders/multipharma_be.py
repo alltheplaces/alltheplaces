@@ -32,8 +32,7 @@ class MultipharmaBESpider(scrapy.Spider):
         if not store_data:
             return
         data = json.loads(store_data)
-        data["street"] = data.pop("address1")
-        data["housenumber"] = data.pop("address2")
+        data["street_address"] = data.pop("address1")
 
         item = DictParser.parse(data)
         item["ref"] = data.get("ID")

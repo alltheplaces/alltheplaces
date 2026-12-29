@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -27,6 +27,9 @@ class DeliwayBESpider(JSONBlobSpider):
             self.logger.error("Error parsing opening hours")
 
         apply_category(Categories.FAST_FOOD, item)
+        services = feature["locationItemIds"] or []
+        apply_yes_no(Extras.BREAKFAST, item, "Petit déjeuner" in services)
+        apply_yes_no(Extras.TAKEAWAY, item, "Take out" in services)
 
         yield item
 

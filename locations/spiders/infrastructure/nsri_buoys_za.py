@@ -4,17 +4,13 @@ from chompjs import parse_js_object
 from scrapy import Selector, Spider
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 
 
 class NsriBuoysZASpider(Spider):
     name = "nsri_buoys_za"
-    item_attributes = {
-        "operator": "National Sea Rescue Institute",
-        "operator_wikidata": "Q6978306",
-        "extras": Categories.RESCUE_BUOY.value,
-    }
+    item_attributes = {"operator": "National Sea Rescue Institute", "operator_wikidata": "Q6978306"}
     start_urls = ["https://www.nsri.org.za/water-safety/pink-rescue-buoys"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -30,4 +26,5 @@ class NsriBuoysZASpider(Spider):
             item["lat"] = coordinates[0]
             item["lon"] = coordinates[1]
 
+            apply_category(Categories.RESCUE_BUOY, item)
             yield item

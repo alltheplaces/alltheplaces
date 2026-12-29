@@ -1,4 +1,5 @@
 from locations.categories import Categories, apply_category
+from locations.items import set_planned
 from locations.storefinders.stat import StatSpider
 
 
@@ -14,6 +15,9 @@ class PetValuCASpider(StatSpider):
             item["brand"] = item["name"] = store["businessName"]
 
         item["branch"] = store["displayFields"]["displayname_location_name"]
+        if item["branch"].endswith(" (Coming Soon)"):
+            item["branch"] = item["branch"].removesuffix(" (Coming Soon)")
+            set_planned(item)
 
         apply_category(Categories.SHOP_PET, item)
 

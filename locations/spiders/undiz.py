@@ -1,3 +1,4 @@
+from locations.categories import Categories, apply_category
 from locations.storefinders.woosmap import WoosmapSpider
 
 
@@ -9,4 +10,5 @@ class UndizSpider(WoosmapSpider):
 
     def parse_item(self, item, feature):
         item["branch"] = item.pop("name")
+        apply_category(Categories.SHOP_CLOTHES, item)
         yield item

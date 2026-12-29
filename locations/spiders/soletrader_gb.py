@@ -5,7 +5,7 @@ from typing import Any
 from scrapy.http import Response
 from scrapy.spiders import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_EN, DAYS_FULL, OpeningHours
 from locations.items import Feature
@@ -13,7 +13,7 @@ from locations.items import Feature
 
 class SoletraderGBSpider(Spider):
     name = "soletrader_gb"
-    item_attributes = {"brand": "Soletrader", "brand_wikidata": "Q25101942", "extras": Categories.SHOP_SHOES.value}
+    item_attributes = {"brand": "Soletrader", "brand_wikidata": "Q25101942"}
     start_urls = ["https://www.soletrader.co.uk/store-locator"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -41,4 +41,5 @@ class SoletraderGBSpider(Spider):
 
             item["opening_hours"] = oh
 
+            apply_category(Categories.SHOP_SHOES, item)
             yield item

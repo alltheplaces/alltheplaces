@@ -1,5 +1,6 @@
 from scrapy import Spider
 
+from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -16,4 +17,10 @@ class ArcticCircleUSSpider(Spider):
             store["ref"] = store.pop("store")
             store["street_address"] = store.pop("address")
 
-            yield DictParser.parse(store)
+            item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
+            apply_yes_no(Extras.KIDS_AREA, item, store["play_zone"] == "1")
+            apply_yes_no(
+                Extras.DELIVERY, item, store["status_on"] == "1" and store["status_msg"] == "Now Offering Delivery!"
+            )
+            yield item

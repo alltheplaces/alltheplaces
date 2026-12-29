@@ -1,5 +1,5 @@
 from locations.brand_utils import extract_located_in
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.bp import BpSpider
 from locations.spiders.buildit import BuilditSpider
@@ -19,11 +19,7 @@ from locations.spiders.usave_gb import UsaveGBSpider
 
 class CashExpressZASpider(JSONBlobSpider):
     name = "cash_express_za"
-    item_attributes = {
-        "brand": "Cash Express",
-        "brand_wikidata": "Q130262361",
-        "extras": Categories.ATM.value,
-    }
+    item_attributes = {"brand": "Cash Express", "brand_wikidata": "Q130262361"}
     start_urls = ["https://www.bidvestbank.co.za/assets/mock/cash-express-branded-atms.json"]
 
     LOCATED_IN_MAPPINGS = [
@@ -73,4 +69,5 @@ class CashExpressZASpider(JSONBlobSpider):
         item["located_in"], item["located_in_wikidata"] = extract_located_in(
             location.get("branch", "").upper(), self.LOCATED_IN_MAPPINGS, self
         )
+        apply_category(Categories.ATM, item)
         yield item

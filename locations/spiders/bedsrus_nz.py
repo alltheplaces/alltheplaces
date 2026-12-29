@@ -11,6 +11,6 @@ class BedsrusNZSpider(StoremapperSpider):
     company_id = "16389"
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
-        item["branch"] = item["name"].replace("BedsRus ", "")
+        item["branch"] = item.pop("name").removeprefix("BedsRus ")
         apply_category(Categories.SHOP_BED, item)
         yield item

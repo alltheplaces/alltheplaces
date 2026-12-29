@@ -3,6 +3,7 @@ import re
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
+from locations.items import set_planned
 from locations.storefinders.storelocatorwidgets import StoreLocatorWidgetsSpider
 
 
@@ -15,6 +16,10 @@ class LongdanGBSpider(StoreLocatorWidgetsSpider):
         item["name"] = re.sub(r"\s+", " ", html.unescape(item["name"]))
         if "Longdan" not in location["filters"]:
             return
+
+        if item["name"].endswith(" (Coming Soon)"):
+            item["name"] = item["name"].removesuffix(" (Coming Soon)")
+            set_planned(item)
 
         if opening_times := location["data"].get("description"):
             hours_raw = re.sub(r"\s+", " ", opening_times).replace("Daily", "Mon - Sun")

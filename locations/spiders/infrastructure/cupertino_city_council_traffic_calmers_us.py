@@ -17,7 +17,8 @@ class CupertinoCityCouncilTrafficCalmersUSSpider(ArcGISFeatureServerSpider):
     }
     host = "gis.cupertino.org"
     context_path = "cupgis"
-    service_id = "Public/AmazonData"
+    service_id = "Public/Traffic_Infrastructure"
+    server_type = "MapServer"
     layer_id = "32"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:

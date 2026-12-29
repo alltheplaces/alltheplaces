@@ -8,7 +8,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours, day_range, sanitise_day
-from locations.items import Feature
+from locations.items import Feature, set_closed
 
 
 class FamousDavesUSSpider(Spider):
@@ -51,6 +51,12 @@ class FamousDavesUSSpider(Spider):
 
             apply_category(Categories.RESTAURANT, item)
             item["extras"]["cuisine"] = "barbecue"
+
+            if (branch := item.get("branch")) and (
+                cleaned := re.sub(r"\s*[-–—]\s*closed$", "", branch, flags=re.IGNORECASE)
+            ) != branch:
+                item["branch"] = cleaned
+                set_closed(item)
 
             yield item
 

@@ -1,24 +1,59 @@
-from scrapy.linkextractors import LinkExtractor
-from scrapy.spiders import CrawlSpider, Rule
+import json
+from typing import Any, AsyncIterator
 
-from locations.structured_data_spider import StructuredDataSpider
+from scrapy import Request, Spider
+from scrapy.http import Response
+
+from locations.categories import Categories, apply_category
+from locations.dict_parser import DictParser
+from locations.hours import OpeningHours
 
 
-class MetroUSSpider(CrawlSpider, StructuredDataSpider):
+class MetroUSSpider(Spider):
     name = "metro_us"
     item_attributes = {"brand": "Metro by T-Mobile", "brand_wikidata": "Q1925685"}
-    start_urls = ["https://www.metrobyt-mobile.com/stores/"]
-    rules = [
-        Rule(LinkExtractor(r"com/stores/\w\w/$")),
-        Rule(LinkExtractor(r"com/stores/bd/metro-by-t-mobile-[^/]+-(\d+)/$"), callback="parse_sd"),
-    ]
-    wanted_types = ["Store"]
+    allowed_domains = ["www.metrobyt-mobile.com"]
 
-    def post_process_item(self, item, response, ld_data, **kwargs):
-        item["branch"] = item.pop("name").removeprefix("Metro by T-Mobile ")
-        item["street_address"] = (
-            item["street_address"].replace(item["postcode"], "").replace(item["state"], "").strip(" ,")
-        )
-        item.pop("image", None)
+    async def start(self) -> AsyncIterator[Request]:
+        yield self.get_page(1)
 
-        yield item
+    def get_page(self, page: int) -> Request:
+        return Request(f"https://www.metrobyt-mobile.com/stores/locator/?page={page}", cb_kwargs={"page": page})
+
+    def parse(self, response: Response, page: int, **kwargs: Any) -> Any:
+        locations = json.loads(response.xpath('//div[@id="app"]/@data-page').get())["props"]["locations"]
+
+        for location in locations["results"]:
+            if location["permanentlyClosed"] or location["pendingOpening"]:
+                continue
+            item = DictParser.parse(location)
+            if link := location["storefrontConfig"]["featuredButtonLink"]:
+                item["website"] = response.urljoin(link)
+                item["ref"] = link.strip("/").rsplit("-", 1)[-1]
+            item["lat"] = location["coordinates"]["y"]
+            item["lon"] = location["coordinates"]["x"]
+            item["phone"] = location["phoneText"]
+            item["branch"] = item.pop("name").removeprefix("Metro by T-Mobile ")
+            item["street_address"] = ", ".join(location["addressTextLines"][:-1])
+            item["addr_full"] = ", ".join(location["addressTextLines"])
+
+            item["opening_hours"] = oh = OpeningHours()
+            try:
+                for day, hours in location["openHours"].items():
+                    if hours["isClosed"]:
+                        oh.set_closed(day)
+                    elif hours["open24h"]:
+                        oh.add_range(day, "00:00", "24:00")
+                    else:
+                        for suffix in ("", "2", "3"):
+                            if hours[f"startTime{suffix}"] and hours[f"endTime{suffix}"]:
+                                oh.add_range(day, hours[f"startTime{suffix}"], hours[f"endTime{suffix}"])
+            except (KeyError, ValueError, TypeError):
+                pass
+
+            apply_category(Categories.SHOP_MOBILE_PHONE, item)
+            yield item
+
+        if page == 1:
+            for next_page in range(2, locations["total_pages"] + 1):
+                yield self.get_page(next_page)

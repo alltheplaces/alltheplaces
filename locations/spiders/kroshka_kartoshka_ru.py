@@ -16,7 +16,7 @@ class KroshkaKartoshkaRUSpider(scrapy.Spider):
             # Switched coordinates in geometry object
             item["lat"] = shop["geometry"]["coordinates"][0]
             item["lon"] = shop["geometry"]["coordinates"][1]
-            item["name"] = shop["properties"]["balloonTitle"]
+            item["branch"] = shop["properties"]["balloonTitle"]
             item["street_address"] = shop["properties"]["balloonAddress"]
             item["phone"] = shop["properties"]["balloonPhone"]
             yield item

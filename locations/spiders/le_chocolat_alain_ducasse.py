@@ -47,7 +47,7 @@ class LeChocolatAlainDucasseSpider(scrapy.Spider):
                 postcode = postcode.zfill(5)
             item["postcode"] = postcode
 
-            item["website"] = store.get("website_url") or response.urljoin(f"/fr/magasins#{store['id']}")
+            item["website"] = store.get("website_url")
 
             if contact := (store.get("contacts") or [{}])[0]:
                 if phones := contact.get("phone_numbers"):

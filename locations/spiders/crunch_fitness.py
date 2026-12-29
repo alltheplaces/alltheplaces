@@ -1,5 +1,6 @@
 import scrapy
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature, SocialMedia, set_social_media
 
 
@@ -29,4 +30,5 @@ class CrunchFitnessSpider(scrapy.Spider):
             item = Feature(**properties)
             set_social_media(item, SocialMedia.INSTAGRAM, club.get("instagram_url"))
 
+            apply_category(Categories.GYM, item)
             yield item

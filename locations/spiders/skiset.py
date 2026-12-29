@@ -24,4 +24,5 @@ class SkisetSpider(SitemapSpider):
         item["branch"] = item.pop("name").removeprefix("Skiset ")
         item["website"] = response.url
         apply_category(Categories.SHOP_SPORTS, item)
+        apply_category({"amenity": "ski_rental"}, item)
         yield item

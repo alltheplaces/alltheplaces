@@ -15,7 +15,7 @@ class SebEELTLVSpider(Spider):
     item_attributes = {"brand": "SEB", "brand_wikidata": "Q975655"}
     day_labels = {
         "EE": DAYS_EE | {"E": "Mo", "T": "Tu", "K": "We", "N": "Th", "R": "Fr", "L": "Sa", "P": "Su"},
-        "LT": DAYS_LT | {"P": "Mo", "A": "Tu", "T": "We", "Pn": "Fr", "\u0160": "Sa", "S": "Su"},
+        "LT": DAYS_LT | {"P": "Mo", "A": "Tu", "T": "We", "K": "Th", "Pn": "Fr", "\u0160": "Sa", "S": "Su"},
         "LV": {"P": "Mo", "O": "Tu", "T": "We", "C": "Th", "Pk": "Fr", "S": "Sa", "Sv": "Su"},
     }
 

@@ -28,4 +28,5 @@ class BatteryWorldAUSpider(Spider):
             hours_string = " ".join(hours_html.xpath(".//text()").getall())
             item["opening_hours"] = OpeningHours()
             item["opening_hours"].add_ranges_from_string(hours_string)
+            item["branch"] = item.pop("name").removeprefix("Battery World ")
             yield item

@@ -1,5 +1,6 @@
 from unidecode import unidecode
 
+from locations.categories import Categories, apply_category
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
 from locations.storefinders.amrest_eu import AmrestEUSpider
 
@@ -20,4 +21,5 @@ class KfcRSSpider(AmrestEUSpider):
             + "-"
             + item["ref"]
         )
+        apply_category(Categories.FAST_FOOD, item)
         yield item

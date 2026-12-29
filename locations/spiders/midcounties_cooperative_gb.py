@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.pipelines.address_clean_up import clean_address
@@ -38,6 +38,7 @@ class MidcountiesCooperativeGBSpider(Spider):
                 item["name"] = "Your Coop Food"
                 item["brand_wikidata"] = "Q121084548"
                 apply_category(Categories.SHOP_CONVENIENCE, item)
+                apply_yes_no(Extras.ATM, item, store["cashMachine"])
             elif store["tradingGroupId"] == 2:
                 if "Your Co-op Travel" not in item["name"]:
                     continue  # 7 "Carrick Travel" https://carricktravel.com/about.html
@@ -45,6 +46,15 @@ class MidcountiesCooperativeGBSpider(Spider):
                 item["name"] = "Your Co-op Travel"
                 item["brand_wikidata"] = "Q7726526"
                 apply_category(Categories.SHOP_TRAVEL_AGENCY, item)
+            elif store["tradingGroupId"] == 8 or item["name"].startswith("FloralCoop - "):
+                apply_category(Categories.SHOP_FLORIST, item)
+            elif store["tradingGroupId"] == 3:
+                if item["name"].endswith("Crematorium"):
+                    apply_category({"amenity": "crematorium"}, item)
+                elif item["name"] == "Terry Smith Coffins":
+                    apply_category({"man_made": "works", "product": "coffins"}, item)
+                else:
+                    apply_category(Categories.SHOP_FUNERAL_DIRECTORS, item)
             elif store["tradingGroupId"] == 4:
                 apply_category(Categories.KINDERGARTEN, item)
             elif store["tradingGroupId"] == 6:

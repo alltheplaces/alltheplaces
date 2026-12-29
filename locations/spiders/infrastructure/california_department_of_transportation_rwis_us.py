@@ -2,18 +2,14 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, MonitoringTypes, apply_yes_no
+from locations.categories import Categories, MonitoringTypes, apply_category, apply_yes_no
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
 class CaliforniaDepartmentOfTransportationRwisUSSpider(JSONBlobSpider):
     name = "california_department_of_transportation_rwis_us"
-    item_attributes = {
-        "operator": "California Department of Transportation",
-        "operator_wikidata": "Q127743",
-        "extras": Categories.MONITORING_STATION.value,
-    }
+    item_attributes = {"operator": "California Department of Transportation", "operator_wikidata": "Q127743"}
     allowed_domains = ["cwwp2.dot.ca.gov"]
     start_urls = [
         "https://cwwp2.dot.ca.gov/data/d2/rwis/rwisStatusD02.json",
@@ -78,4 +74,5 @@ class CaliforniaDepartmentOfTransportationRwisUSSpider(JSONBlobSpider):
         apply_yes_no(
             MonitoringTypes.WIND_SPEED, item, feature["data"]["windData"]["essAvgWindSpeed"] != "Not Reported", False
         )
+        apply_category(Categories.MONITORING_STATION, item)
         yield item

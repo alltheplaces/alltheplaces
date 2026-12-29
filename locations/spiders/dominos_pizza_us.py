@@ -1,3 +1,4 @@
+from locations.items import set_planned
 from locations.storefinders.yext_answers import YextAnswersSpider
 
 
@@ -14,5 +15,8 @@ class DominosPizzaUSSpider(YextAnswersSpider):
             return  # "Test Location"
 
         item["extras"].pop("website:menu", None)
+        if item["name"].endswith(" - Coming Soon"):
+            item["name"] = item["name"].removesuffix(" - Coming Soon")
+            set_planned(item)
 
         yield item

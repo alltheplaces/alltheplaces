@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 from urllib.parse import urljoin
 
@@ -76,6 +77,8 @@ class HealiusAUSpider(JSONBlobSpider):
 
         item["street_address"] = item["addr_full"]
         item["addr_full"] = clean_address([feature.get("address"), feature.get("address2")])
+        if match := re.match(r", (.+?), [A-Z]{2,3}, (\d{4})\b", feature["address2"]):
+            item["city"], item["postcode"] = match.groups()
         item["opening_hours"] = self.parse_opening_hours(feature)
 
         facilities = [facility["icon"] for facility in feature.get("facilities", [])]

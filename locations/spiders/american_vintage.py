@@ -37,6 +37,8 @@ class AmericanVintageSpider(JSONBlobSpider):
             yield Request(url)
 
     def post_process_item(self, item, response, location):
+        if item.get("email") == "contact@americanvintage-store.com":
+            item.pop("email")
         item["opening_hours"] = oh = OpeningHours()
         for r in location.get("scheduleHours", []):
             if not r["isClosed"]:

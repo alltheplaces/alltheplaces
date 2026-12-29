@@ -4,7 +4,7 @@ from typing import Any, AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.geo import city_locations
 from locations.hours import DAYS, OpeningHours
@@ -44,6 +44,7 @@ class KfcIDSpider(Spider):
                 elif service["order_type"] == "HMD":
                     apply_yes_no(Extras.DELIVERY, item, True)
                     item["extras"]["opening_hours:deliver"] = self.parse_opening_hours(service).as_opening_hours()
+            apply_category(Categories.FAST_FOOD, item)
             yield item
 
     def parse_opening_hours(self, service_info: dict) -> OpeningHours:

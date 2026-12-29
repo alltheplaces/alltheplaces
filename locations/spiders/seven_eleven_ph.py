@@ -1,9 +1,11 @@
+import re
+
 from scrapy.http import JsonRequest
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.geo import city_locations
 from locations.hours import DAYS_EN
-from locations.items import set_closed
+from locations.items import set_closed, set_planned, set_temporarily_closed
 from locations.spiders.seven_eleven_au import SEVEN_ELEVEN_SHARED_ATTRIBUTES
 from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
@@ -24,17 +26,18 @@ class SevenElevenPHSpider(WPStoreLocatorSpider):
 
     def post_process_item(self, item, response, feature):
         item["branch"] = item.pop("name")
-        if "[PERMANENT CLOSED]" in item["street_address"]:
-            set_closed(item)
-        self.clean_address(item)
+        if m := re.match(r"\[([^]]+)\]\s*", item["street_address"]):
+            item["street_address"] = item["street_address"][m.end() :]
+            labels = {label.strip() for label in m.group(1).upper().split(",")}
+            if labels & {"CLOSED", "PERMANENT CLOSED"}:
+                set_closed(item)
+            elif "TEMPORARY CLOSED" in labels:
+                set_temporarily_closed(item)
+            elif "UNDER CONSTRUCTION" in labels:
+                set_planned(item)
+            apply_yes_no(Extras.ATM, item, "ATM AVAILABLE" in labels)
         if item.get("phone") == "20000000":
             # Drop a test/fake phone number
             item["phone"] = None
         apply_category(Categories.SHOP_CONVENIENCE, item)
         yield item
-
-    def clean_address(self, item):
-        for term in ["[OPEN]", "[TEMPORARY CLOSED]", "[PERMANENT CLOSED]"]:
-            if term in item["street_address"]:
-                item["street_address"] = item["street_address"].replace(term, "").strip()
-                break

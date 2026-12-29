@@ -1,90 +1,48 @@
-from typing import Any, AsyncIterator
+import json
+import re
 
-from scrapy.http import JsonRequest, Response
-from scrapy.spiders import Spider
+from scrapy.http import Response
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import OpeningHours
+from locations.hours import DAYS_WEEKDAY, OpeningHours
 
 
-class AxisBankINSpider(Spider):
+class AxisBankINSpider(SitemapSpider):
     name = "axis_bank_in"
     item_attributes = {"brand": "Axis Bank", "brand_wikidata": "Q2003549"}
     custom_settings = {"CONCURRENT_REQUESTS": 1, "DOWNLOAD_TIMEOUT": 300}
+    sitemap_urls = ["https://branch.axis.bank.in/sitemap.xml"]
+    sitemap_rules = [(r"/location/[^/]+/[^/]+$", "parse")]
+    drop_attributes = {"phone"}
 
-    def make_request(
-        self, state: str, location_type: str, total_count: int, offset: int, limit: int = 3
-    ) -> JsonRequest:
-        return JsonRequest(
-            url="https://j617xjxwjd.execute-api.ap-south-1.amazonaws.com/axis_bank_prod/getCmsData-V18",
-            data={
-                "functionName": "getHomeSearchResultElastic",
-                "city": "",
-                "searchType": "Advanced",
-                "state": state,
-                "cityAdvanceSearch": "",
-                "location": "",
-                "radius": "",
-                "outletType": "",
-                "searchCategory": [location_type],
-                "searchService": [],
-                "search": "",
-                "offSet": offset,
-                "pagesize": limit,
-            },
-            callback=self.parse_details,
-            cb_kwargs=dict(
-                state=state, location_type=location_type, offset=offset, limit=limit, total_count=total_count
-            ),
+    def parse(self, response: Response, **kwargs):
+        data = "".join(
+            json.loads(chunk) for chunk in re.findall(r'self\.__next_f\.push\(\[1,(".*?")\]\)', response.text, re.S)
         )
-
-    async def start(self) -> AsyncIterator[JsonRequest]:
-        yield JsonRequest(
-            url="https://j617xjxwjd.execute-api.ap-south-1.amazonaws.com/axis_bank_prod/getCmsData-V18",
-            data={
-                "functionName": "getHomePageData",
-                "searchType": "Advanced",
-                "location": "",
-                "cityAdvanceSearch": "",
-                "state": "",
-                "outletType": "",
-            },
-        )
-
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        for location_type in ["Branch", "ATM"]:
-            for state in response.json()["state"]:
-                yield self.make_request(state, location_type, 0, 0)
-
-    def parse_details(
-        self, response: Response, state: str, location_type: str, offset: int, limit: int, total_count: int
-    ) -> Any:
-        for location in response.json()["dealerData"]:
-            location["latitude"] = location["latitude"].replace(", ", "")
+        decoder = json.JSONDecoder()
+        for location in decoder.raw_decode(data, data.index('"branches":[') + len('"branches":'))[0]:
             item = DictParser.parse(location)
-            item["addr_full"] = location["complete_address"]
-            item["branch"] = (
-                location["dealerName"]
-                .removeprefix("Axis Bank Branch")
-                .removeprefix("Axis Bank ATM")
-                .strip()
-                .split(",")[0]
-            )
-            item["website"] = "/".join(["https://branch.axisbank.com", location["seoSlug"], "Home"])
-            item["postcode"] = location["pin_code"]
-            item["opening_hours"] = OpeningHours()
-            if location["openHr"] == "Open 24 hours":
-                item["opening_hours"] = "24/7"
-            else:
-                item["opening_hours"].add_ranges_from_string(location["openHr"].replace("|", "-"))
-            if location["category"] == "Branch":
-                apply_category(Categories.BANK, item)
-            else:
+            item["ref"] = location["slug"]
+            item["website"] = f'https://branch.axis.bank.in/{location["slug"]}/Home'
+            item["addr_full"] = location["address"]
+            item["postcode"] = location["pincode"]
+
+            oh = OpeningHours()
+            for days, key in [(DAYS_WEEKDAY, "weekdays"), (["Sa"], "saturday"), (["Su"], "sunday")]:
+                if location["hours"].get(key, "$undefined") != "$undefined":
+                    oh.add_days_range(days, *location["hours"][key].split(" – "), time_format="%I:%M %p")
+            item["opening_hours"] = oh
+
+            name = item.pop("name")
+            if location["type"] == "atm":
                 apply_category(Categories.ATM, item)
+            else:
+                item["branch"] = name.removeprefix("Axis Bank - ")
+                apply_category(Categories.BANK, item)
             yield item
 
-        new_offset = offset + limit
-        total_count = total_count or response.json()["totalCount"]
-        if new_offset < total_count:
-            yield self.make_request(state, location_type, total_count, new_offset)
+        if "page=" not in response.url:
+            for page in range(2, decoder.raw_decode(data, data.index('"total_pages":') + 14)[0] + 1):
+                yield response.follow(f"{response.url}?page={page}")

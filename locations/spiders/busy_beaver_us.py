@@ -5,6 +5,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS_EN, OpeningHours
 
 
 class BusyBeaverUSSpider(scrapy.Spider):
@@ -19,5 +20,10 @@ class BusyBeaverUSSpider(scrapy.Spider):
         for store in response.json()["results"][0]["data"]["stores"]:
             item = DictParser.parse(store)
             item["ref"] = store["posId"]
+            item["opening_hours"] = OpeningHours()
+            for hours in store["openingHours"]:
+                item["opening_hours"].add_range(
+                    DAYS_EN[hours["weekDay"]], hours["open"].strip(), hours["close"].strip(), ("%I %p", "%I:%M %p")
+                )
             apply_category(Categories.SHOP_DOITYOURSELF, item)
             yield item

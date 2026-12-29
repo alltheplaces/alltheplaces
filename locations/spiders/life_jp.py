@@ -4,6 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
 
@@ -29,8 +30,10 @@ class LifeJPSpider(CanlySpider):
             case _:
                 pass
 
-        item["branch"] = feature.get("nameKanji")
-        item["extras"]["branch:ja-Hira"] = feature.get("nameKana")
+        item["branch"] = feature.get("nameKanji").removeprefix("ライフ").removesuffix("店")
+        item["extras"]["branch:ja-Hira"] = (
+            katakana_to_hiragana(feature.get("nameKana")).removeprefix("らいふ").removesuffix("てん")
+        )
         item["brand"] = brand
         item["website"] = f"https://store.lifecorp.jp/detail/{feature.get('storeCode')}/"
 

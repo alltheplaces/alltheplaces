@@ -15,7 +15,7 @@ class SevenElevenDKSpider(Spider):
     def parse(self, response, **kwargs):
         for location in response.json():
             item = DictParser.parse(location)
-            item["street_address"] = item.pop("addr_full")
+            item["street_address"] = item.pop("addr_full", None)
             item["branch"] = item.pop("name")
             item["postcode"] = str(item.pop("postcode"))
 
@@ -40,5 +40,7 @@ class SevenElevenDKSpider(Spider):
                 yield fuel
 
             apply_category(Categories.SHOP_CONVENIENCE, item)
+            apply_yes_no(Extras.DELIVERY, item, location["hasDelivery"])
+            apply_yes_no(Extras.PARCEL_PICKUP, item, location["hasPackagePickup"])
 
             yield item

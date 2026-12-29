@@ -6,18 +6,20 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
 from locations.items import Feature
-from locations.pipelines.address_clean_up import merge_address_lines
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class MonsieurStoreFRSpider(SitemapSpider):
+class MonsieurStoreFRSpider(SitemapSpider, StructuredDataSpider):
     name = "monsieur_store_fr"
     item_attributes = {"brand": "Monsieur Store", "brand_wikidata": "Q113686692"}
+    drop_attributes = {"facebook"}
     sitemap_urls = ["https://monsieurstore.com/sitemap_index.xml"]
     sitemap_follow = ["store-sitemap.xml"]
     sitemap_rules = [(r"https://monsieurstore.com/magasin/[a-z-0-9]+/$", "parse")]
+    wanted_types = ["LocalBusiness"]
 
-    def parse(self, response: Response, **kwargs: Any) -> Any:
-        item = Feature()
+    def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> None:
+        item["ref"] = item["website"] = response.url
         item["branch"] = (
             response.xpath('//*[@class="store-header__store-name"]//text()')
             .get()
@@ -25,9 +27,6 @@ class MonsieurStoreFRSpider(SitemapSpider):
             .removeprefix("Monsieur Store ")
             .strip("– ")
         )
-        item["addr_full"] = merge_address_lines(response.xpath('//*[@class="store-header__address"]//text()').getall())
-        item["ref"] = item["website"] = response.url
-        item["phone"] = response.xpath('//*[contains(@href,"tel:")]//@href').get()
 
         oh = OpeningHours()
         for day_time in response.xpath('//*[@class="store-header__schedule"]//li'):
@@ -43,5 +42,4 @@ class MonsieurStoreFRSpider(SitemapSpider):
         item["opening_hours"] = oh
 
         apply_category(Categories.SHOP_WINDOW_BLIND, item)
-
         yield item

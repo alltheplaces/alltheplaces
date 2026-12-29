@@ -3,18 +3,14 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_EN
 
 
 class SelfastZASpider(Spider):
     name = "selfast_za"
-    item_attributes = {
-        "brand_wikidata": "Q116861449",
-        "brand": "Selfast",
-        "extras": Categories.SHOP_CLOTHES.value,
-    }
+    item_attributes = {"brand": "Selfast", "brand_wikidata": "Q116861449"}
     allowed_domains = ["selfast.co.za"]
     days = DAYS_EN
     start_urls = [
@@ -25,4 +21,5 @@ class SelfastZASpider(Spider):
         for location in response.json():
             item = DictParser.parse(location)
             item["branch"] = location["store"]
+            apply_category(Categories.SHOP_CLOTHES, item)
             yield item

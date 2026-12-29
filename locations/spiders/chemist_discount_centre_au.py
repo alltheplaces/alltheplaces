@@ -12,7 +12,11 @@ from locations.pipelines.address_clean_up import clean_address
 
 class ChemistDiscountCentreAUSpider(JSONBlobSpider):
     name = "chemist_discount_centre_au"
-    item_attributes = {"brand": "Chemist Discount Centre", "brand_wikidata": "Q141233470"}
+    item_attributes = {
+        "name": "Chemist Discount Centre",
+        "brand": "Chemist Discount Centre",
+        "brand_wikidata": "Q141233470",
+    }
     allowed_domains = ["www.chemistdiscountcentre.com.au"]
 
     async def start(self) -> AsyncIterator[FormRequest]:

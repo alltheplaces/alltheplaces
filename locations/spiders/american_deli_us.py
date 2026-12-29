@@ -8,3 +8,7 @@ class AmericanDeliUSSpider(StorepointSpider):
         "brand": "American Deli",
     }
     key = "164e39b0a67730"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

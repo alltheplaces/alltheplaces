@@ -1,13 +1,13 @@
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_PL, OpeningHours
 from locations.items import Feature
 
 
 class EpakaPLSpider(Spider):
     name = "epaka_pl"
-    item_attributes = {"brand": "Epaka.pl", "brand_wikidata": "Q123028724", "extras": Categories.POST_OFFICE.value}
+    item_attributes = {"brand": "Epaka.pl", "brand_wikidata": "Q123028724"}
     start_urls = ["https://www.epaka.pl/api/getPoints.xml"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
 
@@ -23,7 +23,7 @@ class EpakaPLSpider(Spider):
                     day=DAYS_PL.get(week_day), open_time=open_time, close_time=close_time, time_format="%H:%M:%S"
                 )
 
-            yield Feature(
+            item = Feature(
                 {
                     "ref": poi.xpath("id/text()").get(),
                     "lat": poi.xpath("lat/text()").get(),
@@ -38,3 +38,5 @@ class EpakaPLSpider(Spider):
                     "opening_hours": opening_hours,
                 }
             )
+            apply_category(Categories.POST_OFFICE, item)
+            yield item

@@ -4,7 +4,7 @@ from typing import Iterable
 
 from scrapy import Selector, Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.items import Feature
@@ -12,7 +12,7 @@ from locations.items import Feature
 
 class KiaAUSpider(Spider):
     name = "kia_au"
-    item_attributes = {"brand": "Kia", "brand_wikidata": "Q35349", "extras": Categories.SHOP_CAR.value}
+    item_attributes = {"brand": "Kia", "brand_wikidata": "Q35349"}
     allowed_domains = ["www.kia.com"]
     start_urls = ["https://www.kia.com/api/kia_australia/base/fd01/findDealer.selectFindDealerAllList?isAll=true"]
 
@@ -43,4 +43,5 @@ class KiaAUSpider(Spider):
     def post_process_feature(self, item: Feature, feature: dict) -> Iterable[Feature]:
         if feature["dealerNm"] == "testtest":
             return
+        apply_category(Categories.SHOP_CAR, item)
         yield item

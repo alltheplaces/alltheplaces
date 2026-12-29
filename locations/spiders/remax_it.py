@@ -4,6 +4,7 @@ import re
 import scrapy
 
 from locations.dict_parser import DictParser
+from locations.items import set_planned
 
 
 class RemaxITSpider(scrapy.Spider):
@@ -27,5 +28,8 @@ class RemaxITSpider(scrapy.Spider):
             item["street_address"] = item.pop("addr_full")
             item["branch"] = item.pop("name").removeprefix("The REMAX Collection ").removeprefix("REMAX ")
             item["website"] = f"https://{data.get('l1Slug')}.remax.it/agenzia"
+            if item["branch"].endswith(" Prossima Apertura"):
+                item["branch"] = item["branch"].removesuffix(" Prossima Apertura")
+                set_planned(item)
 
             yield item

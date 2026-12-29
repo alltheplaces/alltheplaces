@@ -13,7 +13,7 @@ class BjsWholesaleSpider(SitemapSpider):
     name = "bjs_wholesale"
     item_attributes = {"brand": "BJ's Wholesale Club", "brand_wikidata": "Q4835754"}
     allowed_domains = ["bjs.com"]
-    sitemap_urls = ["https://www.bjs.com/bjs_ancillary_sitemap.xml"]
+    sitemap_urls = ["https://www.bjs.com/bjs_clublocator_sitemap.xml"]
     sitemap_rules = [(r"/cl/[-\w]+/\d+", "parse_store")]
 
     def parse_store(self, response: Response) -> Any:

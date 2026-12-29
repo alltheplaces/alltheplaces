@@ -12,13 +12,13 @@ class SeattleCityLightPolesUSSpider(ArcGISFeatureServerSpider):
     item_attributes = {"operator": "Seattle City Light", "operator_wikidata": "Q7442080", "state": "WA"}
     host = "services.arcgis.com"
     context_path = "ZOyb2t4B0UYuYNYH/ArcGIS"
-    service_id = "SCL_Poles"
+    service_id = "SCL_Light_Poles"
     layer_id = "0"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = str(feature["ASSET_ID"])
         apply_category(Categories.POWER_POLE, item)
-        if feature.get("IS_STREETLIGHT") == "Yes":
+        if feature["HAS_STREETLIGHT"] == "YES":
             apply_category(Categories.STREET_LAMP, item)
         if height_ft := feature.get("HEIGHT"):
             item["extras"]["height"] = f"{height_ft}'"

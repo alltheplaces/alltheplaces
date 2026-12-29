@@ -49,7 +49,7 @@ Rejects email addresses that appear invalid, ie lacking `@`.
 
 ## `PhoneCleanUpPipeline`
 
-Phone numbers and phone number-like extra attributes (`fax`, `*:phone` and `*:fax`) are normalized to an international format.
+Phone numbers and phone number-like extra attributes (`fax`, `*:phone` and `*:fax`) are normalized to an international format, except French toll-free, shared-cost and premium-rate numbers (`08xx`), which can't be dialled from abroad and are kept in national format.
 We currently output the original data from spider if we fail to parse it.
 
 ## `ExtractGBPostcodePipeline`

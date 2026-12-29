@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class WhistlesGBSpider(JSONBlobSpider):
     name = "whistles_gb"
-    item_attributes = {"brand": "Whistles", "brand_wikidata": "Q7994069"}
+    item_attributes = {"name": "Whistles", "brand": "Whistles", "brand_wikidata": "Q7994069"}
     locations_key = "stores"
 
     async def start(self) -> AsyncIterator[Request]:

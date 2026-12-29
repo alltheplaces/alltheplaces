@@ -25,6 +25,7 @@ class StarbucksAUSpider(scrapy.Spider):
             if "closed" in store["properties"].get("address", ""):
                 continue
             item = DictParser.parse(store["properties"])
+            item["branch"] = item.pop("name").removeprefix("Starbucks ")
             item["website"] = store["properties"].get("store_link")
 
             if timing := store["properties"].get("openhours"):

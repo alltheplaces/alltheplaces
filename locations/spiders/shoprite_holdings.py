@@ -27,6 +27,7 @@ SHOPRITE_BRANDS = {
     "Shoprite Hyper": ({"brand": "Shoprite Hyper", "brand_wikidata": "Q1857639"}, Categories.SHOP_SUPERMARKET),
     "Shoprite LiquorShop": ({"brand": "LiquorShop Shoprite", "brand_wikidata": "Q1857639"}, Categories.SHOP_ALCOHOL),
     "Shoprite Mini": ({"brand": "Shoprite Mini", "brand_wikidata": "Q1857639"}, Categories.SHOP_CONVENIENCE),
+    "Shoprite Select": ({"brand": "Shoprite Select", "brand_wikidata": "Q1857639"}, Categories.SHOP_SUPERMARKET),
     "Super Usave": ({"brand": "Super Usave", "brand_wikidata": "Q115696368"}, Categories.SHOP_SUPERMARKET),
     "Usave": ({"brand": "Usave", "brand_wikidata": "Q115696368"}, Categories.SHOP_SUPERMARKET),
 }

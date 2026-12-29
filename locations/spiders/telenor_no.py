@@ -8,7 +8,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class TelenorNOSpider(JSONBlobSpider):
     name = "telenor_no"
-    item_attributes = {"brand": "Telenorbutikken", "brand_wikidata": "Q845632"}
+    item_attributes = {"name": "Telenorbutikken", "brand": "Telenorbutikken", "brand_wikidata": "Q845632"}
     start_urls = ["https://store.telenor.no/omnichannel/v1/dealers/search?isConsumer=true&limit=100"]
     needs_json_request = True
 

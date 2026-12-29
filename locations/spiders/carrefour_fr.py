@@ -1,3 +1,5 @@
+import re
+
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.storefinders.woosmap import WoosmapSpider
@@ -8,12 +10,6 @@ CARREFOUR_SUPERMARKET = {
     "category": Categories.SHOP_SUPERMARKET,
 }
 
-CARREFOUR_CONVENIENCE = {
-    "brand": "Carrefour",
-    "brand_wikidata": "Q217599",
-    "category": Categories.SHOP_CONVENIENCE,
-}
-
 CARREFOUR_MARKET = {
     "brand": "Carrefour Market",
     "brand_wikidata": "Q2689639",
@@ -22,7 +18,7 @@ CARREFOUR_MARKET = {
 CARREFOUR_CONTACT = {
     "brand": "Carrefour Contact",
     "brand_wikidata": "Q2940188",
-    "category": Categories.SHOP_SUPERMARKET,
+    "category": Categories.SHOP_CONVENIENCE,
 }
 CARREFOUR_EXPRESS = {
     "brand": "Carrefour Express",
@@ -32,7 +28,7 @@ CARREFOUR_EXPRESS = {
 CARREFOUR_CITY = {
     "brand": "Carrefour City",
     "brand_wikidata": "Q2940187",
-    "category": Categories.SHOP_SUPERMARKET,
+    "category": Categories.SHOP_CONVENIENCE,
 }
 
 
@@ -45,7 +41,7 @@ class CarrefourFRSpider(WoosmapSpider):
 
     brands = {
         "MARKET": CARREFOUR_MARKET,
-        "CARREFOUR": CARREFOUR_CONVENIENCE,
+        "CARREFOUR": CARREFOUR_SUPERMARKET,
         "CARREFOUR CITY": CARREFOUR_CITY,
         "CARREFOUR CONTACT": CARREFOUR_CONTACT,
         "CARREFOUR EXPRESS": CARREFOUR_EXPRESS,
@@ -63,23 +59,35 @@ class CarrefourFRSpider(WoosmapSpider):
         "POTAGER CITY": {
             "brand": "Potager City",
             "brand_wikidata": "Q60964464",
-            "category": Categories.SHOP_CONVENIENCE,
+            "category": Categories.SHOP_GREENGROCER,
         },
     }
 
+    # "Station Service Carrefour - Rambouillet", "Carrefour City Buxerolles", "Express Lunel"
+    branch_prefix = re.compile(
+        r"^(?:Station Service Carrefour|Parapharmacie)?[\s-]*(?:Carrefour\s+)?"
+        r"(?:Po?r?tager City|Bon App|City|Express|Market|Contact|Montagne|Traiteur)?\b[\s-]*",
+        re.IGNORECASE,
+    )
+
     def parse_item(self, item, feature, **kwargs):
+        name = item.pop("name", None) or ""
+        item["branch"] = self.branch_prefix.sub("", name) or None
         store_types = feature.get("properties").get("types", [])
         if store_types:
             parse_brand_and_category_from_mapping(item, store_types[0], self.brands)
             item["extras"]["store_type"] = store_types[0]
         # Unfortunately the "types" is often missing
-        elif "Parapharmacie" in item["name"]:
+        elif "Parapharmacie" in name:
+            # Not in NSI, so the name is not filled in.
+            item["name"] = "Parapharmacie Carrefour"
             apply_category(Categories.PHARMACY, item)
-        elif "Station Service Carrefour" in item["name"]:
+        elif "Station Service Carrefour" in name:
             apply_category(Categories.FUEL_STATION, item)
         else:
-            for brand in self.brands.values():
-                if brand["brand"] in item["name"]:
+            # Longest first, as "Carrefour" is in every brand name.
+            for brand in sorted(self.brands.values(), key=lambda brand: len(brand["brand"]), reverse=True):
+                if brand["brand"] in name:
                     item["brand"] = brand.get("brand")
                     item["brand_wikidata"] = brand.get("brand_wikidata")
                     apply_category(brand.get("category"), item)

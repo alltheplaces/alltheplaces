@@ -4,6 +4,7 @@ from urllib.parse import parse_qs, urlsplit
 import scrapy
 
 from locations.categories import Categories, apply_category
+from locations.google_url import extract_google_position
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
@@ -31,6 +32,21 @@ class DonQuijoteJPSpider(scrapy.Spider):
     # tenants (sushi counters etc.) and are not covered by this spider.
     DONDONDONKI_COUNTRIES = {"sg": "SG", "my": "MY", "gu": "GU"}
 
+    # Other PPIH group brands in Japan that share the locator, by icon class.
+    # Their store detail links point to each brand's own site.
+    APITA = {"brand": "アピタ", "brand_wikidata": "Q55384637"}
+    PIAGO = {"brand": "ピアゴ", "brand_wikidata": "Q91014434"}
+    OTHER_JP_BRANDS = {
+        "apita": (APITA, Categories.SHOP_SUPERMARKET),
+        "apitapower": (APITA, Categories.SHOP_SUPERMARKET),
+        "piago": (PIAGO, Categories.SHOP_SUPERMARKET),
+        "piagolafoodscore": (PIAGO, Categories.SHOP_SUPERMARKET),
+        "piagopower": (PIAGO, Categories.SHOP_SUPERMARKET),
+        "powersuperpiago": (PIAGO, Categories.SHOP_SUPERMARKET),
+        "olympic": ({"brand": "オリンピック", "brand_wikidata": "Q11292764"}, Categories.SHOP_SUPERMARKET),
+        "toysrus": ({"brand": "トイザらス", "brand_wikidata": "Q89826762"}, Categories.SHOP_TOYS),
+    }
+
     def parse(self, response):
         seen_country_urls = set()
 
@@ -44,13 +60,21 @@ class DonQuijoteJPSpider(scrapy.Spider):
                 .split()
             )
 
-            if icon not in self.DONKI_ICONS and not (icon == "domise" and "ドンキ" in name):
+            if (
+                icon not in self.DONKI_ICONS
+                and icon not in self.OTHER_JP_BRANDS
+                and not (icon == "domise" and "ドンキ" in name)
+            ):
                 continue
 
             href = store.xpath('.//ul[@class="shopList__linkBtnArea"]//a/@href').get()
             if not href:
                 continue
             url = response.urljoin(href)
+
+            if icon in self.OTHER_JP_BRANDS:
+                yield from self.parse_jp_store(store, name, url, *self.OTHER_JP_BRANDS[icon])
+                continue
 
             if "dondondonki.com" in url:
                 m = re.match(r"https?://www\.dondondonki\.com/([a-z]{2})/", url)
@@ -70,9 +94,9 @@ class DonQuijoteJPSpider(scrapy.Spider):
             if "shop_detail.php" in url:
                 yield from self.parse_jp_store(store, name, url)
 
-    def parse_jp_store(self, store, name, detail_url):
+    def parse_jp_store(self, store, name, detail_url, brand=None, category=Categories.SHOP_VARIETY_STORE):
         shop_id = parse_qs(urlsplit(detail_url).query).get("shop_id", [None])[0]
-        if not shop_id:
+        if not shop_id and not brand:
             return
 
         detail = store.xpath('.//dl[@class="shopList__shopDetail"]')
@@ -95,7 +119,7 @@ class DonQuijoteJPSpider(scrapy.Spider):
         ).strip()
 
         item = Feature(
-            ref=f"jp-{shop_id}",
+            ref=detail_url if brand else f"jp-{shop_id}",
             name=name,
             addr_full=addr_text,
             postcode=postcode,
@@ -103,10 +127,25 @@ class DonQuijoteJPSpider(scrapy.Spider):
             country="JP",
             website=detail_url,
         )
-        # No non-Google coordinate source exists for these stores; yield
-        # without lat/lon rather than deriving them from a Google Maps link.
         self.apply_jp_hours(item, hours_text, closed_text)
-        apply_category(Categories.SHOP_VARIETY_STORE, item)
+        apply_category(category, item)
+        if brand:
+            item.update(brand)
+            # Apita and Piago pages embed a Google Maps link with the store's lat,lon;
+            # Olympic pages have none, and toysrus.co.jp answers 403.
+            if "uny.co.jp" in detail_url:
+                yield scrapy.Request(detail_url, callback=self.parse_jp_map, cb_kwargs={"item": item})
+            else:
+                yield item
+            return
+        yield scrapy.Request(
+            f"https://www.donki.com/store/map.php?shop_id={shop_id}",
+            callback=self.parse_jp_map,
+            cb_kwargs={"item": item},
+        )
+
+    def parse_jp_map(self, response, item):
+        extract_google_position(item, response)
         yield item
 
     @staticmethod

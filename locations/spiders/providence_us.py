@@ -16,7 +16,7 @@ class ProvidenceUSSpider(StructuredDataSpider):
     requires_proxy = True
 
     def parse(self, response):
-        self.parse_location_results(response)
+        yield from self.parse_location_results(response)
         pager_script = response.xpath('//script[contains(text(), "dig.modules.paging(")]/text()').get()
         if total_pages_search_result := re.search(
             r"\", (\d+), \d+, \"__locationSearchGetPageRequest\"\);", pager_script
@@ -24,7 +24,7 @@ class ProvidenceUSSpider(StructuredDataSpider):
             total_pages = int(total_pages_search_result.group(1))
         else:
             return
-        for page_number in range(2, total_pages, 1):
+        for page_number in range(2, total_pages + 1):
             yield Request(url=response.url[:-1] + str(page_number), callback=self.parse_location_results)
 
     def parse_location_results(self, response):

@@ -4,7 +4,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 
 CHECKERS = {"brand": "Checkers", "brand_wikidata": "Q63919315"}
@@ -24,15 +24,17 @@ class CheckersAndRallysUSSpider(Spider):
             item["street_address"] = item.pop("street")
             item["addr_full"] = location["address"]["formatted_address"]
 
-            if m := re.match(r"^(Checkers|Rally's) ?\((\d+)\)(.+)?$", location["name"]):
-                if m.group(1) == "Checkers":
-                    item.update(CHECKERS)
-                elif m.group(1) == "Rally's":
+            if m := re.match(r"^(Checker'?s|Rally's) ?\((\d+)\)(.+)?$", location["name"]):
+                if m.group(1) == "Rally's":
                     item.update(RALLYS)
+                else:
+                    item.update(CHECKERS)
                 item["ref"] = m.group(2)
             else:
                 self.logger.error("Unexpected location: {}".format(location["name"]))
 
+            apply_yes_no(Extras.DELIVERY, item, location.get("offers_delivery"))
+            apply_yes_no(Extras.TAKEAWAY, item, location.get("offers_pickup"))
             apply_category(Categories.FAST_FOOD, item)
 
             yield item

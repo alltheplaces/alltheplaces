@@ -5,7 +5,8 @@ import xmltodict
 from scrapy import Spider
 from scrapy.http import Request, Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 
 
@@ -73,12 +74,29 @@ class CaixabankESSpider(Spider):
         # "telefono" is a single national hotline (+34 600 40 40 90) repeated identically across every
         # branch, not a branch-specific line, so it is intentionally not used here.
         if url_seo := centro.get("urlSeo"):
-            item["website"] = "https://www4.caixabank.es" + url_seo
+            item["website"] = "https://www.caixabank.es" + url_seo
 
         if tipo == "oficina":
             item["branch"] = item.pop("name")
             apply_category(Categories.BANK, item)
+            apply_yes_no(Extras.ATM, item, int(centro.get("numCajeros") or 0) > 0)
+            if item.get("website"):
+                # The weekly hours are only on the branch page.
+                yield Request(item["website"], callback=self.parse_branch_hours, cb_kwargs={"item": item})
+                return
         else:
             apply_category(Categories.ATM, item)
 
+        yield item
+
+    def parse_branch_hours(self, response: Response, item: Feature) -> Any:
+        item["opening_hours"] = OpeningHours()
+        for day in response.xpath('//ul[@class="smap__detail-hours-list"]/li'):
+            day_name = sanitise_day(day.xpath('.//*[contains(@class, "smap__detail-hours-day")]/text()').get())
+            # "from 08:15 to 14:15 and from 16:00 to 19:00", or "closed"
+            hours = " ".join(day.xpath('.//*[contains(@class, "smap__detail-hours-time")]//text()').getall())
+            if "closed" in hours.lower():
+                item["opening_hours"].set_closed(day_name)
+            for open_time, close_time in re.findall(r"(\d{1,2}:\d\d) to (\d{1,2}:\d\d)", hours):
+                item["opening_hours"].add_range(day_name, open_time, close_time)
         yield item

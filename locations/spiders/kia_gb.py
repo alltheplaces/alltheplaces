@@ -18,7 +18,7 @@ class KiaGBSpider(Spider):
     def parse(self, response):
         for location in response.json()["data"]["list"]:
             for location_type in ["sales", "service"]:
-                if location_type == "service" and "servicingYn" == "N":
+                if location_type == "service" and location["servicingYn"] == "N":
                     continue  # Servicing not available at this location
 
                 item = DictParser.parse(location)
@@ -34,16 +34,19 @@ class KiaGBSpider(Spider):
                         location.get("address6"),
                     ]
                 )
-                item["phone"] = location.get("salesPhone", location.get("aftersalesPhone"))
-                if location["url"].startswith("kia.com"):
-                    item["website"] = "https://www." + location["url"]
-                elif location["url"].startswith("www.kia.com"):
-                    item["website"] = "https://" + location["url"]
+                item["phone"] = location["salesPhone"]
+                if location_type == "service" and location["aftersalesPhone"]:
+                    item["phone"] = location["aftersalesPhone"]
+                url = location.get("url") or ""
+                if url.startswith("kia.com"):
+                    item["website"] = "https://www." + url
+                elif url.startswith("www.kia.com"):
+                    item["website"] = "https://" + url
 
                 hours_text = " ".join(
                     [
                         "{}: {}".format(day_hours["name"], day_hours["hours"])
-                        for day_hours in location.get(f"{location_type}Hours", [])
+                        for day_hours in location.get(f"{location_type}Hours") or []
                     ]
                 )
                 item["opening_hours"] = OpeningHours()

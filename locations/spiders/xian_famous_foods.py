@@ -13,6 +13,7 @@ from locations.items import Feature
 class XianFamousFoodsSpider(scrapy.Spider):
     name = "xian_famous_foods"
     item_attributes = {
+        "name": "Xi'an Famous Foods",
         "brand": "Xi'an Famous Foods",
         "brand_wikidata": "Q8044020",
     }
@@ -58,7 +59,7 @@ class XianFamousFoodsSpider(scrapy.Spider):
 
         item = Feature(
             ref=ref,
-            name=f"Xi'an Famous Foods - {location_name.strip()}",
+            branch=location_name.strip(),
             street_address=street_address,
             city=city,
             state=state,
@@ -228,8 +229,8 @@ class XianFamousFoodsSpider(scrapy.Spider):
 
         opening_hours = OpeningHours()
 
-        # Normalize hours format
-        hours = hours.strip()
+        # Normalize hours format, without a note such as "[CLOSED for renovations, about 2 weeks]"
+        hours = re.sub(r"\[.*?\]", "", hours).strip()
 
         # Try each hours format handler
         if self._handle_everyday_hours(opening_hours, hours):

@@ -5,13 +5,17 @@ from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.structured_data_spider import StructuredDataSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
-class DieselSpider(SitemapSpider, StructuredDataSpider):
+class DieselSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
     name = "diesel"
     item_attributes = {"brand": "Diesel", "brand_wikidata": "Q158285"}
     sitemap_urls = ["https://uk.diesel.com/en/sitemap-stores-en-gb.xml"]
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         if email := item.get("email"):

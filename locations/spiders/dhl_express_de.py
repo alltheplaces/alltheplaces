@@ -19,7 +19,7 @@ class DhlExpressDESpider(scrapy.Spider):
     def parse(self, response):
         urls = response.xpath('//a[contains(@href,"results?")]')
         for url in urls:
-            id_location = re.findall(r"id:[-\w]+", url.xpath("./@href").get())[0][3:]
+            id_location = re.search(r"id:(?:%20)?([-\w]+)", url.xpath("./@href").get(), re.IGNORECASE).group(1)
             url = f"https://wsbexpress.dhl.com/ServicePointLocator/restV3/servicepoints?servicePointResults=10&servicePointID={id_location}&languageScriptCode=Latn&language=eng&languageCountryCode=DE&resultUom=km&key=963d867f-48b8-4f36-823d-88f311d9f6ef"
             yield scrapy.Request(url=url, callback=self.parse_location)
 

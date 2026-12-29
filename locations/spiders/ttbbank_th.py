@@ -59,7 +59,7 @@ class TtbbankTHSpider(Spider):
             item["opening_hours"] = OpeningHours()
             for day in DAYS_FULL:
                 if times := location.get("{}_hours".format(day.lower())):
-                    start_time, end_time = times.replace(".", ":").split("-")
+                    start_time, end_time = times.replace("น.", "").replace(".", ":").split("-")
                     item["opening_hours"].add_range(day, start_time.strip(), end_time.strip())
 
             if kwargs["key"] == "location_branch":

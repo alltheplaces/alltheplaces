@@ -4,7 +4,7 @@ import chompjs
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -53,6 +53,7 @@ class KfcDESpider(Spider):
                     self.crawler.stats.inc_value("unknown_service/{}".format(service))
 
             apply_yes_no(Extras.INDOOR_SEATING, item, "dinein" in location["dispositions"])
+            apply_category(Categories.FAST_FOOD, item)
             yield item
 
     def parse_opening_hours(self, rules: list[dict], mode: str) -> OpeningHours:

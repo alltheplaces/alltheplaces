@@ -6,7 +6,7 @@ from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 
 
 class RaSushiUSSpider(SitemapSpider):
@@ -33,4 +33,7 @@ class RaSushiUSSpider(SitemapSpider):
         for rule in response.xpath('(//div[@class="operating-times"])[1]//li/text()').getall():
             item["opening_hours"].add_ranges_from_string(rule.replace("Midnight", "11:59PM"))
         apply_category(Categories.RESTAURANT, item)
+        if item["branch"].endswith(", Temporarily Closed"):
+            item["branch"] = item["branch"].removesuffix(", Temporarily Closed")
+            set_temporarily_closed(item)
         yield item

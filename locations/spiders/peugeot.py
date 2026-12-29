@@ -14,6 +14,7 @@ class PeugeotSpider(scrapy.Spider):
         "https://www.peugeot.fr/apps/atomic/DealersServlet?path=L2NvbnRlbnQvcGV1Z2VvdC93b3JsZHdpZGUvZnJhbmNlL2ZyX2Zy&searchType=latlong",
         "https://www.peugeot.com.my/apps/atomic/DealersServlet?path=L2NvbnRlbnQvcGV1Z2VvdC93b3JsZHdpZGUvbWFsYXlzaWEvZW4%3D&searchType=latlong",
         "https://www.peugeot-eg.com/apps/atomic/DealersServlet?path=L2NvbnRlbnQvcGV1Z2VvdC93b3JsZHdpZGUvZWd5cHQvZW4%3D&searchType=latlong",
+        "https://www.peugeot.co.uk/apps/atomic/DealersServlet?distance=300&latitude=51.50643&longitude=-0.12721&maxResults=40000&orderResults=false&path=L2NvbnRlbnQvcGV1Z2VvdC93b3JsZHdpZGUvdWsvZW4%3D&searchType=latlong",
     ]
 
     item_attributes = {"brand": "Peugeot", "brand_wikidata": "Q6742"}

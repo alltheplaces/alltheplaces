@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import clean_address
@@ -11,7 +11,7 @@ from locations.storefinders.algolia import AlgoliaSpider
 
 class OrangePLSpider(AlgoliaSpider):
     name = "orange_pl"
-    item_attributes = {"brand": "Orange", "brand_wikidata": "Q1431486", "extras": Categories.SHOP_MOBILE_PHONE.value}
+    item_attributes = {"brand": "Orange", "brand_wikidata": "Q1431486"}
     api_key = "7a46160ed01bb0af2c2af8d14b97f3c5"
     app_id = "0KNEMTBXX3"
     index_name = "OEPL_en"
@@ -26,6 +26,7 @@ class OrangePLSpider(AlgoliaSpider):
         item["website"] = f"https://salony.orange.pl/pl/{feature['url_location']}"
         item.pop("name", None)
         item["opening_hours"] = self.extract_opening_hours(feature)
+        apply_category(Categories.SHOP_MOBILE_PHONE, item)
         yield item
 
     def extract_opening_hours(self, feature: dict) -> OpeningHours:

@@ -28,7 +28,8 @@ class FantasticFurnitureAUSpider(Spider):
             item["street_address"] = clean_address([location["address"].get("line1"), location["address"].get("line2")])
             item["addr_full"] = location["address"]["formattedAddress"].replace(" , ", ", ")
             item.pop("street")
-            item["state"] = location["address"]["region"]["name"]
+            if region := location["address"].get("region"):
+                item["state"] = region["name"]
             item["phone"] = location["address"].get("phone")
             item.pop("website")
             for image in location["storeImages"]:
@@ -47,6 +48,7 @@ class FantasticFurnitureAUSpider(Spider):
                     "%I:%M %p",
                 )
 
+            item["branch"] = item.pop("name")
             yield item
 
         if response.meta["page"] == 0:

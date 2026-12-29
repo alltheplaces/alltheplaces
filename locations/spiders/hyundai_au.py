@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.hyundai_kr import HYUNDAI_SHARED_ATTRIBUTES
 
@@ -40,6 +40,9 @@ class HyundaiAUSpider(JSONBlobSpider):
 
         item["name"] = feature.get("tradingName") or feature.get("dealerCode")
         item["street_address"] = item.pop("street")
+        if (street := item.get("street_address")) and "opening soon" in street.lower():
+            item.pop("street_address", None)
+            set_planned(item)
         item["email"] = next(
             (address for address in self.email_addresses(feature) if address.lower() in self.dealer_addresses), None
         )

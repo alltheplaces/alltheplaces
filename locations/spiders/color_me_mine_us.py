@@ -26,8 +26,9 @@ class ColorMeMineUSSpider(WPStoreLocatorSpider):
             return
 
         item["ref"] = feature["id"]
-        item["branch"] = item.pop("name", None)
-        item["website"] = feature.get("url")
+        item["branch"] = (item.pop("name", None) or "").removesuffix(" – Now Open!")
+        if url := feature.get("url"):
+            item["website"] = url.replace("https:://", "https://")
 
         apply_category({"amenity": "training", "training": "ceramics_painting"}, item)
 

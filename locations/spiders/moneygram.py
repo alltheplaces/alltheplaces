@@ -236,14 +236,28 @@ class MoneygramSpider(scrapy.Spider):
             item = DictParser.parse(location)
             item["branch"] = item.pop("name")
             item["ref"] = " - ".join([item["ref"], kwargs["country"]])
-            try:
-                oh = OpeningHours()
-                for key, value in location.get("locationOperatingHours").items():
-                    day = key.replace("Hours", "")
-                    open_time, close_time = value.split(" - ")
-                    oh.add_range(day=day, open_time=open_time, close_time=close_time, time_format="%I:%M %p")
-                item["opening_hours"] = oh
-            except:
-                pass
+            # e.g. "MADE IN ORIENT - JENA" or "CIRCLE K - #2705395": the agent's
+            # business, then the city or store number, cut at 40 characters
+            name = item["branch"] or ""
+            host, separator, _ = name.partition(" - ")
+            host = host.strip()
+            if host and (separator or len(name) < 40) and "MONEYGRAM" not in host.upper():
+                item["located_in"] = host
+            item["opening_hours"] = self.parse_hours(location.get("locationOperatingHours") or {})
 
             yield item
+
+    def parse_hours(self, hours: dict) -> OpeningHours:
+        oh = OpeningHours()
+        for key, value in hours.items():
+            day = key.replace("Hours", "")
+            try:
+                open_time, close_time = value.split(" - ")
+                if open_time == close_time:
+                    # Closed days are given as "12:00 AM - 12:00 AM"
+                    oh.set_closed(day)
+                else:
+                    oh.add_range(day=day, open_time=open_time, close_time=close_time, time_format="%I:%M %p")
+            except (AttributeError, ValueError):
+                self.logger.debug(f"Unparsed hours {key}: {value}")
+        return oh

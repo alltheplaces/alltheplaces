@@ -6,7 +6,7 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class SnarfsUSSpider(Spider):
@@ -22,9 +22,12 @@ class SnarfsUSSpider(Spider):
             slug = store.pop("url")
             item = DictParser.parse(store)
             item["branch"] = item.pop("name")
+            item["street_address"] = item.pop("street", None)
             if state := self.states.get(store["state"]):
                 item["website"] = response.urljoin(f"/locations/{state}/{slug}")
-            if store["hours"] != "Closed":
+            if store["comingSoon"]:
+                set_planned(item)
+            elif store["hours"] != "Closed":
                 item["opening_hours"] = OpeningHours()
                 open_time, close_time = store["hours"].split(" - ")
                 item["opening_hours"].add_days_range(DAYS, open_time, close_time, time_format="%I:%M%p")

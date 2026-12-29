@@ -2,6 +2,7 @@ import re
 
 import scrapy
 
+from locations.country_utils import CountryUtils
 from locations.hours import OpeningHours
 from locations.items import Feature
 
@@ -10,6 +11,7 @@ class TrekBikesSpider(scrapy.Spider):
     name = "trek_bikes"
     allowed_domains = ["www.trekbikes.com"]
     start_urls = ["https://www.trekbikes.com/store-finder/allRetailers/"]
+    country_utils = CountryUtils()
 
     def parse(self, response):
         if "var storeDescription" in response.text:
@@ -42,6 +44,10 @@ class TrekBikesSpider(scrapy.Spider):
         if (lat, lon) == ("0.0", "0.0"):
             lat, lon = None, None
 
+        website = response.url
+        if self.country_utils.to_iso_alpha2_country_code(data["storeaddresscountryname"]) == "FR":
+            website = website.replace("/us/en_US/", "/fr/fr_FR/")
+
         properties = {
             "ref": response.url,
             "name": data["storeDescription"],
@@ -52,7 +58,7 @@ class TrekBikesSpider(scrapy.Spider):
             "postcode": data["storeaddresspostalCode"],
             "country": data["storeaddresscountryname"],
             "opening_hours": opening_hours,
-            "website": response.xpath('//*[contains(.,"Retailer website")]/@href').get(response.url),
+            "website": response.xpath('//*[contains(.,"Retailer website")]/@href').get(website),
             "phone": phone,
         }
 

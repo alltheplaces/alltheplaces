@@ -19,7 +19,7 @@ class TopIESpider(Spider):
             item["website"] = response.urljoin(location["properties"]["link"])
 
             apply_yes_no(Extras.ATM, item, location["properties"]["hasAtm"] is True)
-            apply_yes_no(Extras.ATM, item, location["properties"]["hasToilets"] is True)
+            apply_yes_no(Extras.TOILETS, item, location["properties"]["hasToilets"] is True)
             apply_yes_no(Access.HGV, item, location["properties"]["hasHGV"] is True)
             apply_yes_no(Fuel.ADBLUE, item, location["properties"]["hasAdBlue"] is True)
             apply_yes_no(Fuel.KEROSENE, item, location["properties"]["hasKerosenePump"] is True)

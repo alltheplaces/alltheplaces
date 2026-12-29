@@ -10,6 +10,7 @@ from locations.geo import city_locations
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
+from locations.spiders.lloyds_bank_gb import BANKING_HUB
 
 
 class BarclaysGBSpider(Spider):
@@ -49,5 +50,9 @@ class BarclaysGBSpider(Spider):
                 item["opening_hours"].set_closed(day)
             else:
                 item["opening_hours"].add_range(day=day, open_time=open_time, close_time=close_time)
+
+        if item["street_address"].startswith("Banking Hub - "):
+            item.update(BANKING_HUB)
+            item["street_address"] = item["street_address"].removeprefix("Banking Hub - ")
 
         return item

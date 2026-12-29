@@ -2,6 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -28,8 +29,7 @@ class DinoPLSpider(JSONBlobSpider):
     name = "dino_pl"
     item_attributes = {"brand": "Dino", "brand_wikidata": "Q11694239"}
     allowed_domains = ["marketdino.pl"]
-    custom_settings = {"ROBOTSTXT_OBEY": False}
-    start_urls = ["https://marketdino.pl/map/_payload.json"]
+    start_urls = ["https://api.marketdino.pl/api/v1/dino_content/filer/regioninfo-geofile/"]
     no_refs = True
 
     def extract_json(self, response: Response) -> list:
@@ -39,11 +39,13 @@ class DinoPLSpider(JSONBlobSpider):
                 "lon": v["geometry"]["coordinates"][0],
                 "lat": v["geometry"]["coordinates"][1],
             }
-            for v in populate(0, response.json())["data"][1]["map-data"]["features"]
+            for v in response.json()["features"]
         ]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name", "").strip().rsplit(" ", 1)[0]
+
+        apply_category(Categories.SHOP_SUPERMARKET, item)
 
         try:
             item["opening_hours"] = self.parse_opening_hours(feature)

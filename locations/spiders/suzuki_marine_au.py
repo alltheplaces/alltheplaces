@@ -17,6 +17,7 @@ class SuzukiMarineAUSpider(JSONBlobSpider):
     start_urls = ["https://www.suzukimarine.com.au/find-dealers/dealersByState?state=all"]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        item["street_address"] = item.pop("street")
         if feature.get("LatLong"):
             item["lat"], item["lon"] = feature["LatLong"].split(",")
 

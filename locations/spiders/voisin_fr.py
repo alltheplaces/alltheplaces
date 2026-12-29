@@ -36,10 +36,10 @@ class VoisinFRSpider(JSONBlobSpider):
 
         # Street is HTML with line breaks between a venue name (e.g. a
         # shopping centre) and the street address; flatten it to plain text.
-        if street := feature.get("street"):
+        if street := feature.pop("street", None):
             street = re.sub(r"<br\s*/?>", ", ", street)
             street = re.sub(r"<[^>]+>", "", street)
-            feature["street"] = street
+            feature["street_address"] = street
 
         # City field is actually "<postcode> <city>" combined.
         if city := feature.get("city"):

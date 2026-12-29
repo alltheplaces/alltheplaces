@@ -163,6 +163,16 @@ def test_resolve_location_set(coder):
     }
 
 
+def test_resolve_location_set_subtracts_excludes_from_includes(coder):
+    location_set = {"include": ["cz", "de"], "exclude": ["cz", "tr"]}
+    assert resolve_location_set(location_set, coder) == {"include": ["de"], "exclude": ["tr"]}
+
+
+def test_resolve_location_set_keeps_excludes_carved_out_of_world(coder):
+    location_set = {"include": ["001", "cz"], "exclude": ["cz"]}
+    assert resolve_location_set(location_set, coder) == {"include": ["001"], "exclude": ["cz"]}
+
+
 def test_resolve_location_set_keeps_unknown_and_logs(coder, caplog):
     assert resolve_location_set({"include": ["narnia"]}, coder, "brand-1") == {"include": ["narnia"]}
     assert "narnia" in caplog.text and "brand-1" in caplog.text

@@ -3,10 +3,10 @@ from typing import AsyncIterator
 from scrapy.http import JsonRequest
 
 from locations.geo import city_locations
-from locations.spiders.dominos_pizza_au import DominosPizzaAUSpider
+from locations.spiders.dominos_pizza_nz import DominosPizzaNZSpider
 
 
-class DominosPizzaFRSpider(DominosPizzaAUSpider):
+class DominosPizzaFRSpider(DominosPizzaNZSpider):
     name = "dominos_pizza_fr"
     item_attributes = {"brand": "Domino's", "brand_wikidata": "Q839466"}
     allowed_domains = ["dominos.fr"]

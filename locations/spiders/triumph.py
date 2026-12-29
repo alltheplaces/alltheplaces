@@ -12,6 +12,22 @@ class TriumphSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://storelocator.triumph.com/en/sitemap.xml"]
     sitemap_rules = [(r"/en/.+/triumph-[-\w]+-(\d+)/?$", "parse_sd")]
     drop_attributes = {"facebook"}
+    # Store pages link to every language version. Use the version in the
+    # store country's language where the site has one; others stay in English.
+    country_languages = {
+        "AT": "de_at",
+        "CZ": "cs",
+        "DE": "de",
+        "DK": "da",
+        "ES": "es",
+        "FR": "fr",
+        "HU": "hu",
+        "IT": "it",
+        "NL": "nl",
+        "PL": "pl",
+        "PT": "pt",
+        "SE": "sv",
+    }
 
     def pre_process_data(self, ld_data: dict, **kwargs):
         ld_data.pop("@id", None)  # capture store id as ref instead of website
@@ -23,4 +39,7 @@ class TriumphSpider(SitemapSpider, StructuredDataSpider):
             item["name"] = "Triumph Outlet"
         else:
             item["name"] = "Triumph"
+        if language := self.country_languages.get(item.get("country")):
+            if website := response.xpath(f'//link[@rel="alternate"][@hreflang="{language}"]/@href').get():
+                item["website"] = website
         yield item

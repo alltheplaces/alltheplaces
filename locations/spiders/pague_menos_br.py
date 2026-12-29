@@ -13,6 +13,7 @@ from locations.items import Feature
 class PagueMenosBRSpider(Spider):
     name = "pague_menos_br"
     item_attributes = {"brand": "Pague Menos", "brand_wikidata": "Q7124466"}
+    custom_settings = {"ROBOTSTXT_OBEY": False}
 
     def make_request(self, latitude: float, longitude: float, page: int) -> JsonRequest:
         return JsonRequest(
@@ -39,6 +40,8 @@ class PagueMenosBRSpider(Spider):
                 item["opening_hours"].add_range(
                     DAYS[rule["DayOfWeek"] - 1], rule["OpeningTime"], rule["ClosingTime"], time_format="%H:%M:%S"
                 )
+            if "Extrafarma" in location["friendlyName"]:
+                item["brand"], item["brand_wikidata"] = "Extrafarma", "Q20055480"
             apply_category(Categories.PHARMACY, item)
             yield item
 

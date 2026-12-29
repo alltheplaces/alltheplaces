@@ -6,6 +6,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_WEEKDAY, DAYS_WEEKEND, OpeningHours
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.mapion import MapionSpider
 
 
@@ -21,7 +22,8 @@ class NorthPacificBankJPSpider(MapionSpider):
 
         item["name"] = "北洋銀行"
         item["branch"] = data.get("name").split("（")[0]
-        item.set_tag("branch:ja-Hira", data.get("poi_name_yomi"))
+        if yomi := data.get("poi_name_yomi"):
+            item.set_tag("branch:ja-Hira", katakana_to_hiragana(yomi))
 
         oh = OpeningHours()
         if data.get("kind") == "20":

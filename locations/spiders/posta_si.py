@@ -1,8 +1,12 @@
+import re
+
 import scrapy
 
 from locations.categories import Categories, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
+
+PS_PAKETOMAT = {"brand": "PS Paketomat", "brand_wikidata": "Q110748273"}
 
 
 class PostaSISpider(scrapy.Spider):
@@ -21,9 +25,9 @@ class PostaSISpider(scrapy.Spider):
     def parse(self, response):
         for posta in response.json():
 
-            # Skip everything that isn't a post office (newsagents, petrol stations...)
+            # Skip everything that isn't a post office or a parcel locker (newsagents, petrol stations...)
             # 0 = Pošta, 1 = BS petrol, 2 = PS Paketomat, 4 = BS MOL, 7 = TRAFIKA 3DVA
-            if posta["VrstaEnote"] != 0:
+            if posta["VrstaEnote"] not in (0, 2):
                 continue
 
             # Units with no physical location, only used for administrative purposes
@@ -34,6 +38,10 @@ class PostaSISpider(scrapy.Spider):
             if posta["PostalId"] in self.ids_seen:
                 continue
             self.ids_seen.add(posta["PostalId"])
+
+            if posta["VrstaEnote"] == 2:
+                yield self.parse_locker(posta)
+                continue
 
             feature = Feature(
                 ref=posta["PostalId"],
@@ -54,6 +62,22 @@ class PostaSISpider(scrapy.Spider):
             apply_yes_no("services:copy", feature, 12 in service_ids)  # 12 = Fotokopiranje
 
             yield feature
+
+    def parse_locker(self, locker):
+        feature = Feature(
+            ref=locker["PostalId"],
+            lat=locker["Pin"]["GPSx"],
+            lon=locker["Pin"]["GPSy"],
+            street_address=locker["PostalAddress"].strip(),
+            country="SI",
+            opening_hours=self.parse_open_hours(locker["FormatWorkingDays"]),
+        )
+        # "PS paketomat 2753 Ravne na Koroškem": locker number, then the place
+        if m := re.search(r"\d{4}\s+(.+)$", locker["PostalClassNumAndTitle"]):
+            feature["city"] = m.group(1).strip()
+        feature.update(PS_PAKETOMAT)
+        apply_category(Categories.PARCEL_LOCKER, feature)
+        return feature
 
     def parse_open_hours(self, lst):
         opening_hours = OpeningHours()

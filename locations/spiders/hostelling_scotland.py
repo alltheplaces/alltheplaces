@@ -1,4 +1,6 @@
 import html
+import json
+from typing import Any
 
 from scrapy import Spider
 from scrapy.http import Response
@@ -11,33 +13,18 @@ from locations.user_agents import BROWSER_DEFAULT
 class HostellingScotlandSpider(Spider):
     name = "hostelling_scotland"
     item_attributes = {"brand": "Hostelling Scotland", "brand_wikidata": "Q7438052", "country": "GB"}
-    start_urls = ["https://www.hostellingscotland.org.uk/inspiration/view-all-hostels/"]
+    start_urls = ["https://hostellingscotland.org.uk/our-hostels/search/"]
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
-    def parse(self, response: Response, **kwargs):
-        data_raw = response.xpath('//input[@id="data"]/@value').get("")
-        data_raw = html.unescape(data_raw)
-        for record in data_raw.split("::"):
-            if not record.strip():
-                continue
-            parts = record.split(",")
-            if len(parts) < 5:
-                continue
-            name = parts[0].strip().strip('"')
-            try:
-                lat = float(parts[1].strip())
-                lon = float(parts[2].strip())
-            except (ValueError, IndexError):
-                continue
-            slug = parts[4].strip().strip('"')
-            url = response.urljoin(slug)
+    def parse(self, response: Response, **kwargs: Any) -> Any:
+        for location in json.loads(response.xpath('//script[@id="hostel-data"]/text()').get()):
             yield response.follow(
-                url,
+                location["url"],
                 callback=self.parse_hostel,
-                meta={"name": name, "lat": lat, "lon": lon},
+                meta={"name": location["name"], "lat": location["lat"], "lon": location["lng"]},
             )
 
-    def parse_hostel(self, response: Response, **kwargs):
+    def parse_hostel(self, response: Response, **kwargs: Any) -> Any:
         item = Feature()
         item["branch"] = response.meta["name"]
         item["lat"] = response.meta["lat"]
@@ -46,20 +33,7 @@ class HostellingScotlandSpider(Spider):
         item["ref"] = response.url
         item.update(self.item_attributes)
 
-        # Address: first icon-text__content block contains address spans
-        # Format: span[0] = "street, city" (may have multiple comma parts), span[1] = postcode
-        content_blocks = response.css(".icon-text__content")
-        if content_blocks:
-            spans = content_blocks[0].css("span::text").getall()
-            if len(spans) >= 2:
-                addr_city = spans[0].strip()
-                if "," in addr_city:
-                    street, _, city = addr_city.rpartition(",")
-                    item["street_address"] = street.strip()
-                    item["city"] = city.strip()
-                else:
-                    item["city"] = addr_city
-                item["postcode"] = spans[1].strip()
+        item["addr_full"] = response.xpath('normalize-space(//*[@id="hostelAddress"]//a[@href="#hostelMap"])').get()
 
         # Phone: href="tel:..." (HTML entity encoded)
         phone_href = response.xpath('//a[starts-with(@href, "tel:")]/@href').get("")

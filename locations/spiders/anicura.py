@@ -3,6 +3,7 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import OpeningHours
+from locations.items import set_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -59,4 +60,7 @@ class AnicuraSpider(SitemapSpider, StructuredDataSpider):
 
         apply_category(Categories.VETERINARY, item)
 
+        if item["branch"].endswith(" (PERMANENT GESLOTEN)"):
+            item["branch"] = item["branch"].removesuffix(" (PERMANENT GESLOTEN)")
+            set_closed(item)
         yield item

@@ -7,6 +7,7 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
+from locations.hours import OpeningHours
 
 
 class AbGRSpider(Spider):
@@ -25,7 +26,7 @@ class AbGRSpider(Spider):
                                 "lang": "en",
                                 "query": "",
                                 "currentPage": 0,
-                                "options": "STORELOCATOR_MINIFIED",
+                                "options": "DEFAULT",
                             }
                         ),
                         "extensions": json.dumps(
@@ -38,7 +39,8 @@ class AbGRSpider(Spider):
                         ),
                     }
                 )
-            )
+            ),
+            headers={"x-apollo-operation-name": "GetStoreSearch"},
         )
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -49,6 +51,15 @@ class AbGRSpider(Spider):
             item["addr_full"] = location["address"]["formattedAddress"]
             item["phone"] = "; ".join(location["address"]["phone"].split(","))
             item["website"] = "https://www.ab.gr/storedetails/{}".format(location["urlName"])
+
+            item["opening_hours"] = OpeningHours()
+            for day in location["openingHours"]["groceryOpeningList"][:7]:
+                if day["closed"]:
+                    item["opening_hours"].set_closed(day["weekDay"])
+                else:
+                    item["opening_hours"].add_range(
+                        day["weekDay"], day["openingTime"][-8:-3], day["closingTime"][-8:-3]
+                    )
 
             services = [s["code"] for s in location["storeServices"]]
             apply_yes_no(Extras.WIFI, item, "FREEWIFI" in services)

@@ -1,7 +1,10 @@
 from typing import Iterable
 
-from locations.categories import Categories, apply_category
+from scrapy.http import Response
+
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
+from locations.linked_data_parser import LinkedDataParser
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 
@@ -10,7 +13,22 @@ class OriginToshuSpider(LocationCloudSpider):
     api_endpoint = "https://shop.toshu.co.jp/toshu/api/proxy2/shop/list"
     website_formatter = "https://shop.toshu.co.jp/toshu/spot/detail?code={}"
 
+    def parse_detail_page(self, response: Response, item: Feature, source_feature: dict) -> Iterable[Feature]:
+        item["website"] = response.url
+        # The page lists only the facilities a shop has.
+        facilities = response.xpath('//*[@data-ct-column-code="00045"]//li/text()').getall()
+        apply_yes_no(Extras.TAKEAWAY, item, "テイクアウト" in facilities)
+        apply_yes_no(Extras.INDOOR_SEATING, item, "イートイン" in facilities)
+        apply_yes_no(Extras.DELIVERY, item, "デリバリー" in facilities)
+        apply_yes_no(Extras.PARKING, item, "駐車場" in facilities)
+        apply_yes_no("socket:nema_1_15", item, "コンセント" in facilities)
+
+        if ld_data := LinkedDataParser.find_linked_data(response, "LocalBusiness"):
+            item["opening_hours"] = LinkedDataParser.parse_opening_hours(ld_data)
+        yield item
+
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
+        item["phone"] = source_feature["phone"]
         name = source_feature.get("name") or ""
         match source_feature["categories"][0]["name"]:
             case "キッチンオリジン":

@@ -1,7 +1,7 @@
 import chompjs
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -9,11 +9,7 @@ from locations.hours import OpeningHours
 class PayomaticUSSpider(Spider):
     name = "payomatic_us"
     start_urls = ["https://www.payomatic.com/store-locator/"]
-    item_attributes = {
-        "brand": "Payomatic",
-        "brand_wikidata": "Q48742899",
-        "extras": Categories.SHOP_MONEY_LENDER.value,
-    }
+    item_attributes = {"brand": "Payomatic", "brand_wikidata": "Q48742899"}
 
     def parse(self, response):
         searchstr = "var stores_data = "
@@ -37,4 +33,5 @@ class PayomaticUSSpider(Spider):
                     oh.add_ranges_from_string(f"{day} {hours}")
             item["opening_hours"] = oh
 
+            apply_category(Categories.SHOP_MONEY_LENDER, item)
             yield item

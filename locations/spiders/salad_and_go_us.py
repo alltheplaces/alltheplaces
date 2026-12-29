@@ -13,8 +13,10 @@ class SaladAndGoUSSpider(Spider):
         for location in response.xpath('//div[@class="marker"]'):
             item = Feature()
 
-            item["name"] = location.xpath("@data-name").get()
+            item["branch"] = location.xpath("@data-name").get()
             item["addr_full"] = location.xpath("@data-address").get()
+            item["phone"] = location.attrib["data-phone"]
+            apply_yes_no(Extras.DELIVERY, item, location.attrib["data-delivery"] == "1")
             item["lat"] = location.xpath("@data-lat").get()
             item["lon"] = location.xpath("@data-lng").get()
             item["ref"] = item["website"] = location.xpath("@data-link").get()

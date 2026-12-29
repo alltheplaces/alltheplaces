@@ -10,7 +10,7 @@ from locations.hours import DAYS, OpeningHours
 
 class HMartUSSpider(Spider):
     name = "h_mart_us"
-    item_attributes = {"brand": "H Mart", "brand_wikidata": "Q5636306"}
+    item_attributes = {"name": "H Mart", "brand": "H Mart", "brand_wikidata": "Q5636306"}
 
     async def start(self):
         yield JsonRequest(

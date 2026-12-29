@@ -2,14 +2,14 @@ import re
 
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class ElJannahAUSpider(Spider):
     name = "el_jannah_au"
-    item_attributes = {"brand": "El Jannah", "brand_wikidata": "Q96377069", "extras": Categories.FAST_FOOD.value}
+    item_attributes = {"brand": "El Jannah", "brand_wikidata": "Q96377069"}
     allowed_domains = ["eljannah.com.au"]
     start_urls = ["https://eljannah.com.au/locations/"]
 
@@ -26,7 +26,7 @@ class ElJannahAUSpider(Spider):
         for location in response.xpath('//div[@class="location-item"]'):
             properties = {
                 "ref": location.xpath("./div[1]/@data-key").get(),
-                "name": location.xpath('./div[1]/h5[contains(@class, "line-item-title")]/text()').get("").strip(),
+                "branch": location.xpath('./div[1]/h5[contains(@class, "line-item-title")]/text()').get("").strip(),
                 "addr_full": location.xpath(
                     './div[1]/div[@class="location-item-row"][1]/div[@class="location-item-text"]/text()'
                 )
@@ -48,4 +48,9 @@ class ElJannahAUSpider(Spider):
                 )
             )
             properties["opening_hours"].add_ranges_from_string(hours_string)
-            yield Feature(**properties)
+            apply_category(Categories.FAST_FOOD, properties)
+            item = Feature(**properties)
+            if " - (Opening:" in item["branch"]:
+                item["branch"] = item["branch"].partition(" - (Opening:")[0].rstrip()
+                set_planned(item)
+            yield item

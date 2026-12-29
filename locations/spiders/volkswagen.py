@@ -10,7 +10,7 @@ from locations.categories import Categories, Extras, apply_category, apply_yes_n
 from locations.country_utils import get_locale
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.json_blob_spider import JSONBlobSpider
 
 VOLKSWAGEN_SHARED_ATTRIBUTES = {"brand": "Volkswagen", "brand_wikidata": "Q246"}
@@ -173,6 +173,9 @@ class VolkswagenSpider(JSONBlobSpider):
                     item["country"] = "FR"
         if "businessHours" in feature and len(feature["businessHours"]) > 0:
             self.parse_hours(feature["businessHours"], item)
+        if (name := item.get("name")) and name.endswith(" (Servicio Oficial cerrado temporalmente)"):
+            item["name"] = name.removesuffix(" (Servicio Oficial cerrado temporalmente)")
+            set_temporarily_closed(item)
         services = feature.get("rawServices", []) + feature.get("features", [])
         is_sale = any(service in self.SALES_ATTRIBUTES for service in services)
         is_service = any(service in self.SERVICE_ATTRIBUTES for service in services)

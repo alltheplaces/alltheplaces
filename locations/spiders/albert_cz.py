@@ -47,6 +47,7 @@ class AlbertCZSpider(JSONBlobSpider):
                     }
                 }
                 """},
+                headers={"X-Apollo-Operation-Name": "GetStoreSearch"},
                 dont_filter=True,
             )
 

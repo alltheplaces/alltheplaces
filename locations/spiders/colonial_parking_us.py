@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any, Iterable
 
 from scrapy import Spider
@@ -21,6 +22,8 @@ class ColonialParkingUSSpider(Spider):
             item = DictParser.parse(location)
             item["branch"] = location["building"]
             item["addr_full"] = location["address"]
+            if match := re.fullmatch(r"(.+), ([^,]+), ([A-Z]{2}),? (\d{5})", item["addr_full"]):
+                item["street_address"], item["city"], item["state"], item["postcode"] = match.groups()
 
             oh = OpeningHours()
             for day, hours in zip(DAYS[-1:] + DAYS[:-1], location["week"]):

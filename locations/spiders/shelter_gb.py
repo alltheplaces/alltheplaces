@@ -24,6 +24,6 @@ class ShelterGBSpider(Spider):
             else:
                 country = "england"
             item["ref"] = item["website"] = "https://{}.shelter.org.uk{}".format(country, shop["navigation"]["path"])
-            item["name"] = shop["shopName"]
+            item["branch"] = shop["shopName"]
             item["addr_full"] = shop["shortAddress"]
             yield item

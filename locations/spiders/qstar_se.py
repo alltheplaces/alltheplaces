@@ -30,11 +30,19 @@ class QstarSESpider(scrapy.Spider):
         for store in response.json():
             store.pop("zip")  # It's not a postcode
             item = DictParser.parse(store)
+            item.pop("phone", None)  # All stations list the same helpline.
             if item.get("city"):
                 # When city is present the address is street_address
                 item["street_address"] = item.pop("addr_full")
 
+            if store["brand"] == "Biltvätt":
+                apply_category(Categories.CAR_WASH, item)
+                yield item
+                continue
+
             if match := BRANDS_MAPPING.get(store.get("brand", {})):
+                item["branch"] = item.pop("name").removeprefix(store["brand"] + " ")
+                item["name"] = match["brand"]
                 item["brand"] = match.get("brand")
                 item["brand_wikidata"] = match.get("brand_wikidata")
 

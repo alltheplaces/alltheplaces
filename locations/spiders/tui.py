@@ -8,6 +8,7 @@ from unidecode import unidecode
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, DAYS_PL, OpeningHours
+from locations.items import set_closed
 
 
 class TuiSpider(Spider):
@@ -58,5 +59,11 @@ class TuiSpider(Spider):
             item["opening_hours"] = OpeningHours()
             item["opening_hours"].add_ranges_from_string(hours_string, days=DAYS_PL)
         apply_category(Categories.SHOP_TRAVEL_AGENCY, item)
+
+        if (name := item.get("name")) and (
+            cleaned := re.sub(r"\s*[-–—]\s*branch closed$", "", name, flags=re.IGNORECASE)
+        ) != name:
+            item["name"] = cleaned
+            set_closed(item)
 
         yield item

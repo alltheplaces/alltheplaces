@@ -2,18 +2,14 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
 class LiveTrafficNswAUSpider(JSONBlobSpider):
     name = "live_traffic_nsw_au"
-    item_attributes = {
-        "operator": "Transport for NSW",
-        "operator_wikidata": "Q7834923",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
-    }
+    item_attributes = {"operator": "Transport for NSW", "operator_wikidata": "Q7834923"}
     allowed_domains = ["www.livetraffic.com"]
     start_urls = ["https://www.livetraffic.com/datajson/all-feeds-web.json"]
 
@@ -27,4 +23,5 @@ class LiveTrafficNswAUSpider(JSONBlobSpider):
         item["extras"]["contact:webcam"] = feature["properties"]["href"]
         item["extras"]["camera:type"] = "fixed"
         item["extras"]["camera:direction"] = feature["properties"]["direction"].replace("-", "")
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

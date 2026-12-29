@@ -2,16 +2,18 @@ import json
 
 import scrapy
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_EN, OpeningHours
 from locations.items import Feature
+
+ALL_DAY = {("00:01", "23:59"), ("23:59", "00:01")}
 
 
 class DockxBESpider(scrapy.Spider):
     name = "dockx_be"
     start_urls = ["https://www.dockx.be/en/locations"]
 
-    item_attributes = {"brand": "Dockx", "extras": Categories.CAR_RENTAL.value}
+    item_attributes = {"name": "Dockx", "brand": "Dockx"}
 
     def parse(self, response, **kwargs):
         raw = (
@@ -29,6 +31,9 @@ class DockxBESpider(scrapy.Spider):
             oh = OpeningHours()
             for hours in store.get("openingHours").values():
                 day = DAYS_EN.get(hours.get("weekday").capitalize())
+                if (hours.get("startAm"), hours.get("endAm")) in ALL_DAY:
+                    oh.add_range(day, "00:00", "24:00")
+                    continue
                 oh.add_range(
                     day=day,
                     open_time=hours.get("startAm"),
@@ -40,17 +45,16 @@ class DockxBESpider(scrapy.Spider):
                         open_time=hours.get("startPm"),
                         close_time=hours.get("endPm"),
                     )
-            yield Feature(
+            item = Feature(
                 {
                     "ref": store.get("id"),
-                    "name": store.get("name"),
+                    "branch": store.get("name"),
                     "street": address_details.get("street"),
                     "housenumber": address_details.get("number"),
                     "postcode": address_details.get("postalCode"),
                     "city": address_details.get("city"),
                     "country": address_details.get("country"),
                     "addr_full": store.get("labelAddress"),
-                    "phone": store.get("phoneNumber"),
                     "email": store.get("emailAddress"),
                     "website": f"https://www.dockx.be/en/locations/{store.get('slug')}",
                     "lat": coordinates.get("latitude"),
@@ -58,3 +62,7 @@ class DockxBESpider(scrapy.Spider):
                     "opening_hours": oh,
                 }
             )
+            if store["type"] == "SHOP":
+                item["phone"] = store.get("phoneNumber")
+            apply_category(Categories.CAR_RENTAL, item)
+            yield item

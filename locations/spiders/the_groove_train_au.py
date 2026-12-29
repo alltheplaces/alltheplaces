@@ -16,9 +16,12 @@ class TheGrooveTrainAUSpider(SitemapSpider):
 
     def parse(self, response):
         location_box = response.xpath('//div[contains(@class, "location-box")]/section')
+        title = location_box.xpath('//div[contains(@class, "big-title")]/div/text()').get("").strip()
+        if title.endswith("(CLOSED)"):
+            return
         properties = {
             "ref": re.search(self.sitemap_rules[0][0], response.url).group(1),
-            "name": location_box.xpath('//div[contains(@class, "big-title")]/div/text()').get().strip(),
+            "branch": title,
             "state": location_box.xpath('//div[contains(@class, "parent")]/text()').get().strip(),
             "addr_full": location_box.xpath('//div[contains(@class, "location")]/div[2]/text()').get().strip(),
             "phone": location_box.xpath(

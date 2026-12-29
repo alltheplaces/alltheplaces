@@ -1,4 +1,4 @@
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -12,8 +12,10 @@ class RunzaUSSpider(JSONBlobSpider):
     ]
 
     def post_process_item(self, item, response, location):
-        item["lat"] = location["field_lat_lon"][0]["lat"]
-        item["lon"] = location["field_lat_lon"][0]["lon"]
+        point = location["field_lat_lon"][0]
+        if (point["lat"], point["lon"]) != (1, 1):
+            item["lat"] = point["lat"]
+            item["lon"] = point["lon"]
         item["street_address"] = merge_address_lines(
             [location["field_address"][0]["address_line1"], location["field_address"][0]["address_line2"]]
         )
@@ -24,6 +26,7 @@ class RunzaUSSpider(JSONBlobSpider):
         item.pop("name", None)
 
         apply_category(Categories.FAST_FOOD, item)
+        apply_yes_no(Extras.DELIVERY, item, bool(location["field_food_delivery_services"]))
 
         if location["field_hide_dining_room_hours"][0]["value"] is False:
             oh = OpeningHours()
@@ -49,6 +52,7 @@ class RunzaUSSpider(JSONBlobSpider):
             item["opening_hours"] = oh
 
         if location["field_hide_drive_thru_hours"][0]["value"] is False:
+            apply_yes_no(Extras.DRIVE_THROUGH, item, True)
             oh = OpeningHours()
             for day in range(0, 7):
                 day_hours = location["field_drive_thru_hours"][day]

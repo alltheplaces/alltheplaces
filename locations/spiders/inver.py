@@ -15,6 +15,8 @@ class InverSpider(Spider):
     def parse(self, response, **kwargs):
         for location in response.json()["data"]:
             item = DictParser.parse(location)
+            if phone := location.get("contact_details", {}).get("telephone"):
+                item["phone"] = phone
 
             apply_yes_no(Extras.TOILETS, item, "toilet" in location["services"])
             apply_yes_no(Extras.ATM, item, "atm" in location["services"])

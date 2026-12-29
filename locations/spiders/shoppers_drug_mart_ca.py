@@ -7,6 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import city_locations
 from locations.hours import DAYS_EN, DAYS_FR, OpeningHours, sanitise_day
+from locations.spiders.canada_post_ca import CANADA_POST
 
 PHARMAPRIX = {"name": "Pharmaprix", "brand": "Pharmaprix", "brand_wikidata": "Q1820137"}
 SHOPPERS_DRUG_MART = {"name": "Shoppers Drug Mart", "brand": "Shoppers Drug Mart", "brand_wikidata": "Q1820137"}
@@ -41,6 +42,8 @@ class ShoppersDrugMartCASpider(Spider):
                 != "https://www.canadapost-postescanada.ca/cpc/en/tools/find-a-post-office.page?outletId=&detail=true"
             ):
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = CANADA_POST["brand"]
+                item["extras"]["post_office:brand:wikidata"] = CANADA_POST["brand_wikidata"]
                 item["extras"]["post_office:website"] = store["canadaPostOfficeCTA"]
 
             item["branch"] = item.pop("name")

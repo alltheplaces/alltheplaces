@@ -2,7 +2,7 @@ from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category, apply_yes_no
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed, set_temporarily_closed
 
 
 class BhfGBSpider(SitemapSpider):
@@ -57,4 +57,11 @@ class BhfGBSpider(SitemapSpider):
             apply_category(Categories.SHOP_FURNITURE, item)
         else:
             apply_category(Categories.SHOP_CHARITY, item)
+        notice, _, address = item["addr_full"].partition(",")
+        if "closed" in notice.lower() or "closing" in notice.lower():
+            item["addr_full"] = address
+            if "permanently" in notice.lower():
+                set_closed(item)
+            else:
+                set_temporarily_closed(item)
         yield item

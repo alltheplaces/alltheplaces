@@ -308,6 +308,7 @@ from locations.categories import Categories, Drink, Extras, PaymentMethods, Sell
 from locations.geo import postal_regions
 from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 BRANDS = {
@@ -581,7 +582,9 @@ class WelciaJPSpider(LocationCloudSpider):
         if ruby := source_feature.get("ruby"):
             item["extras"]["branch:ja-Hira"] = ruby
             for prefix in brand.get("ruby_prefixes", []):
-                item["extras"]["branch:ja-Hira"] = item["extras"]["branch:ja-Hira"].removeprefix(prefix)
+                item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(
+                    item["extras"]["branch:ja-Hira"].removeprefix(prefix)
+                )
 
     def parse_detail_page(self, response, item, source_feature):
         """Parse the detail page, extracting the embedded ``spotDetailBean`` object.

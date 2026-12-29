@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 import reverse_geocoder
@@ -18,5 +19,6 @@ class GongChaSpider(StorepointSpider):
                 return  # South Korean locations are covered by the gong_cha_kr spider
         item["website"] = f"https://www.gong-cha.com/store-finder?l={location['id']}"
         item["branch"] = item.pop("name").removeprefix("Gong Cha ").removeprefix("Gong cha ")
+        item["branch"] = re.sub(r" \(relocate(?:d)?(?: from [^)]+)?\)$", "", item["branch"], flags=re.I)
         apply_category(Categories.CAFE, item)
         yield item

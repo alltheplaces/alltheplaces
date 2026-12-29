@@ -1,40 +1,25 @@
-from http.cookies import SimpleCookie
+from typing import Iterable
 
-from scrapy import Spider
-from scrapy.http import JsonRequest
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
-from locations.dict_parser import DictParser
-from locations.pipelines.address_clean_up import merge_address_lines
+from locations.categories import Categories, apply_category
+from locations.items import Feature
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class MadisonReedUSSpider(Spider):
+class MadisonReedUSSpider(SitemapSpider, StructuredDataSpider):
     name = "madison_reed_us"
     item_attributes = {
         "brand": "Madison Reed",
         "brand_wikidata": "Q60770929",
     }
+    sitemap_urls = ["https://www.madison-reed.com/sitemap.xml"]
+    sitemap_rules = [(r"/colorbar/locations/[^/]+$", "parse_sd")]
+    wanted_types = ["HairSalon"]
+    drop_attributes = {"image", "facebook", "twitter"}
 
-    # Need to get a token before making any API requests
-    start_urls = ["https://www.madison-reed.com/store-locator"]
-
-    def parse(self, response):
-        # Parse token from response headers
-        cookie = SimpleCookie()
-        for line in response.headers.getlist("Set-Cookie"):
-            cookie.load(line.decode())
-        yield JsonRequest(
-            "https://www.madison-reed.com/api/colorbar/getActiveWholesalesLocationsList",
-            data={"lat": 0, "lon": 0, "maxDistance": 24901},
-            headers={"x-csrf-stp": cookie["csrf_stp"].value},
-            callback=self.parse_locations,
-        )
-
-    def parse_locations(self, response):
-        for location in response.json():
-            if location["type"] != "MR":
-                continue
-            item = DictParser.parse(location)
-            item["branch"] = item.pop("name").removesuffix(" Hair Color Bar")
-            item["street_address"] = merge_address_lines([location["address1"], location["address2"]])
-            item["ref"] = location["code"]
-            yield item
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        item["branch"] = item.pop("name").removesuffix(" Hair Color Bar")
+        apply_category(Categories.SHOP_BEAUTY, item)
+        yield item

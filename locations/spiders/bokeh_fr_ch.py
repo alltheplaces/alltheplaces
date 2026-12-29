@@ -1,0 +1,353 @@
+from typing import AsyncIterator, Iterable
+from urllib.parse import urlparse
+
+from scrapy import Spider
+from scrapy.http import Request, TextResponse
+
+from locations.categories import Categories, apply_category
+from locations.hours import DAYS, OpeningHours
+from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
+
+
+class BokehFRCHSpider(Spider):
+    name = "bokeh_fr_ch"
+    # https://www.afi-sa.fr/bokeh_logiciel_portail_bibliotheques
+    # https://wiki.bokeh-library-portal.org/index.php?title=Export_des_biblioth%C3%A8ques_en_json
+    # Domain list gathered from reverse-IP lookups of the AFI server 195.154.54.74
+    # using https://zoneshift.io and other tools, canonical host per network
+    domains = [
+        "1000etunemalles.fr",
+        "alexandrine.beauxartsparis.fr",
+        "asuivre.lillemetropole.fr",
+        "bibdoc.culture.gouv.fr",
+        "biblio-rocheserviere.terresdemontaigu.fr",
+        "biblio.paysdemortagne.fr",
+        "biblio.paysdepouzauges.fr",
+        "bibliobus.mulhouse-alsace.fr",
+        "biblioludo.mairie-vaux-le-penil.fr",
+        "biblioludo.seyssinet-pariset.fr",
+        "bibliossimo.fr",
+        "bibliotheque-patrimoniale.montauban.com",
+        "bibliotheque.beaufortenanjou.fr",
+        "bibliotheque.boissetetgaujac.fr",
+        "bibliotheque.brigueuil.fr",
+        "bibliotheque.clion-sur-indre.com",
+        "bibliotheque.estp.fr",
+        "bibliotheque.fondation-clement.org",
+        "bibliotheque.irigny.fr",
+        "bibliotheque.landehen.fr",
+        "bibliotheque.latalaudiere.fr",
+        "bibliotheque.mairielebignon.fr",
+        "bibliotheque.maisonslaffitte.fr",
+        "bibliotheque.marnay70.com",
+        "bibliotheque.mauvessurloire.fr",
+        "bibliotheque.moneteau.fr",
+        "bibliotheque.montbert.fr",
+        "bibliotheque.port-saint-pere.fr",
+        "bibliotheque.rivesduloirenanjou.fr",
+        "bibliotheque.saintcheron.com",
+        "bibliotheque.saintcyr78.fr",
+        "bibliotheque.saintgervais.com",
+        "bibliotheque.sainthilairedeclisson.fr",
+        "bibliotheque.sciencespo-grenoble.fr",
+        "bibliotheque.ville-la-rochette.fr",
+        "bibliotheque.ville-migennes.fr",
+        "bibliotheques-ludotheques.sevremoine.fr",
+        "bibliotheques.assas-universite.fr",
+        "bibliotheques.beaupreauenmauges.fr",
+        "bibliotheques.bresselouhannaiseintercom.fr",
+        "bibliotheques.briedesrivieresetchateaux.fr",
+        "bibliotheques.cc-cvl.fr",
+        "bibliotheques.cc-descombes.fr",
+        "bibliotheques.cc-vallee-herault.fr",
+        "bibliotheques.chaumesenretz.fr",
+        "bibliotheques.coeur-avesnois.fr",
+        "bibliotheques.copamo.fr",
+        "bibliotheques.hautchablais.fr",
+        "bibliotheques.le-gresivaudan.fr",
+        "bibliotheques.mulhouse.fr",
+        "bibliotheques.ouche-montagne.fr",
+        "bibliotheques.pays-ozon.com",
+        "bibliotheques.paysdesherbiers.fr",
+        "bibliotheques.reseaumarquepage.fr",
+        "bibliotheques.terresduhautberry.fr",
+        "bibliotheques.villeneuvenretz.fr",
+        "bibliotheques.villes-soeurs.fr",
+        "bibliotheques.vyvs.fr",
+        "bim-mediatheques.fr",
+        "bm.scionzier.fr",
+        "bm.ville-caluire.fr",
+        "bu.univ-gustave-eiffel.fr",
+        "camelia55.meuse.fr",
+        "catalogue.mediatheque.landerneau.bzh",
+        "catalogue.societe-de-lecture.ch",
+        "catalogue.terresdemontaigu.fr",
+        "centre-culturel.herbignac.com",
+        "centredoc.ifpek.org",
+        "copernic.loireforez.fr",
+        "documentation.musees.cca.bzh",
+        "lemoulin.arleux.fr",
+        "lireensambre.agglo-maubeugevaldesambre.fr",
+        "lirici.dinan-agglomeration.fr",
+        "ludotheque.grand-dole.fr",
+        "medialudo.chassieu.fr",
+        "mediatheque-inzinzac-lochrist.net",
+        "mediatheque-lelamentin.fr",
+        "mediatheque.agneaux.fr",
+        "mediatheque.amplepuis.fr",
+        "mediatheque.arc-sur-tille.fr",
+        "mediatheque.atd-quartmonde.fr",
+        "mediatheque.aube.fr",
+        "mediatheque.auby.fr",
+        "mediatheque.belley.fr",
+        "mediatheque.bouaye.fr",
+        "mediatheque.bourg-la-reine.fr",
+        "mediatheque.bretignolles-sur-mer.fr",
+        "mediatheque.cargese.corsica",
+        "mediatheque.chatillon-sur-indre.fr",
+        "mediatheque.convergence-garonne.fr",
+        "mediatheque.entrelacs-savoie.fr",
+        "mediatheque.escaudoeuvres.fr",
+        "mediatheque.faverges-seythenex.fr",
+        "mediatheque.ferney-voltaire.fr",
+        "mediatheque.fertesousjouarre.net",
+        "mediatheque.fontenay-les-briis.fr",
+        "mediatheque.la-ferte-bernard.fr",
+        "mediatheque.lekiosque-poleculturel.fr",
+        "mediatheque.lemeesurseine.fr",
+        "mediatheque.mairie-ballan-mire.fr",
+        "mediatheque.mairie-saintlegerlesvignes.fr",
+        "mediatheque.mairie-seilh.fr",
+        "mediatheque.mairie-solaize.fr",
+        "mediatheque.mairie-sorbiers.fr",
+        "mediatheque.maisondelaculture.pf",
+        "mediatheque.mions.fr",
+        "mediatheque.paysfulgentessarts.fr",
+        "mediatheque.plaisancedutouch.fr",
+        "mediatheque.quercyvertaveyron.fr",
+        "mediatheque.reignier-esery.com",
+        "mediatheque.saint-aignan-grandlieu.fr",
+        "mediatheque.saint-maur.com",
+        "mediatheque.saintchristollezales.fr",
+        "mediatheque.saintpaulsursave.fr",
+        "mediatheque.saintpereenretz.fr",
+        "mediatheque.seez.fr",
+        "mediatheque.sequedin.fr",
+        "mediatheque.tassinlademilune.fr",
+        "mediatheque.ville-acigne.fr",
+        "mediatheque.ville-ballancourt.fr",
+        "mediatheque.ville-chevilly-larue.fr",
+        "mediatheque.ville-claix.fr",
+        "mediatheque.ville-corbas.fr",
+        "mediatheque.ville-decize.fr",
+        "mediatheque.ville-domene.fr",
+        "mediatheque.ville-loudeac.fr",
+        "mediatheque.ville-nangis.fr",
+        "mediatheque.ville-raismes.fr",
+        "mediatheque.ville-saintjeandelaruelle.fr",
+        "mediatheque.ville-salindres.fr",
+        "mediatheque.ville-st-jean-bonnefonds.fr",
+        "mediatheque.ville-st-privat-des-vieux.com",
+        "mediatheque.ville-tarare.fr",
+        "mediatheque.yonne.fr",
+        "mediatheques.ampmetropole.fr",
+        "mediatheques.beauvaisis.fr",
+        "mediatheques.ca-pso.fr",
+        "mediatheques.cc-chateaubriant-derval.fr",
+        "mediatheques.cca.bzh",
+        "mediatheques.cdc-vexin-normand.fr",
+        "mediatheques.charentonlepont.fr",
+        "mediatheques.comcompsv.fr",
+        "mediatheques.dracenie.com",
+        "mediatheques.grand-dole.fr",
+        "mediatheques.lunelagglo.fr",
+        "mediatheques.orleans.fr",
+        "mediatheques.paysdelandi.com",
+        "mediatheques.pevelecarembault.fr",
+        "mediatheques.terredecamargue.fr",
+        "mediatheques.villeneuve-saint-georges.fr",
+        "myriade.valenciennes-metropole.fr",
+        "pom09ariege.fr",
+        "reseaubiblio.cc-paysdepontchateau.fr",
+        "reseaumediatheques.montfortcommunaute.bzh",
+        "www.archires.archi.fr",
+        "www.astrolabe-melun.fr",
+        "www.bib-ccals.net",
+        "www.bib-cclachatrestesevere.net",
+        "www.biblio-paysvoironnais.fr",
+        "www.biblioccpayscruseilles.net",
+        "www.bibliofie.net",
+        "www.bibliolien.fr",
+        "www.bibliotheque-baisieux.net",
+        "www.bibliotheque-bougival.net",
+        "www.bibliotheque-chateaulin.fr",
+        "www.bibliotheque-limours.net",
+        "www.bibliotheque-ludon-medoc.net",
+        "www.bibliotheque-orgeval.net",
+        "www.bibliotheque-paraylemonial.net",
+        "www.bibliotheque-pierrelaye.net",
+        "www.bibliotheque-saint-pryve.net",
+        "www.bibliotheque-sainte-pazanne.net",
+        "www.bibliotheque-saintjeanleblanc.net",
+        "www.bibliotheque-semur-en-auxois.net",
+        "www.bibliotheque-vayres.net",
+        "www.bibliotheque.indre44.fr",
+        "www.bibliotheque.saint-egreve.fr",
+        "www.bibliothequecharlottedelbo.vigneux91.fr",
+        "www.bibliothequedegetigne.net",
+        "www.bibliothequehautegoulaine.net",
+        "www.bibliothequepaysducoquelicot.net",
+        "www.bibliotheques-aufildelevron.bzh",
+        "www.bibliotheques-ccmp.fr",
+        "www.bibliotheques-cdc-berry-grand-sud.fr",
+        "www.bibliotheques-en-brionnais.net",
+        "www.bibliotheques.agglo2b.fr",
+        "www.bibliotheques.cceg.fr",
+        "www.bibliothequeschemilleenanjou.net",
+        "www.bibliothequesdesachards.net",
+        "www.bibliothequesdumaraisblanc.fr",
+        "www.biblioval.net",
+        "www.bibliovilledieusurindre.net",
+        "www.bibnoisyleroi.fr",
+        "www.bm-aixlesbains.net",
+        "www.bm-gieres.fr",
+        "www.bm-saint-priest.fr",
+        "www.bm-viriat.fr",
+        "www.boucledesmediatheques.fr",
+        "www.bretagnecentrebiblio.bzh",
+        "www.cc-nozay-bibliotheques.fr",
+        "www.cc-reseaubiblios.net",
+        "www.cerclelitteraire.ch",
+        "www.deauvillebibliotech.fr",
+        "www.georgesand95.fr",
+        "www.hccmediatheque.fr",
+        "www.lebouquetdesbibliotheques.fr",
+        "www.lecturenvies.fr",
+        "www.lepointvirgule.net",
+        "www.lepolyedre.net",
+        "www.mediannetsurmarne.net",
+        "www.mediarade.net",
+        "www.mediateka-paysbasque.fr",
+        "www.mediatheque-alas-cea-grenoble.net",
+        "www.mediatheque-ales.fr",
+        "www.mediatheque-allonnes.net",
+        "www.mediatheque-anizylechateau.net",
+        "www.mediatheque-canejan.net",
+        "www.mediatheque-carentan.net",
+        "www.mediatheque-cestas.fr",
+        "www.mediatheque-chabris.net",
+        "www.mediatheque-chatenaymalabry.net",
+        "www.mediatheque-chauny.net",
+        "www.mediatheque-clisson.net",
+        "www.mediatheque-du-warndt.net",
+        "www.mediatheque-forbach.net",
+        "www.mediatheque-gap.fr",
+        "www.mediatheque-givors.net",
+        "www.mediatheque-gorges.net",
+        "www.mediatheque-grigny69.fr",
+        "www.mediatheque-hautjurasaintclaude.fr",
+        "www.mediatheque-jouyenjosas.com",
+        "www.mediatheque-kervignac.com",
+        "www.mediatheque-laciotat.com",
+        "www.mediatheque-lambersart.net",
+        "www.mediatheque-landrecies.net",
+        "www.mediatheque-languidic.net",
+        "www.mediatheque-le-chatelet-en-brie.net",
+        "www.mediatheque-lecateau.fr",
+        "www.mediatheque-lefousseret.net",
+        "www.mediatheque-leguevin.net",
+        "www.mediatheque-ludotheque.mairie-bruguieres.fr",
+        "www.mediatheque-marennes.net",
+        "www.mediatheque-montauban.com",
+        "www.mediatheque-montbard.net",
+        "www.mediatheque-pirou.net",
+        "www.mediatheque-plougastel.net",
+        "www.mediatheque-pontsaintmartin.net",
+        "www.mediatheque-portdebouc.com",
+        "www.mediatheque-portetsurgaronne.net",
+        "www.mediatheque-revel.net",
+        "www.mediatheque-saintcloud.fr",
+        "www.mediatheque-saintjeandeboiseau.net",
+        "www.mediatheque-venarey.net",
+        "www.mediatheque.ccportedujura.fr",
+        "www.mediatheque.neuillysurmarne.fr",
+        "www.mediathequearcade.fr",
+        "www.mediathequederoubaix.fr",
+        "www.mediathequelabulle.maze-milon.fr",
+        "www.mediathequelamadeleine.fr",
+        "www.mediathequeramuz.net",
+        "www.mediatheques-ccgevreynuits.net",
+        "www.mediatheques-cluses.fr",
+        "www.mediatheques-laconstellation.fr",
+        "www.mediatheques-loire-authion.fr",
+        "www.mediatheques-oisans.fr",
+        "www.mediatheques-paysdefayence.fr",
+        "www.mediatheques-ubaye.net",
+        "www.mediatheques.caprovenceverte.fr",
+        "www.mediatheques.estuaire-sillon.fr",
+        "www.mediatheques.paysdemeaux.fr",
+        "www.mediathequesaintdenisenval.net",
+        "www.mediathequesdelabrenne.fr",
+        "www.mediatlantique-oleron.net",
+        "www.meylan-bibliotheque.fr",
+        "www.nordmediatek972.fr",
+        "www.numel.fr",
+        "www.paam.fr",
+        "www.passtheque.com",
+        "www.reseau-libellus.fr",
+        "www.reseaulecturepublique-bandrele.net",
+        "www.reseaulecturethouarsais.fr",
+        "www.reseaumediaval.fr",
+        "www.reseaumillefeuilles.fr",
+        "www.totems.bzh",
+    ]
+
+    async def start(self) -> AsyncIterator[Request]:
+        for host in self.domains:
+            yield Request(f"https://{host}/opac/bib/index/format/json")
+
+    def parse(self, response: TextResponse) -> Iterable[Feature]:
+        if b"json" not in response.headers.get(b"Content-Type", b"").lower():
+            return
+        domain = urlparse(response.url).hostname.removeprefix("www.")
+        for bib in response.json():
+            item = Feature()
+            item["ref"] = f"{domain}#{bib['id_site']}"
+            item["name"] = bib["libelle"]
+            item["street_address"] = merge_address_lines(bib["adresse"].splitlines())
+            item["postcode"] = bib["cp"] or None
+            item["city"] = bib["ville"] or None
+            item["phone"] = bib["telephone"] or None
+            item["email"] = bib["mail"] or None
+            website = bib["url_web"] or None
+            if website:
+                if any(s in website for s in ("goo.gl", "maps.google", "bit.ly")):
+                    website = None
+                elif website.startswith("www."):
+                    website = "https://" + website
+                elif not website.startswith(("http://", "https://")):
+                    website = None
+            # fall back to the portal's home page when the library has no own website
+            item["website"] = website or response.urljoin("/")
+            item["lat"] = bib["latitude"] or None
+            item["lon"] = bib["longitude"] or None
+            if bib["photo"]:
+                photo = bib["photo"]
+                item["image"] = photo if photo.startswith("http") else response.urljoin("/" + photo.lstrip("/"))
+            oh = OpeningHours()
+            weekly = [s for s in bib["openings"] if s["jour_semaine"]]
+            # keep only year-round slots (no validity window, e.g. not summer-2026-only);
+            # libraries that only publish dated periods fall back to all their weekly slots
+            slots = [s for s in weekly if not (s["validity_start"] or s["validity_end"])] or weekly
+            for slot in slots:
+                day = DAYS[slot["jour_semaine"] - 1]
+                oh.add_range(day, slot["debut_matin"], slot["fin_matin"], time_format="%H:%M:%S")
+                oh.add_range(day, slot["debut_apres_midi"], slot["fin_apres_midi"], time_format="%H:%M:%S")
+            if weekly:
+                item["opening_hours"] = oh
+            if "ludoth" in item["name"].lower():
+                apply_category(Categories.TOY_LIBRARY, item)
+            else:
+                apply_category(Categories.LIBRARY, item)
+            yield item

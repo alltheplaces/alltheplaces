@@ -22,11 +22,12 @@ class BigLotsUSSpider(JSONBlobSpider):
             location.update(place)
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        if not feature.get("placeId"):
+        if not feature.get("coordinates"):
             return
         if feature.get("photo"):
             item["image"] = feature["photo"]["url"]
-        item["extras"]["ref:google:place_id"] = feature["placeId"]
+        if place_id := feature.get("placeId"):
+            item["extras"]["ref:google:place_id"] = place_id
         item["opening_hours"] = self.parse_opening_hours(feature)
         apply_category(Categories.SHOP_DEPARTMENT_STORE, item)
         yield item

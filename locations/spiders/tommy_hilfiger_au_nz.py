@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class TommyHilfigerAUNZSpider(Spider):
     name = "tommy_hilfiger_au_nz"
-    item_attributes = {"brand": "Tommy Hilfiger", "brand_wikidata": "Q634881"}
+    item_attributes = {"name": "Tommy Hilfiger", "brand": "Tommy Hilfiger", "brand_wikidata": "Q634881"}
     allowed_domains = ["au.tommy.com", "nz.tommy.com"]
     start_urls = ["https://au.tommy.com/stores/index/dataAjax/", "https://nz.tommy.com/stores/index/dataAjax/"]
 
@@ -51,4 +51,5 @@ class TommyHilfigerAUNZSpider(Spider):
                 properties["opening_hours"].add_ranges_from_string(hours_string)
             item = Feature(**properties)
             apply_category(Categories.SHOP_CLOTHES, item)
+            item["branch"] = item.pop("name").removeprefix("Tommy Hilfiger ")
             yield item

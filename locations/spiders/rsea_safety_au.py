@@ -1,7 +1,7 @@
 from typing import AsyncIterator
 
 from scrapy import Selector, Spider
-from scrapy.http import FormRequest, Request
+from scrapy.http import JsonRequest, Request
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
@@ -24,36 +24,33 @@ class RseaSafetyAUSpider(Spider):
         yield Request(url="https://www.rsea.com.au/store-locator", callback=self.request_location_data)
 
     def request_location_data(self, response):
-        formdata = {
-            "_applicationType": "cssnet",
-            "_sessionId": "guestuser00000000-0000-0000-0000-000000000000",
-            "checkStoreAvailabilityClickAndCollect": "false",
-            "featureFilter": "",
+        data = {
+            "latitude": 0,
+            "longitude": 0,
             "filters": "",
+            "featureFilter": "",
+            "maxStores": 0,
             "jsonFieldGroupName": "",
-            "latitude": "0",
-            "longitude": "0",
-            "maxStores": "0",
+            "checkStoreAvailabilityClickAndCollect": False,
         }
         headers = {
             "X-Requested-With": "XMLHttpRequest",
             "X-Requested-CV": "_token",
         }
         for url in self.start_urls:
-            yield FormRequest(url=url, formdata=formdata, headers=headers, method="POST")
+            yield JsonRequest(url=url, data=data, headers=headers)
 
     def parse(self, response):
         for location in response.json()["data"]:
-            if not location.get("IsActive"):
+            if not location.get("IsActive") or "(CLOSED)" in location["StoreName"].upper():
                 continue
             item = DictParser.parse(location)
             item["ref"] = location["WarehouseCode"]
             item["street_address"] = clean_address([location.get("AddressLine1"), location.get("AddressLine2")])
-            item["website"] = (
-                "https://www.rsea.com.au/store-locator/"
-                + location["State"].lower()
-                + "/"
-                + location["Suburb"].lower().replace(" ", "-")
+            item["branch"] = item.pop("name").removeprefix("RSEA Safety ").rstrip("0123456789")
+            slug = item["branch"].replace("(", "").replace(")", "")
+            item["website"] = "https://www.rsea.com.au/store-locator/{}/{}".format(
+                location["State"].lower(), slug.replace(" ", "-").lower()
             )
             hours_string = " ".join(Selector(text=location["OpeningHoursHTML"]).xpath("//text()").getall())
             item["opening_hours"] = OpeningHours()

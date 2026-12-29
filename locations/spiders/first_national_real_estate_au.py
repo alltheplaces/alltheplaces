@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.items import Feature
 from locations.pipelines.address_clean_up import clean_address
@@ -8,11 +8,7 @@ from locations.pipelines.address_clean_up import clean_address
 
 class FirstNationalRealEstateAUSpider(Spider):
     name = "first_national_real_estate_au"
-    item_attributes = {
-        "brand": "First National Real Estate",
-        "brand_wikidata": "Q122888198",
-        "extras": Categories.OFFICE_ESTATE_AGENT.value,
-    }
+    item_attributes = {"brand": "First National Real Estate", "brand_wikidata": "Q122888198"}
     allowed_domains = ["www.firstnational.com.au"]
     start_urls = ["https://www.firstnational.com.au/pages/real-estate/offices"]
 
@@ -35,4 +31,5 @@ class FirstNationalRealEstateAUSpider(Spider):
                 email=email,
             )
             extract_google_position(item, location)
+            apply_category(Categories.OFFICE_ESTATE_AGENT, item)
             yield item

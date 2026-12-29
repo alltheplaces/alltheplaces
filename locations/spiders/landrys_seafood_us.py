@@ -13,7 +13,7 @@ from locations.items import Feature
 
 class LandrysSeafoodUSSpider(Spider):
     name = "landrys_seafood_us"
-    item_attributes = {"brand": "Landry's Seafood", "brand_wikidata": "Q17016187"}
+    item_attributes = {"name": "Landry's Seafood", "brand": "Landry's Seafood", "brand_wikidata": "Q17016187"}
     allowed_domains = ["www.landrysseafoodhouse.com"]
     start_urls = ["https://www.landrysseafoodhouse.com/store-locator/"]
 

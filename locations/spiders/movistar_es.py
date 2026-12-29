@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class MovistarESSpider(JSONBlobSpider):
     name = "movistar_es"
-    item_attributes = {"brand": "Movistar", "brand_wikidata": "Q967735"}
+    item_attributes = {"name": "Movistar", "brand": "Movistar", "brand_wikidata": "Q967735"}
     start_urls = ["https://tiendas.movistar.es/pages_api/v1/locations"]
     locations_key = "locations"
 

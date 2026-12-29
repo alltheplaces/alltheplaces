@@ -2,6 +2,7 @@ import scrapy
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 
 
 class PizzaHutSGSpider(scrapy.Spider):
@@ -15,9 +16,13 @@ class PizzaHutSGSpider(scrapy.Spider):
         for poi in response.json()["result"]:
             poi.update(poi.pop("collectionPointGeoLocation"))
             item = DictParser.parse(poi)
+            item["branch"] = item.pop("name")
             item["ref"] = poi.get("autoId")
             item["addr_full"] = poi.get("collectionPointAddress1")
             item["postcode"] = poi.get("collectionPointPostalCode")
+            if poi.get("openingHour") and poi.get("closingHour") and not poi.get("disabledDaysOfWeek"):
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_days_range(DAYS, poi["openingHour"], poi["closingHour"], "%H:%M:%S")
             apply_category(Categories.RESTAURANT, item)
 
             yield item

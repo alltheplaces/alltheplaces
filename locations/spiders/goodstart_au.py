@@ -13,6 +13,7 @@ class GoodstartAUSpider(scrapy.Spider):
     name = "goodstart_au"
     item_attributes = {
         "brand": "Goodstart Early Learning",
+        "name": "Goodstart Early Learning",
         "brand_wikidata": "Q24185325",
     }
     allowed_domains = ["goodstart.org.au"]
@@ -30,7 +31,7 @@ class GoodstartAUSpider(scrapy.Spider):
                 continue
             item = DictParser.parse(location)
             if item["name"].startswith("Goodstart "):
-                item["branch"] = item["name"].removeprefix("Goodstart ")
+                item["branch"] = item.pop("name").removeprefix("Goodstart ")
             item["addr_full"] = location["fullAddress"]
             item["street_address"] = location["address"]
             item["website"] = response.urljoin(item["website"])

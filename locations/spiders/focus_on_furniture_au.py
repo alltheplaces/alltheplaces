@@ -1,14 +1,10 @@
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.storefinders.stockinstore import StockInStoreSpider
 
 
 class FocusOnFurnitureAUSpider(StockInStoreSpider):
     name = "focus_on_furniture_au"
-    item_attributes = {
-        "brand": "Focus on Furniture",
-        "brand_wikidata": "Q117746060",
-        "extras": Categories.SHOP_FURNITURE.value,
-    }
+    item_attributes = {"brand": "Focus on Furniture", "brand_wikidata": "Q117746060"}
     api_site_id = "10100"
     api_widget_id = "107"
     api_widget_type = "product"
@@ -17,4 +13,5 @@ class FocusOnFurnitureAUSpider(StockInStoreSpider):
     def parse_item(self, item, location):
         if item.get("email"):
             item["email"] = item["email"].strip()
+        apply_category(Categories.SHOP_FURNITURE, item)
         yield item

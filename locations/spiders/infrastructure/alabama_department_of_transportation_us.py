@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -13,7 +13,6 @@ class AlabamaDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "Alabama Department of Transportation",
         "operator_wikidata": "Q872788",
         "state": "AL",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["api.algotraffic.com"]
     start_urls = ["https://api.algotraffic.com/v4.0/Cameras"]
@@ -29,4 +28,5 @@ class AlabamaDepartmentOfTransportationUSSpider(JSONBlobSpider):
             filter(None, [feature.get("playbackUrls", {}).get("hls"), feature.get("snapshotImageUrl")])
         )
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

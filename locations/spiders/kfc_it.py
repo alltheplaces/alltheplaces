@@ -2,7 +2,7 @@ import json
 
 from scrapy import Spider
 
-from locations.categories import apply_yes_no
+from locations.categories import Categories, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_IT, OpeningHours
 from locations.spiders.kfc_us import KFC_SHARED_ATTRIBUTES
@@ -34,4 +34,5 @@ class KfcITSpider(Spider):
             accessible = any(map(lambda s: s["code"] == "DISABLED", store["services"]))
             apply_yes_no("wheelchair", item, accessible, apply_positive_only=False)
             item["street_address"] = item.pop("addr_full", None)
+            apply_category(Categories.FAST_FOOD, item)
             yield item

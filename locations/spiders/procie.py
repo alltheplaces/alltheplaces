@@ -23,7 +23,7 @@ class ProcieSpider(UberallSpider):
         name = item.pop("name").strip()
         item["branch"] = re.sub(r"^pro&cie\s*-\s*", "", name, flags=re.IGNORECASE)
 
-        item["website"] = "https://www.procie.com/nos-magasins.html#!/l/{}/{}/{}".format(
+        item["website"] = "https://www.procie.com/nos-magasins.html/l/{}/{}/{}".format(
             slugify(location["city"]), slugify(location["streetAndNumber"] or ""), location["id"]
         )
 

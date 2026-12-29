@@ -2,6 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
+from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -20,5 +21,8 @@ class CoopFuneralGBSpider(JSONBlobSpider):
         item["street_address"] = merge_address_lines(
             [feature["street_address"], feature["street_address2"], feature["street_address3"]]
         )
-        # Opening hours could be added
+        item["opening_hours"] = OpeningHours()
+        for day in feature["opening_hours"]:
+            if day["type"] == "hours":
+                item["opening_hours"].add_range(day["name"], day["opens"], day["closes"])
         yield item

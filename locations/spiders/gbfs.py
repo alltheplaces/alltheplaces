@@ -10,7 +10,7 @@ from twisted.internet.defer import Deferred, DeferredList
 
 from locations.categories import Categories, PaymentMethods, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 
 # General Bikeshare Feed Specification
 # https://gbfs.mobilitydata.org/
@@ -464,8 +464,8 @@ class GbfsSpider(CSVFeedSpider):
         # Information about each docking station
         has_station_information = self.defer_request_feed(feeds, "station_information", deferreds)
 
-        # Current status of each docking station.
-        # Only needed as fallback if station_information doesn't have vehicle type tags.
+        # Current status of each docking station: whether it is installed, and
+        # vehicle types as fallback if station_information doesn't have them.
         has_station_status = self.defer_request_feed(feeds, "station_status", deferreds)
 
         if not has_station_information:
@@ -497,9 +497,15 @@ class GbfsSpider(CSVFeedSpider):
 
         fallback_category = self.get_system_fallback_category(vehicle_types_categories)
 
+        not_installed = {
+            station["station_id"]
+            for station in DictParser.get_nested_key(station_status, "stations") or []
+            if station.get("is_installed") is False
+        }
+
         # Now scrape the stations.
         for station in DictParser.get_nested_key(station_information, "stations") or []:
-            yield self.parse_station(
+            item = self.parse_station(
                 station,
                 shared_attributes,
                 vehicle_types_categories,
@@ -507,6 +513,9 @@ class GbfsSpider(CSVFeedSpider):
                 fallback_category,
                 **kwargs,
             )
+            if station["station_id"] in not_installed:
+                set_temporarily_closed(item)
+            yield item
 
     def parse_station(
         self,
@@ -574,8 +583,7 @@ class GbfsSpider(CSVFeedSpider):
             for cat in station_status_categories[station["station_id"]]:
                 apply_category(cat, item)
 
-        # If neither the vehicle type nor a brand preset were available, set a fallback category.
-        if "amenity" not in item["extras"] and not item.get("brand_wikidata"):
+        if "amenity" not in item["extras"]:
             apply_category(fallback_category, item)
 
         return item

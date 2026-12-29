@@ -1,12 +1,12 @@
 import scrapy
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 
 
 class CgiGroupSpider(scrapy.Spider):
     name = "cgi_group"
-    item_attributes = {"brand": "CGI Group", "brand_wikidata": "Q1798370", "extras": Categories.OFFICE_COMPANY.value}
+    item_attributes = {"brand": "CGI Group", "brand_wikidata": "Q1798370"}
     allowed_domains = ["cgi.com"]
     start_urls = (
         "https://www.cgi.com/en/offices?field_address_country_code=All&field_address_administrative_area=All&field_address_locality=All",
@@ -58,5 +58,7 @@ class CgiGroupSpider(scrapy.Spider):
                 continue
 
             properties["ref"] = hash(str(properties))
+
+            apply_category(Categories.OFFICE_COMPANY, properties)
 
             yield Feature(**properties)

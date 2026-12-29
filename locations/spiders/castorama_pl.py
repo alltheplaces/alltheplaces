@@ -13,15 +13,16 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class CastoramaPLSpider(CrawlSpider):
     name = "castorama_pl"
-    item_attributes = {"brand": "Castorama", "brand_wikidata": "Q966971"}
+    item_attributes = {"name": "Castorama", "brand": "Castorama", "brand_wikidata": "Q966971"}
     start_urls = ["https://www.castorama.pl/informacje/sklepy"]
     rules = [Rule(LinkExtractor(allow=[r"/sklepy/[-\w]+.html$"]), callback="parse")]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         item = Feature()
-        item["name"] = response.xpath("//h1/text()").get()
-        item["street_address"] = response.xpath("//address//text()").get()
-        item["addr_full"] = merge_address_lines(response.xpath("//address//text()").getall())
+        item["branch"] = response.xpath("//h1/text()").get("").removeprefix("Castorama ")
+        *street, locality = response.xpath("//address//text()[normalize-space()]").getall()
+        item["street_address"] = merge_address_lines(street)
+        item["postcode"], item["city"] = locality.split(None, 1)
         item["phone"] = response.xpath('//*[contains(@href,"tel:")]//text()').get()
         item["ref"] = item["website"] = response.url
         extract_google_position(item, response)

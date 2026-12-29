@@ -5,7 +5,7 @@ from typing import AsyncIterator
 from scrapy import Selector
 from scrapy.http import JsonRequest, Request
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours
 from locations.pipelines.address_clean_up import clean_address
 from locations.structured_data_spider import StructuredDataSpider
@@ -13,7 +13,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class MicromaniaFRSpider(StructuredDataSpider):
     name = "micromania_fr"
-    item_attributes = {"brand": "Micromania", "brand_wikidata": "Q3312221", "extras": Categories.SHOP_VIDEO_GAMES.value}
+    item_attributes = {"brand": "Micromania", "brand_wikidata": "Q3312221"}
     allowed_domains = ["www.micromania.fr"]
     start_urls = [
         "https://www.micromania.fr/on/demandware.store/Sites-Micromania-Site/default/Stores-FindStoresLocator?radius=3000&postalCode=*"
@@ -50,4 +50,5 @@ class MicromaniaFRSpider(StructuredDataSpider):
                 DAYS_FR[day_hours["name"]], day_hours["ouverture"], day_hours["fermeture"], "%H:%M:%S"
             )
 
+        apply_category(Categories.SHOP_VIDEO_GAMES, item)
         yield item

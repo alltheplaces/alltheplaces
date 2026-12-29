@@ -1,7 +1,9 @@
 from typing import Iterable
 
+from scrapy import Selector
 from scrapy.http import Response
 
+from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import clean_address
@@ -30,4 +32,10 @@ class CardzoneGBSpider(JSONBlobSpider):
 
         item.pop("addr_full", None)
         item["street_address"] = clean_address([feature["address"], feature["address2"]])
+        if hours := feature.get("hours"):
+            item["opening_hours"] = OpeningHours()
+            for row in Selector(text=hours).css("table.wpsl-opening-hours tr"):
+                day = row.xpath("./td[1]/text()").get()
+                for interval in row.css("time::text").getall():
+                    item["opening_hours"].add_range(day, *interval.split(" - "), time_format="%I:%M %p")
         yield item

@@ -13,6 +13,7 @@ class MitsubishiTWSpider(JSONBlobSpider):
         "brand": "Mitsubishi",
         "brand_wikidata": "Q36033",
     }
+    custom_settings = {"ROBOTSTXT_OBEY": False}
 
     async def start(self) -> AsyncIterator[FormRequest]:
         for node_type in ["1", "2"]:

@@ -7,7 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.google_url import extract_google_position
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
 from locations.items import Feature
-from locations.pipelines.address_clean_up import clean_address
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class FlunchFRSpider(CrawlSpider):
@@ -25,7 +25,9 @@ class FlunchFRSpider(CrawlSpider):
         item = Feature()
         item["ref"] = item["website"] = response.url
         item["branch"] = response.xpath('//*[@class="fiche__infos"]/h1/text()').get().replace("FLUNCH ", "").strip()
-        item["addr_full"] = clean_address(response.xpath('//*[@class="adress"]/p').xpath("normalize-space()").get())
+        *street, locality = response.css(".adress p::text").getall()
+        item["street_address"] = merge_address_lines(street)
+        item["postcode"], item["city"] = locality.split(None, 1)
         item["phone"] = response.xpath('//*[@class="phone"]/span/text()').get()
         extract_google_position(item, response)
         item["opening_hours"] = OpeningHours()

@@ -8,7 +8,7 @@ from pyproj import Geod
 from scrapy import Spider
 from scrapy.http import FormRequest, Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import country_iseadgg_centroids
 from locations.hours import DAYS, OpeningHours, sanitise_day
@@ -19,11 +19,7 @@ from locations.user_agents import BROWSER_DEFAULT
 
 WGS84 = Geod(ellps="WGS84")
 
-GAMESTOP_SHARED_ATTRIBUTES = {
-    "brand": "GameStop",
-    "brand_wikidata": "Q202210",
-    "extras": Categories.SHOP_VIDEO_GAMES.value,
-}
+GAMESTOP_SHARED_ATTRIBUTES = {"brand": "GameStop", "brand_wikidata": "Q202210"}
 
 NAME_CLEANUP_RE = re.compile(r"(?i)\s*-\s*gamestop\b")
 
@@ -116,5 +112,7 @@ class GamestopUSSpider(Spider):
                     addr2 = pattern.sub(repl, addr2)
                 item["street_address"] = clean_address([location.get("address1"), addr2])
             self.parse_hours(item, location.get("storeOperationHours"))
+
+            apply_category(Categories.SHOP_VIDEO_GAMES, item)
 
             yield item

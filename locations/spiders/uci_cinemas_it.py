@@ -1,12 +1,13 @@
-import re
 from typing import Any
 
+from scrapy import Selector
 from scrapy.http import Response
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.items import Feature
-from locations.pipelines.address_clean_up import clean_address
+from locations.linked_data_parser import LinkedDataParser
+from locations.pipelines.address_clean_up import merge_address_lines
 from locations.user_agents import BROWSER_DEFAULT
 
 
@@ -21,9 +22,12 @@ class UciCinemasITSpider(CrawlSpider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         item = Feature()
         item["name"] = response.xpath("//h1/text()").get()
-        item["addr_full"] = clean_address(
-            response.xpath('//*[@class="text-gray-1 text-base"]').xpath("normalize-space()").get()
+        cinema = LinkedDataParser.find_linked_data(response, "MovieTheater")
+        # streetAddress is the whole address as HTML; addressLocality is often the province, not the town.
+        item["addr_full"] = merge_address_lines(
+            Selector(text=cinema["address"]["streetAddress"]).xpath("//text()").getall()
         )
-        item["lat"], item["lon"] = re.search(r"\"(-?\d+\.\d+)\",\"(-?\d+\.\d+)\"", response.text).groups()
+        item["lat"] = cinema["geo"]["latitude"]
+        item["lon"] = cinema["geo"]["longitude"]
         item["ref"] = item["website"] = response.url
         yield item

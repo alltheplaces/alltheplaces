@@ -1,7 +1,7 @@
 from scrapy.spiders import SitemapSpider
 
 from locations.hours import DAYS, OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned
 
 
 class VallartaUSSpider(SitemapSpider):
@@ -14,19 +14,21 @@ class VallartaUSSpider(SitemapSpider):
     def parse_store(self, response):
         # No lat/lon in source code; Google map link contains address
         item = Feature()
-        address = response.xpath("//div[@class='blade store-location']/div/div/div[2]/p[1]/text()").extract()
+        address = response.xpath("//div[@class='blade store-location']/div/div/div[2]/p[1]/text()").getall()
 
         item["ref"] = item["website"] = response.url
-        item["name"] = response.xpath("//div[@class='page-breadcrumb']/span/text()").extract_first()
+        item["name"] = response.xpath("//div[@class='page-breadcrumb']/span/text()").get()
         item["street_address"] = address[1].strip()
         item["city"] = address[2].split(",")[0].strip()
         item["state"] = address[2].split(" ")[-2].strip()
         item["postcode"] = address[2].split(" ")[-1].strip()
-        if phone := response.xpath("//a[@class='tel']/text()").extract_first():
+        if phone := response.xpath("//a[@class='tel']/text()").get():
             item["phone"] = phone.strip()
+        if response.xpath("//div[@class='hours-open']//span[contains(text(), 'Coming Soon')]"):
+            set_planned(item)
         try:
-            if days := response.xpath("//div[contains(@class, 'days')]/text()").extract_first():
-                if hours := response.xpath("//div[contains(@class, 'hours')]//p/text()").extract_first():
+            if days := response.xpath("//div[contains(@class, 'days')]/text()").get():
+                if hours := response.xpath("//div[contains(@class, 'hours')]//p/text()").get():
                     item["opening_hours"] = self.parse_hours(days.strip(), hours.strip())
         except Exception as e:
             self.logger.error(f"Failed to parse hours for {item['name']}, {e}")
@@ -35,9 +37,9 @@ class VallartaUSSpider(SitemapSpider):
     def parse_hours(self, days, hours):
         opening_hours = OpeningHours()
 
-        if "7 Days a Week" in days:
-            open_time = hours.split(" - ")[0]
-            close_time = hours.split(" - ")[1]
+        # "7 Days a Week" or "7 días a la semana"
+        if days.startswith("7 "):
+            open_time, close_time = hours.replace(" ", "").split("-")
 
             for day in DAYS:
                 opening_hours.add_range(

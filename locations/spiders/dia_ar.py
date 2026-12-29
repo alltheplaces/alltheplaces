@@ -40,7 +40,7 @@ query {
 
 class DiaARSpider(Spider):
     name = "dia_ar"
-    item_attributes = {"brand": "Dia", "brand_wikidata": "Q925132"}
+    item_attributes = {"name": "Dia", "brand": "Dia", "brand_wikidata": "Q925132"}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for lat, lon in country_iseadgg_centroids("AR", 158):

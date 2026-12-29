@@ -4,7 +4,7 @@ import chompjs
 from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_planned
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -45,6 +45,9 @@ class AmorinoSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name")
+        if item["branch"] and item["branch"].endswith(" (Opening Soon)"):
+            item["branch"] = item["branch"].removesuffix(" (Opening Soon)")
+            set_planned(item)
         item["addr_full"] = feature.get("adress")
         item["extras"]["ref:google:place_id"] = feature.get("place_id")
 

@@ -32,6 +32,8 @@ class BreakAndWashPLSpider(Spider):
             html = Selector(text=content)
             item["branch"] = html.xpath("//h5/text()").get()
             item["addr_full"] = merge_address_lines(html.xpath("//p/text()").getall())
+            if match := re.fullmatch(r"(.+), (\d{2}-\d{3})(?:,? (.+))?", item["addr_full"]):
+                item["street_address"], item["postcode"], item["city"] = match.groups()
 
             item["extras"]["access"] = ACCESS_MAP.get(colour)
 

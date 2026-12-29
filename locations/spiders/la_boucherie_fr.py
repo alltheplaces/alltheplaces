@@ -1,6 +1,7 @@
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
+from locations.items import set_temporarily_closed
 from locations.linked_data_parser import LinkedDataParser
 from locations.structured_data_spider import StructuredDataSpider
 
@@ -22,6 +23,9 @@ class LaBoucherieFRSpider(SitemapSpider, StructuredDataSpider):
         )
 
         apply_category(Categories.RESTAURANT, item)
+        if item["branch"].endswith(" : FERMETURE TEMPORAIRE"):
+            item["branch"] = item["branch"].removesuffix(" : FERMETURE TEMPORAIRE")
+            set_temporarily_closed(item)
         yield item
 
     def iter_linked_data(self, response):

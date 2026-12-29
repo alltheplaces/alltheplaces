@@ -19,10 +19,10 @@ class Tog24GBIESpider(JSONBlobSpider):
     locations_key = "stores"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        sel = Selector(text=feature["summary"])
-        item["branch"] = sel.xpath('//*[@class="sl-store-name"]/text()').get("").removeprefix("TOG24").strip()
+        item["branch"] = item.pop("name").removeprefix("TOG24 ")
         if "Stockist" in item["branch"]:
             return
+        sel = Selector(text=feature["summary"])
         item["addr_full"] = clean_address(sel.xpath('//*[contains(@class, "sl-layout-line--address")]/text()').getall())
         item["phone"] = sel.xpath('//*[contains(@class, "sl-layout-line--phone")]/text()').get()
         item["email"] = sel.xpath('//*[contains(@class, "sl-layout-line--email")]/text()').get()

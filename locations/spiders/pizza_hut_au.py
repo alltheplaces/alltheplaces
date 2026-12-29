@@ -26,4 +26,6 @@ class PizzaHutAUSpider(JSONBlobSpider):
         apply_category(Categories.RESTAURANT, item)
         apply_yes_no(Extras.DELIVERY, item, True)
         apply_yes_no(Extras.TAKEAWAY, item, True)
+        if place_id := feature["placeId"]:
+            item["extras"]["ref:google:place_id"] = place_id
         yield item

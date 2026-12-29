@@ -18,13 +18,16 @@ def slugify(name: str) -> str:
 
 class BlankStreetCoffeeSpider(Spider):
     name = "blank_street_coffee"
-    item_attributes = {"brand": "Blank Street Coffee", "brand_wikidata": "Q114792509"}
+    item_attributes = {"name": "Blank Street Coffee", "brand": "Blank Street Coffee", "brand_wikidata": "Q114792509"}
     start_urls = ["https://www.blankstreet.com/en-GB/locations"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         page_data = json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get())
         for location in page_data["props"]["pageProps"]["carts"]:
             item = DictParser.parse(location)
+            if street := item.pop("street", None):
+                item["street_address"] = street
+                item.pop("addr_full", None)
             item["branch"] = item.pop("name")
             item["country"] = "GB" if location["geoName"] == "uk" else location["geoName"].upper()
             item["website"] = "https://www.blankstreet.com/locations/{}/{}-{}".format(

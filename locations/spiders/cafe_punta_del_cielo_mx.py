@@ -13,6 +13,9 @@ class CafePuntaDelCieloMXSpider(scrapy.Spider):
         i = 0
         while store := response.json().get(str(i)):
             i += 1
+            # The locator often puts the building number in zip_code.
+            if len(store["zip_code"]) != 5:
+                store.pop("zip_code")
             item = DictParser.parse(store)
             item["addr_full"] = store.get("store_address")
             item["branch"] = item.pop("name")

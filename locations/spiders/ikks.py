@@ -3,6 +3,7 @@ import re
 
 import scrapy
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_FR, OpeningHours
 
@@ -40,6 +41,7 @@ class IkksSpider(scrapy.Spider):
                         )
                 item["opening_hours"] = oh
 
+                apply_category(Categories.SHOP_CLOTHES, item)
                 yield item
 
         start = int(re.findall("start=[0-9]+", response.url)[0][6:]) + 200

@@ -20,11 +20,11 @@ DAY_RE = re.compile(r"\b(" + "|".join(sorted(DAY_WORDS, key=len, reverse=True)) 
 TIME_RE = re.compile(r"(\d{1,2})(?:\s*[:.;]\s*(\d{2}))?\s*(am|pm|m\b)?")
 TIME = r"\d{1,2}(?:\s*[:.;]\s*\d{2})?\s*(?:am|pm|m\b)?"
 LUNCH_RE = re.compile(rf"almuerzo\s*(?:entre|de)\s*({TIME})\s*(?:y|a)\s*({TIME})")
+FOUR_72 = {"operator": "4-72", "operator_wikidata": "Q85800448"}
 
 
 class ServiciosPostalesNacionalesCOSpider(Spider):
     name = "servicios_postales_nacionales_co"
-    item_attributes = {"operator": "4-72", "operator_wikidata": "Q85800448"}
     allowed_domains = ["www.4-72.com.co"]
     # The agency finder embeds every point in the page as `var initMarkers = [...]`.
     start_urls = ["https://www.4-72.com.co/buscador-de-agencias/"]
@@ -58,6 +58,7 @@ class ServiciosPostalesNacionalesCOSpider(Spider):
             if kind == "Puntos de venta":
                 # 4-72's own counters ("PV. ARMENIA").
                 item["branch"] = re.sub(r"^PV\.\s*", "", point["name"]).strip()
+                item.update(FOUR_72)
                 apply_category(Categories.POST_OFFICE, item)
             elif kind == "Expendio SPU":
                 # Universal-postal-service outlets run by contracted third parties ("cada tercero contratado"),
@@ -65,10 +66,14 @@ class ServiciosPostalesNacionalesCOSpider(Spider):
                 item["branch"] = re.sub(r"^EXPENDIO SPU\s*", "", point["name"]).strip()
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = FOUR_72["operator"]
+                item["extras"]["post_office:brand:wikidata"] = FOUR_72["operator_wikidata"]
             elif kind == "Aliado comercial":
                 # Retail partners; names are those of the sole traders who run them, so they are not kept.
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = FOUR_72["operator"]
+                item["extras"]["post_office:brand:wikidata"] = FOUR_72["operator_wikidata"]
             else:
                 self.logger.warning("Unknown point type %s", kind)
                 continue

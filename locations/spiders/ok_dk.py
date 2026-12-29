@@ -3,7 +3,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -23,6 +23,12 @@ class OkDKSpider(Spider):
                 fuel = item.deepcopy()
                 fuel["ref"] = "{}-fuel".format(item["ref"])
                 apply_category(Categories.FUEL_STATION, fuel)
+                products = {product["navn"] for product in location["produkter"] or []}
+                apply_yes_no(Fuel.DIESEL, fuel, "Svovlfri Diesel" in products)
+                apply_yes_no(Fuel.OCTANE_95, fuel, "Blyfri 95" in products)
+                apply_yes_no(Fuel.OCTANE_100, fuel, "Oktan 100" in products)
+                apply_yes_no(Fuel.ADBLUE, fuel, location["harAdBlue"])
+                apply_yes_no(Extras.CAR_WASH, fuel, location["harVask"])
                 yield fuel
 
             if location["harButik"] is True:

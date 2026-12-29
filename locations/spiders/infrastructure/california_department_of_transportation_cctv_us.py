@@ -2,18 +2,14 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
 
 class CaliforniaDepartmentOfTransportationCctvUSSpider(JSONBlobSpider):
     name = "california_department_of_transportation_cctv_us"
-    item_attributes = {
-        "operator": "California Department of Transportation",
-        "operator_wikidata": "Q127743",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
-    }
+    item_attributes = {"operator": "California Department of Transportation", "operator_wikidata": "Q127743"}
     allowed_domains = ["cwwp2.dot.ca.gov"]
     start_urls = [
         "https://cwwp2.dot.ca.gov/data/d1/cctv/cctvStatusD01.json",
@@ -44,4 +40,5 @@ class CaliforniaDepartmentOfTransportationCctvUSSpider(JSONBlobSpider):
         item["state"] = "CA"
         item["extras"]["contact:webcam"] = ";".join(filter(None, [feature["video_url"], feature["image_url"]]))
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

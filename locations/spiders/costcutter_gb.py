@@ -5,7 +5,7 @@ from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_planned, set_temporarily_closed
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -24,6 +24,16 @@ class CostcutterGBSpider(SitemapSpider, StructuredDataSpider):
         if img := response.xpath('//source[contains(@srcset, "api.mapbox.com")]/@srcset').get():
             if m := re.search(r"\((-?\d+\.\d+),(-?\d+\.\d+)\)", img):
                 item["lon"], item["lat"] = m.groups()
+
+        name, _, status = item["name"].rpartition(" - ")
+        if status.lower() in ("now open", "now open!", "store now open"):
+            item["name"] = name
+        elif status.lower() == "coming soon":
+            item["name"] = name
+            set_planned(item)
+        elif status.lower() == "temp closed":
+            item["name"] = name
+            set_temporarily_closed(item)
 
         apply_category(Categories.SHOP_CONVENIENCE, item)
 

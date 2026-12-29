@@ -22,7 +22,11 @@ class NeuhausSpider(Spider):
             item["opening_hours"] = OpeningHours()
             for day in DAYS_FULL:
                 if rule := location.get(f"openingHours{day}"):
-                    if rule.get("open") and rule["open"] != "closed":
+                    if rule.get("open") and "-" in rule["open"]:
+                        # A lunch break: "open" and "close" each hold a range
+                        for times in (rule["open"], rule["close"]):
+                            item["opening_hours"].add_range(day, *times.split("-"))
+                    elif rule.get("open") and rule["open"] != "closed":
                         item["opening_hours"].add_range(
                             day, rule["open"], rule["close"], "%I:%M %p" if "M" in rule["open"] else "%H:%M"
                         )

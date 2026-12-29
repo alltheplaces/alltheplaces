@@ -2,6 +2,7 @@ from urllib.parse import urljoin
 
 from scrapy.spiders import Spider
 
+from locations.categories import Extras, apply_yes_no
 from locations.items import Feature
 
 
@@ -22,4 +23,7 @@ class GigglingSquidGBSpider(Spider):
             item["phone"] = location["phone"]
             item["website"] = urljoin("https://www.gigglingsquid.com/restaurant/", location["slug"])
 
+            if not location["orderingDisabled"]:
+                apply_yes_no(Extras.DELIVERY, item, bool(location.get("deliverooLink")))
+                apply_yes_no(Extras.TAKEAWAY, item, bool(location.get("orderswiftLink")))
             yield item

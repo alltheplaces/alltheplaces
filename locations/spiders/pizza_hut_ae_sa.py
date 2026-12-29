@@ -1,3 +1,4 @@
+import re
 from typing import Any, AsyncIterator
 from uuid import uuid4
 
@@ -6,6 +7,11 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.items import set_closed, set_temporarily_closed
+
+CLOSED_LABEL = re.compile(
+    r"\s*[-(]*\s*(permanently closed|closed permanently|temporary closed|closed for renovation)\)?", re.IGNORECASE
+)
 
 
 class PizzaHutAESASpider(Spider):
@@ -29,7 +35,12 @@ class PizzaHutAESASpider(Spider):
         for data in response.json()["data"]:
             for store in data["store"]:
                 item = DictParser.parse(store)
-                item["name"] = store.get("name_en")
+                item["name"] = CLOSED_LABEL.sub("", store["name_en"])
+                if m := CLOSED_LABEL.search(store["name_en"]):
+                    if "permanently" in m.group(0).lower():
+                        set_closed(item)
+                    else:
+                        set_temporarily_closed(item)
                 item["addr_full"] = store.get("address_en")
                 item["street_address"] = store.get("areaName")
                 item["phone"] = store.get("phone1")

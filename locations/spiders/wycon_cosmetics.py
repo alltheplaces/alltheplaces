@@ -13,7 +13,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class WyconCosmeticsSpider(Spider):
     name = "wycon_cosmetics"
-    item_attributes = {"brand": "Wycon Cosmetics", "brand_wikidata": "Q55831243"}
+    item_attributes = {"name": "Wycon Cosmetics", "brand": "Wycon Cosmetics", "brand_wikidata": "Q55831243"}
     start_urls = ["https://www.wyconcosmetics.com/pages/store-locator"]
 
     async def start(self) -> AsyncIterator[Request]:

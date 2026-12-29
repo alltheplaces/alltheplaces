@@ -10,6 +10,11 @@ from locations.structured_data_spider import StructuredDataSpider
 # string's formatting varies before PhoneCleanUpPipeline normalizes it.
 NATIONAL_HOTLINE_DIGITS = "0978979899"
 
+# National brand pages embedded in every agency page's structured data,
+# not branch-specific.
+NATIONAL_FACEBOOK = "https://www.facebook.com/MAIFassureur"
+DEFAULT_IMAGE = "https://agence.maif.fr/img/PoiDefault.jpg"
+
 
 class MaifFRSpider(SitemapSpider, StructuredDataSpider):
     name = "maif_fr"
@@ -20,4 +25,8 @@ class MaifFRSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item, response, ld_data, **kwargs):
         if re.sub(r"\D", "", item.get("phone") or "").endswith(NATIONAL_HOTLINE_DIGITS):
             item["phone"] = None
+        if item.get("facebook") == NATIONAL_FACEBOOK:
+            item["facebook"] = None
+        if item.get("image") == DEFAULT_IMAGE:
+            item["image"] = None
         yield item

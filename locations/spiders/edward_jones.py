@@ -1,36 +1,41 @@
-import scrapy
-from scrapy.spiders import SitemapSpider
+import math
+from typing import AsyncIterator
 
-from locations.structured_data_spider import StructuredDataSpider
+from scrapy import Spider
+from scrapy.http import Request
+
+from locations.items import Feature
+
+API = "https://www.edwardjones.com/api/v3/financial-advisor/results?q=66101&distance=5000&distance_unit=mi&searchtype=2&page={}"
+HEADERS = {"Referer": "https://www.edwardjones.com/"}
 
 
-class EdwardJonesSpider(SitemapSpider, StructuredDataSpider):
+class EdwardJonesSpider(Spider):
     name = "edward_jones"
     item_attributes = {"brand": "Edward Jones", "brand_wikidata": "Q5343830"}
     allowed_domains = ["www.edwardjones.com"]
-    sitemap_urls = ["https://www.edwardjones.com/us-en/sitemap/financial-advisor/sitemap.xml"]
-    time_format = "%H:%M:%S"
 
-    def post_process_item(self, item, response, ld_data, **kwargs):
-        yield from self.get_location(item, 1)
+    async def start(self) -> AsyncIterator[Request]:
+        yield Request(API.format(1), headers=HEADERS, cb_kwargs={"page": 1})
 
-    def get_location(self, item, page):
-        url = "https://www.edwardjones.com/api/v3/financial-advisor/results?q={postcode}&distance=75&distance_unit=mi&page={page}&searchtype=2".format(
-            postcode=item["postcode"], page=page
-        )
-        yield scrapy.Request(url=url, cb_kwargs={"item": item, "page": 1}, callback=self.parse_location)
-
-    def parse_location(self, response, item, page):
-        json = response.json()
-        results = json["results"]
-
-        for x in results:
-            if item["website"].endswith(x["faUrl"]):
-                item["lat"] = x["lat"]
-                item["lon"] = x["lon"]
-                break
-
-        if ("lat" in item and "lon" in item) or json["resultCount"] == 0 or len(results) < json["itemsPerPage"]:
+    def parse(self, response, page):
+        data = response.json()
+        if page == 1:
+            for next_page in range(2, math.ceil(data["resultCount"] / data["itemsPerPage"]) + 1):
+                yield Request(API.format(next_page), headers=HEADERS, cb_kwargs={"page": next_page})
+        for advisor in data["results"]:
+            item = Feature()
+            item["website"] = item["ref"] = "https://www.edwardjones.com" + advisor["faUrl"]
+            item["name"] = advisor["faName"]
+            item["street_address"] = advisor["address"].removesuffix(
+                f", {advisor['faCity']}, {advisor['faState']} {advisor['faZipCode']}"
+            )
+            item["city"] = advisor["faCity"]
+            item["state"] = advisor["faState"]
+            item["postcode"] = advisor["faZipCode"]
+            item["country"] = advisor["faCountry"]
+            item["phone"] = advisor["phone"]
+            item["image"] = advisor["faImage"]
+            item["lat"] = advisor["lat"]
+            item["lon"] = advisor["lon"]
             yield item
-        else:
-            yield from self.get_location(item, page + 1)

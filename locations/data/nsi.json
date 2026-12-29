@@ -3794,8 +3794,6 @@
 					"id": "eurooil-11cf9b",
 					"locationSet": {
 						"exclude": [
-							"cz",
-							"pl",
 							"tr"
 						],
 						"include": [
@@ -3808,7 +3806,6 @@
 							"bg",
 							"by",
 							"ch",
-							"cz",
 							"de",
 							"dk",
 							"ee",
@@ -3838,7 +3835,6 @@
 							"mt",
 							"nl",
 							"no",
-							"pl",
 							"pt",
 							"ro",
 							"rs",
@@ -28467,10 +28463,7 @@
 					"fromTemplate": true,
 					"id": "intesasanpaolo-b483ef",
 					"locationSet": {
-						"exclude": [
-							"rs",
-							"ua"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"ae",
@@ -28556,7 +28549,6 @@
 							"pt",
 							"qa",
 							"ro",
-							"rs",
 							"ru",
 							"sa",
 							"se",
@@ -28572,7 +28564,6 @@
 							"tm",
 							"tr",
 							"tw",
-							"ua",
 							"us-dc.geojson",
 							"us-ny-new_york_city.geojson",
 							"uz",
@@ -35235,9 +35226,7 @@
 					"fromTemplate": true,
 					"id": "stanbicbank-71787f",
 					"locationSet": {
-						"exclude": [
-							"gh"
-						],
+						"exclude": [],
 						"include": [
 							"ao",
 							"bf",
@@ -35257,7 +35246,6 @@
 							"er",
 							"et",
 							"ga",
-							"gh",
 							"gm",
 							"gn",
 							"gq",
@@ -57430,10 +57418,7 @@
 					"displayName": "Intesa Sanpaolo",
 					"id": "intesasanpaolo-28f235",
 					"locationSet": {
-						"exclude": [
-							"rs",
-							"ua"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"ae",
@@ -57519,7 +57504,6 @@
 							"pt",
 							"qa",
 							"ro",
-							"rs",
 							"ru",
 							"sa",
 							"se",
@@ -57535,7 +57519,6 @@
 							"tm",
 							"tr",
 							"tw",
-							"ua",
 							"us-dc.geojson",
 							"us-ny-new_york_city.geojson",
 							"uz",
@@ -63753,9 +63736,7 @@
 					"displayName": "Stanbic Bank",
 					"id": "stanbicbank-b79c2d",
 					"locationSet": {
-						"exclude": [
-							"gh"
-						],
+						"exclude": [],
 						"include": [
 							"ao",
 							"bf",
@@ -63775,7 +63756,6 @@
 							"er",
 							"et",
 							"ga",
-							"gh",
 							"gm",
 							"gn",
 							"gq",
@@ -96774,9 +96754,7 @@
 					"id": "boschebikesystems-220b8a",
 					"locationSet": {
 						"exclude": [
-							"bv",
-							"no",
-							"sj"
+							"bv"
 						],
 						"include": [
 							"ad",
@@ -96817,7 +96795,6 @@
 							"mk",
 							"mt",
 							"nl",
-							"no",
 							"pl",
 							"pt",
 							"ro",
@@ -96825,7 +96802,6 @@
 							"ru",
 							"se",
 							"si",
-							"sj",
 							"sk",
 							"sm",
 							"ua",
@@ -97086,9 +97062,7 @@
 					"displayName": "E.ON Drive",
 					"id": "eondrive-bf116e",
 					"locationSet": {
-						"exclude": [
-							"sk"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -97137,7 +97111,6 @@
 							"se",
 							"si",
 							"sj",
-							"sk",
 							"sm",
 							"ua",
 							"va",
@@ -131785,8 +131758,6 @@
 					"id": "eurooil-7e979f",
 					"locationSet": {
 						"exclude": [
-							"cz",
-							"pl",
 							"tr"
 						],
 						"include": [
@@ -131799,7 +131770,6 @@
 							"bg",
 							"by",
 							"ch",
-							"cz",
 							"de",
 							"dk",
 							"ee",
@@ -131829,7 +131799,6 @@
 							"mt",
 							"nl",
 							"no",
-							"pl",
 							"pt",
 							"ro",
 							"rs",
@@ -184277,9 +184246,7 @@
 					"displayName": "AHEPA Hall",
 					"id": "ahepahall-30ca27",
 					"locationSet": {
-						"exclude": [
-							"ru"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -184335,7 +184302,6 @@
 							"pt",
 							"ro",
 							"rs",
-							"ru",
 							"se",
 							"si",
 							"sj",
@@ -194346,9 +194312,7 @@
 					"displayName": "Unilabs",
 					"id": "unilabs-99f3b6",
 					"locationSet": {
-						"exclude": [
-							"fr"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"ae",
@@ -194367,7 +194331,6 @@
 							"es",
 							"fi",
 							"fo",
-							"fr",
 							"gb",
 							"gg",
 							"gi",
@@ -203048,9 +203011,7 @@
 					"id": "boschebikesystems-925a71",
 					"locationSet": {
 						"exclude": [
-							"bv",
-							"no",
-							"sj"
+							"bv"
 						],
 						"include": [
 							"ad",
@@ -203091,7 +203052,6 @@
 							"mk",
 							"mt",
 							"nl",
-							"no",
 							"pl",
 							"pt",
 							"ro",
@@ -203099,7 +203059,6 @@
 							"ru",
 							"se",
 							"si",
-							"sj",
 							"sk",
 							"sm",
 							"ua",
@@ -203363,9 +203322,7 @@
 					"fromTemplate": true,
 					"id": "eondrive-64cb51",
 					"locationSet": {
-						"exclude": [
-							"sk"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -203414,7 +203371,6 @@
 							"se",
 							"si",
 							"sj",
-							"sk",
 							"sm",
 							"ua",
 							"va",
@@ -210941,14 +210897,10 @@
 					"displayName": "von Poll Real Estate",
 					"id": "vonpollrealestate-c99072",
 					"locationSet": {
-						"exclude": [
-							"at",
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
-							"at",
 							"ax",
 							"ba",
 							"be",
@@ -210956,7 +210908,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -284394,21 +284345,16 @@
 					"displayName": "Morrisons Daily",
 					"id": "morrisonsdaily-ce5d3e",
 					"locationSet": {
-						"exclude": [
-							"gg",
-							"je"
-						],
+						"exclude": [],
 						"include": [
 							"ai",
 							"bm",
 							"fk",
 							"gb",
-							"gg",
 							"gi",
 							"gs",
 							"im",
 							"io",
-							"je",
 							"ky",
 							"ms",
 							"pn",
@@ -313106,9 +313052,7 @@
 					"displayName": "XXXLutz",
 					"id": "xxxlutz-5acc6e",
 					"locationSet": {
-						"exclude": [
-							"bg"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -313116,7 +313060,6 @@
 							"ax",
 							"ba",
 							"be",
-							"bg",
 							"by",
 							"ch",
 							"cz",
@@ -482543,9 +482486,7 @@
 					"displayName": "Humana",
 					"id": "humana-915a74",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -482557,7 +482498,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -634828,13 +634768,8 @@
 							"ai",
 							"bm",
 							"fk",
-							"gb",
-							"gg",
-							"gi",
 							"gs",
-							"im",
 							"io",
-							"je",
 							"ky",
 							"ms",
 							"pn",
@@ -634860,17 +634795,12 @@
 							"fi",
 							"fo",
 							"fr",
-							"gb",
-							"gg",
-							"gi",
 							"gr",
 							"hr",
 							"hu",
 							"ie",
-							"im",
 							"is",
 							"it",
-							"je",
 							"li",
 							"lt",
 							"lu",
@@ -637793,10 +637723,7 @@
 					"displayName": "Vodafone",
 					"id": "vodafone-f4c88f",
 					"locationSet": {
-						"exclude": [
-							"de",
-							"ua"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -637808,7 +637735,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -637847,7 +637773,6 @@
 							"sj",
 							"sk",
 							"sm",
-							"ua",
 							"va",
 							"xk"
 						]
@@ -695557,8 +695482,7 @@
 					"id": "ternaenergy-35952f",
 					"locationSet": {
 						"exclude": [
-							"fr-20r.geojson",
-							"it"
+							"fr-20r.geojson"
 						],
 						"include": [
 							"ad",
@@ -695589,7 +695513,6 @@
 							"ie",
 							"im",
 							"is",
-							"it",
 							"je",
 							"li",
 							"lt",
@@ -696403,18 +696326,11 @@
 							"bm",
 							"bq",
 							"cw",
-							"de",
 							"fk",
-							"gb",
-							"gg",
-							"gi",
 							"gs",
-							"im",
 							"io",
-							"je",
 							"ky",
 							"ms",
-							"nl",
 							"pn",
 							"sh",
 							"sx",
@@ -696432,24 +696348,18 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
 							"fi",
 							"fo",
 							"fr",
-							"gb",
-							"gg",
-							"gi",
 							"gr",
 							"hr",
 							"hu",
 							"ie",
-							"im",
 							"is",
 							"it",
-							"je",
 							"li",
 							"lt",
 							"lu",
@@ -696459,7 +696369,6 @@
 							"me",
 							"mk",
 							"mt",
-							"nl",
 							"no",
 							"pl",
 							"pt",
@@ -711829,9 +711738,7 @@
 					"displayName": "Vattenfall",
 					"id": "vattenfall-ccd735",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -711843,7 +711750,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -726992,9 +726898,7 @@
 					"fromTemplate": true,
 					"id": "vattenfall-5b0667",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -727006,7 +726910,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -734764,9 +734667,7 @@
 					"displayName": "Vattenfall",
 					"id": "vattenfall-0e7ff4",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -734778,7 +734679,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -749550,9 +749450,7 @@
 					"fromTemplate": true,
 					"id": "vattenfall-6444bc",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -749564,7 +749462,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -768032,9 +767929,7 @@
 					"displayName": "Vattenfall",
 					"id": "vattenfall-7bf6b3",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -768046,7 +767941,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -785453,9 +785347,7 @@
 					"fromTemplate": true,
 					"id": "vattenfall-892a1b",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -785467,7 +785359,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -804962,9 +804853,7 @@
 					"fromTemplate": true,
 					"id": "vattenfall-3c123b",
 					"locationSet": {
-						"exclude": [
-							"de"
-						],
+						"exclude": [],
 						"include": [
 							"ad",
 							"al",
@@ -804976,7 +804865,6 @@
 							"by",
 							"ch",
 							"cz",
-							"de",
 							"dk",
 							"ee",
 							"es",
@@ -840525,11 +840413,8 @@
 					"fromTemplate": true,
 					"id": "smart-a1a142",
 					"locationSet": {
-						"exclude": [
-							"ca"
-						],
+						"exclude": [],
 						"include": [
-							"ca",
 							"us"
 						]
 					},
@@ -889853,11 +889738,8 @@
 					"displayName": "SMART (Detroit)",
 					"id": "smart-d43280",
 					"locationSet": {
-						"exclude": [
-							"ca"
-						],
+						"exclude": [],
 						"include": [
-							"ca",
 							"us"
 						]
 					},

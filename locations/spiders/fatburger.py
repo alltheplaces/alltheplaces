@@ -20,6 +20,7 @@ class FatburgerSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict, **kwargs: Any) -> Iterable[Feature]:
         item.pop("name", None)
+        item["street_address"] = item.pop("addr_full")
         item["website"] = feature.get("url")
 
         item["opening_hours"] = OpeningHours()

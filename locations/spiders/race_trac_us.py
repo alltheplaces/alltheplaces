@@ -49,6 +49,9 @@ class RaceTracUSSpider(Spider):
         ):
             for location in json.loads(raw_data.group(1)):
                 item = DictParser.parse(location)
+                if location["Brand"] == "RaceWay":
+                    item["brand"] = "RaceWay"
+                    item["brand_wikidata"] = "Q73039084"
                 item["street_address"] = location.get("StoreAddress1")
                 if item.get("website"):
                     item["website"] = response.urljoin(item["website"])

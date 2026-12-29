@@ -1,29 +1,23 @@
-import scrapy
+from typing import Iterable
 
-from locations.hours import DAYS_BG, OpeningHours
+import xmltodict
+from scrapy import Spider
+from scrapy.http import TextResponse
+
+from locations.dict_parser import DictParser
 from locations.items import Feature
 
 
-class SopharmacyBGSpider(scrapy.Spider):
+class SopharmacyBGSpider(Spider):
     name = "sopharmacy_bg"
     item_attributes = {"brand": "SOpharmacy", "brand_wikidata": "Q108852081"}
-    allowed_domains = ["sopharmacy.bg"]
-    start_urls = ["https://sopharmacy.bg/bg/mapbox/contactus.json"]
-    requires_proxy = "BG"  # Cloudflare bot protection used
+    start_urls = ["https://api.sopharmacy.bg/occ/v2/BG/pointofservice?type=STORE"]
 
-    def parse(self, response):
-        for store in response.json()["contact-map"]["features"]:
-            item = {
-                "ref": store["id"],
-                "branch": store["properties"]["name"],
-                "street_address": store["properties"]["address"].strip(),
-                "city": store["properties"]["city"],
-                "lat": store["geometry"]["coordinates"][1],
-                "lon": store["geometry"]["coordinates"][0],
-                "phone": store["properties"]["contacts"]["phone"],
-                "email": store["properties"]["contacts"]["email"],
-            }
-            item["opening_hours"] = OpeningHours()
-            for day in store["properties"]["worktime"]:
-                item["opening_hours"].add_ranges_from_string(day, DAYS_BG)
-            yield Feature(**item)
+    def parse(self, response: TextResponse) -> Iterable[Feature]:
+        for location in xmltodict.parse(response.body).get("pointOfServiceList").get("pointOfServices"):
+            if location.get("geoPoint").get("latitude") != "0.0":
+                location.update(location.pop("address"))
+                item = DictParser.parse(location)
+                item.pop("street")
+                item.pop("name")
+                yield item

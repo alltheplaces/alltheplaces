@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -13,7 +13,6 @@ class VirginiaDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "Virginia Department of Transportation",
         "operator_wikidata": "Q7934247",
         "state": "VA",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["511.vdot.virginia.gov"]
     start_urls = ["https://511.vdot.virginia.gov/services/map/layers/map/cams"]
@@ -36,4 +35,5 @@ class VirginiaDepartmentOfTransportationUSSpider(JSONBlobSpider):
             )
         )
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

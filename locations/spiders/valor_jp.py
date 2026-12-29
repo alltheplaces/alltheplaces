@@ -10,6 +10,7 @@ from locations.storefinders.canly import CanlySpider
 class ValorJPSpider(CanlySpider):
     name = "valor_jp"
     item_attributes = {
+        "name": "バロー",
         "brand": "バロー",
         "brand_wikidata": "Q11328346",
     }

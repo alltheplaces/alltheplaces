@@ -1,5 +1,6 @@
 import re
 from typing import Any
+from urllib.parse import unquote
 
 from scrapy import Spider
 from scrapy.http import Request, Response
@@ -12,6 +13,7 @@ from locations.items import Feature
 class BrodernasSESpider(Spider):
     name = "brodernas_se"
     item_attributes = {
+        "name": "Brödernas",
         "brand": "Brödernas",
         "brand_wikidata": "Q136644088",
         "country": "SE",
@@ -77,6 +79,14 @@ class BrodernasSESpider(Spider):
     def parse_store(self, response: Response, **kwargs: Any) -> Any:
         item = response.meta["item"]
         extract_google_position(item, response)
+
+        for link in response.xpath(
+            '//iframe[contains(@src, "google") and contains(@src, "/maps/embed")]/@src'
+        ).getall():
+            if match := re.search(r"!1s0x[0-9a-f]+:0x([0-9a-f]+)(?:!|$)", unquote(link)):
+                item["extras"]["ref:google:cid"] = str(int(match.group(1), 16))
+                break
+
         yield item
 
     @staticmethod

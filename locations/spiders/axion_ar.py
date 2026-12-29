@@ -6,6 +6,7 @@ from scrapy.http import JsonRequest, Response
 from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_temporarily_closed
 
 # Per-day opening-hours fields ("<day>Horarios") mapped to OSM day abbreviations.
 HOURS_FIELDS = (
@@ -42,7 +43,11 @@ class AxionARSpider(Spider):
             item["city"] = poi.get("Localidad")
             item["state"] = poi.get("Provincia")
             item["lat"], item["lon"] = self.parse_coordinates(poi.get("Latitud"), poi.get("Longitud"))
-            item["opening_hours"] = self.parse_opening_hours(poi)
+            if (address := item.get("street_address")) and address.endswith(" (CERRADA TEMPORALMENTE)"):
+                item["street_address"] = address.removesuffix(" (CERRADA TEMPORALMENTE)")
+                set_temporarily_closed(item)
+            else:
+                item["opening_hours"] = self.parse_opening_hours(poi)
             apply_category(Categories.FUEL_STATION, item)
             apply_yes_no(Fuel.OCTANE_95, item, poi.get("AXIONSUPER") == "1")  # Axion Súper
             apply_yes_no(Fuel.OCTANE_98, item, poi.get("QUANTIUM") == "1")  # Quantium premium petrol

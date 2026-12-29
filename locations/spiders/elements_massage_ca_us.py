@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from typing import AsyncIterator
 
 from scrapy.http import Request
@@ -38,8 +39,10 @@ class ElementsMassageCAUSSpider(JSONBlobSpider):
 
         if feature["open_date"] and feature["open_date"] != "0000-00-00":
             item["extras"]["start_date"] = feature["open_date"]
-        elif feature["projected_open_date"] and feature["projected_open_date"] != "0000-00-00":
-            item["extras"]["start_date"] = feature["projected_open_date"]
+        elif (projected := feature["projected_open_date"]) and projected != "0000-00-00":
+            if "/" in projected:
+                projected = datetime.strptime(projected, "%m/%d/%Y").date().isoformat()
+            item["extras"]["start_date"] = projected
         if feature["close_date"] and feature["close_date"] != "0000-00-00":
             item["extras"]["end_date"] = feature["close_date"]
 

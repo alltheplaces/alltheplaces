@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import AsyncIterator, Iterable
+from urllib.parse import urljoin
 
 from scrapy import Spider
 from scrapy.http import TextResponse
@@ -62,8 +63,9 @@ class StockInStoreSpider(Spider):
             item = DictParser.parse(location)
             item["ref"] = location["code"]
             item["street_address"] = " ".join(location["address_lines"])
-            if not item.get("website"):
-                item["website"] = location.get("store_locator_page_url")
+            if not item.get("website") and location.get("store_locator_page_url"):
+                # Some sites give a path on the brand's own site
+                item["website"] = urljoin(self.api_origin, location["store_locator_page_url"])
             item["opening_hours"] = OpeningHours()
             for day_name, hours in location["trading_hours_json"].items():
                 item["opening_hours"].add_range(day_name, hours["open"], hours["close"], "%I:%M%p")

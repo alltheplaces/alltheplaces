@@ -17,7 +17,7 @@ class LosAngelesCountyDepartmentOfPublicWorksSewerPumpStationsUSSpider(ArcGISFea
     }
     host = "dpw.gis.lacounty.gov"
     context_path = "dpw"
-    service_id = "Sanitary_Sewer_Network"
+    service_id = "Sewer_Network"
     layer_id = "3"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:

@@ -1,4 +1,5 @@
 import json
+import re
 
 from scrapy.spiders import SitemapSpider
 
@@ -15,16 +16,15 @@ class AuditionSanteFRSpider(SitemapSpider):
     sitemap_rules = [(r"/centre-auditif/[^/]+/[^/]+/[^/]+_s_\w+/$", "parse")]
 
     def parse(self, response):
-        components = json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get())["props"]["pageProps"][
-            "data"
-        ]["components"]
-        store = components[0]["slides"][0]["storeConfig"]["storeData"]
-        store.pop("region")  # department, not region
+        store = json.loads(
+            re.search(
+                r"storeData\":({.+?}),\"timeFormat\":",
+                response.xpath('//*[contains(text(),"storeData")]/text()').get().replace("\\", ""),
+            ).group(1)
+        )
+        if not store:
+            return
         item = DictParser.parse(store)
-        coordinates = next(c for c in components if c["__typename"] == "WebsiteLocationMapSection")["mapData"][0][
-            "coordinate"
-        ]
-        item["lat"], item["lon"] = coordinates["latitude"], coordinates["longitude"]
         item["street_address"] = merge_address_lines([store["addressLine1"], store["addressLine2"]])
         item["branch"] = (
             item.pop("name")
@@ -40,6 +40,8 @@ class AuditionSanteFRSpider(SitemapSpider):
                 item["opening_hours"].set_closed(day["day"])
             for interval in day["openIntervals"] or []:
                 item["opening_hours"].add_range(day["day"], interval["start"], interval["end"])
+        if m := re.search(r'\\"latitude\\":(-?\d+\.\d+),\\"longitude\\":(-?\d+\.\d+)', response.text):
+            item["lat"], item["lon"] = m.groups()
 
         apply_category(Categories.SHOP_HEARING_AIDS, item)
         yield item

@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -13,7 +13,6 @@ class NewMexicoDepartmentOfTransportationUSSpider(JSONBlobSpider):
         "operator": "New Mexico Department of Transportation",
         "operator_wikidata": "Q2250917",
         "state": "NM",
-        "extras": Categories.SURVEILLANCE_CAMERA.value,
     }
     allowed_domains = ["servicev4.nmroads.com"]
     start_urls = ["https://servicev4.nmroads.com/RealMapWAR/GetCameraInfo"]
@@ -26,4 +25,5 @@ class NewMexicoDepartmentOfTransportationUSSpider(JSONBlobSpider):
             "/".join([feature["videoServer"], feature["sdpFileHighRes"]]) + ";" + feature["snapshotFile"]
         )
         item["extras"]["camera:type"] = "fixed"
+        apply_category(Categories.SURVEILLANCE_CAMERA, item)
         yield item

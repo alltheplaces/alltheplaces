@@ -30,4 +30,5 @@ class PizzaHutTHSpider(scrapy.Spider):
             item["state"] = store.get("store_province")
             apply_category(Categories.RESTAURANT, item)
 
+            item["branch"] = item.pop("name")
             yield item

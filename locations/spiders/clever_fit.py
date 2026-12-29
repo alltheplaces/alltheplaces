@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy import Selector
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -39,4 +40,5 @@ class CleverFitSpider(JSONBlobSpider):
                 item["facebook"] = link
             if "instagram" in link:
                 item["extras"]["instagram"] = link
+        apply_category(Categories.GYM, item)
         yield item

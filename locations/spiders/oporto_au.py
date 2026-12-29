@@ -3,6 +3,7 @@ from scrapy import Spider
 from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed
 
 
 class OportoAUSpider(Spider):
@@ -31,6 +32,9 @@ class OportoAUSpider(Spider):
                 item["lon"] = address["longitude"]["value"]
             item["phone"] = location["attributes"]["storePhone"]
             item["website"] = "https://www.oporto.com.au/locations/" + item["branch"].lower().replace(" ", "-")
+            if item["branch"].endswith(" - Closed"):
+                item["branch"] = item["branch"].removesuffix(" - Closed")
+                set_closed(item)
 
             extra_features = [
                 k for k, v in location["relationships"]["amenities"]["data"]["attributes"].items() if v is True

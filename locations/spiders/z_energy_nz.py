@@ -6,6 +6,7 @@ from scrapy import Spider
 from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_temporarily_closed
 
 
 class ZEnergyNZSpider(Spider):
@@ -42,10 +43,16 @@ class ZEnergyNZSpider(Spider):
             item["postcode"] = location["location"]["postcode"]
             item["ref"] = location["uuid"]
             item["website"] = response.urljoin(location["link"])
-            item["opening_hours"] = self.parse_opening_hours(location["opening_hours"])
+            if item.get("branch", "").endswith(" (temporarily closed)"):
+                item["branch"] = item["branch"].removesuffix(" (temporarily closed)")
+                set_temporarily_closed(item)
+            else:
+                item["opening_hours"] = self.parse_opening_hours(location["opening_hours"])
 
             if location["type_slug"] == "airstop":
                 apply_category(Categories.AIRCRAFT_FUELLING_STATION, item)
+            elif location["type_slug"] == "ev-charging":
+                apply_category(Categories.CHARGING_STATION, item)
             elif location["type_slug"] == "service-station":
                 apply_category(Categories.FUEL_STATION, item)
             elif location["type_slug"] == "truck-stop":
@@ -68,8 +75,8 @@ class ZEnergyNZSpider(Spider):
             apply_yes_no(Extras.CAR_WASH, item, any("wash" in s["name"] for s in location["services"]))
             apply_yes_no(Extras.ATM, item, any("ATM" in s["name"] for s in location["services"]))
 
-            if postcode := item.get("postcode"):
-                item["postcode"] = str(postcode)
+            if (postcode := item.pop("postcode", None)) and str(postcode) != "0":
+                item["postcode"] = str(postcode).zfill(4)
 
             yield item
 

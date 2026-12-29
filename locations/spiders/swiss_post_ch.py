@@ -27,7 +27,6 @@ NAME_LANGUAGE = {"GE": "fr", "VD": "fr", "NE": "fr", "JU": "fr", "TI": "it"}
 
 class SwissPostCHSpider(Spider):
     name = "swiss_post_ch"
-    item_attributes = SWISS_POST
     allowed_domains = ["places.post.ch"]
     start_urls = ["https://places.post.ch/standortsuche"]
 
@@ -104,6 +103,7 @@ class SwissPostCHSpider(Spider):
         item["website"] = f"https://places.post.ch/de/{poi['id']}"
 
         if poi["type"] == LETTER_BOX["tag"]:
+            item.update(SWISS_POST)
             apply_category(Categories.POST_BOX, item)
             if collection_times := self.parse_collection_times(root.xpath('Product[@ProductTypeId="003BE_LZ"]')):
                 item["extras"]["collection_times"] = collection_times
@@ -118,14 +118,16 @@ class SwissPostCHSpider(Spider):
             item["opening_hours"] = self.parse_opening_hours(counters[0])
 
         if poi["info"].get("DistributionType") == PARTNER_BRANCH_TYPE:
-            # A postal counter run on behalf of Swiss Post inside a shop, bank, station etc.
+            # A postal counter run on behalf of Swiss Post inside a shop, bank, station etc. The shop is not
+            # run by Swiss Post, so the postal brand goes in post_office:brand and there is no operator.
             apply_category(Categories.GENERIC_POI, item)
             item["name"] = partner_name or branch_name
             item["branch"] = branch_name
             item["extras"]["post_office"] = "post_partner"
-            item["extras"]["post_office:brand"] = "Die Post"
-            item["extras"]["post_office:brand:wikidata"] = "Q614803"
+            item["extras"]["post_office:brand"] = SWISS_POST["operator"]
+            item["extras"]["post_office:brand:wikidata"] = SWISS_POST["operator_wikidata"]
         else:
+            item.update(SWISS_POST)
             apply_category(Categories.POST_OFFICE, item)
             item["name"] = branch_name
         yield item

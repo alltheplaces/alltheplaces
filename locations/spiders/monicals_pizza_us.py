@@ -15,7 +15,9 @@ class MonicalsPizzaUSSpider(SitemapSpider):
         item = Feature()
         item["lat"] = response.xpath('//*[@id="location-lat"]/@value').get()
         item["lon"] = response.xpath('//*[@id="location-lng"]/@value').get()
-        item["name"] = response.xpath('//div[@class="title-wrap"]/h2/text()').get()
+        item["branch"] = (
+            response.xpath('//div[@class="title-wrap"]/h2/text()').get("").removeprefix("Monical’s Pizza of ")
+        )
         item["phone"] = response.xpath('//div[@class="phone"]/text()').get()
         item["street_address"] = response.xpath('//li[@itemprop="streetAddress"]/text()').get()
         item["city"] = response.xpath('//span[@itemprop="addressLocality"]/text()').get()

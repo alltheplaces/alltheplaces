@@ -25,4 +25,5 @@ class ThieleDKSpider(scrapy.Spider):
             for day_time in store["schedule"]:
                 oh.add_ranges_from_string(day_time["time"], DAYS_DK)
             item["opening_hours"] = oh
+            item["branch"] = item.pop("name").removeprefix("THIELE ")
             yield item

@@ -3,7 +3,7 @@ from typing import Iterable
 from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.json_blob_spider import JSONBlobSpider
 
 
@@ -20,6 +20,9 @@ class AsicsEUSpider(JSONBlobSpider):
             return
         if store_name := item.pop("name", None):
             item["branch"] = store_name.removeprefix("ASICS Factory Outlet ").removeprefix("ASICS ")
+            if item["branch"].endswith(" (Temporarily Closed)"):
+                item["branch"] = item["branch"].removesuffix(" (Temporarily Closed)")
+                set_temporarily_closed(item)
         item["street_address"] = item.pop("addr_full")
         apply_category(Categories.SHOP_SHOES, item)
         if google_place_id := feature.get("google_place_id"):

@@ -1,3 +1,4 @@
+from locations.items import set_closed
 from locations.storefinders.yext_answers import YextAnswersSpider
 
 
@@ -13,3 +14,10 @@ class ColumbiaUSSpider(YextAnswersSpider):
             {"c_storeType": {"$eq": "Clearance Store"}},
         ]
     }
+
+    def parse_item(self, location, item):
+        name, separator, status = item["name"].rpartition("-")
+        if separator and status.strip().lower() == "closed":
+            item["name"] = name.rstrip()
+            set_closed(item)
+        yield item

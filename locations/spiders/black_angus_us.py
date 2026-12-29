@@ -14,7 +14,7 @@ class BlackAngusUSSpider(Spider):
 
     def parse(self, response):
         script = response.xpath("//script[contains(text(), 'window.mapData')]/text()").get()
-        locations = re.search(r"locations:\s*(\[.*?\]),\s*darkMode:", script, re.S).group(1)
+        locations = re.search(r"locations:\s*(\[.*?\]),\n", script).group(1)
 
         for location in json.loads(locations):
             item = Feature(

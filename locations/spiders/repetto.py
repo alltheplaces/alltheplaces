@@ -5,6 +5,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class RepettoSpider(JSONBlobSpider):
     name = "repetto"
     item_attributes = {
+        "name": "Repetto",
         "brand": "Repetto",
         "brand_wikidata": "Q3427237",
     }

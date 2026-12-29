@@ -17,6 +17,6 @@ class MdaFRSpider(SitemapSpider, StructuredDataSpider):
     search_for_facebook = False
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        item["branch"] = (item.pop("name") or "").removeprefix("MDA ")
+        item["branch"] = (item.pop("name") or "").removeprefix("MDA ").removesuffix(" (NOUVELLE OUVERTURE !)")
         apply_category(Categories.SHOP_ELECTRONICS, item)
         yield item

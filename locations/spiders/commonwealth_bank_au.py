@@ -16,37 +16,27 @@ class CommonwealthBankAUSpider(Spider):
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for city in city_locations("AU", 1500):
-            yield JsonRequest(
-                f'https://www.commbank.com.au/digital/locate-us/api/branches/findByLocation?location={city["latitude"]},{city["longitude"]}&top=1000',
-                callback=self.parse_banks,
-            )
-            yield JsonRequest(
-                f'https://www.commbank.com.au/digital/locate-us/api/atms/findByLocation?location={city["latitude"]},{city["longitude"]}&top=1000',
-                callback=self.parse_atms,
-            )
+            for type in ["branches", "atms"]:
+                yield JsonRequest(
+                    f"https://www.commbank.com.au/retail/netbank/find-us/api/{type}/findByLocation",
+                    data={"latitude": city["latitude"], "longitude": city["longitude"], "top": 1000},
+                    callback=self.parse_location,
+                )
 
-    def parse_atms(self, response, **kwargs):
-        for location in response.json():
-            for atm in location["atmList"]:
-                atm["street_address"] = merge_address_lines([atm.pop("street1"), atm.pop("street2")])
-                item = DictParser.parse(atm)
-                item["name"] = atm["siteName"]
-                item["ref"] = atm["atmId"]
-
-                apply_category(Categories.ATM, item)
-
-                yield item
-
-    def parse_banks(self, response, **kwargs):
+    def parse_location(self, response, **kwargs):
         for location in response.json():
             location["street_address"] = merge_address_lines([location.pop("street1"), location.pop("street2")])
             item = DictParser.parse(location)
-            item["city"] = location["suburb"]
+            item["branch"] = item.pop("name")
+            item["city"] = location.get("suburb")
 
             item["opening_hours"] = OpeningHours()
             for day in location["operationDays"]:
-                item["opening_hours"].add_range(day["daysOfWeek"], day["open"], day["close"], time_format="%I:%M %p")
+                item["opening_hours"].add_range(day["daysOfWeek"], day["open"], day["close"], time_format="%I:%M%p")
 
-            apply_category(Categories.BANK, item)
+            if "atms" in response.url:
+                apply_category(Categories.ATM, item)
+            else:
+                apply_category(Categories.BANK, item)
 
             yield item

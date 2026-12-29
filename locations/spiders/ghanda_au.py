@@ -51,7 +51,7 @@ class GhandaAUSpider(Spider):
             item["website"] = "https://ghanda.com/stores/" + location["uid"]
 
             if name := data.get("name"):
-                item["name"] = name[0]["text"].title()
+                item["branch"] = name[0]["text"].title().removeprefix("Ghanda Clothing ")
 
             item["street_address"] = merge_address_lines(
                 (line.strip() for line in data.get("street_address", "").split("\n"))

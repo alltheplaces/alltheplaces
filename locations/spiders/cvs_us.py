@@ -1,13 +1,15 @@
 import json
+from typing import Any
 
+from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
+from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.spiders.schnucks_us import SchnucksUSSpider
 from locations.spiders.target_us import TargetUSSpider
 from locations.spiders.tesco_gb import set_located_in
-from locations.structured_data_spider import StructuredDataSpider
 
 CVS = {"name": "CVS Pharmacy", "brand": "CVS Pharmacy", "brand_wikidata": "Q2078880"}
 
@@ -20,35 +22,32 @@ PHARMACY_BRANDS = {
 }
 
 
-class CvsUSSpider(SitemapSpider, StructuredDataSpider):
+class CvsUSSpider(SitemapSpider):
     name = "cvs_us"
     allowed_domains = ["www.cvs.com"]
     sitemap_urls = ["https://www.cvs.com/sitemap/store_locations_cities.xml"]
     sitemap_rules = [("/store-locator/cvs-pharmacy-locations/", "parse")]
+    custom_settings = {"DOWNLOAD_TIMEOUT": 180}
 
-    def parse(self, response):
+    def parse(self, response: TextResponse, **kwargs) -> Any:
         for link in response.xpath('//a[contains(@href, "storeid=")]/@href').getall():
             yield response.follow(link, callback=self.parse_store)
 
-    def parse_store(self, response):
-        if response.css("link[rel~=canonical]").attrib["href"] == "https://www.cvs.comundefined":
-            # Weird garbage, seemingly for closed locations
-            return
-        yield from super().parse(response)
-
-    def post_process_item(self, item, response, ld_data, **kwargs):
+    def parse_store(self, response: TextResponse, **kwargs) -> Any:
+        if response.xpath('//link[@rel="canonical"]/@href').get() == "https://www.cvs.comundefined":
+            return  # Seemingly closed locations
         props = response.xpath("//@sd-props").get()
         if not props:
             return  # Some urls get redirected to the city page
         data = json.loads(props)
-        store_info = data["cvsStoreDetails"]["storeInfo"]
-        item["lat"] = store_info["latitude"]
-        item["lon"] = store_info["longitude"]
-        item["ref"] = store_info["storeId"]
-
+        store_info = data["cvsStoreDetails"]
+        store_info.update(store_info.pop("storeInfo", {}))
+        item = DictParser.parse(store_info)
+        item["ref"] = store_info["storeId"]  # DictParser would pick "identifier"
         item["name"] = None
         item["image"] = None
-        item["street_address"] = item.get("street_address", "").removeprefix("at ")
+        item["street_address"] = item.pop("street", "").removeprefix("at ")
+        item["website"] = response.url
 
         # OSM generally wants to model a separate node for the shop, pharmacy,
         # and clinic; this data is a little too messy for that, so just collect
@@ -92,7 +91,7 @@ class CvsUSSpider(SitemapSpider, StructuredDataSpider):
 
         yield item
 
-    def parse_hours(self, hours):
+    def parse_hours(self, hours: list[dict]) -> str:
         opening_hours = OpeningHours()
         for row in hours:
             if row["startTime"] == "Open 24 Hours":

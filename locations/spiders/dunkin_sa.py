@@ -5,6 +5,7 @@ from scrapy import Spider
 from scrapy.http import JsonRequest
 
 from locations.dict_parser import DictParser
+from locations.items import set_closed
 
 
 class DunkinSASpider(Spider):
@@ -21,5 +22,8 @@ class DunkinSASpider(Spider):
         for store in json.loads(response.json()["d"]):
             item = DictParser.parse(store)
             item["branch"] = item.pop("name")
+            if item["branch"].endswith(" (closed do not order)"):
+                item["branch"] = item["branch"].removesuffix(" (closed do not order)")
+                set_closed(item)
             item["addr_full"] = store.get("fullAddress")
             yield item

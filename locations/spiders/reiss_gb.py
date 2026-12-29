@@ -43,4 +43,5 @@ class ReissGBSpider(StructuredDataSpider):
         elif "Selfridges" in item["name"]:
             item["located_in"] = "Selfridges"
             item["located_in_wikidata"] = "Q1475656"
+        item["branch"] = item.pop("name").removeprefix("Reiss ")
         yield item

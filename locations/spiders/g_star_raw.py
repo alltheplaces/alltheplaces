@@ -14,9 +14,10 @@ class GStarRawSpider(scrapy.Spider):
 
     def parse(self, response):
         countries = response.xpath('//script[@class="localeSelector-country-options"]').get()
-        countries = re.findall(r'value="[a-z]{2}"', countries)
-        for country in countries:
-            url = f"https://www.g-star.com/en_us/find-a-store/getstores?country_iso={country[7:9].upper()}&output_details=1"
+        # The first listed language is the country's default locale, e.g. "fr_fr".
+        # Asking in that locale gives store page links in the same locale.
+        for country, locale in re.findall(r'value="([a-z]{2})"[^>]*data-languages="([A-Z]{2}_[A-Z]{2})', countries):
+            url = f"https://www.g-star.com/{locale.lower()}/find-a-store/getstores?country_iso={country.upper()}&output_details=1"
             yield scrapy.Request(url=url, callback=self.parse_store)
 
     def parse_store(self, response):
@@ -24,7 +25,8 @@ class GStarRawSpider(scrapy.Spider):
             if "Mono" in data.get("storeFinderCategory"):
                 item = Feature()
                 item["ref"] = data.get("storeId")
-                item["name"] = data.get("name")
+                if name := data.get("name"):
+                    item["name"] = re.sub(r"\s+relocation$", "", name, flags=re.IGNORECASE).strip()
                 item["phone"] = data.get("telephoneNumber")
                 item["street_address"] = data.get("address", {}).get("streetname")
                 item["city"] = data.get("address", {}).get("city")
@@ -38,12 +40,10 @@ class GStarRawSpider(scrapy.Spider):
                 )
                 oh = OpeningHours()
                 for day in DAYS_FULL:
-                    if data.get(day.lower()) != "Closed" and None:
-                        return
                     oh.add_range(
                         day=day.lower(),
                         open_time=data.get(day.lower()).split(" - ")[0],
-                        close_time=data.get(day.lower()).split(" - ")[0],
+                        close_time=data.get(day.lower()).split(" - ")[-1],
                         time_format=(
                             "%I:%M %p" if "PM" in data.get(day.lower()) or "AM" in data.get(day.lower()) else "%H:%M"
                         ),

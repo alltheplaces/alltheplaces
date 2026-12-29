@@ -1,7 +1,7 @@
 from chompjs import parse_js_object
 from scrapy import Spider
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -9,7 +9,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class RoddaPaintUSSpider(Spider):
     name = "rodda_paint_us"
-    item_attributes = {"brand": "Rodda Paint", "brand_wikidata": "Q7356461", "extras": Categories.SHOP_PAINT.value}
+    item_attributes = {"brand": "Rodda Paint", "brand_wikidata": "Q7356461"}
     allowed_domains = ["www.roddapaint.com"]
     start_urls = ["https://www.roddapaint.com/location/"]
 
@@ -36,4 +36,5 @@ class RoddaPaintUSSpider(Spider):
             item["opening_hours"] = OpeningHours()
             item["opening_hours"].add_ranges_from_string(hours_string)
             item["street_address"] = item.pop("addr_full", None)
+            apply_category(Categories.SHOP_PAINT, item)
             yield item

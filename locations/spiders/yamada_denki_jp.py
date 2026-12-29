@@ -108,6 +108,7 @@ TIME_SEGMENT_RE = re.compile(r"([^\d]*?)(\d{1,2}:\d{2})[～~](\d{1,2}:\d{2})(?:[
 
 class YamadaDenkiJPSpider(Spider):
     name = "yamada_denki_jp"
+    requires_proxy = True
 
     async def start(self) -> AsyncIterator[Request]:
         """Fetch one listing page per prefecture to collect store detail ids."""

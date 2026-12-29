@@ -4,7 +4,7 @@ from urllib.parse import urljoin
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -41,6 +41,8 @@ class CvsVetsGBSpider(Spider):
 
             apply_category(Categories.VETERINARY, item)
 
+            apply_yes_no(Extras.PARKING, item, location["parkingAvailable"])
+            apply_yes_no(Extras.WHEELCHAIR, item, location["wheelchairAccessible"])
             yield item
 
     def parse_opening_hours(self, location: dict) -> OpeningHours:

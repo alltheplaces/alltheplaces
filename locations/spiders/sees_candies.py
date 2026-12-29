@@ -1,3 +1,4 @@
+from locations.categories import Categories, apply_category
 from locations.storefinders.rio_seo import RioSeoSpider
 
 
@@ -12,4 +13,5 @@ class SeesCandiesSpider(RioSeoSpider):
 
         feature["country"] = location["country_custom"]
 
+        apply_category(Categories.SHOP_CONFECTIONERY, feature)
         yield feature

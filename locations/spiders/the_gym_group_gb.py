@@ -5,8 +5,10 @@ from chompjs import parse_js_object
 from scrapy import Request, Spider
 from scrapy.http import Response
 
+from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
+from locations.react_server_components import parse_rsc
 
 
 class TheGymGroupGBSpider(Spider):
@@ -16,8 +18,9 @@ class TheGymGroupGBSpider(Spider):
     start_urls = ["https://www.thegymgroup.com/find-a-gym/"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        locations_js = response.xpath('//script[@id="__NEXT_DATA__"]/text()').get()
-        for location in parse_js_object(locations_js)["props"]["pageProps"]["gymMapData"]:
+        scripts = response.xpath("//script[starts-with(text(), 'self.__next_f.push')]/text()").getall()
+        rsc = "".join(s for n, s in (parse_js_object(script) for script in scripts) if isinstance(s, str))
+        for location in DictParser.get_nested_key(dict(parse_rsc(rsc.encode())), "gymMapData"):
             properties = {
                 "ref": location["gym"]["branchId"],
                 "branch": location["gym"]["gymName"],

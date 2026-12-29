@@ -1,3 +1,5 @@
+from locations.categories import Categories, apply_category
+from locations.items import set_planned, set_temporarily_closed
 from locations.storefinders.woosmap import WoosmapSpider
 
 
@@ -21,17 +23,30 @@ class RsgGroupSpider(WoosmapSpider):
     def parse_item(self, item, feature, **kwargs):
         if feature["properties"]["user_properties"].get("closed", False):
             return
-        if item["ref"] == "5814289014024709637":
+        if item["name"].startswith("RSG Group GmbH"):
             return  # Head Office
         if "COMING SOON" in item["name"].upper():
             return
 
         brand_id = feature["properties"]["types"][0]
-        if brand_id in ["GG", "franchise"]:
+        if brand_id in ["GG", "franchise"] or item["name"].startswith("Gold's Gym"):
             return  # GoldsGymSpider
 
         if brand := self.BRANDS.get(brand_id):
             item.update(brand)
-        else:
+        elif item["name"].startswith("McFIT"):
             item.update(self.MC_FIT)
+        elif item["name"].startswith("High5"):
+            item.update(self.HIGH_5)
+        elif item["name"].startswith("John Reed"):
+            item.update(self.JOHN_REED)
+
+        apply_category(Categories.GYM, item)
+        if item["name"].startswith("RE-OPENING SOON: "):
+            item["name"] = item["name"].removeprefix("RE-OPENING SOON: ")
+            set_temporarily_closed(item)
+        elif item["name"].startswith("OPENING SOON: "):
+            item["name"] = item["name"].removeprefix("OPENING SOON: ")
+            item.pop("opening_hours", None)
+            set_planned(item)
         yield item

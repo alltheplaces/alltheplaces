@@ -9,7 +9,7 @@ class ClinicalPathologyLaboratoriesSpider(scrapy.Spider):
         "brand": "Clinical Pathology Laboratories",
         "brand_wikidata": "Q91911320",
     }
-    allowed_domains = ["cpllabs.com"]
+    allowed_domains = ["cpllabs.com", "zeemaps.com"]
     start_urls = [
         "https://www.zeemaps.com/emarkers?g=3025292&k=REGULAR&e=true&_dc=0.9710587730049409",
     ]
@@ -17,7 +17,7 @@ class ClinicalPathologyLaboratoriesSpider(scrapy.Spider):
     def parse(self, response):
         for item in response.json():
             properties = {
-                "name": item["nm"],
+                "branch": item["nm"],
                 "street_address": item["s"],
                 "city": item["city"],
                 "state": item["state"],

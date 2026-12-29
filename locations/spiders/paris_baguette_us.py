@@ -1,5 +1,6 @@
 import re
 
+from locations.items import set_planned
 from locations.storefinders.stat import StatSpider
 
 
@@ -13,4 +14,7 @@ class ParisBaguetteUSSpider(StatSpider):
         if match:
             item["ref"] = match.group(1)
         item["branch"] = store["displayFields"]["displayname_displaynameline1"]
+        if item["branch"].endswith(" (Coming Soon)"):
+            item["branch"] = item["branch"].removesuffix(" (Coming Soon)")
+            set_planned(item)
         yield item

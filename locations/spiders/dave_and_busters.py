@@ -5,6 +5,7 @@ from scrapy import Spider
 from scrapy.http import JsonRequest
 
 from locations.dict_parser import DictParser
+from locations.items import set_closed
 from locations.pipelines.address_clean_up import clean_address
 
 
@@ -31,4 +32,8 @@ class DaveAndBustersSpider(Spider):
             )
             location["website"] = location.pop("websiteUrl")
 
-            yield DictParser.parse(location)
+            item = DictParser.parse(location)
+            if item["name"].endswith(" (Permanently Closed)"):
+                item["name"] = item["name"].removesuffix(" (Permanently Closed)")
+                set_closed(item)
+            yield item

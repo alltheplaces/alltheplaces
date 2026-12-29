@@ -11,7 +11,7 @@ class NeurothSpider(SitemapSpider, StructuredDataSpider):
     name = "neuroth"
     item_attributes = {"brand": "Neuroth", "brand_wikidata": "Q15836645"}
     sitemap_urls = ["https://www.neuroth.com/robots.txt"]
-    sitemap_rules = [(r".+/filialen|lokacije|poslovnice|/[^/]+/$", "parse_sd")]
+    sitemap_rules = [(r"/(?:filialen|filiales|lokacije|poslovnice)/[^/]+/$", "parse_sd")]
     time_format = "%H:%M:%S"
     requires_proxy = True
 

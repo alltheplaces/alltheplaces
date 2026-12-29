@@ -4,6 +4,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.items import Feature
@@ -37,4 +38,5 @@ class DecathlonSKSpider(PlaywrightSpider):
                 close_time = day_time.get("closeHour")
                 oh.add_range(day, open_time, close_time)
             item["opening_hours"] = oh
+            apply_category(Categories.SHOP_SPORTS, item)
             yield item

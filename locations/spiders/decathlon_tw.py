@@ -4,6 +4,7 @@ from typing import Any
 from scrapy import Request, Spider
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 
@@ -42,4 +43,5 @@ class DecathlonTWSpider(Spider):
             item["opening_hours"] = OpeningHours()
             for rule in store.get("workingHours", []):
                 item["opening_hours"].add_range(DAYS[rule["day"] - 1], rule["open"], rule["close"])
+            apply_category(Categories.SHOP_SPORTS, item)
             yield item

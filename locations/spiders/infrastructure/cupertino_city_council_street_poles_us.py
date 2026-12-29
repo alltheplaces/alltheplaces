@@ -17,7 +17,8 @@ class CupertinoCityCouncilStreetPolesUSSpider(ArcGISFeatureServerSpider):
     }
     host = "gis.cupertino.org"
     context_path = "cupgis"
-    service_id = "Public/AmazonData"
+    service_id = "Public/Poles"
+    server_type = "MapServer"
     layer_id = "40"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:

@@ -1,0 +1,98 @@
+name: pre-commit autofix
+
+# Runs trusted code from the default branch. The PR's code is only checked out
+# to apply a validated patch to it; nothing from the PR is ever executed.
+on:
+  workflow_run:
+    workflows: [pre-commit]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  autofix:
+    name: autofix
+    runs-on: ubuntu-latest
+    if: >
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'failure'
+      && !endsWith(github.event.workflow_run.actor.login, '[bot]')
+      && github.event.workflow_run.head_commit.message != 'pre-commit autofix'
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUSH_TOKEN: ${{ secrets.PRE_COMMIT_PUSH_TOKEN }}
+      HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+      HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+
+    steps:
+      - name: Choose token
+        id: token
+        run: |
+          if [ -n "$PUSH_TOKEN" ]; then
+            echo "usable=true" >> "$GITHUB_OUTPUT"
+          elif [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then
+            # Same-repo branch: GITHUB_TOKEN works, but its pushes do not trigger new workflow runs
+            echo "usable=true" >> "$GITHUB_OUTPUT"
+            echo "fallback=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No PRE_COMMIT_PUSH_TOKEN secret and PR is from a fork; skipping autofix."
+          fi
+
+      - name: Download and validate patch
+        id: patch
+        if: steps.token.outputs.usable == 'true'
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/patch"
+          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n pre-commit-patch -D "$RUNNER_TEMP/patch"; then
+            echo "No patch artifact; nothing to autofix."; exit 0
+          fi
+          patch="$RUNNER_TEMP/patch/pre-commit.patch"
+          [ -s "$patch" ] || { echo "Empty patch; nothing to autofix."; exit 0; }
+          [ "$(stat -c %s "$patch")" -le 1000000 ] || { echo "::warning::Patch too large, not applying"; exit 0; }
+          if grep -Eq '^(old mode|new mode|rename |copy |similarity |GIT binary patch|Binary files|(new|deleted) file mode 120000)' "$patch"; then
+            echo "::warning::Patch has mode changes, renames, binary or symlink changes, not applying"; exit 0
+          fi
+
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$HEAD_OWNER:$HEAD_BRANCH" --jq "map(select(.head.sha == \"$HEAD_SHA\"))[0].number // empty")
+          [ -n "$pr" ] || { echo "No open PR whose head is $HEAD_SHA (branch moved?); skipping."; exit 0; }
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .maintainer_can_modify)" = "true" ] || { echo "Maintainers cannot modify this PR; skipping."; exit 0; }
+          fi
+
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/files" --jq '.[].filename' | sort > "$RUNNER_TEMP/pr-files"
+          git apply --numstat "$patch" | cut -f3 | sort -u > "$RUNNER_TEMP/patch-files"
+          if grep -q '^\.github/' "$RUNNER_TEMP/patch-files" || [ -n "$(comm -13 "$RUNNER_TEMP/pr-files" "$RUNNER_TEMP/patch-files")" ]; then
+            echo "::warning::Patch touches files outside the PR or under .github/, not applying"; exit 0
+          fi
+          echo "apply=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out PR branch
+        if: steps.patch.outputs.apply == 'true'
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          ref: ${{ github.event.workflow_run.head_sha }}
+          token: ${{ env.PUSH_TOKEN || github.token }}
+
+      - name: Apply and push fixes
+        if: steps.patch.outputs.apply == 'true'
+        run: |
+          set -eu
+          git apply "$RUNNER_TEMP/patch/pre-commit.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "pre-commit autofix"
+          git push origin "HEAD:refs/heads/$HEAD_BRANCH"
+          if [ "${{ steps.token.outputs.fallback }}" = "true" ]; then
+            echo "::notice::Pushed with GITHUB_TOKEN, so checks will not re-run automatically; push another commit to re-run them."
+          fi

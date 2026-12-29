@@ -8,3 +8,7 @@ class SportspowerAUSpider(StockInStoreSpider):
     api_widget_id = "74"
     api_widget_type = "storelocator"
     api_origin = "https://www.sportspower.com.au"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

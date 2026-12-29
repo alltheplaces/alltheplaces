@@ -10,4 +10,5 @@ class HowardsStorageWorldAUSpider(StoreLocatorWidgetsSpider):
 
     def parse_item(self, item, location: {}, **kwargs):
         item["addr_full"] = re.sub(r"\s+", " ", item["addr_full"])
+        item["branch"] = item.pop("name")
         yield item

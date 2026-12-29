@@ -6,8 +6,10 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS_HR, OpeningHours
+from locations.hours import DAYS, DAYS_HR, OpeningHours
 from locations.items import Feature
+
+PAKET24 = {"brand": "Paket24", "brand_wikidata": "Q110748166"}
 
 
 class HrvatskaPostaHRSpider(Spider):
@@ -29,7 +31,7 @@ class HrvatskaPostaHRSpider(Spider):
         seen = {}
         for i, (lat, lon) in enumerate(coords):
             kind = kinds.get(i)
-            if kind not in ("pu", "kov"):
+            if kind not in ("pu", "kov", "pak"):
                 continue
             lines = [unescape(t).strip() for t in re.split(r"<[^>]+>", contents.get(i, ""))]
             lines = [t for t in lines if t]
@@ -46,7 +48,19 @@ class HrvatskaPostaHRSpider(Spider):
             item["ref"] = code if len(streets) == 1 else f"{code}-{len(streets)}"
             item["city"] = place.title()
             item["street_address"] = lines[2]
-            if kind == "kov":
+            if kind == "pak":
+                # lines: [..., "<postcode> <town>" or "<town>", "DOSTUPNOST: 0 – 24", ...]
+                postcode, _, town = lines[3].partition(" ")
+                if postcode.isdigit():
+                    item["postcode"], item["city"] = postcode, town
+                else:
+                    item["city"] = lines[3]
+                if "DOSTUPNOST: 0 – 24" in lines:
+                    item["opening_hours"] = OpeningHours()
+                    item["opening_hours"].add_days_range(DAYS, "00:00", "23:59")
+                item.update(PAKET24)
+                apply_category(Categories.PARCEL_LOCKER, item)
+            elif kind == "kov":
                 item["postcode"] = code.split("-")[0]
                 apply_category(Categories.POST_BOX, item)
             else:

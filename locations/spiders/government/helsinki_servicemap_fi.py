@@ -544,8 +544,7 @@ class HelsinkiServicemapFISpider(Spider):
         91: (Categories.WATER_WORKS, {}),  # Vedenpuhdistuslaitos (drinking-water plant)
         # Generic-coverage rows (2026-10): placed before the fallback so
         # they only win when no earlier tabled node matches. Each was
-        # verified against all filed units before adding; see
-        # tests/test_helsinki_servicemap_fi.py.
+        # verified against all filed units before adding.
         2412: (Categories.TRAINING, {}),  # Nuorisosirkus (youth circus)
         2414: (Categories.TRAINING, {}),  # Perhesirkus (family circus)
         2416: (Categories.TRAINING, {}),  # Sirkuskoulu (circus schools)

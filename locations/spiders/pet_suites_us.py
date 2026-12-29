@@ -7,3 +7,7 @@ class PetSuitesUSSpider(YextSpider):
     api_key = "a17dd90fe0e16548cdbf95de53725f70"
     api_version = "20161012"
     search_filter = '{"meta.folderId":{"$in":[249017]}}'
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name").removeprefix("PetSuites ")
+        yield item

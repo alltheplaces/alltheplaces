@@ -20,6 +20,7 @@ class CourtepailleFRSpider(JSONBlobSpider):
         raw_text = Selector(text=feature["popup"])
         item["branch"] = raw_text.xpath("//h3/text()").get().removeprefix("Courtepaille ")
         item["addr_full"] = raw_text.xpath('//*[@class="card__address"]').xpath("normalize-space()").get()
+        item["street_address"], item["postcode"], item["city"] = item["addr_full"].rsplit(", ", 2)
         item["phone"] = raw_text.xpath('//*[@class="card__phone"]/text()').get()
         item["website"] = raw_text.xpath("//@href").get()
         apply_category(Categories.RESTAURANT, item)

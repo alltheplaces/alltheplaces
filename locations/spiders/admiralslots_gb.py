@@ -24,9 +24,12 @@ class AdmiralslotsGBSpider(SitemapSpider):
 
         item["opening_hours"] = OpeningHours()
         for rule in response.xpath('//ul[@class="nolist opening-times"]/li'):
-            day, times = rule.xpath("./span/text()").getall()
+            day = rule.xpath("./span[1]/text()").get()
+            times = rule.xpath("normalize-space(./span[2])").get()
             if "CLOSED" in times.upper():
                 item["opening_hours"].set_closed(day)
+            elif times == "Open 24 hours":
+                item["opening_hours"].add_range(day, "00:00", "23:59")
             try:
                 start_time, end_time = times.split("-")
                 item["opening_hours"].add_range(day, start_time.strip(), end_time.strip())

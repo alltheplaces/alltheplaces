@@ -4,13 +4,13 @@ from typing import Any
 import scrapy
 from scrapy.http import JsonRequest, Response
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
 class JohnDorysZASpider(scrapy.Spider):
     name = "john_dorys_za"
-    item_attributes = {"brand": "John Dory's", "brand_wikidata": "Q130140080", "extras": Categories.RESTAURANT.value}
+    item_attributes = {"brand": "John Dory's", "brand_wikidata": "Q130140080"}
     start_urls = ["https://www.johndorys.com/za/restaurants/all"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
@@ -34,4 +34,5 @@ class JohnDorysZASpider(scrapy.Spider):
                     item["name"].lower().replace(" ", "-").replace("'", ""),
                 ]
             )
+            apply_category(Categories.RESTAURANT, item)
             yield item

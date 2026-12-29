@@ -1,17 +1,20 @@
+import re
 from typing import Iterable
 
 from requests_cache import Response
+from scrapy.http import TextResponse
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from locations.categories import Categories
+from locations.categories import Categories, apply_category
+from locations.items import Feature, set_closed
 from locations.linked_data_parser import LinkedDataParser
 from locations.structured_data_spider import StructuredDataSpider
 
 
 class HsbcSpider(CrawlSpider, StructuredDataSpider):
     name = "hsbc"
-    item_attributes = {"brand": "HSBC", "brand_wikidata": "Q190464", "extras": Categories.BANK.value}
+    item_attributes = {"brand": "HSBC", "brand_wikidata": "Q190464"}
     start_urls = [
         "https://www.hsbc.com.au/branch-list/",
         # "https://www.hsbc.com.bh/branch-finder/",
@@ -71,3 +74,25 @@ class HsbcSpider(CrawlSpider, StructuredDataSpider):
                         yield ld_obj
                 elif wanted_types in types:
                     yield ld_obj
+
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        apply_category(Categories.BANK, item)
+        # Branch pages are titled with a notice appended to the branch name, e.g.
+        # "HSBC - Park Lane Branch - Due to lease expiry, this branch has been relocated ...".
+        # Mobile branch names ("HSBC - Mobile Branch - <estate>") share the same shape, so
+        # only strip tails that start with a known notice.
+        if name := item.get("name"):
+            match = re.match(
+                r"^(HSBC - .+?)\s+-\s+((?:The ATM|Due to lease expiry|Effective ).*)$",
+                name,
+                re.IGNORECASE | re.DOTALL,
+            )
+            if match:
+                item["name"] = match.group(1)
+                if re.search(
+                    r"(?:branch|centre) has been relocated|services of this branch have been discontinued",
+                    match.group(2),
+                    re.IGNORECASE,
+                ):
+                    set_closed(item)
+        yield item

@@ -7,7 +7,7 @@ from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import postal_regions
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_temporarily_closed
 from locations.pipelines.address_clean_up import clean_address
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -50,4 +50,7 @@ class WinnDixieUSSpider(Spider):
                 )
 
             apply_category(Categories.SHOP_SUPERMARKET, item)
+            if (branch := item.get("branch")) and branch.lower().startswith("closed due to"):
+                item.pop("branch", None)
+                set_temporarily_closed(item)
             yield item

@@ -25,6 +25,7 @@ class MazdaMXSpider(JSONBlobSpider):
             feature["Address"] = re.sub(r"<br\s*/?>", ", ", feature["Address"]).strip()
 
     def post_process_item(self, item: Feature, response, feature: dict):
+        item["branch"] = item.pop("name").removeprefix("Mazda ")
         item["website"] = feature.get("Website") or response.url
         # Some records list an extension after a colon, or several numbers separated by
         # commas or whitespace before a second "(area code)"; only the first (main)

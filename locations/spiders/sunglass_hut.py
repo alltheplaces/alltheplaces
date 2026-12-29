@@ -1,11 +1,7 @@
 from locations.categories import Categories, apply_category
 from locations.storefinders.yext import YextSpider
 
-SUNGLASS_HUT_SHARED_ATTRIBUTES = {
-    "brand": "Sunglass Hut",
-    "brand_wikidata": "Q136311",
-    "extras": Categories.OPTOMETRIST.value,
-}
+SUNGLASS_HUT_SHARED_ATTRIBUTES = {"brand": "Sunglass Hut", "brand_wikidata": "Q136311"}
 LENSCRAFTERS_ATTRIBUTES = {"brand": "LensCrafters", "brand_wikidata": "Q6523209"}
 PEARLE_VISION_ATTRIBUTES = {"brand": "Pearle Vision", "brand_wikidata": "Q2231148"}
 TARGET_OPTICAL_ATTRIBUTES = {"brand": "Target Optical", "brand_wikidata": "Q19903688"}
@@ -31,7 +27,7 @@ SUNGLASS_HUT_BRANDS = {
     "PEARLE_VISION": PEARLE_VISION_ATTRIBUTES | {"extras": Categories.SHOP_OPTICIAN.value},
     "PV_OD": PEARLE_VISION_ATTRIBUTES | {"extras": Categories.OPTOMETRIST.value},
     "RAY-BAN": {"brand": "Ray-Ban", "brand_wikidata": "Q653941", "extras": Categories.SHOP_OPTICIAN.value},
-    "SUNGLASS_HUT": SUNGLASS_HUT_SHARED_ATTRIBUTES,
+    "SUNGLASS_HUT": SUNGLASS_HUT_SHARED_ATTRIBUTES | {"extras": Categories.SHOP_OPTICIAN.value},
     "TARGET_OPTICAL": TARGET_OPTICAL_ATTRIBUTES | {"extras": Categories.SHOP_OPTICIAN.value},
     "TO_OD": TARGET_OPTICAL_ATTRIBUTES | {"extras": Categories.OPTOMETRIST.value},
 }

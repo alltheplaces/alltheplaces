@@ -1,6 +1,7 @@
 from chompjs import parse_js_object
 from scrapy import Spider
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
@@ -18,8 +19,10 @@ class TacoCabanaUSSpider(Spider):
         locations = self.extract_json(response)
         for location in locations:
             item = DictParser.parse(location["map_pin"])
-            item["name"] = item["street"] = None
-            item["website"] = location["order_now_link"]
+            item.pop("name", None)
+            item["street_address"] = item.pop("street", None)
+            item["website"] = location["details_url"] or location["order_now_link"]
             item["ref"] = location["store_id_number"]
             item["phone"] = location["store_phone_number"]
+            apply_category(Categories.FAST_FOOD, item)
             yield item

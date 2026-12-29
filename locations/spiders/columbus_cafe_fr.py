@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import Response
@@ -24,6 +25,10 @@ class ColumbusCafeFRSpider(JSONBlobSpider):
             item["ref"] = feature.get("ID")
             address = clean_address(feature.get("address")).split("Tél :")
             item["addr_full"] = address[0]
+            if match := re.search(r", (\d{5}) ([^,]+)$", address[0].rstrip(", ")):
+                item["postcode"] = match[1]
+                if not item.get("city"):
+                    item["city"] = match[2]
             item["phone"] = ";".join(address[1:]).replace(",", "").strip()
 
             item["opening_hours"] = OpeningHours()

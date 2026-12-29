@@ -3,7 +3,7 @@ from typing import Any, Iterable
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, Extras, apply_category, apply_yes_no
+from locations.categories import Categories, Extras, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.items import Feature
 from locations.storefinders.yext import YextSpider
@@ -38,6 +38,11 @@ class FamilyExpressUSSpider(Spider):
             apply_category(Categories.SHOP_CONVENIENCE, item)
             if place.get("products"):
                 apply_category(Categories.FUEL_STATION, item)
+                fuels = {product["name"] for product in place["products"]}
+                apply_yes_no(Fuel.GASOLINE, item, "REG" in fuels)
+                apply_yes_no(Fuel.DIESEL, item, "DSL" in fuels)
+                apply_yes_no(Fuel.E85, item, "E85" in fuels)
+                apply_yes_no(Fuel.KEROSENE, item, "KERO" in fuels)
             apply_yes_no(Extras.CAR_WASH, item, location.get("c_carWash") is True)
             apply_yes_no(Extras.ATM, item, "ATM" in (location.get("keywords") or []))
 

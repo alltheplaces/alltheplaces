@@ -28,7 +28,7 @@ LOCALITY = re.compile(r"^(?P<head>.*),\s*(?P<state>[A-Z]{2})\s+(?P<postcode>\d{5
 
 class BakersDriveThruUSSpider(Spider):
     name = "bakers_drive_thru_us"
-    item_attributes = {"brand": "Baker's Drive Thru", "brand_wikidata": "Q4849073"}
+    item_attributes = {"name": "Baker's Drive Thru", "brand": "Baker's Drive Thru", "brand_wikidata": "Q4849073"}
     start_urls = ["https://www.bakersdrivethru.com/find-a-location/"]
 
     @staticmethod

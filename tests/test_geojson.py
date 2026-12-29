@@ -38,6 +38,7 @@ def test_item_to_properties():
         "located_in:wikidata": "Q654321",
         "key1": "value1",
         "key2": "value2",
+        "@place_id": "123",
         "ref": "123",
     }
 

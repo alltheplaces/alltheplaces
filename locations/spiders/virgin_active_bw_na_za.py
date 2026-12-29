@@ -3,6 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
+from locations.categories import Extras, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 
@@ -50,4 +51,5 @@ class VirginActiveBWNAZASpider(Spider):
                     day["goh_end"],
                     time_format="%H:%M:%S",
                 )
+        apply_yes_no(Extras.KIDS_AREA, item, location["kids_facilities"])
         yield item
