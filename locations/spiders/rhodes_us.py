@@ -25,8 +25,7 @@ class RhodesUSSpider(scrapy.Spider):
             item["city"] = headings[1].removesuffix(",")
             item["state"] = headings[2]
             item["postcode"] = headings[3]
-            if phone := store.css('a[href^="tel:"]::attr(href)').get():
-                item["phone"] = phone.removeprefix("tel:")
+            item["phone"] = store.css('a[href^="tel:"]::attr(href)').get()
             item["website"] = store.css("h2 a::attr(href)").get()
             title = store.css("h2 a::text").get()
             if " – " in title:
