@@ -23,6 +23,8 @@ class TacoTimeCASpider(Spider):
 
             providers = {service["brand"] for service in shop["delivery_services"] or []}
             apply_yes_no(Extras.DELIVERY, item, bool(providers & {"skipthedishes", "doordash", "ubereats"}))
+            if place_id := shop.get("google_place_id"):
+                item["extras"]["ref:google:place_id"] = place_id
             yield item
 
     def parse_opening_hours(self, hours, item):

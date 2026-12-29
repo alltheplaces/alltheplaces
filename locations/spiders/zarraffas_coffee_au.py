@@ -1,3 +1,4 @@
+from locations.categories import Extras, apply_yes_no
 from locations.storefinders.storepoint import StorepointSpider
 
 
@@ -9,4 +10,5 @@ class ZarraffasCoffeeAUSpider(StorepointSpider):
     def parse_item(self, item, location: {}, **kwargs):
         if item["website"] is not None:
             item["website"] = "https://zarraffas.com" + item["website"]
+        apply_yes_no(Extras.DRIVE_THROUGH, item, "drive thru" in location["tags"].split(","))
         yield item

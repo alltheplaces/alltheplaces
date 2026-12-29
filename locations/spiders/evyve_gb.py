@@ -7,7 +7,6 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class EvyveGBSpider(Spider):
@@ -25,17 +24,16 @@ class EvyveGBSpider(Spider):
             if location["visibility"] != "public":
                 continue
             item = DictParser.parse(location)
-            item["street_address"] = merge_address_lines(
-                [
-                    location["location"]["address"]["address1"],
-                    location["location"]["address"]["address2"],
-                    location["location"]["address"]["address3"],
-                ]
-            )
-            item["city"] = location["location"]["address"]["city"]
-            item["postcode"] = location["location"]["address"]["zip"]
+            address = location["location"]["address"]
+            # The other address lines only repeat the postcode and city.
+            if address["address1"] != address["zip"]:
+                item["street_address"] = address["address1"]
+            item["city"] = address["city"]
+            item["postcode"] = address["zip"]
             item["lat"] = location["location"]["coordinates"]["latitude"]
             item["lon"] = location["location"]["coordinates"]["longitude"]
+            if location["LocationUrl"]:
+                item["website"] = response.urljoin(location["LocationUrl"])
             apply_category(Categories.CHARGING_STATION, item)
 
             yield item

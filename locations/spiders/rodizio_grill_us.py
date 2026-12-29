@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class RodizioGrillUSSpider(Spider):
     name = "rodizio_grill_us"
-    item_attributes = {"brand": "Rodizio Grill", "brand_wikidata": "Q97354436"}
+    item_attributes = {"name": "Rodizio Grill", "brand": "Rodizio Grill", "brand_wikidata": "Q97354436"}
     allowed_domains = ["www.rodiziogrill.com"]
     start_urls = ["https://www.rodiziogrill.com/locations.aspx"]
 

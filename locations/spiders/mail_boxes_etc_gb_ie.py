@@ -30,4 +30,5 @@ class MailBoxesEtcGBIESpider(Spider):
             if item["name"].endswith(" (CLOSED)"):
                 item["name"] = item["name"].removesuffix(" (CLOSED)")
                 set_closed(item)
+            item["branch"] = item.pop("name").removeprefix("MBE ")
             yield item

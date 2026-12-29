@@ -31,7 +31,10 @@ class JackAstorsCASpider(Spider):
                     item["opening_hours"] = OpeningHours()
                     for line in location["hours"].splitlines():
                         day, hours = line.split(": ", 1)
-                        open_time, close_time = hours.split(" - ")
-                        item["opening_hours"].add_range(day, open_time, close_time, time_format="%I:%M %p")
+                        if hours == "CLOSED":
+                            item["opening_hours"].set_closed(day)
+                        else:
+                            open_time, close_time = hours.split(" - ")
+                            item["opening_hours"].add_range(day, open_time, close_time, time_format="%I:%M %p")
                     apply_category(Categories.RESTAURANT, item)
                     yield item

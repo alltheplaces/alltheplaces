@@ -2,6 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.storefinders.algolia import AlgoliaSpider
@@ -55,6 +56,7 @@ class EssentielAntwerpSpider(AlgoliaSpider):
         item["website"] = f"https://www.essentiel-antwerp.com/{storefront}/stores/{slug}"
         item["opening_hours"] = self.parse_hours(feature)
 
+        apply_category(Categories.SHOP_CLOTHES, item)
         yield item
 
     @staticmethod

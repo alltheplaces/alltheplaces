@@ -1,26 +1,48 @@
-from typing import Iterable
+import json
+import re
 
-from scrapy.http import TextResponse
+from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature
-from locations.structured_data_spider import StructuredDataSpider
+from locations.dict_parser import DictParser
+from locations.hours import DAYS_WEEKDAY, OpeningHours
 
 
-class AxisBankINSpider(SitemapSpider, StructuredDataSpider):
+class AxisBankINSpider(SitemapSpider):
     name = "axis_bank_in"
     item_attributes = {"brand": "Axis Bank", "brand_wikidata": "Q2003549"}
     custom_settings = {"CONCURRENT_REQUESTS": 1, "DOWNLOAD_TIMEOUT": 300}
     sitemap_urls = ["https://branch.axis.bank.in/sitemap.xml"]
-    sitemap_rules = [(r"http://branch.axis.bank.in/[^/]+/Home$", "parse_sd")]
+    sitemap_rules = [(r"/location/[^/]+/[^/]+$", "parse")]
     drop_attributes = {"phone"}
 
-    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        item["name"] = item["name"].removeprefix("Axis Bank ")
-        item["addr_full"] = item.pop("street_address")
-        if "ATM" in item["name"]:
-            apply_category(Categories.ATM, item)
-        else:
-            apply_category(Categories.BANK, item)
-        yield item
+    def parse(self, response: Response, **kwargs):
+        data = "".join(
+            json.loads(chunk) for chunk in re.findall(r'self\.__next_f\.push\(\[1,(".*?")\]\)', response.text, re.S)
+        )
+        decoder = json.JSONDecoder()
+        for location in decoder.raw_decode(data, data.index('"branches":[') + len('"branches":'))[0]:
+            item = DictParser.parse(location)
+            item["ref"] = location["slug"]
+            item["website"] = f'https://branch.axis.bank.in/{location["slug"]}/Home'
+            item["addr_full"] = location["address"]
+            item["postcode"] = location["pincode"]
+
+            oh = OpeningHours()
+            for days, key in [(DAYS_WEEKDAY, "weekdays"), (["Sa"], "saturday"), (["Su"], "sunday")]:
+                if location["hours"].get(key, "$undefined") != "$undefined":
+                    oh.add_days_range(days, *location["hours"][key].split(" – "), time_format="%I:%M %p")
+            item["opening_hours"] = oh
+
+            name = item.pop("name")
+            if location["type"] == "atm":
+                apply_category(Categories.ATM, item)
+            else:
+                item["branch"] = name.removeprefix("Axis Bank - ")
+                apply_category(Categories.BANK, item)
+            yield item
+
+        if "page=" not in response.url:
+            for page in range(2, decoder.raw_decode(data, data.index('"total_pages":') + 14)[0] + 1):
+                yield response.follow(f"{response.url}?page={page}")

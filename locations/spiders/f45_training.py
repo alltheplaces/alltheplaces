@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class F45TrainingSpider(JSONBlobSpider):
     name = "f45_training"
-    item_attributes = {"brand": "F45 Training", "brand_wikidata": "Q64390973"}
+    item_attributes = {"name": "F45 Training", "brand": "F45 Training", "brand_wikidata": "Q64390973"}
     start_urls = ["https://f45training.com/find-a-studio/"]
 
     def extract_json(self, response: Response) -> dict | list[dict]:

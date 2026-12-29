@@ -24,4 +24,5 @@ class LeonGBSpider(Spider):
                 item["city"] = location.get("townOrCity")
                 item["website"] = f'https://leon.co/restaurants/{location.get("slug")}/'
                 apply_category(Categories.FAST_FOOD, item)
+                item["branch"] = item.pop("name")
                 yield item

@@ -1,6 +1,7 @@
 import json
 import re
 from typing import Any, Iterable
+from urllib.parse import quote
 
 from scrapy import Spider
 from scrapy.http import Response
@@ -38,6 +39,14 @@ class BpostBESpider(Spider):
             item["postcode"] = props["postal_code_sub_municipality"]
             item["city"] = props[f"sub_municipality_{lang}"].title()
             item["state"] = props[f"province_{lang}"].title()
+            # The path the locator shows when a point is selected. Its own slashes ("24/7") stay unencoded, as there.
+            item["website"] = "{}/{}/{}-{}/{}".format(
+                self.start_urls[0],
+                quote(props["province_nl"]),
+                quote(props["municipality_nl"]),
+                props["postal_code_sub_municipality"],
+                quote(props["name_nl"]),
+            )
 
             item["opening_hours"] = OpeningHours()
             for day in DAYS_FULL:

@@ -4,7 +4,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS, OpeningHours
 
@@ -35,5 +35,7 @@ class TavukDunyasiTRSpider(Spider):
                     item["opening_hours"] = OpeningHours()
                     item["opening_hours"].add_days_range(DAYS, open_time, close_time)
 
+            apply_yes_no(Extras.TAKEAWAY, item, location.get("comeGet"))
+            apply_yes_no(Extras.DELIVERY, item, location.get("packageService"))
             apply_category(Categories.FAST_FOOD, item)
             yield item

@@ -3,6 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import FormRequest
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
@@ -47,4 +48,5 @@ class BocageFRSpider(Spider):
                 elif times != "01:00 - 01:00":
                     for time_range in times.split(", "):
                         item["opening_hours"].add_range(day, *time_range.split(" - "))
+            apply_category(Categories.SHOP_SHOES, item)
             yield item

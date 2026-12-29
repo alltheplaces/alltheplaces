@@ -6,7 +6,6 @@ from scrapy.http import Request
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
-
 # See https://www.marriott.com/marriott-brands.mi for an explanation of the world of Marriott brands.
 # Of the sites below Ritz Carlton is probably the most important.
 # TODO: ["Ritz-Carlton", "Q782200"] will needs its own site spider?
@@ -25,6 +24,67 @@ from locations.dict_parser import DictParser
 # 'https://westin.marriott.com/hotel-locations/'
 # 'https://st-regis.marriott.com/hotel-directory/'
 # 'https://fairfield.marriott.com/locations/'
+# Marriott serves localised hotel pages for these countries. Other countries,
+# and hotels without a page in the local language, fall back to en-us.
+LOCALES = {
+    "AE": "ar",
+    "AR": "es",
+    "AT": "de",
+    "BH": "ar",
+    "BO": "es",
+    "BR": "pt-br",
+    "CL": "es",
+    "CO": "es",
+    "CR": "es",
+    "CY": "el",
+    "DE": "de",
+    "DK": "da",
+    "DO": "es",
+    "DZ": "fr",
+    "EC": "es",
+    "EG": "ar",
+    "ES": "es",
+    "FI": "fi",
+    "FR": "fr",
+    "GB": "en-gb",
+    "GR": "el",
+    "GT": "es",
+    "HN": "es",
+    "ID": "id",
+    "IE": "en-gb",
+    "IT": "it",
+    "JO": "ar",
+    "JP": "ja",
+    "KR": "ko",
+    "KW": "ar",
+    "LU": "fr",
+    "MA": "fr",
+    "MC": "fr",
+    "MX": "es",
+    "NI": "es",
+    "NL": "nl",
+    "NO": "no",
+    "OM": "ar",
+    "PA": "es",
+    "PE": "es",
+    "PL": "pl-pl",
+    "PR": "es",
+    "PT": "pt-br",
+    "PY": "es",
+    "QA": "ar",
+    "SA": "ar",
+    "SE": "sv",
+    "SN": "fr",
+    "SV": "es",
+    "TH": "th",
+    "TN": "fr",
+    "TR": "tr-tr",
+    "UY": "es",
+    "VE": "es",
+    "VN": "vi",
+}
+
+
 class MarriottHotelsSpider(Spider):
     name = "marriott_hotels"
     custom_settings = {"REDIRECT_ENABLED": False, "DOWNLOAD_DELAY": 2}
@@ -89,7 +149,9 @@ class MarriottHotelsSpider(Spider):
             return None
         hotel["street_address"] = hotel.pop("address")
         item = DictParser.parse(hotel)
-        item["website"] = "https://www.marriott.com/" + hotel["marsha_code"]
+        item["website"] = "https://www.marriott.com/{}/{}".format(
+            LOCALES.get(hotel["country_code"], "en-us"), hotel["marsha_code"]
+        )
         item["ref"] = hotel["marsha_code"]
         item["image"] = hotel.get("exterior_photo")
         item["brand"], item["brand_wikidata"] = brand

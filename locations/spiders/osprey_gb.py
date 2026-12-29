@@ -5,6 +5,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS, OpeningHours
 
 
 class OspreyGBSpider(Spider):
@@ -18,5 +19,14 @@ class OspreyGBSpider(Spider):
         for location in response.json():
             item = DictParser.parse(location)
             item["street_address"] = item.pop("addr_full")
+            hours = location["openingTimes"]
+            if hours["twentyfourseven"]:
+                item["opening_hours"] = "24/7"
+            else:
+                item["opening_hours"] = OpeningHours()
+                for period in hours["regularHours"]:
+                    item["opening_hours"].add_range(
+                        DAYS[period["weekday"] - 1], period["periodBegin"], period["periodEnd"]
+                    )
             apply_category(Categories.CHARGING_STATION, item)
             yield item

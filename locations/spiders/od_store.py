@@ -4,7 +4,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class OdStoreSpider(JSONBlobSpider):
     name = "od_store"
-    item_attributes = {"brand": "ODStore", "brand_wikidata": "Q130492509"}
+    item_attributes = {"name": "ODStore", "brand": "ODStore", "brand_wikidata": "Q130492509"}
     start_urls = ["https://odstore.it/wp-admin/admin-ajax.php?action=asl_load_stores&load_all=1&layout=1"]
     custom_settings = {"ROBOTSTXT_OBEY": False}
 

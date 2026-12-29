@@ -14,5 +14,6 @@ class WingstopMXSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for location in response.json():
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name").removeprefix("WINGSTOP ").removeprefix("WINSTOP ")
             item["street_address"] = item.pop("street")
             yield item

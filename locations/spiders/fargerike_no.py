@@ -15,6 +15,7 @@ class FargerikeNOSpider(Spider):
 
     name = "fargerike_no"
     item_attributes = {
+        "name": "Fargerike",
         "brand": "Fargerike",
         "brand_wikidata": "Q56487613",
     }

@@ -12,6 +12,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 class DogsTrustGBSpider(JSONBlobSpider):
     name = "dogs_trust_gb"
     item_attributes = {
+        "name": "Dogs Trust",
         "brand_wikidata": "Q5288441",
         "brand": "Dogs Trust",
     }

@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours
 from locations.items import Feature, set_closed
 from locations.json_blob_spider import JSONBlobSpider
@@ -30,6 +30,10 @@ class FreshiiSpider(JSONBlobSpider):
         for rule in feature["AvailabilitySchedules"]:
             item["opening_hours"].add_range(rule["Day"], rule["StartTime"], rule["EndTime"], "%H:%M:%S")
 
+        amenities = feature.get("Amenities") or []
+        apply_yes_no(Extras.WIFI, item, "Wifi" in amenities)
+        apply_yes_no(Extras.INDOOR_SEATING, item, "Dinein" in amenities)
+        apply_yes_no(Extras.WHEELCHAIR, item, "Accessible" in amenities)
         apply_category(Categories.RESTAURANT, item)
 
         yield item

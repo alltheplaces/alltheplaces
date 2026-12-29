@@ -42,6 +42,9 @@ class BootBarnUSSpider(SitemapSpider):
             day = day_span.xpath("normalize-space(text())").get().replace(":", "")
 
             time = " ".join(day_span.xpath("following-sibling::span[1]").xpath("normalize-space(.)").get().split())
+            # "CLOSED**" marks a one-off holiday closure, not a weekly one.
+            if time.startswith("CLOSED"):
+                continue
             open_time, close_time = time.replace("*", "").split(" - ")
             oh.add_range(day, open_time.strip(), close_time.strip(), "%I:%M%p")
             item["opening_hours"] = oh

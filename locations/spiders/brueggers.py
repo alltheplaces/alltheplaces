@@ -23,4 +23,5 @@ class BrueggersSpider(SitemapSpider, StructuredDataSpider):
         item["lat"], item["lon"] = re.search(
             r"latitude%22%3A(-?\d+\.\d+).*longitude%22%3A(-?\d+\.\d+)", response.text
         ).groups()
+        item["branch"] = item.pop("name").removeprefix("Bruegger's Bagels ")
         yield item

@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -19,5 +19,9 @@ class BiscuitBellyUSSpider(JSONBlobSpider):
         item["branch"] = item.pop("name")
         item["street_address"] = item.pop("addr_full")
         item["website"] = f'https://biscuitbelly.com/locations/{feature["slug"]}'
+        apply_yes_no(Extras.TAKEAWAY, item, feature["supportsPickup"])
+        apply_yes_no(Extras.DELIVERY, item, feature["supportsDelivery"])
+        apply_yes_no(Extras.DRIVE_THROUGH, item, feature["supportsDriveThru"])
+        apply_yes_no(Extras.INDOOR_SEATING, item, feature["supportsDineIn"])
         apply_category(Categories.RESTAURANT, item)
         yield item

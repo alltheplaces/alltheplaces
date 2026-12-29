@@ -2,6 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.storefinders.elfsight import ElfsightSpider
 
@@ -19,4 +20,5 @@ class BootleggerCoffeeCompanySpider(ElfsightSpider):
             item["branch"] = location.pop("name")
         if "branch" in item and "COMING SOON" in item["branch"]:
             return
+        apply_category(Categories.CAFE, item)
         yield item

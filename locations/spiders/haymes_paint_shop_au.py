@@ -11,7 +11,7 @@ from locations.items import Feature
 
 class HaymesPaintShopAUSpider(Spider):
     name = "haymes_paint_shop_au"
-    item_attributes = {"brand": "Haymes Paint Shop", "brand_wikidata": "Q140681622"}
+    item_attributes = {"name": "Haymes Paint Shop", "brand": "Haymes Paint Shop", "brand_wikidata": "Q140681622"}
     allowed_domains = ["www.haymespaint.com.au"]
     start_urls = ["https://www.haymespaint.com.au/pages/find-a-store"]
     _api_endpoint: str = "https://www.haymespaint.com.au/api/2025-01/graphql.json"

@@ -6,7 +6,7 @@ from locations.items import Feature
 
 class AlanHowardGBSpider(Spider):
     name = "alan_howard_gb"
-    item_attributes = {"brand": "Alan Howard", "brand_wikidata": "Q119260364"}
+    item_attributes = {"name": "Alan Howard", "brand": "Alan Howard", "brand_wikidata": "Q119260364"}
     allowed_domains = ["www.alanhoward.co.uk"]
     start_urls = ["https://www.alanhoward.co.uk/store-locator/"]
 
@@ -14,7 +14,7 @@ class AlanHowardGBSpider(Spider):
         for location in response.xpath('//div[contains(@class, "store-card-wrapper")]/div'):
             properties = {
                 "ref": location.xpath(".//@id").get().replace("store-", ""),
-                "name": location.xpath('.//p[@class="store-heading"]/text()').get(),
+                "branch": location.xpath('.//p[@class="store-heading"]/text()').get(),
                 "addr_full": ", ".join(
                     filter(None, location.xpath('.//div[@class="more-details-address"]//text()').getall()[:-1])
                 ),

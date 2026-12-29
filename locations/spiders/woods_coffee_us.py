@@ -5,7 +5,7 @@ from locations.storefinders.stockist import StockistSpider
 
 class WoodsCoffeeUSSpider(StockistSpider):
     name = "woods_coffee_us"
-    item_attributes = {"brand": "Woods Coffee", "brand_wikidata": "Q8033255"}
+    item_attributes = {"name": "Woods Coffee", "brand": "Woods Coffee", "brand_wikidata": "Q8033255"}
     key = "u11293"
 
     def parse_item(self, item, location):

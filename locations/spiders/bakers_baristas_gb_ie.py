@@ -23,4 +23,6 @@ class BakersBaristasGBIESpider(JSONBlobSpider):
             item["opening_hours"] = OpeningHours()
             for period in hours["regularHours"]["periods"]:
                 item["opening_hours"].add_range(period["openDay"].title(), period["openTime"], period["closeTime"])
+        if place_id := feature["google_place_id"]:
+            item["extras"]["ref:google:place_id"] = place_id
         yield item

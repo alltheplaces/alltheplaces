@@ -2,6 +2,7 @@ from scrapy import Spider
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import OpeningHours
 from locations.pipelines.address_clean_up import merge_address_lines
 
 
@@ -19,4 +20,6 @@ class LeonsCASpider(Spider):
             item = DictParser.parse(location)
             item["branch"] = item.pop("name").removesuffix(" - Now Open!")
             apply_category(Categories.SHOP_FURNITURE, item)
+            item["opening_hours"] = OpeningHours()
+            item["opening_hours"].add_ranges_from_string(location["hours"].partition("Pick-up Hours")[0])
             yield item

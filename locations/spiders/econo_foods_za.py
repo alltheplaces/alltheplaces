@@ -40,4 +40,6 @@ class EconoFoodsZASpider(JSONBlobSpider):
                 item["opening_hours"].add_range(DAYS_EN[day], start.strip(), end.strip())
 
         apply_category(Categories.SHOP_SUPERMARKET, item)
+        if place_id := feature.get("placeId"):
+            item["extras"]["ref:google:place_id"] = place_id
         yield item

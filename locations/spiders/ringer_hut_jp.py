@@ -10,6 +10,7 @@ from locations.storefinders.canly import CanlySpider
 class RingerHutJPSpider(CanlySpider):
     name = "ringer_hut_jp"
     item_attributes = {
+        "name": "リンガーハット",
         "brand": "リンガーハット",
         "brand_wikidata": "Q7334856",
     }

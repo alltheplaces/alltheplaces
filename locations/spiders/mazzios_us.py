@@ -24,8 +24,10 @@ class MazziosUSSpider(Spider):
                 item["ref"] = location["ID"]
                 item["lat"] = location["lat"]
                 item["lon"] = location["lng"]
-                item["website"] = info.xpath('//a[@class="title"]/@href').get()
-                parts = [part.strip() for part in info.xpath('//a[@class="title"]/text()').get().split(",")]
+                item["website"] = info.xpath('//div[contains(@class, "title")]//a/@href').get()
+                parts = [
+                    part.strip() for part in info.xpath('//div[contains(@class, "title")]//a/text()').get().split(",")
+                ]
                 item["street_address"] = ", ".join(parts[:-2])
                 item["city"] = parts[-2]
                 item["state"] = parts[-1]

@@ -11,6 +11,7 @@ from locations.pipelines.address_clean_up import clean_address
 class MochachosSpider(SitemapSpider):
     name = "mochachos"
     item_attributes = {
+        "name": "Mochachos",
         "brand_wikidata": "Q116619117",
         "brand": "Mochachos",
     }

@@ -8,7 +8,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class MorningstarStorageUSSpider(SitemapSpider, StructuredDataSpider):
     name = "morningstar_storage_us"
-    item_attributes = {"brand": "Morningstar Storage", "brand_wikidata": "Q123029115"}
+    item_attributes = {"name": "Morningstar Storage", "brand": "Morningstar Storage", "brand_wikidata": "Q123029115"}
     sitemap_urls = ["https://www.morningstarstorage.com/sitemaps-1-section-storageLocations-1-sitemap.xml"]
     sitemap_rules = [(r"/locations/[^/]+/\d+/", "parse_sd")]
     drop_attributes = {"image"}

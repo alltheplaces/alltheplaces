@@ -20,8 +20,11 @@ class BassettFurnitureSpider(Where2GetItSpider):
 
         item["lat"] = location["latitude"]
         item["lon"] = location["longitude"]
-        if len(location["links"]) > 0:
+        if location["links"]:
             item["website"] = location["links"][0]
+
+        if (website := item.get("website")) and website.endswith("/store-locator-form.html"):
+            item.pop("website")
 
         item["opening_hours"] = OpeningHours()
         for day_name in DAYS_FULL:

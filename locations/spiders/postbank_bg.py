@@ -27,5 +27,6 @@ class PostbankBGSpider(Spider):
 
             for location in json.loads(data):
                 item = DictParser.parse(location)
+                item["street_address"] = item.pop("addr_full")
                 apply_category(category, item)
                 yield item

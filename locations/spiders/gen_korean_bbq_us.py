@@ -28,8 +28,9 @@ class GenKoreanBbqUSSpider(Spider):
 
             oh = OpeningHours()
             for day, hours in zip(DAYS, store["h"]):
-                open_time, close_time = hours.split("–")
-                oh.add_range(day, open_time, close_time, time_format=["%I:%M%p", "%I%p"])
+                if "–" in hours:
+                    open_time, close_time = hours.split("–")
+                    oh.add_range(day, open_time, close_time, time_format=["%I:%M%p", "%I%p"])
             item["opening_hours"] = oh
 
             apply_category(Categories.RESTAURANT, item)

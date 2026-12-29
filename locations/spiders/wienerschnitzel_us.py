@@ -3,7 +3,7 @@ import json
 import re
 from typing import Any, Iterable
 
-from scrapy import Request
+from scrapy import Request, Selector
 from scrapy.http import Response, TextResponse
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
@@ -36,8 +36,9 @@ class WienerschnitzelUSSpider(StructuredDataSpider):
         for place in json.loads(
             base64.b64decode(re.search(r"window\.wpgmp\.mapdata\d+\s*=\s*\"([^\"]+)\"", response.text).group(1))
         )["places"]:
+            # A few places have no redirect_custom_link, but all have the link in their popup
             yield Request(
-                url=place["location"]["redirect_custom_link"],
+                url=Selector(text=place["content"]).xpath('//a[text()="View Store"]/@href').get(),
                 callback=self.parse_sd,
                 meta={"place": place},
             )

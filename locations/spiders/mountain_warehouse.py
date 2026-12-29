@@ -14,7 +14,7 @@ from locations.react_server_components import parse_rsc
 
 class MountainWarehouseSpider(Spider):
     name = "mountain_warehouse"
-    item_attributes = {"brand": "Mountain Warehouse", "brand_wikidata": "Q6925414"}
+    item_attributes = {"name": "Mountain Warehouse", "brand": "Mountain Warehouse", "brand_wikidata": "Q6925414"}
     allowed_domains = ["www.mountainwarehouse.com"]
     start_urls = ["https://www.mountainwarehouse.com/stores/store-locator/?search=all&lat=0&lng=0"]
 

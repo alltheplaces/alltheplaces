@@ -139,6 +139,7 @@ def to_parquet(input_dir_path: Path, output_file_path: Path) -> None:
                     ST_GeomFromGeoJSON(geometry) AS geom
                 FROM read_ndjson(
                     '{input_files_pattern}',
+                    ignore_errors=true,
                     columns={{
                         'type': 'VARCHAR' ,
                         'id': 'VARCHAR',
@@ -148,6 +149,12 @@ def to_parquet(input_dir_path: Path, output_file_path: Path) -> None:
                         }}
                     );
             """)
+            # A spider killed mid-write leaves a truncated last line. DuckDB turns each unparseable line into an
+            # all-NULL row, which is better than failing the build for every spider.
+            skipped_lines = con.execute("SELECT count(*) FROM geojson_data WHERE type IS NULL").fetchone()[0]
+            if skipped_lines:
+                logger.warning(f"Skipping {skipped_lines:,} unparseable ndgeojson line(s)")
+                con.execute("DELETE FROM geojson_data WHERE type IS NULL")
             logger.info("Table created successfully")
 
             # compute overall bbox and geometry types from the created table

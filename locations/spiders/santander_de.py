@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_3_LETTERS, OpeningHours
 from locations.items import Feature
 
@@ -39,6 +39,10 @@ class SantanderDESpider(Spider):
                     )
 
             apply_category(Categories.BANK, item)
+            apply_yes_no(Extras.ATM, item, location.get("service_atm"))
+            apply_yes_no(Extras.WIFI, item, location.get("service_wifi"))
+            apply_yes_no(Extras.WHEELCHAIR, item, location.get("service_handicapped"))
+            apply_yes_no(Extras.PARKING, item, location.get("service_parking"))
 
             yield item
 

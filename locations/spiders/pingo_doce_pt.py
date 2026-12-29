@@ -19,7 +19,10 @@ class PingoDocePTSpider(JSONBlobSpider):
         item["website"] = response.urljoin(location["permalink"])
         item["opening_hours"] = OpeningHours()
         for day, hours in (location["schedules"]["full"] or {}).items():
+            # Some days only carry {"unavailable": true}.
             for period in ("morning", "afternoon"):
-                if hours[period + "Open"] and hours[period + "Close"]:
-                    item["opening_hours"].add_range(day, hours[period + "Open"], hours[period + "Close"])
+                if hours.get(period + "Open") and hours.get(period + "Close"):
+                    item["opening_hours"].add_range(
+                        day, hours[period + "Open"].replace("h", ":"), hours[period + "Close"].replace("h", ":")
+                    )
         yield item

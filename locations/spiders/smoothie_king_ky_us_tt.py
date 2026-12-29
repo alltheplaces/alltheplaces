@@ -1,3 +1,4 @@
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.storefinders.where2getit import Where2GetItSpider
 
@@ -15,4 +16,5 @@ class SmoothieKingKYUSTTSpider(Where2GetItSpider):
     def parse_item(self, item: Feature, location: dict, **kwargs):
         item["name"] = None
         item["lat"], item["lon"] = location["latitude"], location["longitude"]
+        apply_category(Categories.FAST_FOOD, item)
         yield item

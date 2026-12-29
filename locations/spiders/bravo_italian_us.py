@@ -26,4 +26,5 @@ class BravoItalianUSSpider(Spider):
                 if hours["is_closed"] is False:
                     item["opening_hours"].add_range(hours["open_day"], hours["open_time"], hours["close_time"])
 
+            item["branch"] = item.pop("name")
             yield item

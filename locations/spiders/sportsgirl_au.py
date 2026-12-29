@@ -8,3 +8,7 @@ class SportsgirlAUSpider(StockInStoreSpider):
     api_widget_id = "54"
     api_widget_type = "cnc"
     api_origin = "https://www.sportsgirl.com.au"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

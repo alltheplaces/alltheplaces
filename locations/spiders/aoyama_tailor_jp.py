@@ -17,8 +17,6 @@ class AoyamaTailorJPSpider(CanlySpider):
             return
 
         item["branch"] = feature["nameKanji"].removeprefix("洋服の青山").strip(" 　")
-        if kana := feature.get("nameKana"):
-            item["extras"]["branch:ja-Hira"] = kana.removeprefix("ヨウフクノアオヤマ").strip(" 　")
         item["website"] = f"https://stores.y-aoyama.jp/detail/{feature['storeCode']}/"
 
         apply_category(Categories.SHOP_CLOTHES, item)

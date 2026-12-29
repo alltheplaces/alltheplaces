@@ -11,5 +11,7 @@ class MapcoUSSpider(StoreRocketSpider):
     item_attributes = {"brand": "Mapco", "brand_wikidata": "Q107589462"}
 
     def parse_item(self, item: Feature, location: dict, **kwargs) -> Iterable[Feature]:
+        if item["name"].startswith("Mapco ") or item["name"].isdigit():
+            item["branch"] = item.pop("name").removeprefix("Mapco ")
         apply_category(Categories.FUEL_STATION, item)
         yield item

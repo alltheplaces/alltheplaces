@@ -4,6 +4,7 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
+from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
 from locations.items import Feature
 
 
@@ -36,6 +37,11 @@ class RedDoorGrillUSSpider(Spider):
             coordinates = location.get("geoPoint") or {}
             item["lat"] = coordinates.get("latitude") or location.get("latitude")
             item["lon"] = coordinates.get("longitude") or location.get("longitude")
+
+            item["opening_hours"] = OpeningHours()
+            for rule in (location.get("detailedOpenHours") or {}).get("openHours", []):
+                if not rule.get("relevantDateRanges"):
+                    item["opening_hours"].add_range(DAYS_FROM_SUNDAY[rule["day"]], rule["openHour"], rule["closeHour"])
 
             apply_category(Categories.RESTAURANT, item)
             item["extras"]["cuisine"] = "american"

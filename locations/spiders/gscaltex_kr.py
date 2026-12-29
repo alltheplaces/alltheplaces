@@ -6,6 +6,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, Fuel, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class GscaltexKRSpider(Spider):
@@ -20,7 +21,11 @@ class GscaltexKRSpider(Spider):
             item["branch"] = location["siteNm"]
             item["phone"] = location["telNo"]
             item["postcode"] = location["zipNo"]
-            item["street_address"] = location["detAddr"]
+            address = location["detAddr"]
+            if address and address.startswith(location["zipAddr"]):
+                item["addr_full"] = address
+            else:
+                item["addr_full"] = merge_address_lines([location["zipAddr"], address])
             item["lat"] = location["lat"]
             item["lon"] = location["longi"]
 

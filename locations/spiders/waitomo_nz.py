@@ -29,6 +29,7 @@ class WaitomoNZSpider(JSONBlobSpider):
         item["street_address"] = item.pop("addr_full")
         item.pop("street", None)
         item["opening_hours"] = OpeningHours()
+        item["branch"] = item.pop("name").removeprefix("Waitomo ")
         if feature["ALLTIME"] == "1":
             item["opening_hours"] = "24/7"
         else:

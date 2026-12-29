@@ -8,7 +8,7 @@ from locations.linked_data_parser import LinkedDataParser
 
 class SanrioJPSpider(SitemapSpider):
     name = "sanrio_jp"
-    item_attributes = {"brand": "Sanrio", "brand_wikidata": "Q1136885"}
+    item_attributes = {"name": "Sanrio", "brand": "Sanrio", "brand_wikidata": "Q1136885"}
     sitemap_urls = ["https://stores.sanrio.co.jp/sitemap.xml"]
     sitemap_rules = [(r"\.co\.jp/\d+$", "parse")]
 

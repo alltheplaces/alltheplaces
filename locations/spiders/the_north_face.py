@@ -20,4 +20,6 @@ class TheNorthFaceSpider(Where2GetItSpider):
                 hours_string = f"{hours_string} {day[1]}: " + location.get(day[0]).replace("/", ",")
         item["opening_hours"] = OpeningHours()
         item["opening_hours"].add_ranges_from_string(hours_string)
+        if (website := item.get("website")) and website.lower().startswith("www."):
+            item["website"] = "https://" + website
         yield item

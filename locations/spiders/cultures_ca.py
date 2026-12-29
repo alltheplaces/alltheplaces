@@ -10,3 +10,7 @@ class CulturesCASpider(SuperStoreFinderSpider):
     allowed_domains = [
         "cultures-restaurants.com",
     ]
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

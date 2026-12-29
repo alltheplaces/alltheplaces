@@ -12,8 +12,10 @@ class JoMercerAUSpider(StockistSpider):
 
     def parse_item(self, item, location):
         item.pop("email")
-        hours_string = re.sub(r"\s+", " ", location["description"]).replace("Current Trading Hours:", "").strip()
+        hours = re.sub(r"(?m)^([A-Za-z]+) *[-:] *(?=\d)", r"\1 ", location["description"])
         item["opening_hours"] = OpeningHours()
-        item["opening_hours"].add_ranges_from_string(hours_string)
+        for line in hours.splitlines():
+            if re.match(r"^[A-Za-z]+ \d{1,2}:\d{2}", line):
+                item["opening_hours"].add_ranges_from_string(line)
         apply_category(Categories.SHOP_SHOES, item)
         yield item

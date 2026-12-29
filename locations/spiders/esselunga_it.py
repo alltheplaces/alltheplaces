@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature, set_closed
 from locations.json_blob_spider import JSONBlobSpider
@@ -33,6 +33,11 @@ class EsselungaITSpider(JSONBlobSpider):
         if feature["closed"] is True:
             set_closed(item)
 
+        services = {service["name"] for service in feature.get("services", [])}
+        apply_yes_no(Extras.DELIVERY, item, "Consegna a Domicilio" in services)
+        apply_yes_no(Extras.SELF_CHECKOUT, item, "Casse Self Checkout" in services)
+        apply_yes_no(Extras.ATM, item, "Sportello Bancomat" in services)
+        apply_yes_no(Extras.PARKING, item, bool(services & {"Parcheggio Coperto", "Parcheggio Scoperto"}))
         apply_category(Categories.SHOP_SUPERMARKET, item)
 
         yield item

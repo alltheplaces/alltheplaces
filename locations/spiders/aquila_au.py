@@ -11,7 +11,7 @@ from locations.storefinders.stockinstore import StockInStoreSpider
 
 class AquilaAUSpider(StockInStoreSpider):
     name = "aquila_au"
-    item_attributes = {"brand": "Aquila", "brand_wikidata": "Q17985574"}
+    item_attributes = {"name": "Aquila", "brand": "Aquila", "brand_wikidata": "Q17985574"}
     api_site_id = "10379"
     api_widget_id = "383"
     api_widget_type = "storelocator"

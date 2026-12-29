@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class DuskAUSpider(JSONBlobSpider):
     name = "dusk_au"
-    item_attributes = {"brand": "dusk", "brand_wikidata": "Q120669167"}
+    item_attributes = {"name": "dusk", "brand": "dusk", "brand_wikidata": "Q120669167"}
     allowed_domains = ["www.dusk.com.au"]
     start_urls = ["https://www.dusk.com.au/rest/V1/storelocator/getActiveLocations/store/1"]
     needs_json_request = True

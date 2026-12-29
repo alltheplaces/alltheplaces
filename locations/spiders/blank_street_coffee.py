@@ -18,7 +18,7 @@ def slugify(name: str) -> str:
 
 class BlankStreetCoffeeSpider(Spider):
     name = "blank_street_coffee"
-    item_attributes = {"brand": "Blank Street Coffee", "brand_wikidata": "Q114792509"}
+    item_attributes = {"name": "Blank Street Coffee", "brand": "Blank Street Coffee", "brand_wikidata": "Q114792509"}
     start_urls = ["https://www.blankstreet.com/en-GB/locations"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:

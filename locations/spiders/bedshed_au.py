@@ -17,4 +17,5 @@ class BedshedAUSpider(SitemapSpider, StructuredDataSpider):
         if m := re.search(r"longitude&quot;:(-?\d+\.\d+),", response.text):
             item["lon"] = m.group(1)
 
+        item["branch"] = item.pop("name").removeprefix("Bedshed ")
         yield item

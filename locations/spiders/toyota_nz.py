@@ -12,6 +12,7 @@ class ToyotaNZSpider(JSONBlobSpider):
     start_urls = ["https://www.toyota.co.nz/api/dealers/all/"]
 
     def post_process_item(self, item, response, location):
+        item["name"], item["branch"] = item["name"].split(" | ", 1)
         item["street_address"] = merge_address_lines([item.pop("street"), location.get("street2")])
         if location["branchType"] == 0:
             apply_category(Categories.SHOP_CAR, item)

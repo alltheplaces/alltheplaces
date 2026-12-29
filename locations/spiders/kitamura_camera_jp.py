@@ -17,8 +17,6 @@ class KitamuraCameraJPSpider(CanlySpider):
             return
 
         item["branch"] = feature["nameKanji"].removeprefix("カメラのキタムラ").strip(" 　")
-        if kana := feature.get("nameKana"):
-            item["extras"]["branch:ja-Hira"] = kana.removeprefix("カメラノキタムラ").strip(" 　")
         item["website"] = f"https://store.kitamura.jp/kitamura/detail/{feature['storeCode']}/"
 
         apply_category(Categories.SHOP_PHOTO, item)
