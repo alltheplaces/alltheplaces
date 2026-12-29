@@ -19,10 +19,15 @@ class HappysPizzaUSSpider(SitemapSpider, StructuredDataSpider):
     name = "happys_pizza_us"
     item_attributes = {"brand": "Happy's Pizza", "brand_wikidata": "Q5652393"}
     sitemap_urls = ["https://www.happyspizza.com/robots.txt"]
-    sitemap_rules = [(r"/locations/[^/]+$", "parse_sd")]
+    sitemap_rules = [
+        (r"/locations/[^/]+$", "parse_sd"),
+        (r"/locations/[^/]+/contact$", "parse_sd"),
+    ]
     wanted_types = ["Restaurant"]
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        if response.url.endswith("/locations/flint-fenton-rd"):
+            return
         item["branch"] = item.pop("name").removeprefix("Happy's Pizza").strip("- ")
         item["lat"] = response.xpath('//div[contains(@class, "inlineMap")]/@data-lat').get()
         item["lon"] = response.xpath('//div[contains(@class, "inlineMap")]/@data-lng').get()
