@@ -47,8 +47,6 @@ class ChiyodaJPSpider(Spider):
             location = store["defaultParam"]
             item = Feature()
             item["ref"] = location["BrandCode"]
-            item["lat"] = location["Latitude"]
-            item["lon"] = location["Longitude"]
             item["postcode"] = location["PostalCode"]
             item["state"] = location["AddressRegion"]
             item["city"] = gmb_location["storefrontAddress"]["municipality"]
