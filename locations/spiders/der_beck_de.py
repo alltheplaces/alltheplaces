@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Any, AsyncGenerator
+from typing import Any, AsyncGenerator, AsyncIterator
 
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
@@ -13,24 +13,27 @@ class DerBeckDESpider(Spider):
     name = "der_beck_de"
     item_attributes = {"brand": "Der Beck", "brand_wikidata": "Q1192443"}
     allowed_domains = ["www.der-beck.de"]
-    request_data = {
-        "itemId": "",
-        "city": "",
-        "street": "",
-        "postalcode": "",
-        "range": 500,
-        "customFilters": "",
-        "isChangeStoreOnly": False,
-        "userLatitude": 49.5897,
-        "userLongitude": 11.0119,
-        "take": 10,
-    }
 
-    async def start(self) -> AsyncGenerator[Any, None]:
-        yield JsonRequest(
+    def make_request(self, skip: int) -> JsonRequest:
+        return JsonRequest(
             url="https://www.der-beck.de/Catalog/GetStoresCore",
-            data={**self.request_data, "skip": 0},
+            data={
+                "itemId": "",
+                "city": "",
+                "street": "",
+                "postalcode": "",
+                "range": 500,
+                "customFilters": "",
+                "isChangeStoreOnly": False,
+                "userLatitude": 49.5897,
+                "userLongitude": 11.0119,
+                "take": 10,
+                "skip": skip,
+            },
         )
+
+    async def start(self) -> AsyncIterator[Any]:
+        yield self.make_request(0)
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         data = response.json()
@@ -57,7 +60,4 @@ class DerBeckDESpider(Spider):
             apply_category(Categories.SHOP_BAKERY, item)
             yield item
         if data["HasMore"]:
-            yield JsonRequest(
-                url="https://www.der-beck.de/Catalog/GetStoresCore",
-                data={**self.request_data, "skip": data["Skip"] + data["Take"]},
-            )
+            yield self.make_request(data["Skip"] + data["Take"])
