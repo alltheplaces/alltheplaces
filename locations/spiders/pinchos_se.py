@@ -31,9 +31,12 @@ class PinchosSESpider(Spider):
                 day, _, times = entry.partition(": ")
                 if times == "Closed":
                     oh.set_closed(sanitise_day(day))
-                elif not times.endswith("Late"):
+                elif times.endswith("Late"):
+                    break  # no closing time given, and a partial week would read as closed
+                else:
                     start_time, end_time = times.split(" - ")
                     oh.add_range(sanitise_day(day), start_time, end_time, "%I:%M %p")
-            item["opening_hours"] = oh
+            else:
+                item["opening_hours"] = oh
             apply_category(Categories.RESTAURANT, item)
             yield item
