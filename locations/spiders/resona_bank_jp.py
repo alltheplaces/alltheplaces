@@ -8,7 +8,7 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
-from locations.hours import OpeningHours
+from locations.hours import DAYS, DAYS_JP, OpeningHours
 from locations.items import Feature
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -21,8 +21,6 @@ BANKS = {
 
 DAY_CHARS = "平日全月火水木金土日祝曜祭・･"
 RANGE_CHARS = "～~〜-－−—–"
-DAY_NAMES = {"月": "Mo", "火": "Tu", "水": "We", "木": "Th", "金": "Fr", "土": "Sa", "日": "Su"}
-DAY_ORDER = "月火水木金土日"
 TIME_RANGE_RE = re.compile(r"(\d{1,2}:\d{2})\s*[～~〜\-－−—–]\s*(\d{1,2}:\d{2})")
 
 
@@ -144,24 +142,25 @@ class ResonaBankJPSpider(Spider):
             if not part:
                 continue
             if "平日" in part:
-                for day in ("Mo", "Tu", "We", "Th", "Fr"):
+                for day in DAYS[:5]:
                     if day not in days:
                         days.append(day)
             elif "全日" in part:
-                for day in ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"):
+                for day in DAYS:
                     if day not in days:
                         days.append(day)
             elif match := re.fullmatch(r"([月火水木金土日])[～~〜\-－−]([月火水木金土日])", part):
-                start = DAY_ORDER.index(match.group(1))
-                end = DAY_ORDER.index(match.group(2))
-                day_range = DAY_ORDER[start : end + 1] if start <= end else DAY_ORDER[start:] + DAY_ORDER[: end + 1]
-                for char in day_range:
-                    if DAY_NAMES[char] not in days:
-                        days.append(DAY_NAMES[char])
+                start = DAYS.index(DAYS_JP[match.group(1)])
+                end = DAYS.index(DAYS_JP[match.group(2)])
+                day_range = DAYS[start : end + 1] if start <= end else DAYS[start:] + DAYS[: end + 1]
+                for day in day_range:
+                    if day not in days:
+                        days.append(day)
             else:
                 for char in part:
-                    if char in DAY_NAMES and DAY_NAMES[char] not in days:
-                        days.append(DAY_NAMES[char])
+                    if day := DAYS_JP.get(char):
+                        if day not in days:
+                            days.append(day)
         return days
 
     @classmethod
