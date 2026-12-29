@@ -1,8 +1,8 @@
 import json
-from typing import Iterable
+from typing import Any, Iterable
 
 from scrapy import Selector
-from scrapy.http import JsonRequest, Response
+from scrapy.http import Response
 
 from locations.camoufox_spider import CamoufoxSpider
 from locations.categories import Categories, Fuel, apply_category, apply_yes_no
@@ -46,21 +46,15 @@ class PetroCanadaCASpider(CamoufoxSpider):
     captcha_type = "cloudflare_turnstile"
     captcha_selector_indicating_success = "//body/pre"
     handle_httpstatus_list = [403]
+    requires_proxy = True
 
-    def parse(self, response: Response) -> Iterable[JsonRequest]:
-        self.logger.error("Body: %s", response.text[:2000])
+    def parse(self, response: Response) -> Any:
         try:
             data = response.json()
         except json.JSONDecodeError:
             data = json.loads("".join(Selector(text=response.text, type="html").xpath("//body/pre//text()").getall()))
         for store in data:
-            yield JsonRequest(
-                "https://www.petro-canada.ca/en/api/petrocanada/locations/{}".format(store["Id"]),
-                callback=self.parse_store,
-            )
-
-    def parse_store(self, response: Response) -> Iterable[Feature]:
-        yield from self.parse_store_data(response.json())
+            yield from self.parse_store_data(store)
 
     def parse_store_data(self, store: dict) -> Iterable[Feature]:
         item = DictParser.parse(store)
