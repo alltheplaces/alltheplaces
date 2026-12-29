@@ -7,17 +7,19 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_3_LETTERS, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.user_agents import BROWSER_DEFAULT
 
 # MUJI BASE (D017) and MUJI room (D018) are accommodation, not shops.
 ACCOMMODATION_TYPES = {"D017", "D018"}
 
 
-class MujiJPSpider(JSONBlobSpider):
+class MujiJPSpider(JSONBlobSpider, PlaywrightSpider):
     name = "muji_jp"
     item_attributes = {"brand": "無印良品", "brand_wikidata": "Q708789"}
     start_urls = ["https://www.muji.com/jp/ja/special-feature/store-top/shop/assets/js/stores-detail.json"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         name = (item.get("name") or "").strip()
