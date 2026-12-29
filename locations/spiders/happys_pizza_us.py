@@ -10,7 +10,7 @@ from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 HOURS_RE = re.compile(
-    r"((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:\s*-\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))?:\s*"
+    r"((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*(?:\s*-\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*)?:\s*"
     r"\d{1,2}(?::\d{2})?\s*(?:am|pm)\s*-\s*\d{1,2}(?::\d{2})?\s*(?:am|pm))"
 )
 
