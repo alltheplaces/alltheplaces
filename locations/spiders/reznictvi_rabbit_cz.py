@@ -72,7 +72,10 @@ class ReznictviRabbitCZSpider(Spider):
                 parts = [p.strip() for p in hours.split("|")]
                 hours = next((p for p in parts if "řeznictví" in p.lower()), parts[0])
                 hours = re.sub(r"(?i)^řeznictví\s*", "", hours).strip()
-            if not hours or "zavřeno" in hours.lower() or "připravujeme" in hours.lower():
+            if "zavřeno" in hours.lower():
+                oh.set_closed(DAYS_CZ[day.strip()])
+                continue
+            if not hours or "připravujeme" in hours.lower():
                 continue
             oh.add_ranges_from_string(f"{day.strip()} {hours}", days=DAYS_CZ)
         item["opening_hours"] = oh
