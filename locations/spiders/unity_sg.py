@@ -33,16 +33,12 @@ class UnitySGSpider(SitemapSpider):
         item["branch"] = re.sub(r"\s*\((?:inside fairprice|temporarily closed)[^)]*\)", "", branch, flags=re.I)
 
         text = " ".join(response.xpath('//*[@class="breezy-map-description"]//text()').getall()).replace("\xa0", " ")
-        try:
-            if hours := re.search(r"Opening Hours:(.+?)(?:Pharmacist|Contact|$)", text):
-                hours = hours.group(1).lower().replace("24 hours", "00:00-24:00")
-                if not re.search(r"mon|tue|wed|thu|fri|sat|sun", hours):
-                    hours = f"mon-sun {hours}"
-                if not item.get("opening_hours"):
-                    item["opening_hours"] = OpeningHours()
-                    item["opening_hours"].add_ranges_from_string(hours)
-        except Exception as e:
-            self.logger.warning(f"Failed to parse hours: {e}")
+        if not item.get("opening_hours") and (hours := re.search(r"Opening Hours:(.+?)(?:Pharmacist|Contact|$)", text)):
+            hours = hours.group(1).lower().replace("24 hours", "00:00-24:00")
+            if not re.search(r"mon|tue|wed|thu|fri|sat|sun", hours):
+                hours = f"mon-sun {hours}"
+            item["opening_hours"] = OpeningHours()
+            item["opening_hours"].add_ranges_from_string(hours)
         if phone := re.search(r"Contact\s*(?:Tel:)?\s*([\d\s;/]+)", text):
             item["phone"] = phone.group(1).replace("/", ";").strip()
 
