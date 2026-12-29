@@ -11,7 +11,7 @@ from locations.items import Feature
 class EcoloParkJPSpider(SitemapSpider):
     name = "ecolo_park_jp"
     item_attributes = {
-        "brand": "エコロパーク",
+        "brand": "ECOLO PARK",
         "brand_wikidata": "Q120750951",
         "name": "エコロパーク",
         "operator": "エコロシティ",
