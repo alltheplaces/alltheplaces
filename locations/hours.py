@@ -1108,6 +1108,9 @@ DELIMITERS_RU = DELIMITERS_EN + ["с", "по", "до", "в", "во"]
 
 DELIMITERS_KR = DELIMITERS_EN + ["~"]
 
+# Between two days these list both days, e.g. "Tue and Thu", rather than join a day range.
+LIST_DELIMITERS = [",", "、", "/", "・", "&", "+", "and", "und", "et", "y", "e", "и"]
+
 CLOSED_AT = ["geschlossen"]
 
 CLOSED_BG = ["затворено", "затворен", "почивен"]
@@ -1517,12 +1520,42 @@ class OpeningHours:
         #   Saturday
         #   Weekends
         days_regex = r"(?:"
-        days_regex_parts = OpeningHours.day_ranges_regex(days=days, delimiters=delimiters)
+        range_delimiters = [delimiter for delimiter in delimiters if delimiter not in LIST_DELIMITERS]
+        days_regex_parts = OpeningHours.day_ranges_regex(days=days, delimiters=range_delimiters)
         days_regex_parts.append(OpeningHours.named_day_ranges_regex(named_day_ranges=named_day_ranges))
         days_regex_parts.append(OpeningHours.single_days_regex(days=days))
         days_regex = days_regex + r"|".join(days_regex_parts) + r")"
 
         return days_regex
+
+    @staticmethod
+    def day_list_extraction_regex(
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
+        delimiters: list[str] = DELIMITERS_EN,
+    ) -> str:
+        """
+        Creates a regular expression for capturing a list of days, where
+        each entry is formatted as in any_day_extraction_regex. For
+        example, "Mon, Wed-Thu & Sat". The first group captures all
+        entries but the last as one string, and the groups of
+        any_day_extraction_regex follow for the last entry.
+        :param days: dictionary mapping localised day names to those
+                     within DAYS ("Mo", "Tu", ...).
+        :param named_day_ranges: dictionary mapping localised named
+                                 day ranges to lists of days from
+                                 DAYS ("Mo", "Tu", ...).
+        :param delimiters: list of strings which are delimiters to
+                           capture with the created regular
+                           expression.
+        :returns: regular expression which can extract a list of days
+                  from a string.
+        """
+        day_regex = OpeningHours.any_day_extraction_regex(
+            days=days, delimiters=delimiters, named_day_ranges=named_day_ranges
+        )
+        entry_regex = day_regex.replace(r"(?<!\w)(", r"(?<!\w)(?:")
+        return rf"((?:{entry_regex}\.?(?:{OpeningHours.delimiters_regex(LIST_DELIMITERS)})+){{0,6}}){day_regex}"
 
     @staticmethod
     def replace_named_times(
@@ -1606,7 +1639,7 @@ class OpeningHours:
         :returns: regular expression which can extract opening time
                   information from a string.
         """
-        days_regex = OpeningHours.any_day_extraction_regex(
+        days_regex = OpeningHours.day_list_extraction_regex(
             days=days, delimiters=delimiters, named_day_ranges=named_day_ranges
         )
 
@@ -1614,7 +1647,9 @@ class OpeningHours:
             days_regex
             + r"(?:\W+|"
             + OpeningHours.delimiters_regex(delimiters)
-            + r")((?:(?:\s*(?:,|/|-)?\s*)?"
+            + r")((?:(?:"
+            + OpeningHours.delimiters_regex(LIST_DELIMITERS + ["-"])
+            + r"|\s*)"
             + OpeningHours.time_of_day_regex(time_24h=time_24h)
             + OpeningHours.delimiters_regex(delimiters)
             + OpeningHours.time_of_day_regex(time_24h=time_24h)
@@ -1645,7 +1680,7 @@ class OpeningHours:
         :returns: regular expression which can extract opening time
                   information from a string.
         """
-        days_regex = OpeningHours.any_day_extraction_regex(
+        days_regex = OpeningHours.day_list_extraction_regex(
             days=days, delimiters=delimiters, named_day_ranges=named_day_ranges
         )
 
@@ -1674,6 +1709,29 @@ class OpeningHours:
             else:
                 day_list = DAYS[start_day_index : end_day_index + 1]
         return day_list
+
+    @staticmethod
+    def days_in_day_list(
+        day_list: Sequence[str],
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
+        delimiters: list[str] = DELIMITERS_EN,
+    ) -> list[DAYS_t]:
+        """
+        Finds the days in the groups captured by day_list_extraction_regex.
+        """
+        day_regex = OpeningHours.any_day_extraction_regex(
+            days=days, delimiters=delimiters, named_day_ranges=named_day_ranges
+        )
+        entries = [*re.findall(day_regex, day_list[0], re.IGNORECASE), day_list[1:]]
+        return [
+            day
+            for entry in entries
+            if any(entry)
+            for day in OpeningHours.days_in_day_range(
+                day_range=list(filter(None, entry)), days=days, named_day_ranges=named_day_ranges
+            )
+        ]
 
     @staticmethod
     def extract_hours_from_string(
@@ -1762,9 +1820,11 @@ class OpeningHours:
             # Parse 24h opening hour information.
             for result in results_24h:
                 time_start_index = result.index(next(filter(lambda x: len(x) > 0 and x[0].isdigit(), result)))
-                day_range = list(filter(None, result[:time_start_index]))
-                days_in_range = OpeningHours.days_in_day_range(
-                    day_range=day_range, days=days, named_day_ranges=named_day_ranges
+                days_in_range = OpeningHours.days_in_day_list(
+                    day_list=result[:time_start_index],
+                    days=days,
+                    named_day_ranges=named_day_ranges,
+                    delimiters=delimiters,
                 )
                 time_ranges = re.findall(
                     OpeningHours.time_of_day_regex(time_24h=True)
@@ -1791,9 +1851,11 @@ class OpeningHours:
             # Parse 12h opening hour information.
             for result in results_12h:
                 time_start_index = result.index(next(filter(lambda x: len(x) > 0 and x[0].isdigit(), result)))
-                day_range = list(filter(None, result[:time_start_index]))
-                days_in_range = OpeningHours.days_in_day_range(
-                    day_range=day_range, days=days, named_day_ranges=named_day_ranges
+                days_in_range = OpeningHours.days_in_day_list(
+                    day_list=result[:time_start_index],
+                    days=days,
+                    named_day_ranges=named_day_ranges,
+                    delimiters=delimiters,
                 )
                 time_ranges = re.findall(
                     OpeningHours.time_of_day_regex(time_24h=False)
@@ -1835,9 +1897,11 @@ class OpeningHours:
         if len(results_closed) > 0:
             for result in results_closed:
                 closed_index = result.index(next(filter(lambda x: len(x) > 0 and x.lower() in closed, result)))
-                day_range = list(filter(None, result[:closed_index]))
-                days_in_range = OpeningHours.days_in_day_range(
-                    day_range=day_range, days=days, named_day_ranges=named_day_ranges
+                days_in_range = OpeningHours.days_in_day_list(
+                    day_list=result[:closed_index],
+                    days=days,
+                    named_day_ranges=named_day_ranges,
+                    delimiters=delimiters,
                 )
                 results.append((days_in_range, closed[0], closed[0]))
         return results
