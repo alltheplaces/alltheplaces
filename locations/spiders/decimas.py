@@ -52,5 +52,7 @@ class DecimasSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("DECIMAS ").removeprefix("DÉCIMAS ")
+        if item["country"] == "ES":
+            item["postcode"] = item["postcode"].zfill(5)
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item
