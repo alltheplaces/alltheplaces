@@ -13,6 +13,7 @@ RADIUS_KM = 24
 class MegroupJPSpider(Spider):
     name = "megroup_jp"
     item_attributes = {"operator": "ME Group Japan", "operator_wikidata": "Q124004072"}
+    requires_proxy = "JP"
 
     def make_request(self, lat, lon):
         return JsonRequest(
