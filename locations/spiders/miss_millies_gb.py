@@ -35,9 +35,7 @@ class MissMilliesGBSpider(Spider):
         item["email"] = response.css('a[href^="mailto:"]::attr(href)').get()
 
         directions = response.css("a.directions-link::attr(href)").get("")
-        if match := re.search(r"!3d(-?[\d.]+)!4d(-?[\d.]+)", directions):
-            item["lat"], item["lon"] = match.groups()
-        elif match := re.search(r"maps/dir//(-?[\d.]+),(-?[\d.]+)", directions):
+        if match := re.search(r"maps/dir//(-?[\d.]+),(-?[\d.]+)", directions):
             item["lat"], item["lon"] = match.groups()
 
         hours = OpeningHours()
