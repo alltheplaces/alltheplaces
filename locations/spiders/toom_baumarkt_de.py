@@ -29,5 +29,7 @@ class ToomBaumarktDESpider(JSONBlobSpider):
             if value.get("opening") and value.get("closing"):
                 item["opening_hours"].add_range(DAYS[value["dayofweek"]], value["opening"], value["closing"])
 
+        if place_id := location.get("googlePlaceId"):
+            item["extras"]["ref:google:place_id"] = place_id
         apply_category(Categories.SHOP_DOITYOURSELF, item)
         yield item

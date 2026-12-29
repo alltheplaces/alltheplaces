@@ -17,5 +17,9 @@ class MarketBasketUSSpider(scrapy.Spider):
             item = DictParser.parse(poi)
             address = poi["address"]
             item["street_address"] = merge_address_lines([address["line_1"], address.get("line_2")])
-            apply_category(Categories.SHOP_SUPERMARKET, item)
+            item["name"] = item["name"].removesuffix(" (New!)").removesuffix(" (NEW!)")
+            if item["name"].startswith(("MB Spirits ", "MB Beer & Wine ")):
+                apply_category(Categories.SHOP_ALCOHOL, item)
+            else:
+                apply_category(Categories.SHOP_SUPERMARKET, item)
             yield item

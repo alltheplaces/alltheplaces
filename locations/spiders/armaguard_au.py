@@ -18,6 +18,8 @@ class ArmaguardAUSpider(scrapy.Spider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for atm in response.json()["record_set"]:
             item = DictParser.parse(atm)
+            if postcode := item.get("postcode"):
+                item["postcode"] = str(postcode).zfill(4)
             item["ref"] = atm["loc_id"]
             item["branch"] = atm["details"]["location_name"]
             item["opening_hours"] = OpeningHours()

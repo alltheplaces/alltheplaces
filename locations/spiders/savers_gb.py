@@ -1,3 +1,4 @@
+import re
 from typing import Any
 from urllib.parse import urljoin
 
@@ -7,6 +8,7 @@ from scrapy.http import Response
 
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed, set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -33,4 +35,11 @@ class SaversGBSpider(Spider):
                 open_time = day_time["openingTime"]["formattedHour"]
                 close_time = day_time["closingTime"]["formattedHour"]
                 item["opening_hours"].add_range(day=day, open_time=open_time, close_time=close_time)
+            branch = item.get("branch") or ""
+            if re.search(r"\(\s*temporarily closing[^)]*\)$", branch, re.IGNORECASE):
+                item["branch"] = re.sub(r"\s*\(\s*temporarily closing[^)]*\)$", "", branch, flags=re.IGNORECASE)
+                set_temporarily_closed(item)
+            elif re.search(r"[\s-]*\(?closed\)?$", branch, re.IGNORECASE):
+                item["branch"] = re.sub(r"[\s-]*\(?closed\)?$", "", branch, flags=re.IGNORECASE)
+                set_closed(item)
             yield item

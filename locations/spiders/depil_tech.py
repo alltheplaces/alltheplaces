@@ -5,6 +5,7 @@ from locations.structured_data_spider import StructuredDataSpider
 
 class DepilTechSpider(SitemapSpider, StructuredDataSpider):
     name = "depil_tech"
+    name_is_branch = True
     item_attributes = {"brand": "Dépil Tech", "brand_wikidata": "Q120762716"}
     allowed_domains = ["www.depiltech.com"]
     sitemap_urls = ["https://www.depiltech.com/sitemap.xml"]

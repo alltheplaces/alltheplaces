@@ -22,6 +22,9 @@ class MetropoleDeLyonTreesFRSpider(Spider):
             # Empty planting pits and stumps are listed alongside the trees.
             if props["genre"] in ("Emplacement libre", "Souche"):
                 continue
+            if not tree["geometry"]:
+                # A tree without a position has no street or city in the source either.
+                continue
             item = Feature(
                 ref=props["identifiant"],
                 lon=tree["geometry"]["coordinates"][0],

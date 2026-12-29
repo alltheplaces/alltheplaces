@@ -8,3 +8,7 @@ class UntuckitCAUSSpider(StoremapperSpider):
         "brand": "UNTUCKit",
     }
     company_id = "5048"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

@@ -88,6 +88,19 @@ def test_to_parquet(tmp_path: Path):
     # TODO: better GeoParquet file validation
 
 
+def test_to_parquet_skips_truncated_line(tmp_path: Path):
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    lines = Path("tests/data/dixy_ru.ndgeojson").read_text().splitlines()
+    (input_dir / "killed.ndgeojson").write_text("\n".join(lines) + '\n{"type":"Feature","id":"cut', encoding="utf-8")
+    shutil.copy(Path("tests/data/dixy_ru.ndgeojson").absolute(), input_dir / "fine.ndgeojson")
+    output_parquet = tmp_path / "output.parquet"
+
+    to_parquet(input_dir, output_parquet)
+
+    assert len(read_parquet(output_parquet)) == 2 * len(lines)
+
+
 def test_salvaged_geojson_features_reach_parquet(tmp_path: Path):
     input_dir = tmp_path / "input"
     input_dir.mkdir()

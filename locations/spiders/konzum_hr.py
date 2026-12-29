@@ -19,6 +19,7 @@ class KonzumHRSpider(Spider):
         for location in response.json()["locations"]:
             hours_data = parse_js_object(location["work_hours"])
             item = DictParser.parse(location)
+            item.pop("phone", None)  # The feed lists only the national helpline.
             item["street_address"], item["postcode"], item["city"] = re.findall(
                 self.address_pattern, item["addr_full"]
             )[0]

@@ -1,10 +1,11 @@
+import re
 from urllib.parse import urlparse
 
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.items import Feature, set_planned
+from locations.items import Feature, set_closed, set_planned
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -31,6 +32,9 @@ class MichaelKorsSpider(SitemapSpider, StructuredDataSpider):
         if item["name"].startswith("Michael Kors- COMING SOON "):
             item["branch"] = item.pop("name").removeprefix("Michael Kors- COMING SOON ")
             set_planned(item)
+        elif re.match(r"Michael Kors-\s*CLOSED\s", item["name"], re.IGNORECASE):
+            item["branch"] = re.sub(r"^Michael Kors-\s*CLOSED\s+", "", item.pop("name"), flags=re.IGNORECASE)
+            set_closed(item)
         elif item["name"].startswith("Michael Kors Outlet "):
             item["branch"] = item.pop("name").removeprefix("Michael Kors Outlet ")
             item["name"] = "Michael Kors Outlet"

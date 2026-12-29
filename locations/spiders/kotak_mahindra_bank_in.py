@@ -36,6 +36,8 @@ class KotakMahindraBankINSpider(scrapy.Spider):
             item["opening_hours"] = self.parse_hours(data)
             if data["branchOrATMType"] == 2:
                 apply_category(Categories.BANK, item)
+                if "ATM" in data["servicesOffered"].split(","):
+                    apply_yes_no(Extras.ATM, item, True)
             else:
                 apply_category(Categories.ATM, item)
                 if data["branchOrATMType"] in (3, 4):

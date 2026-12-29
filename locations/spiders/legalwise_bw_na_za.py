@@ -14,7 +14,7 @@ from locations.items import Feature
 
 class LegalwiseBWNAZASpider(Spider):
     name = "legalwise_bw_na_za"
-    item_attributes = {"brand": "LegalWise", "brand_wikidata": "Q61442307"}
+    item_attributes = {"name": "LegalWise", "brand": "LegalWise", "brand_wikidata": "Q61442307"}
     start_urls = ["https://www.legalwise.co.za/branches"]
 
     def parse(self, response: TextResponse) -> Iterable[Feature]:
@@ -25,6 +25,8 @@ class LegalwiseBWNAZASpider(Spider):
         )
         for location in raw_data:
             item = DictParser.parse(location)
+            item["phone"] = location["additionalPhone"]
+            item["branch"] = item.pop("name").removeprefix("LegalWise ")
             item["website"] = urljoin("https://www.legalwise.co.za/branches/", location.get("slug"))
             oh = OpeningHours()
             for day_time in location.get("regularHours"):

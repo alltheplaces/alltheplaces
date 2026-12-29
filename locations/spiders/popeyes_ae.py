@@ -1,5 +1,6 @@
 import scrapy
 
+from locations.categories import Extras, apply_yes_no
 from locations.dict_parser import DictParser
 
 
@@ -14,4 +15,6 @@ class PopeyesAESpider(scrapy.Spider):
             item = DictParser.parse(store)
             item["addr_full"] = store.get("storeAddress")
             item["website"] = "https://www.popeyesuae.com/locations/" + item["name"].replace(" ", "-")
+            item["branch"] = item.pop("name")
+            apply_yes_no(Extras.DELIVERY, item, store["isExternalDeliveryAvailable"])
             yield item

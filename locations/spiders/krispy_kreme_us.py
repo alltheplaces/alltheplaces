@@ -37,12 +37,15 @@ class KrispyKremeUSSpider(Spider):
             item["opening_hours"].add_ranges_from_string(hours_text)
 
             apply_yes_no(Extras.DELIVERY, item, location.get("canDeliver"), False)
-            apply_yes_no(
-                Extras.DRIVE_THROUGH,
-                item,
-                location.get("hoursDriveThru")[0]["key"] != "Not Available at this Location",
-                False,
-            )
+            drive_thru = location["hoursDriveThru"]
+            available = drive_thru[0]["key"] != "Not Available at this Location"
+            apply_yes_no(Extras.DRIVE_THROUGH, item, available, False)
+            if available:
+                hours = OpeningHours()
+                for period in drive_thru:
+                    times = period["value"].replace("Open 24 Hours", "00:00-24:00")
+                    hours.add_ranges_from_string(f"{period['key']}: {times}")
+                item["extras"]["opening_hours:drive_through"] = hours.as_opening_hours()
 
             apply_category(Categories.FAST_FOOD, item)
             yield item

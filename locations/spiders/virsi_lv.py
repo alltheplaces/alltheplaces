@@ -20,6 +20,8 @@ class VirsiLVSpider(Spider):
 
             services = [s["title"] for s in location["services"]]
 
+            apply_yes_no(Fuel.ELECTRIC, item, "All electric charging stations" in services)
+            apply_yes_no(Extras.PARKING, item, "Paid parking" in services)
             apply_yes_no(Fuel.CNG, item, "CNG" in services)
             apply_yes_no(Fuel.LPG, item, "LPG" in services)
             apply_yes_no(Extras.SHOWERS, item, "Shower" in services)

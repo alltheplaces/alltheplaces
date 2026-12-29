@@ -22,6 +22,7 @@ class CorreosDeCubaCuSpider(Spider):
     start_urls = ["https://www.correos.cu/puntos-de-servicio/"]
     # The date is a "changed since" filter: an old date returns every office.
     offices_url = "https://www.correos.cu/wp-json/correos-api/oficinas/2000-01-01"
+    requires_proxy = True
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         provinces = {

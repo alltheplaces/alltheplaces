@@ -16,4 +16,5 @@ class AdvanceAutoPartsUSSpider(SitemapSpider, StructuredDataSpider):
         if item["name"].startswith("Advance Auto Parts - CLOSED - "):
             item["name"] = item["name"].replace(" - CLOSED - ", " - ", 1)
             set_closed(item)
+        item["branch"] = item.pop("name").removeprefix("Advance Auto Parts - ")
         yield item

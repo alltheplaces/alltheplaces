@@ -11,7 +11,11 @@ from locations.hours import OpeningHours
 
 class KekeSpider(Spider):
     name = "keke"
-    item_attributes = {"brand": "Keke's Breakfast Cafe", "brand_wikidata": "Q115930150"}
+    item_attributes = {
+        "name": "Keke's Breakfast Cafe",
+        "brand": "Keke's Breakfast Cafe",
+        "brand_wikidata": "Q115930150",
+    }
     start_urls = ["https://www.kekes.com/_api/v1/access-tokens"]
 
     def parse(self, response):

@@ -19,6 +19,7 @@ class MlinarSpider(JSONBlobSpider):
     locations_key = "locations"
 
     def pre_process_data(self, feature: dict) -> None:
+        feature["street_address"] = feature.pop("address")
         feature["country"] = feature["city"]["country"]["iso2"]
         feature["city"] = feature["city"]["city"]
 

@@ -10,7 +10,7 @@ from locations.items import Feature
 
 class OazisHUSpider(Spider):
     name = "oazis_hu"
-    item_attributes = {"brand": "OÁZIS", "brand_wikidata": "Q20439720"}
+    item_attributes = {"name": "OÁZIS", "brand": "OÁZIS", "brand_wikidata": "Q20439720"}
     start_urls = ["https://oazis.hu/aruhazaink"]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:

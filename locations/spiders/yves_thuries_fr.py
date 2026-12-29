@@ -44,7 +44,7 @@ class YvesThuriesFRSpider(scrapy.Spider):
         item["lat"] = lat
         item["lon"] = lon
         item["website"] = response.url
-        item["name"] = response.xpath('//h3[@class="title_name"]/text()').get("").strip()
+        item["branch"] = response.xpath('//h3[@class="title_name"]/text()').get("").strip()
         item["phone"] = response.xpath('//span[@itemprop="telephone"]//a/text()').get()
         item["email"] = response.xpath('//span[@itemprop="email"]//a/text()').get()
 

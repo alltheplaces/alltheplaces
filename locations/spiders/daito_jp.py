@@ -7,6 +7,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_JP, DAYS_WEEKDAY, OpeningHours, sanitise_day
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 
@@ -40,7 +41,7 @@ class DaitoJPSpider(LocationCloudSpider):
 
         item["branch"] = (source_feature.get("name") or "").removesuffix("出張所")
         if ruby := source_feature.get("ruby"):
-            item["extras"]["branch:ja-Hira"] = ruby
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
 
         yield item
 

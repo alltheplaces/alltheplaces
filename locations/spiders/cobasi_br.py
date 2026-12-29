@@ -11,9 +11,18 @@ class CobasiBRSpider(Spider):
 
     def parse(self, response):
         for location in response.json():
+            if "loja teste" in location["name"].lower():
+                continue
             item = DictParser.parse(location)
+            # Some stores return both coordinates as integers in degrees times 10^7.
+            if abs(location["lat"]) > 90 and abs(location["lng"]) > 180:
+                item["lat"] = location["lat"] / 10_000_000
+                item["lon"] = location["lng"] / 10_000_000
             item["website"] = "https://www.cobasi.com.br/lojas/" + item["website"]
-            item["phone"] = location.get("whatsAppShopPhone")
+            item["phone"] = location.get("shopPhone")
+            item["street"] = item.pop("addr_full")
+            if location.get("number") and location["number"].lower() not in ("0", "s/n"):
+                item["housenumber"] = location["number"]
             if image := location.get("image"):
                 image = image.replace("http://", "https://")
                 item["image"] = image
@@ -25,5 +34,4 @@ class CobasiBRSpider(Spider):
                     days.replace("weekdays", "Mo-Fr") + " " + hours.replace(" às ", "-").replace("h", ":"),
                 )
 
-            if "Loja teste" not in item.get("name"):
-                yield item
+            yield item

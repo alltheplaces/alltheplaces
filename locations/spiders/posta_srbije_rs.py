@@ -45,8 +45,9 @@ class PostaSrbijeRSSpider(Spider):
     def parse_location(self, response: Response, ref: str, lat: float, lon: float, poi_type: str, **kwargs: Any) -> Any:
         # The endpoint returns (as a JSON string) an HTML fragment of "<b>Label:</b> value<br/>"
         # pairs with Serbian labels; DictParser keys off English field names and maps none of them,
-        # so the fields are read out by their label via XPath.
-        fragment = Selector(text=response.json())
+        # so the fields are read out by their label via XPath. The body is empty for most post offices
+        # and parcel lockers, which leaves only the marker's coordinates and type.
+        fragment = Selector(text=response.json() if response.text else "")
         fields = {}
         for label in fragment.xpath("//b"):
             fields[label.xpath("normalize-space()").get().rstrip(":")] = label.xpath(

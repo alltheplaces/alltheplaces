@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 from scrapy.http import Response
@@ -6,7 +7,6 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
-from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class HyVeeUSSpider(SitemapSpider):
@@ -14,60 +14,62 @@ class HyVeeUSSpider(SitemapSpider):
     item_attributes = {"brand": "Hy-Vee", "brand_wikidata": "Q1639719"}
     allowed_domains = ["www.hy-vee.com"]
     sitemap_urls = ["https://www.hy-vee.com/sitemap-locations.xml"]
-    sitemap_rules = [(r"/stores/detail\.aspx\?s(c)?=\d+$", "parse")]
-    custom_settings = {"REDIRECT_ENABLED": False}
+    sitemap_rules = [(r"/stores/\d+$", "parse")]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        properties = Feature(
-            ref=response.url.split("=", 1)[1],
-            name=response.xpath('//div[@id="page_content"]/h1/text()').get().strip(),
-            addr_full=merge_address_lines(
-                response.xpath('//div[contains(strong/text(), "Address")]/text()[not(parent::a)]').getall()
-            ),
-            phone=response.xpath('//a[contains(@href, "tel:")]/@href').get("").strip(),
-            website=response.url,
-        )
+        data = json.loads(response.xpath('//script[@id="__NEXT_DATA__"]/text()').get())
+        store_details = data["props"]["pageProps"]["storeDetails"]
+        location = store_details["page"]["rows"][0]["components"][0]["data"]
+        schema = store_details["seo"]["pageSchema"]
 
-        if (
-            properties["name"].endswith(" Clinic Pharmacy Hy-Vee")
-            or properties["name"].endswith(" Hy-Vee Clinic Pharmacy")
-            or properties["name"].endswith(" Pharmacy Clinic Hy-Vee")
-        ):
-            properties["branch"] = (
-                properties.pop("name")
-                .removesuffix(" Clinic Pharmacy Hy-Vee")
-                .removesuffix(" Hy-Vee Clinic Pharmacy")
-                .removesuffix(" Pharmacy Clinic Hy-Vee")
-            )
-            apply_category(Categories.PHARMACY, properties)
-        elif properties["name"].endswith(" Dollar Fresh Hy-Vee"):
-            properties["branch"] = properties.pop("name").removesuffix(" Dollar Fresh Hy-Vee")
-            properties["name"] = "Dollar Fresh Hy-Vee"
-            apply_category(Categories.SHOP_SUPERMARKET, properties)
-        elif " Hy-Vee Drugstore" in properties["name"]:
-            properties["branch"] = properties.pop("name").replace(" Hy-Vee Drugstore", "")
-            apply_category(Categories.PHARMACY, properties)
-        elif properties["name"].endswith(" Fast & Fresh Hy-Vee"):
-            properties["branch"] = properties.pop("name").removesuffix(" Fast & Fresh Hy-Vee")
-            properties["name"] = "Fast & Fresh Hy-Vee"
-            apply_category(Categories.SHOP_SUPERMARKET, properties)
-        elif properties["name"].endswith(" Hy-Vee HealthMarket Rx"):
-            properties["branch"] = properties.pop("name").removesuffix(" Hy-Vee HealthMarket Rx")
-            properties["name"] = "Hy-Vee HealthMarket Rx"
-            apply_category(Categories.SHOP_SUPERMARKET, properties)
+        item = Feature()
+        item["ref"] = data["props"]["pageProps"]["storeCode"]
+        item["lat"] = location["latitude"]
+        item["lon"] = location["longitude"]
+        item["street_address"] = schema["address"]["streetAddress"]
+        item["city"] = schema["address"]["addressLocality"]
+        item["state"] = schema["address"]["addressRegion"]
+        item["postcode"] = schema["address"]["postalCode"]
+        item["phone"] = location["phoneNumber"]
+        item["website"] = response.url
+        item["image"] = (location.get("image") or {}).get("url")
+        if place_id := location.get("googlePlaceId"):
+            item["extras"]["ref:google:place_id"] = place_id
+
+        name = location["name"]
+        if " Drugstore" in name:
+            item["branch"] = name.replace(" Drugstore", "")
+            apply_category(Categories.PHARMACY, item)
+        elif name.endswith(" Pharmacy Clinic"):
+            item["branch"] = name.removesuffix(" Pharmacy Clinic")
+            apply_category(Categories.PHARMACY, item)
+        elif name.endswith(" Fast & Fresh"):
+            item["branch"] = name.removesuffix(" Fast & Fresh")
+            item["name"] = "Fast & Fresh Hy-Vee"
+            apply_category(Categories.SHOP_SUPERMARKET, item)
+        elif name.endswith(" HealthMarket Rx"):
+            item["branch"] = name.removesuffix(" HealthMarket Rx")
+            item["name"] = "Hy-Vee HealthMarket Rx"
+            apply_category(Categories.SHOP_SUPERMARKET, item)
+        elif name.endswith(" Dollar Fresh Market"):
+            item["branch"] = name.removesuffix(" Dollar Fresh Market")
+            item["name"] = "Dollar Fresh Hy-Vee"
+            apply_category(Categories.SHOP_SUPERMARKET, item)
         else:
-            properties["branch"] = properties.pop("name").replace(" Hy-Vee", " ")
-            apply_category(Categories.SHOP_SUPERMARKET, properties)
+            item["branch"] = name
+            apply_category(Categories.SHOP_SUPERMARKET, item)
 
-        if image_path := response.xpath('//img[@class="page_banner"]/@src').get():
-            properties["image"] = image_path if "https://" in image_path else "https://www.hy-vee.com" + image_path
+        try:
+            item["opening_hours"] = oh = OpeningHours()
+            for rule in schema.get("openingHoursSpecification", []):
+                # Holiday exceptions have validFrom/validThrough instead of dayOfWeek
+                for day in rule.get("dayOfWeek", []):
+                    if rule["opens"] == rule["closes"] == "00:00":
+                        oh.set_closed(day)
+                    else:
+                        oh.add_range(day, rule["opens"], rule["closes"])
+        except Exception as e:
+            self.logger.warning("Failed to parse opening hours for %s: %s", response.url, e)
+            item["opening_hours"] = None
 
-        if hours_raw := response.xpath('//div[@id="page_content"]/p[last()]/text()').get():
-            oh = OpeningHours()
-            oh.add_ranges_from_string(hours_raw.upper().replace("A.M.", "AM").replace("P.M.", "PM"))
-            properties["opening_hours"] = oh
-
-        if g := response.xpath("//a[contains(@href, 'q=place_id:')]/@href").get():
-            properties["extras"]["ref:google:place_id"] = g.rsplit(":", 1)[1]
-
-        yield properties
+        yield item

@@ -6,7 +6,7 @@ from locations.storefinders.amrest_eu import AmrestEUSpider
 
 class PizzaHutHUSpider(AmrestEUSpider):
     name = "pizza_hut_hu"
-    item_attributes = {"brand": "Pizza Hut", "brand_wikidata": "Q191615"}
+    item_attributes = {"name": "Pizza Hut", "brand": "Pizza Hut", "brand_wikidata": "Q191615"}
     api_brand_key = "PH"
     api_brand_country_key = "PH_HU"
     api_source = "WEB"

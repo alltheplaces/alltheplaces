@@ -9,6 +9,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class DreamsDonutsSpider(JSONBlobSpider):
     name = "dreams_donuts"
     item_attributes = {
+        "name": "Dreams Donuts",
         "brand": "Dreams Donuts",
         "brand_wikidata": "Q141142873",
     }

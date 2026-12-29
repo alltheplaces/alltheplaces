@@ -23,7 +23,13 @@ class BoulangerieAngeSpider(SitemapSpider):
         item = Feature()
         item["ref"] = response.url.rstrip("/").rsplit("/", 1)[-1]
         item["website"] = response.url
-        item["name"] = response.css("h1.details-header__title span::text").get(default="").strip() or None
+        item["branch"] = (
+            response.css("h1.details-header__title span::text")
+            .get(default="")
+            .strip()
+            .removeprefix("Boulangerie Ange ")
+            or None
+        )
 
         phone = response.css(".stores-card__phone .stores-card__txt::text").get(default="").strip()
         if phone and phone.replace(" ", "") != PLACEHOLDER_PHONE:

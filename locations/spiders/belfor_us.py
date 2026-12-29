@@ -9,7 +9,7 @@ from locations.dict_parser import DictParser
 
 class BelforUSSpider(Spider):
     name = "belfor_us"
-    item_attributes = {"brand": "Belfor", "brand_wikidata": "Q4882373"}
+    item_attributes = {"name": "Belfor", "brand": "Belfor", "brand_wikidata": "Q4882373"}
     allowed_domains = ["belfor.com"]
 
     async def start(self) -> AsyncIterator[FormRequest]:
@@ -45,4 +45,5 @@ class BelforUSSpider(Spider):
 
             apply_category(Categories.OFFICE_COMPANY, item)
 
+            item["branch"] = item.pop("name").removeprefix("BELFOR ")
             yield item

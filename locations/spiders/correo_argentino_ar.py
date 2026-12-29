@@ -35,11 +35,11 @@ PROVINCES = {
     "Y": "Jujuy",
     "Z": "Santa Cruz",
 }
+CORREO_ARGENTINO = {"operator": "Correo Argentino", "operator_wikidata": "Q4036566"}
 
 
 class CorreoArgentinoARSpider(Spider):
     name = "correo_argentino_ar"
-    item_attributes = {"operator": "Correo Argentino", "operator_wikidata": "Q4036566"}
     allowed_domains = ["www.correoargentino.com.ar"]
     api = "https://www.correoargentino.com.ar/sites/all/modules/custom/ca_forms/api/wsFacade.php"
     # robots.txt asks for "Crawl-delay: 10".
@@ -122,12 +122,15 @@ class CorreoArgentinoARSpider(Spider):
                 # Branches, and smaller agencies in shopping centres and public buildings.
                 item["branch"] = name
                 item["extras"]["post_office:type"] = kind.title()
+                item.update(CORREO_ARGENTINO)
                 apply_category(Categories.POST_OFFICE, item)
             elif kind == "UNIDAD POSTAL":
                 # "Unidades postales" are counters run by third-party businesses (kiosks, stationers,
                 # call shops, couriers) on behalf of Correo Argentino, e.g. "BALVANERA KIOSCO ZOE".
                 item["name"] = name
                 item["extras"]["post_office"] = "post_partner"
+                item["extras"]["post_office:brand"] = CORREO_ARGENTINO["operator"]
+                item["extras"]["post_office:brand:wikidata"] = CORREO_ARGENTINO["operator_wikidata"]
                 apply_category(Categories.GENERIC_POI, item)
             else:
                 self.logger.error("Unexpected unit type: %s (%s)", kind, item["ref"])

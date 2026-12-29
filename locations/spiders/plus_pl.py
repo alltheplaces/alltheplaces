@@ -13,6 +13,8 @@ class PlusPLSpider(Spider):
     def parse(self, response, **kwargs):
         for feature in response.json()["apss"]["aps"]:
             item = DictParser.parse(feature)
+            if not feature["phoneno"] or feature["phoneno"].isspace():
+                item["phone"] = feature["phoneno2"]
             item["lat"], item["lon"] = feature["coords"].split(", ")
             week_range = feature["businessHoursWeek"].split("-")
             sat_range = feature["businessHoursWeekend"].split("-")

@@ -17,5 +17,6 @@ class RightAtHomeGBSpider(Spider):
             location["url"] = response.urljoin(location["url"])
             location["address"] = merge_address_lines(Selector(text=location["address"]).xpath("//text()").getall())
             item = DictParser.parse(location)
+            item["branch"] = item.pop("name")
             apply_category(Categories.OFFICE_COMPANY, item)
             yield item

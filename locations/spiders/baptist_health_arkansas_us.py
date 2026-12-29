@@ -3,6 +3,7 @@ from typing import Iterable
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
+from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
 
@@ -21,6 +22,13 @@ class BaptistHealthArkansasUSSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = feature["entityId"]
         item["website"] = f'https://www.baptist-health.org/find-location/location/{feature["displayUrl"]}'
+        if hours := feature["businessHours"]:
+            item["opening_hours"] = OpeningHours()
+            for period in hours["periods"] or []:
+                if period["openTime"] == "24 Hours":
+                    item["opening_hours"].add_range(period["openDay"], "00:00", "23:59")
+                else:
+                    item["opening_hours"].add_range(period["openDay"], period["openTime"], period["closeTime"])
         if facility_type := feature["locationType"][0].get("displayName"):
             if "Hospital" in facility_type:
                 apply_category(Categories.HOSPITAL, item)

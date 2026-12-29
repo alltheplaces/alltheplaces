@@ -19,6 +19,7 @@ class KwantumSpider(Spider):
             location["data"]["website"] = f'https://{base_domain}{location["data"]["href"]}'
             item = DictParser.parse(location["data"])
 
+            item["branch"] = item.pop("name")
             item["opening_hours"] = OpeningHours()
             for rule in location["data"]["openingHours"]:
                 if day := sanitise_day(rule["label"], DAYS_NL):

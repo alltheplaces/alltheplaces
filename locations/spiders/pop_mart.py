@@ -37,7 +37,8 @@ class PopMartSpider(Spider):
 
             item["addr_full"] = location.get("addressLocal")
             item["phone"] = location.get("storeTEL")
-            item["image"] = location.get("headIMG")
+            if (image := location.get("headIMG")) and image.startswith(("https://", "http://")):
+                item["image"] = image
             item["branch"] = location.get("nameLocal").removeprefix("POP MART ").removesuffix(" Store")
 
             item["opening_hours"] = OpeningHours()

@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_GR, OpeningHours, day_range
 
@@ -21,6 +21,7 @@ class AlphaBankGRSpider(Spider):
         for atm in data.get("Atms", []):
             item = self.parse_poi(atm)
             apply_category(Categories.ATM, item)
+            apply_yes_no(Extras.CASH_IN, item, atm.get("hasOnline") or atm.get("hasEnvelope"))
 
             yield item
 

@@ -1,19 +1,20 @@
-import html
 import json
+from typing import Iterator
 
-import scrapy
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class BestWesternSpider(scrapy.spiders.SitemapSpider):
+class BestWesternSpider(SitemapSpider, PlaywrightSpider):
     name = "best_western"
 
-    # Brand mapping is found in HTML of
-    # https://www.bestwestern.com/en_US/book/hotels-in-del-mar/best-western-premier-hotel-del-mar/propertyCode.05731.html
-    # under `data-brand-list`
     BRANDS_MAPPING = {
         "ADEN": ("Aiden", "Q135247220"),
         "BEST": ("Best Western", "Q830334"),
@@ -40,35 +41,39 @@ class BestWesternSpider(scrapy.spiders.SitemapSpider):
         "HMBW": ("@HOME", "Q135249100"),
     }
 
-    sitemap_urls = ["https://www.bestwestern.com/etc/seo/bestwestern/hotels-details.xml"]
-    sitemap_rules = [(r"/en_US/book/[-\w]+/[-\w]+/propertyCode\.\d+\.html$", "parse_hotel")]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT, "ROBOTSTXT_OBEY": False, "DOWNLOAD_DELAY": 4}
+    sitemap_urls = ["https://www.bestwestern.com/sitemap-en-us-hotel-details-overview.xml"]
+    sitemap_rules = [
+        (r"/en-us/book/hotel/[-\w]+/[-\w]+/\d+$", "parse_hotel"),
+    ]
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
+        "ROBOTSTXT_OBEY": False,
+        "USER_AGENT": BROWSER_DEFAULT,
+        "DOWNLOAD_DELAY": 4,
+    }
 
-    def parse_hotel(self, response):
-        hotel_details = response.xpath('//div[@id="hotel-details-info"]/@data-hoteldetails').get()
-
+    def parse_hotel(self, response: TextResponse) -> Iterator[Feature]:
+        hotel_details = response.xpath('//script[@id="hotel-details-spa-json"]/text()').get()
         if not hotel_details:
             return
 
-        hotel = json.loads(html.unescape(hotel_details))
+        hotel = json.loads(hotel_details)["hotel"]
         summary = hotel["summary"]
         brand = self.BRANDS_MAPPING.get(summary["resortCategory"])
         if not brand:
             self.crawler.stats.inc_value(f"{self.name}/unmapped_brand/{summary['resortCategory']}")
             brand = (None, None)
+
         item = DictParser.parse(summary)
         item["brand"], item["brand_wikidata"] = brand
         item["street_address"] = summary["address1"]
         item["website"] = response.url
         item["ref"] = summary["resort"]
         item["extras"]["fax"] = summary["faxNumber"]
+
         try:
-            # It's a big hotel chain, worth a bit of work to get the imagery.
-            image_path = hotel["imageCatalog"]["Media"][0]["ImagePath"]
-            item["image"] = "https://images.bestwestern.com/bwi/brochures/{}/photos/1024/{}".format(
-                summary["resort"], image_path
-            )
-        except IndexError:
+            image_id = hotel["images"][0]["id"].rsplit(".", 1)[0]
+            item["image"] = f"https://images.bwhhotels.com/is/image/BWHPROD/{image_id}?$XL$"
+        except (KeyError, IndexError):
             pass
 
         apply_category(Categories.HOTEL, item)

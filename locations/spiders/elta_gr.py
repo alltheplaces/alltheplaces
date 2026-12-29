@@ -4,7 +4,7 @@ from typing import Any
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
@@ -50,6 +50,7 @@ class EltaGRSpider(Spider):
             else:
                 item.update(ELTA)
                 apply_category(Categories.POST_OFFICE, item)
+            apply_yes_no(Extras.ATM, item, branch["atm"] == 1)
             yield item
 
     @staticmethod

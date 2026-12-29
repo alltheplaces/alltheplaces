@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, Clothes, apply_category, apply_clothes
+from locations.categories import Categories, Clothes, Extras, apply_category, apply_clothes, apply_yes_no
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -16,6 +16,8 @@ class DarjeelingFRSpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         apply_category(Categories.SHOP_CLOTHES, item)
+        apply_yes_no(Extras.WHEELCHAIR, item, "wheelchair" in feature["services"])
+        apply_yes_no(Extras.PARKING, item, "parking" in feature["services"])
         apply_clothes(Clothes.UNDERWEAR, item)
 
         name = item.pop("name", "") or ""

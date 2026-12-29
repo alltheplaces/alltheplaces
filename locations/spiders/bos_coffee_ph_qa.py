@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class BosCoffeePHQASpider(JSONBlobSpider):
     name = "bos_coffee_ph_qa"
-    item_attributes = {"brand": "Bo's Coffee", "brand_wikidata": "Q30591352"}
+    item_attributes = {"name": "Bo's Coffee", "brand": "Bo's Coffee", "brand_wikidata": "Q30591352"}
     start_urls = ["https://storelocator.metizapps.com/v2/api/front/store-locator/?shop=bos-coffee.myshopify.com"]
     locations_key = "stores"
 

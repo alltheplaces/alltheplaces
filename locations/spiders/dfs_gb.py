@@ -5,6 +5,7 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed, set_planned, set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
@@ -26,6 +27,15 @@ class DfsGBSpider(PlaywrightSpider):
             item["lat"] = location["yextRoutableCoordinate"]["latitude"]
             item["lon"] = location["yextRoutableCoordinate"]["longitude"]
             item["opening_hours"] = self.parse_opening_hours(location["hours"])
+            if item["branch"].endswith(" - Temporarily Closed"):
+                item["branch"] = item["branch"].removesuffix(" - Temporarily Closed")
+                set_temporarily_closed(item)
+            elif item["branch"].endswith(" - Open Soon"):
+                item["branch"] = item["branch"].removesuffix(" - Open Soon")
+                set_planned(item)
+            elif item["branch"].endswith((" - CLOSED", " - Permanently Closed")):
+                item["branch"] = item["branch"].removesuffix(" - CLOSED").removesuffix(" - Permanently Closed")
+                set_closed(item)
             item["website"] = "https://www.dfs.co.uk/store-directory/{}".format(location["seoToken"])
             item["image"] = "https://images.dfs.co.uk/i/dfs/{}".format(
                 location["storeImageName"].replace("?$store_ss$", "")

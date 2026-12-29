@@ -20,7 +20,8 @@ class HyundaiCASpider(JSONBlobSpider):
     needs_json_request = True
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        if item.get("website") and item["website"].startswith("www."):
+        item["street_address"] = item.pop("street")
+        if item.get("website") and not item["website"].startswith(("https://", "http://")):
             item["website"] = "https://" + item["website"]
         if feature.get("Hours"):
             if "Sales" in feature["Hours"].keys():

@@ -28,6 +28,7 @@ class BisquetsObregonMXSpider(JSONBlobSpider):
             DAYS, feature["opening_time"].split(".", 1)[0], feature["closing_time"].split(".", 1)[0], "%H:%M:%S"
         )
         apply_category(Categories.RESTAURANT, item)
+        apply_yes_no(Extras.DELIVERY, item, any(feature.get(key) for key in ("uber_url", "rappi_url", "didi_url")))
         if description := feature.get("branch_description"):
             apply_yes_no(Extras.WIFI, item, "WIFI gratis" in description)
         yield item

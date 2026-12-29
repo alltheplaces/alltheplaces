@@ -12,7 +12,7 @@ class KreatosBESpider(Spider):
         for location in response.xpath('//div[@typeof="Place"]'):
             properties = {
                 "ref": location.xpath("./@id").get(),
-                "name": " ".join(filter(None, location.xpath('.//div[@class="title"]/a/text()').getall())).strip(),
+                "branch": " ".join(filter(None, location.xpath('.//div[@class="title"]/a/text()').getall())).strip(),
                 "lat": location.xpath("./@data-lat").get(),
                 "lon": location.xpath("./@data-lng").get(),
                 "addr_full": ", ".join(

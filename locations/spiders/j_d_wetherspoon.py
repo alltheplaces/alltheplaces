@@ -5,6 +5,7 @@ import chompjs
 from scrapy.http import Response
 from scrapy.spiders import Spider
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 
@@ -20,4 +21,5 @@ class JDWetherspoonSpider(Spider):
             item["image"] = location["featured_image"]
             item["ref"] = item["website"]
 
+            apply_category(Categories.PUB, item)
             yield item

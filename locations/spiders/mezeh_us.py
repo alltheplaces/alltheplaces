@@ -2,7 +2,7 @@ from typing import Iterable
 
 from scrapy.http import TextResponse
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
@@ -25,5 +25,7 @@ class MezehUSSpider(JSONBlobSpider):
                     oh.add_range(sanitise_day(day_range["weekday"]), day_range["start"][9:], day_range["end"][9:])
         item["opening_hours"] = oh
 
+        apply_yes_no(Extras.TAKEAWAY, item, feature.get("canpickup"))
+        apply_yes_no(Extras.DRIVE_THROUGH, item, feature.get("supportsdrivethru"))
         apply_category(Categories.RESTAURANT, item)
         yield item

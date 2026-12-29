@@ -27,6 +27,7 @@ class PureBarreUSSpider(Spider):
             if item["name"].endswith(" CLOSED"):
                 item["name"] = item["name"].removesuffix(" CLOSED")
                 set_closed(item)
+            item["branch"] = item.pop("name")
             item["ref"] = location.get("seq")
             item.pop("addr_full", None)
             item["street_address"] = clean_address([location.get("address"), location.get("address2")])

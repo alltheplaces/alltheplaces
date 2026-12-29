@@ -1,7 +1,10 @@
+import re
+
 import scrapy
 
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_closed
 from locations.pipelines.address_clean_up import clean_address
 
 
@@ -24,6 +27,10 @@ class BqSpider(scrapy.Spider):
             store["location"] = store["geoCoordinates"].pop("coordinates")
 
             item = DictParser.parse(store)
+
+            if re.search(r"\s*(\(Closed\)| - NOW CLOSED)$", item["name"]):
+                item["name"] = re.sub(r"\s*(\(Closed\)| - NOW CLOSED)$", "", item["name"])
+                set_closed(item)
 
             item["ref"] = data["id"]
             item["website"] = "https://www.diy.com/store/" + item["ref"]

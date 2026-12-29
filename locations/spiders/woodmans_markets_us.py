@@ -8,4 +8,5 @@ class WoodmansMarketsUSSpider(StoreLocatorWidgetsSpider):
 
     def parse_item(self, item, location):
         item["facebook"] = location["data"]["facebook"]
+        item["branch"] = item.pop("name").removeprefix("Woodman's - ")
         yield item

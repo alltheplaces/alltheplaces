@@ -4,6 +4,7 @@ from typing import Any, Iterable
 from scrapy import Spider
 from scrapy.http import Request, Response
 
+from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours
 from locations.items import Feature
 
@@ -49,5 +50,5 @@ class BioCBonFRSpider(Spider):
                 item["opening_hours"].set_closed(day)
             for open_time, close_time in re.findall(r"(\d{2}:\d{2}) - (\d{2}:\d{2})", hours):
                 item["opening_hours"].add_range(day, open_time, close_time)
-
+        apply_category(Categories.SHOP_SUPERMARKET, item)
         yield item

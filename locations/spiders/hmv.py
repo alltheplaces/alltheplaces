@@ -5,10 +5,9 @@ from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, SocialMedia, set_social_media
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class HmvSpider(JSONBlobSpider):
@@ -16,12 +15,13 @@ class HmvSpider(JSONBlobSpider):
     item_attributes = {"brand": "HMV", "brand_wikidata": "Q10854572"}
     start_urls = ["https://hmv.com/api/stores?limitTo=3000&source=StoreFinder&type=1&postcode=Birmingham"]
     locations_key = ["stores"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = "GB"  # The store API returns 403 in CI with the browser user agent.
     needs_json_request = True
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["street_address"] = merge_address_lines([feature["addressOne"], feature["addressTwo"]])
         item["branch"] = item.pop("name").replace("hmv ", "")
+        set_social_media(item, SocialMedia.INSTAGRAM, feature["instagram"])
         item["twitter"] = feature["twitter"]
 
         try:

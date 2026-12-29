@@ -27,8 +27,10 @@ class MarkantDESpider(JSONBlobSpider):
         # 'link': '/mein-markt/unsere-maerkte?tx_sharpnessmarkt_sharpnessmarktmap%5Baction%5D=index&tx_sharpnessmarkt_sharpnessmarktmap%5Bcontroller%5D=Fetoplogo&tx_sharpnessmarkt_sharpnessmarktmap%5Bmarkt%5D=168&cHash=0ffe120ea87fe959de84721b6397cd3c',
         # 'lat': '52.3367601', 'lon': '8.0589548', 'is_nah_frisch_markt': 0}
         item["ref"] = location["uid"]
+        item["street_address"] = item.pop("street")
         item["city"] = location["cityRaw"]
-        item["website"] = "https://www.mein-markant.de/" + location["link"]
+        item["website"] = response.urljoin(location["link"])
+        item["phone"] = Selector(text=location["city"]).css('a[href^="tel:"]::text').get()
 
         hours = Selector(text=location["openings"]).xpath("text()").get()
         if hours:

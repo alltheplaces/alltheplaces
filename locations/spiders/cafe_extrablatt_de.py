@@ -28,4 +28,5 @@ class CafeExtrablattDESpider(SitemapSpider, StructuredDataSpider):
                 item["opening_hours"].add_ranges_from_string(
                     ranges_string=range_str, days=DAYS_DE, delimiters=DELIMITERS_DE
                 )
+        item["branch"] = item.pop("name").removeprefix("Cafe Extrablatt ")
         yield item

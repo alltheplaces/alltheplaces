@@ -5,6 +5,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
+from locations.hours import DAYS_EN, OpeningHours
 
 
 class SkiptonGBSpider(scrapy.Spider):
@@ -18,5 +19,11 @@ class SkiptonGBSpider(scrapy.Spider):
             item["ref"] = item["website"] = bank["moreLink"]
             item["addr_full"] = bank["address"]["plaintext"]
             item["branch"] = item.pop("name")
+            item["opening_hours"] = OpeningHours()
+            for key, value in bank.items():
+                if key.endswith("OpeningTimes") and value and " - " in value:
+                    day = DAYS_EN[key.removesuffix("OpeningTimes").capitalize()]
+                    start, end = value.strip().replace("Noon", "12pm").replace(".", ":").split(" - ")
+                    item["opening_hours"].add_range(day, start, end, time_format=["%I:%M%p", "%I%p"])
             apply_category(Categories.BANK, item)
             yield item

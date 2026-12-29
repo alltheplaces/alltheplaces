@@ -11,7 +11,7 @@ class KristOilUSSpider(Spider):
     name = "krist_oil_us"
     item_attributes = {"brand": "Krist", "brand_wikidata": "Q77885501"}
     allowed_domains = ["kristoil.com"]
-    start_urls = ["https://kristoil.com/wp-content/themes/krist-2020-jan13v2/ajax/map.php"]
+    start_urls = ["https://kristoil.com/wp-content/themes/krist-2026/ajax/map.php"]
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         for url in self.start_urls:

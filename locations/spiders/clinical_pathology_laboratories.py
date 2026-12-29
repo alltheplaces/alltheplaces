@@ -17,7 +17,7 @@ class ClinicalPathologyLaboratoriesSpider(scrapy.Spider):
     def parse(self, response):
         for item in response.json():
             properties = {
-                "name": item["nm"],
+                "branch": item["nm"],
                 "street_address": item["s"],
                 "city": item["city"],
                 "state": item["state"],

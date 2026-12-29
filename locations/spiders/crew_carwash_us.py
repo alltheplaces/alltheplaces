@@ -2,14 +2,14 @@ import re
 
 import scrapy
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_planned, set_temporarily_closed
 
 
 class CrewCarwashUSSpider(scrapy.Spider):
     name = "crew_carwash_us"
-    item_attributes = {"brand": "Crew Carwash"}
+    item_attributes = {"name": "Crew Carwash", "brand": "Crew Carwash"}
     allowed_domains = ["crewcarwash.com"]
     # Request up to 100 items (WP REST API limits per_page; 58 locations require more than the default 10)
     start_urls = ("https://crewcarwash.com/wp-json/wp/v2/locations?per_page=100",)
@@ -61,7 +61,7 @@ class CrewCarwashUSSpider(scrapy.Spider):
                 "lat": lat,
                 "lon": lon,
                 "website": row.get("link") or acf.get("location_link"),
-                "name": row.get("title", {}).get("rendered"),
+                "branch": row.get("title", {}).get("rendered"),
                 "street_address": acf.get("street_address"),
                 "city": acf.get("city"),
                 "state": acf.get("state"),
@@ -71,8 +71,11 @@ class CrewCarwashUSSpider(scrapy.Spider):
             }
 
             item = Feature(**properties)
-            # move the title into branch
-            item["branch"] = item.pop("branch", None)
+            if acf["coming_soon"]:
+                set_planned(item)
+            elif acf["closed"]:
+                set_temporarily_closed(item)
+            apply_yes_no(Extras.SELF_SERVICE, item, acf["self_service_wash_bays"] == "yes")
 
             apply_category(Categories.CAR_WASH, item)
             yield item

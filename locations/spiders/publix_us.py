@@ -72,9 +72,9 @@ class PublixUSSpider(Spider):
     def parse_opening_hours(self, hours: list[dict]) -> OpeningHours:
         oh = OpeningHours()
         for rule in hours:
-            if rule["isClosed"]:
+            if rule["isClosed"] or rule["adjusted"] or not rule["openTime"]:
                 continue
             start_time = datetime.fromisoformat(rule["openTime"])
-            end_time = datetime.fromisoformat(rule["openTime"])
+            end_time = datetime.fromisoformat(rule["closeTime"])
             oh.add_range(start_time.strftime("%a"), start_time.timetuple(), end_time.timetuple())
         return oh

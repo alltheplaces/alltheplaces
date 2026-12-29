@@ -21,6 +21,7 @@ class SevenElevenAUSpider(scrapy.Spider):
             location["address"]["country_code"] = location["region"]["countryId"]
             item = DictParser.parse(location)
 
+            item["branch"] = item.pop("name")
             item["lat"], item["lon"] = location["location"]
 
             item["opening_hours"] = OpeningHours()

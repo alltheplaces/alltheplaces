@@ -7,7 +7,7 @@ from locations.storefinders.rio_seo import RioSeoSpider
 
 class KateSpadeSpider(RioSeoSpider):
     name = "kate_spade"
-    item_attributes = {"brand": "Kate Spade New York", "brand_wikidata": "Q6375797"}
+    item_attributes = {"name": "Kate Spade New York", "brand": "Kate Spade New York", "brand_wikidata": "Q6375797"}
     end_point = "https://maps.stores.katespade.com.prod.rioseo.com"
 
     def post_process_feature(self, feature: Feature, location: dict) -> Iterable[Feature]:

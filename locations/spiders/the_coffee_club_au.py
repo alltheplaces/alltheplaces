@@ -12,24 +12,19 @@ class TheCoffeeClubAUSpider(Spider):
     name = "the_coffee_club_au"
     item_attributes = {"brand": "The Coffee Club", "brand_wikidata": "Q7726599"}
     allowed_domains = ["api.mdkl.com.au"]
-    states_list = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"]
 
     async def start(self) -> AsyncIterator[JsonRequest]:
-        for state in self.states_list:
-            yield JsonRequest(
-                url=f"https://api.mdkl.com.au/v1/Stores/GetByCountryAndState?brandId=TCC&country=Australia&stateAbr={state}"
-            )
+        yield JsonRequest(
+            url="https://api.mdkl.com.au/api/v1/public-profiles/brand/77A9BEE2-CD82-4587-ACD2-D22309A43DD8"
+        )
 
     def parse(self, response):
         for location in response.json():
-            if not location["open"]:
-                continue
             item = DictParser.parse(location)
             item["ref"] = location["storeNumber"]
             item["street_address"] = clean_address([location["addressLine1"], location["addressLine2"]])
-            item["website"] = "https://coffeeclub.com.au/pages/store-details?country=Australia&name=" + location[
-                "displayName"
-            ].lower().replace(" ", "-")
+            item["website"] = "https://coffeeclub.com.au/pages/store-details?id=" + location["id"]
+            item["branch"] = item.pop("name").removeprefix("TCC - ")
             item["opening_hours"] = OpeningHours()
             for day_hours in location["openingHours"]:
                 if day_hours["closed"]:

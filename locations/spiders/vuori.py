@@ -11,7 +11,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 
 class VuoriSpider(Spider):
     name = "vuori"
-    item_attributes = {"brand": "Vuori", "brand_wikidata": "Q121878733"}
+    item_attributes = {"name": "Vuori", "brand": "Vuori", "brand_wikidata": "Q121878733"}
     start_urls = ["https://vuoriclothing.com/api/store-locations"]
     no_refs = True
 

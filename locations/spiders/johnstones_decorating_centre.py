@@ -5,7 +5,9 @@ import scrapy
 from scrapy import Selector
 from scrapy.http import Response
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
 
 
 class JohnstonesDecoratingCentreSpider(scrapy.Spider):
@@ -18,8 +20,7 @@ class JohnstonesDecoratingCentreSpider(scrapy.Spider):
             data = Selector(text=store["popupHTML"])
             item = Feature()
             item["branch"] = data.xpath("//h5/text()").get()
-            item["street_address"] = data.xpath("//*[@class='address-holder']/text()").get()
-            item["addr_full"] = data.xpath("//*[@class='address-holder']").xpath("normalize-space()").get()
+            item["addr_full"] = merge_address_lines(data.css(".address-holder address span::text").getall())
             item["lat"], item["lon"] = store["location"]
             item["ref"] = store["id"]
 
@@ -27,4 +28,5 @@ class JohnstonesDecoratingCentreSpider(scrapy.Spider):
             item["website"] = urljoin(
                 "https://www.johnstonesdc.com", sel.xpath('//a[text() = "Shop detail"]/@href').get()
             )
+            apply_category(Categories.SHOP_PAINT, item)
             yield item

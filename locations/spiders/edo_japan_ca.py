@@ -21,6 +21,8 @@ class EdoJapanCASpider(JSONBlobSpider):
         if feature["locationStatus"] != "Open":
             return
         item["ref"] = str(feature["locationNumber"])
+        item["street_address"] = item.pop("addr_full")
+        item["facebook"] = feature.get("socialFacebookUrl")
         item["website"] = None
         oh = OpeningHours()
         for day, day_name in zip(DAYS, DAYS_LOWER):

@@ -20,7 +20,7 @@ class NewyorkerSpider(scrapy.Spider):
                 )
             address_data = store["address"]
             item = DictParser.parse(store)
-            item["name"] = address_data["headline"]
+            item["name"], _, item["branch"] = address_data["headline"].partition(" | ")
             item["addr_full"] = merge_address_lines(
                 filter(
                     None,

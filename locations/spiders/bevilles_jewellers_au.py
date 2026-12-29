@@ -18,6 +18,6 @@ class BevillesJewellersAUSpider(StoremapperSpider):
         if " CLOSED NOW " in item["name"]:
             item["name"] = item["name"].partition(" CLOSED NOW ")[0]
             set_closed(item)
-        item["branch"] = item["name"].replace("Bevilles Jewellers ", "")
+        item["branch"] = item.pop("name").removeprefix("Bevilles Jewellers ").removeprefix("Bevilles ")
         apply_category(Categories.SHOP_JEWELRY, item)
         yield item

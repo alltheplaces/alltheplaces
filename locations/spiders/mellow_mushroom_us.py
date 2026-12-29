@@ -52,10 +52,10 @@ class MellowMushroomUSSpider(JSONBlobSpider):
         for city in re.finditer(r"locations:\[", segment):
             locations.extend(resolve_parameters(chompjs.parse_js_object(segment[city.end() - 1 :]), parameters))
         # Records without a store page path are ordering-platform test stores.
-        return [location for location in locations if "/" in location["path"]]
+        return [location for location in locations if location["path"] and "/" in location["path"]]
 
     def pre_process_data(self, feature: dict) -> None:
-        if feature["lat"] == "null":
+        if feature.get("lat") == "null":
             feature["lat"] = feature["lng"] = None
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:

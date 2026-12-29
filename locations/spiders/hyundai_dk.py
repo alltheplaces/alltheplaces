@@ -21,7 +21,9 @@ class HyundaiDKSpider(JSONBlobSpider):
     needs_json_request = True
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
+        item["branch"] = item.pop("name").removeprefix("Hyundai ")
         item["ref"] = feature.get("store_code")
+        item["street_address"] = item.pop("street")
         item["lat"] = feature["address"].get("lat")
         item["lon"] = feature["address"].get("lng")
 

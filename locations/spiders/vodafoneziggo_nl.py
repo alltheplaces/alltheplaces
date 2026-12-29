@@ -19,7 +19,9 @@ class VodafoneziggoNLSpider(scrapy.Spider):
 
             item = Feature()
             item["ref"] = location["location_code"]
-            item["name"] = location["location_name"]
+            name = location["location_name"]
+            item["name"] = "Vodafone en Ziggo" if name.startswith("Vodafone en Ziggo ") else "Vodafone"
+            item["branch"] = name.removeprefix(item["name"] + " ")
             item["street_address"] = location["street_address"]
             item["postcode"] = location["postcode"]
             item["city"] = location["locality"]

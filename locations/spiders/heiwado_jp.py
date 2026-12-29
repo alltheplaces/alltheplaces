@@ -4,6 +4,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.canly import CanlySpider
 
 
@@ -22,7 +23,8 @@ class HeiwadoJPSpider(CanlySpider):
 
         item["name"] = feature.get("brand").get("name")
         item["branch"] = feature.get("nameKanji")
-        item["extras"]["branch:ja-Hira"] = feature.get("nameKana")
+        if kana := feature.get("nameKana"):
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(kana)
         item["website"] = f"https://shoplist.heiwado.jp/detail/{feature.get('storeCode')}/"
 
         apply_category(Categories.SHOP_SUPERMARKET, item)

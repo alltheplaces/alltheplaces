@@ -25,24 +25,29 @@ class MitsubishiNZSpider(Spider):
             )
             item["city"] = dealer["area"]
             item["state"] = dealer["location"]
-            item["website"] = "https://www.mmnz.co.nz/" + dealer["link"]
+            item["website"] = response.urljoin(dealer["link"])
             item["lat"] = dealer["locationY"]
             item["lon"] = dealer["locationX"]
             for dept in dealer["services"].split(","):
                 if dept == "new":
                     sales_item = item.deepcopy()
+                    sales_item["phone"] = dealer["phoneNewSales"] or dealer["phone"]
                     sales_item["ref"] = str(sales_item["ref"]) + "-SALES"
                     sales_item["opening_hours"] = self.parse_opening_hours(dealer["salesOpeningHours"])
                     apply_category(Categories.SHOP_CAR, sales_item)
                     yield sales_item
                 elif dept == "service":
                     service_item = item.deepcopy()
+                    service_item["phone"] = dealer["phoneService"] or dealer["phone"]
+                    service_item["email"] = dealer["emailServiceDept"]
                     service_item["ref"] = str(service_item["ref"]) + "-SERVICE"
                     service_item["opening_hours"] = self.parse_opening_hours(dealer["serviceOpeningHours"])
                     apply_category(Categories.SHOP_CAR_REPAIR, service_item)
                     yield service_item
                 elif dept == "parts":
                     spare_parts_item = item.deepcopy()
+                    spare_parts_item["phone"] = dealer["phoneParts"] or dealer["phone"]
+                    spare_parts_item["email"] = dealer["emailPartsDept"]
                     spare_parts_item["ref"] = str(spare_parts_item["ref"]) + "-SPARE_PARTS"
                     apply_category(Categories.SHOP_CAR_PARTS, spare_parts_item)
                     yield spare_parts_item

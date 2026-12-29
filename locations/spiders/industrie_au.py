@@ -8,3 +8,7 @@ class IndustrieAUSpider(StockInStoreSpider):
     api_widget_id = "109"
     api_widget_type = "sis"
     api_origin = "https://www.industrie.com.au"
+
+    def parse_item(self, item, location):
+        item["branch"] = item.pop("name")
+        yield item

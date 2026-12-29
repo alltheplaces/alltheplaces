@@ -10,7 +10,7 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class Apotek1NOSpider(JSONBlobSpider):
     name = "apotek_1_no"
-    item_attributes = {"brand": "Apotek 1", "brand_wikidata": "Q4581428"}
+    item_attributes = {"name": "Apotek 1", "brand": "Apotek 1", "brand_wikidata": "Q4581428"}
     start_urls = [
         "https://api.apotek1.no/wcs/resources/store/10151/storelocator/latitude/0/longitude/0?maxItems=1000&radius=2500000&siteLevelStoreSearch=false"
     ]

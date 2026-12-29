@@ -7,6 +7,7 @@ from scrapy.http import JsonRequest
 from locations.categories import Categories, Fuel, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
+from locations.items import set_planned
 
 
 class CaltexSpider(Spider):
@@ -131,6 +132,10 @@ class CaltexSpider(Spider):
             if "/au/" in response.url:
                 # Other countries use different wording that is not handled here.
                 item["opening_hours"] = self.parse_au_opening_hours(location.get("operatingHours"))
+
+            if (name := item.get("name")) and name.lower().endswith("(coming soon)"):
+                item["name"] = name[: -len("(coming soon)")].rstrip()
+                set_planned(item)
 
             apply_category(Categories.FUEL_STATION, item)
 

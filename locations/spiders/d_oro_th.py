@@ -1,6 +1,6 @@
-import html
 from typing import Iterable
 
+from scrapy import Selector
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
@@ -17,7 +17,8 @@ class DOroTHSpider(JSONBlobSpider):
     locations_key = ["content", "locations"]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
-        item["name"] = html.unescape(feature.get("name", "").replace("</p>", "").replace("<p>", ""))
+        label = Selector(text=item.pop("name")).xpath("normalize-space(.)").get()
+        item["branch"] = label.replace("\xa0", " ").removeprefix("D'oro ").removeprefix("D'ORO ")
         item["ref"] = feature.get("idx")
         apply_category(Categories.CAFE, item)
         yield item

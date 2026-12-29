@@ -1,6 +1,7 @@
 from scrapy import Spider
 
 from locations.categories import Categories, apply_category
+from locations.hours import OpeningHours
 from locations.items import Feature
 
 
@@ -25,4 +26,12 @@ class BankaKombetareTregtareALSpider(Spider):
             elif location["unitType"] == "A":
                 apply_category(Categories.ATM, item)
 
+            hours = location["workingHours"]
+            if hours == "24/7":
+                item["opening_hours"] = hours
+            else:
+                hours = hours.replace("E hënë – E premte", "Mo-Fr").replace("Cdo ditë", "Mo-Su")
+                hours = hours.replace("E shtunë", "; Sa").replace("E dielë Pushim", "; Su closed")
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_ranges_from_string(hours)
             yield item

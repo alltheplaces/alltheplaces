@@ -17,6 +17,7 @@ class ArthurimmoFRSpider(JSONBlobSpider):
         return chompjs.parse_js_object(js_blob.split("=", 1)[1])["agencies"]
 
     def post_process_item(self, item, response, location):
+        item["street_address"] = item.pop("addr_full", None)
         item["lat"] = location["position"]["coordinates"][1]
         item["lon"] = location["position"]["coordinates"][0]
         item["website"] = location.get("homepage")

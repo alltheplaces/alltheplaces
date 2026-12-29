@@ -6,7 +6,7 @@ from pyproj import Transformer
 from scrapy import Spider
 from scrapy.http import Response
 
-from locations.categories import Categories, apply_category
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS_WEEKDAY, OpeningHours
 from locations.items import Feature
 
@@ -42,6 +42,7 @@ class CurvesJPSpider(Spider):
             item["extras"]["female"] = "yes"
             item["extras"]["male"] = "no"
             apply_category(Categories.GYM, item)
+            apply_yes_no(Extras.PARKING, item, shop["parking"])
             yield item
 
     @staticmethod

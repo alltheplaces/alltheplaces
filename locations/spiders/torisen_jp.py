@@ -9,7 +9,7 @@ from locations.items import Feature
 
 class TorisenJPSpider(SitemapSpider):
     name = "torisen_jp"
-    item_attributes = {"brand": "とりせん", "brand_wikidata": "Q11273505"}
+    item_attributes = {"name": "とりせん", "brand": "とりせん", "brand_wikidata": "Q11273505"}
     sitemap_urls = ["https://www.torisen.co.jp/shop-sitemap.xml"]
 
     def parse(self, response):

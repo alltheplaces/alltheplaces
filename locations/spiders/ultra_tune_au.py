@@ -8,3 +8,7 @@ class UltraTuneAUSpider(AgileStoreLocatorSpider):
 
     def pre_process_data(self, feature: dict) -> None:
         feature.pop("open_hours")
+
+    def post_process_item(self, item, response, feature):
+        item["branch"] = item.pop("name").removeprefix("Ultra Tune ")
+        yield item

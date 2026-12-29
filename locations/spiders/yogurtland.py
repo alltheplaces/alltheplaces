@@ -5,6 +5,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import Request
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import DAYS_3_LETTERS_FROM_SUNDAY, OpeningHours
 from locations.items import set_planned
@@ -60,6 +61,7 @@ class YogurtlandSpider(Spider):
                         break
             item["opening_hours"] = oh
 
+            apply_category(Categories.ICE_CREAM, item)
             yield item
 
         if response.json()["has_more"]:

@@ -14,7 +14,7 @@ WARMUP = re.compile(r'<script[^>]*id="wix-warmup-data"[^>]*>(.*?)</script>', re.
 
 class FoxtailCoffeeUSSpider(SitemapSpider):
     name = "foxtail_coffee_us"
-    item_attributes = {"brand": "Foxtail Coffee", "brand_wikidata": "Q142407876"}
+    item_attributes = {"name": "Foxtail Coffee", "brand": "Foxtail Coffee", "brand_wikidata": "Q142407876"}
     allowed_domains = ["www.foxtailcoffee.com"]
     sitemap_urls = ["https://www.foxtailcoffee.com/robots.txt"]
     sitemap_follow = [r"dynamic-locations"]

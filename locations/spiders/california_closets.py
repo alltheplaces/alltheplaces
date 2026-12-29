@@ -1,6 +1,7 @@
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
+from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.structured_data_spider import StructuredDataSpider
@@ -47,4 +48,5 @@ class CaliforniaClosetsSpider(SitemapSpider, StructuredDataSpider):
             item["city"] = response.xpath('//*[@class="c-address-city"]/text()').get()
             item["state"] = response.xpath('//*[@class="c-address-state"]/text()').get()
             item["postcode"] = response.xpath('//*[@class="c-address-postal-code"]/text()').get()
+        apply_category(Categories.SHOP_FURNITURE, item)
         yield item

@@ -35,4 +35,5 @@ class VodafoneCZSpider(scrapy.Spider):
                 for value in values:
                     oh.add_range(value["day"], value["from"], value["till"])
             item["opening_hours"] = oh
+            item["branch"] = item.pop("name")
             yield item

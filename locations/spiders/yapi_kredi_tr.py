@@ -5,10 +5,9 @@ from scrapy.http import JsonRequest, Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.dict_parser import DictParser
-from locations.items import Feature
+from locations.hours import DAYS, OpeningHours
 
-API_URL = "https://www.yapikredi.com.tr/_ajaxproxy/general.aspx"
-PAGE_SIZE = 10
+API_URL = "https://www.yapikredi.com.tr/api/branch-atm"
 
 
 class YapiKrediTRSpider(Spider):
@@ -16,116 +15,42 @@ class YapiKrediTRSpider(Spider):
     item_attributes = {"brand": "Yapı Kredi", "brand_wikidata": "Q8049138"}
 
     async def start(self) -> AsyncIterator[Any]:
-        yield JsonRequest(url=f"{API_URL}/FetchCity", data={}, callback=self.parse_cities)
+        yield JsonRequest(url=f"{API_URL}/search?count=2000", callback=self.parse_branches)
+        yield JsonRequest(url=f"{API_URL}/provinces", callback=self.parse_provinces)
 
-    def parse_cities(self, response: Response, **kwargs: Any) -> Any:
-        for city in response.json()["d"]["Data"].get("Parameters", []):
-            city_id = city["Key"]
-            city_name = city["Value"]
-
-            yield JsonRequest(
-                url=f"{API_URL}/FetchBranchByFilter",
-                data={
-                    "cityId": city_id,
-                    "districtId": None,
-                    "keyword": None,
-                    "branchTypes": None,
-                    "functions": [],
-                    "page": 1,
-                },
-                callback=self.parse_branches,
-                cb_kwargs={"city_id": city_id, "city_name": city_name, "page": 1},
-            )
-            yield JsonRequest(
-                url=f"{API_URL}/FetchAtmByFilter",
-                data={
-                    "cityId": city_id,
-                    "town": None,
-                    "keyword": None,
-                    "properties": [],
-                    "page": 1,
-                },
-                callback=self.parse_atms,
-                cb_kwargs={"city_id": city_id, "city_name": city_name, "page": 1},
-            )
-
-    def parse_branches(self, response: Response, city_id: str, city_name: str, page: int, **kwargs: Any) -> Any:
-        data = response.json()["d"]["Data"]
-        locations = data.get("BranchList") or []
-
-        for location in locations:
-            item = self.parse_branch(location, city_name)
+    def parse_branches(self, response: Response, **kwargs: Any) -> Any:
+        for location in response.json():
+            item = DictParser.parse(location)
+            item["ref"] = location["code"]
+            item["branch"] = item.pop("name").removesuffix(" ŞUBESİ")
             apply_category(Categories.BANK, item)
             yield item
 
-        if locations and page * PAGE_SIZE < data.get("TotalCount", 0):
+    def parse_provinces(self, response: Response, **kwargs: Any) -> Any:
+        for province in response.json():
             yield JsonRequest(
-                url=f"{API_URL}/FetchBranchByFilter",
-                data={
-                    "cityId": city_id,
-                    "districtId": None,
-                    "keyword": None,
-                    "branchTypes": None,
-                    "functions": [],
-                    "page": page + 1,
-                },
-                callback=self.parse_branches,
-                cb_kwargs={"city_id": city_id, "city_name": city_name, "page": page + 1},
+                url=f'{API_URL}/atm-search?cityCode={int(province["key"])}&page=1',
+                callback=self.parse_atms,
+                cb_kwargs={"city": province["value"]},
             )
 
-    def parse_atms(self, response: Response, city_id: str, city_name: str, page: int, **kwargs: Any) -> Any:
-        data = response.json()["d"]["Data"]
-        locations = data.get("NearestATM") or []
-
-        for location in locations:
-            if location.get("NotPublic"):
-                continue
-
-            item = self.parse_atm(location, city_name)
-            apply_yes_no(Extras.CASH_IN, item, location.get("DepositNotAvailable") is False)
-            apply_yes_no(
-                Extras.CASH_OUT,
-                item,
-                bool(location.get("WithdrawalDefinedCurrencies") or location.get("WithdrawalAvailableCurrencies")),
-            )
-            apply_yes_no(Extras.WHEELCHAIR, item, location.get("DisabledCompatible") is True)
+    def parse_atms(self, response: Response, city: str) -> Any:
+        data = response.json()
+        for location in data["items"]:
+            item = DictParser.parse(location)
+            item.pop("name")
+            item["city"] = city
+            if location["startHour"] and location["endHour"]:
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_days_range(DAYS, location["startHour"], location["endHour"])
+            apply_yes_no(Extras.CASH_IN, item, location["canDeposit"])
+            apply_yes_no(Extras.CASH_OUT, item, bool(location["withdrawalCurrencies"]))
+            apply_yes_no(Extras.WHEELCHAIR, item, location["isDisabledCompatible"])
             apply_category(Categories.ATM, item)
             yield item
 
-        if locations and page * PAGE_SIZE < data.get("TotalCount", 0) and len(locations) == PAGE_SIZE:
-            yield JsonRequest(
-                url=f"{API_URL}/FetchAtmByFilter",
-                data={
-                    "cityId": city_id,
-                    "town": None,
-                    "keyword": None,
-                    "properties": [],
-                    "page": page + 1,
-                },
-                callback=self.parse_atms,
-                cb_kwargs={"city_id": city_id, "city_name": city_name, "page": page + 1},
-            )
-
-    def parse_branch(self, location: dict[str, Any], city_name: str) -> Feature:
-        item = DictParser.parse(location)
-        item["ref"] = location.get("BranchCode")
-        item["addr_full"] = location.get("Address")
-        item["city"] = city_name
-
-        if branch := item.pop("name", None):
-            item["branch"] = branch.removesuffix(" ŞUBESİ").strip()
-
-        item.pop("fax", None)
-
-        return item
-
-    def parse_atm(self, location: dict[str, Any], city_name: str) -> Feature:
-        item = DictParser.parse(location)
-        item["ref"] = location.get("TerminalID")
-        item["addr_full"] = location.get("Address")
-        item["city"] = city_name
-
-        if location.get("StartWorkingHour") and location.get("EndWorkingHour"):
-            item["opening_hours"] = "Mo-Su {}-{}".format(location["StartWorkingHour"], location["EndWorkingHour"])
-
-        return item
+        if data["page"] == 1:
+            for page in range(2, data["totalPages"] + 1):
+                yield response.follow(
+                    response.url.replace("page=1", f"page={page}"), self.parse_atms, cb_kwargs={"city": city}
+                )

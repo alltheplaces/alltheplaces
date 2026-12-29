@@ -7,6 +7,7 @@ from locations.structured_data_spider import StructuredDataSpider, clean_faceboo
 class EspacesAtypiquesSpider(SitemapSpider, StructuredDataSpider):
     name = "espaces_atypiques"
     item_attributes = {
+        "name": "Espaces Atypiques",
         "brand": "Espaces Atypiques",
         "brand_wikidata": "Q139386727",
     }
