@@ -48,6 +48,7 @@ class PetroCanadaCASpider(CamoufoxSpider):
     handle_httpstatus_list = [403]
 
     def parse(self, response: Response) -> Iterable[JsonRequest]:
+        self.logger.error("Body: %s", response.text[:2000])
         try:
             data = response.json()
         except json.JSONDecodeError:
