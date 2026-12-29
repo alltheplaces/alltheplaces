@@ -3,6 +3,7 @@ from typing import Iterable
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.storefinders.location_cloud import LocationCloudSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class HigoBankJPSpider(LocationCloudSpider):
