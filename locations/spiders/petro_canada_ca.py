@@ -1,5 +1,7 @@
+import json
 from typing import Iterable
 
+from scrapy import Selector
 from scrapy.http import JsonRequest, Response
 
 from locations.camoufox_spider import CamoufoxSpider
@@ -36,15 +38,20 @@ class PetroCanadaCASpider(CamoufoxSpider):
     start_urls = [
         "https://www.petro-canada.ca/en/api/petrocanada/locations?limit=10000000&range=10000000",
     ]
-    requires_proxy = True
     custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE | {
         "ROBOTSTXT_OBEY": False,
         "USER_AGENT": BROWSER_DEFAULT,
         "CONCURRENT_REQUESTS": 1,
     }
+    captcha_type = "cloudflare_turnstile"
+    captcha_selector_indicating_success = "//body/pre"
+    handle_httpstatus_list = [403]
 
     def parse(self, response: Response) -> Iterable[JsonRequest]:
-        data = response.json()
+        try:
+            data = response.json()
+        except json.JSONDecodeError:
+            data = json.loads("".join(Selector(text=response.text, type="html").xpath("//body/pre//text()").getall()))
         for store in data:
             yield JsonRequest(
                 "https://www.petro-canada.ca/en/api/petrocanada/locations/{}".format(store["Id"]),
