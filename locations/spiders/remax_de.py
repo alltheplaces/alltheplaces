@@ -15,6 +15,7 @@ class RemaxDESpider(StructuredDataSpider, PlaywrightSpider):
     item_attributes = {"brand": "RE/MAX", "brand_wikidata": "Q965845"}
     start_urls = ["https://www.remax.de/en/real-estate-offices-agents"]
     custom_settings = {"ROBOTSTXT_OBEY": False, "USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
+    requires_proxy = True
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         if ld_data.get("openingHoursSpecification"):
