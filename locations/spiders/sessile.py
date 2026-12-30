@@ -3,29 +3,10 @@ from typing import Iterable
 from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
-from locations.categories import Categories, Extras, PaymentMethods, apply_category, apply_yes_no
+from locations.categories import Categories, apply_category
 from locations.items import Feature, SocialMedia, set_social_media
 from locations.linked_data_parser import LinkedDataParser
 from locations.structured_data_spider import StructuredDataSpider
-
-PAYMENT_METHODS = [
-    PaymentMethods.AMERICAN_EXPRESS,
-    PaymentMethods.AMERICAN_EXPRESS_CONTACTLESS,
-    PaymentMethods.APPLE_PAY,
-    PaymentMethods.CARDS,
-    PaymentMethods.CASH,
-    PaymentMethods.CONTACTLESS,
-    PaymentMethods.CREDIT_CARDS,
-    PaymentMethods.DEBIT_CARDS,
-    PaymentMethods.GOOGLE_PAY,
-    PaymentMethods.MASTER_CARD,
-    PaymentMethods.MASTER_CARD_CONTACTLESS,
-    PaymentMethods.MASTER_CARD_DEBIT,
-    PaymentMethods.VISA,
-    PaymentMethods.VISA_CONTACTLESS,
-    PaymentMethods.VISA_DEBIT,
-    PaymentMethods.VISA_ELECTRON,
-]
 
 
 class SessileSpider(SitemapSpider, StructuredDataSpider):
@@ -48,6 +29,8 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
                 set_social_media(item, SocialMedia.INSTAGRAM, link)
             elif "place_id:" in link:
                 item["extras"]["ref:google:place_id"] = link.split("place_id:")[1]
+                # Coordinates of shops linked to a Google place appear to be Google's
+                item["lat"] = item["lon"] = None
         item["extras"]["website:orders"] = item["website"]
         for link in response.xpath('//link[@rel="alternate"][@hreflang!="fr"]'):
             item["extras"]["website:" + link.attrib["hreflang"]] = link.attrib["href"]
@@ -59,8 +42,4 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
             {"openingHoursSpecification": delivery.get("businessDays")}
         ).as_opening_hours()
         apply_category(Categories.SHOP_FLORIST, item)
-        apply_yes_no(Extras.DELIVERY, item, True)
-        apply_yes_no(Extras.TAKEAWAY, item, True)
-        for payment_method in PAYMENT_METHODS:
-            apply_yes_no(payment_method, item, True)
         yield item
