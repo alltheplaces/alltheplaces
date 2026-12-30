@@ -35,6 +35,8 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
                 item["lat"] = item["lon"] = None
         if "flower-delivery-in-france" in item.get("image", ""):
             item["image"] = None
+        if "%20" in item.get("facebook", ""):
+            item["facebook"] = None  # A display name typed into the link field, not a page
         item["extras"]["website:orders"] = item["website"]
         for link in response.xpath('//link[@rel="alternate"][@hreflang!="fr"]'):
             item["extras"]["website:" + link.attrib["hreflang"]] = link.attrib["href"]
