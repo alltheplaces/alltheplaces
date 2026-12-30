@@ -15,15 +15,17 @@ class BueschDESpider(JSONBlobSpider):
     item_attributes = {"brand": "Büsch", "brand_wikidata": "Q106823554"}
     start_urls = ["https://www.baeckerei-buesch.de/fachgeschaefte/json"]
     locations_key = "dealers"
-    name_is_branch = True
 
     def pre_process_data(self, feature: dict) -> None:
         feature["street_address"] = feature.pop("address")
         feature["city"] = feature.pop("place")
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
-        if item.get("branch") == "Bäckerei Büsch":
-            item.pop("branch", None)
+        name = item.pop("name")
+        if name.startswith("bei "):
+            item["operator"] = name.removeprefix("bei ")
+        elif name != "Bäckerei Büsch":
+            item["located_in"] = re.sub(r".*\bim ", "", name, flags=re.IGNORECASE)
         hours = re.sub(r"So\s*-?/\s*Feiertag", "So", feature["opening_hours"])
         hours = re.sub(r"(\d:\d\d)\s+:\s+(\d)", r"\1-\2", hours)
         if ":" in hours:
@@ -33,7 +35,7 @@ class BueschDESpider(JSONBlobSpider):
             set_temporarily_closed(item)
         elif closed_since := re.search(r"geschlossen seit (\d{2}\.\d{2}\.\d{4})", hours, flags=re.IGNORECASE):
             set_closed(item, datetime.strptime(closed_since.group(1), "%d.%m.%Y"))
-        else:
+        elif "geschlossen" in hours.lower():
             set_closed(item)
         apply_category(Categories.SHOP_BAKERY, item)
         yield item
