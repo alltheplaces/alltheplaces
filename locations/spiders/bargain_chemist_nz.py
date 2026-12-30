@@ -21,7 +21,7 @@ class BargainChemistNZSpider(Spider):
             item = Feature()
             item["ref"] = store["name"]
             item["branch"] = store["name"]
-            item["street_address"] = merge_address_lines([store["store_address_1"], store["store_address_2"]])
+            item["addr_full"] = merge_address_lines([store["store_address_1"], store["store_address_2"]])
             item["phone"] = store["phone"]
             item["email"] = store["email"]
 
