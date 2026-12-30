@@ -1,17 +1,18 @@
 import re
 
 import scrapy
-from scrapy.spiders import Spider
 
 from locations.dict_parser import DictParser
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class BelkSpider(Spider):
+class BelkSpider(PlaywrightSpider):
     name = "belk"
     item_attributes = {"brand": "Belk", "brand_wikidata": "Q127428"}
     start_urls = ["https://www.belk.com/stores/"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
 
     def parse(self, response):
         src_link = response.xpath('//*[contains(@src,"/_next/static/chunks/")][48]/@src').get()
