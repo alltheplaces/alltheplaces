@@ -25,9 +25,10 @@ class HyundaiBWNAZASpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["website"] = response.urljoin("/dealers/" + feature["slug"])
 
-        if (phone := feature["phone"]) and phone.startswith("obf:"):
-            # The API publishes phone numbers reversed and base64 encoded.
-            item["phone"] = b64decode(phone.removeprefix("obf:")).decode()[::-1]
+        for key in ("phone", "email"):
+            if (value := feature[key]) and value.startswith("obf:"):
+                # The API publishes contact details reversed and base64 encoded.
+                item[key] = b64decode(value.removeprefix("obf:")).decode()[::-1]
 
         if hours := feature.get("operating_hours"):
             # Day labels run on from the preceding closing time, e.g. "Mon to Fri: 07:00-17:30Sat: 08:30-13:00".
