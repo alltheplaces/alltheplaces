@@ -3,6 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 
@@ -138,4 +139,5 @@ class RetailApparelGroupSpider(Spider):
             item["opening_hours"] = OpeningHours()
             hours_string = " ".join([f"{day}: {hours}" for day, hours in location["trading_hours"].items()])
             item["opening_hours"].add_ranges_from_string(hours_string)
+            apply_category(Categories.SHOP_CLOTHES, item)
             yield item
