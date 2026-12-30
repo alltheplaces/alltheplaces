@@ -16,7 +16,7 @@ class AmatholeZASpider(Spider):
             info = location.xpath(".//p/text()").getall()
             for line in info:
                 if line.strip()[0] == "0":
-                    item["phone"] = line
+                    item["phone"] = line.replace("|", ";")
                 elif "@" in line:
                     item["email"] = line
                 else:
