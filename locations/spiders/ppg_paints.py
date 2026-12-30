@@ -3,6 +3,7 @@ from typing import Any, Iterable
 import scrapy
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -31,4 +32,5 @@ class PpgPaintsSpider(scrapy.Spider):
             location.update(location.pop("location"))
             item = DictParser.parse(location)
             item["street_address"] = merge_address_lines([location["address1"], location["address2"]])
+            apply_category(Categories.SHOP_PAINT, item)
             yield item
