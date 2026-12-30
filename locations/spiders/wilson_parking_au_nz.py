@@ -21,4 +21,7 @@ class WilsonParkingAUNZSpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["website"] = item["ref"] = response.urljoin(item["website"])
         item["addr_full"] = feature["location"]["address"]
+        if item["phone"] and item["phone"].upper().startswith("1800"):
+            # The national number is written as "1800 PARKING" in many different ways.
+            item["phone"] = "1800 727 546"
         yield item
