@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import TextResponse
@@ -13,5 +14,7 @@ class EconsaveMYSpider(AgileStoreLocatorSpider):
     allowed_domains = ["econsave.com.my"]
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        # Stores with several numbers separate them with whitespace only.
+        item["phone"] = re.sub(r"\s+(?=0\d+-)", "; ", feature["phone"])
         apply_category(Categories.SHOP_SUPERMARKET, item)
         yield item
