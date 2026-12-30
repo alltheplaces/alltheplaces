@@ -29,8 +29,10 @@ class AritziaSpider(JSONBlobSpider, CamoufoxSpider):
     item_attributes = {"brand": "Aritzia", "brand_wikidata": "Q4791147", "name": "Aritzia"}
     start_urls = ["https://www.aritzia.com/us/en/store-locator"]
     captcha_type = "cloudflare_turnstile"
-    captcha_selector_indicating_success = '//link[@href="resource://content-accessible/plaintext.css"]'
-    custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE
+    captcha_selector_indicating_success = '//script[@id="mobify-data"]'
+    custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE | {
+        "CAMOUFOX_DEFAULT_NAVIGATION_TIMEOUT": 180 * 1000
+    }
     # Cloudflare returns 403 to datacenter IPs (CI runners); a residential IP succeeds.
     requires_proxy = True
     handle_httpstatus_list = [403]
