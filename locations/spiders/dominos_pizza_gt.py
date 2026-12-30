@@ -9,3 +9,4 @@ class DominosPizzaGTSpider(DominosPizzaInternationalSpider):
     domain = "order.golo04.dominos.com"
     dpz_language = "es"
     days = DAYS_ES
+    drop_attributes = {"phone"}  # Every store lists the national order line, 1730
