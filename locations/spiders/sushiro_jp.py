@@ -193,7 +193,8 @@ class SushiroJPSpider(JSONBlobSpider):
     def _parse_hours(text: str) -> str:
         oh = OpeningHours()
         has_holiday = False
-        for line in text.splitlines():
+        # Temporary holiday hours are listed above the regular ones.
+        for line in text.split("【通常営業時間】")[-1].splitlines():
             line = line.strip()
             if not line or line.startswith("※"):
                 continue
