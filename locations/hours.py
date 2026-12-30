@@ -1150,9 +1150,13 @@ def day_range(start_day: DAYS_t, end_day: DAYS_t) -> list[DAYS_t]:
         return DAYS[start_ix:] + DAYS[: end_ix + 1]
 
 
+def _casefold(name: str) -> str:
+    return name.casefold().replace("\u0307", "")  # "İ" case-folds to "i" plus a combining dot
+
+
 def _casefold_names(days: _DAYS_MAPPER) -> _DAYS_MAPPER:
     """Key the days by case-folded name, as str.title() turns e.g. "Chủ nhật" into "Chủ Nhật", which isn't a key."""
-    return {name.casefold(): day for name, day in days.items()}
+    return {_casefold(name): day for name, day in days.items()}
 
 
 def sanitise_day(day: str, days: _DAYS_MAPPER = DAYS_EN) -> DAYS_t | None:
@@ -1166,7 +1170,7 @@ def sanitise_day(day: str, days: _DAYS_MAPPER = DAYS_EN) -> DAYS_t | None:
     if "#" in day:
         day = day.split("#", 1)[1]
 
-    return _casefold_names(days).get(day.casefold())
+    return _casefold_names(days).get(_casefold(day))
 
 
 def _normalise_hour_over_24(value: str) -> tuple[str, bool]:
@@ -1669,14 +1673,14 @@ class OpeningHours:
     ) -> list[DAYS_t]:
         day_list: list[DAYS_t] = []
         days = _casefold_names(days)
-        if len(day_range) == 1 or days[day_range[0].casefold()] == days[day_range[1].casefold()]:
+        if len(day_range) == 1 or days[_casefold(day_range[0])] == days[_casefold(day_range[1])]:
             if day_range[0].title() in named_day_ranges.keys():
                 day_list = named_day_ranges[day_range[0].title()]
             else:
-                day_list = [days[day_range[0].casefold()]]
+                day_list = [days[_casefold(day_range[0])]]
         elif len(day_range) == 2:
-            start_day_index = DAYS.index(days[day_range[0].casefold()])
-            end_day_index = DAYS.index(days[day_range[1].casefold()])
+            start_day_index = DAYS.index(days[_casefold(day_range[0])])
+            end_day_index = DAYS.index(days[_casefold(day_range[1])])
             if start_day_index > end_day_index:
                 day_list = DAYS[start_day_index:] + DAYS[: end_day_index + 1]
             else:
@@ -1771,7 +1775,7 @@ class OpeningHours:
             # Parse 24h opening hour information.
             for result in results_24h:
                 time_start_index = next(
-                    i for i, text in enumerate(result) if text[:1].isdigit() and text.casefold() not in day_names
+                    i for i, text in enumerate(result) if text[:1].isdigit() and _casefold(text) not in day_names
                 )
                 day_range = list(filter(None, result[:time_start_index]))
                 days_in_range = OpeningHours.days_in_day_range(
@@ -1802,7 +1806,7 @@ class OpeningHours:
             # Parse 12h opening hour information.
             for result in results_12h:
                 time_start_index = next(
-                    i for i, text in enumerate(result) if text[:1].isdigit() and text.casefold() not in day_names
+                    i for i, text in enumerate(result) if text[:1].isdigit() and _casefold(text) not in day_names
                 )
                 day_range = list(filter(None, result[:time_start_index]))
                 days_in_range = OpeningHours.days_in_day_range(

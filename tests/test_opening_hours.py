@@ -12,6 +12,7 @@ from locations.hours import (
     DAYS_IT,
     DAYS_PL,
     DAYS_RU,
+    DAYS_TR,
     DAYS_UA,
     DELIMITERS_ES,
     DELIMITERS_IT,
@@ -310,6 +311,12 @@ def test_day_names_in_any_case(days):
             o = OpeningHours()
             o.add_ranges_from_string(f"{text}: 09:00-17:00", days=days)
             assert o.as_opening_hours() == f"{day} 09:00-17:00", text
+
+
+def test_day_names_in_turkish_capitals():
+    o = OpeningHours()
+    o.add_ranges_from_string("PAZARTESİ-CUMARTESİ: 09:00-17:00", days=DAYS_TR)
+    assert o.as_opening_hours() == "Mo-Sa 09:00-17:00"
 
 
 def test_opening_hours_closed():
