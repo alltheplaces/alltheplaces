@@ -10,7 +10,9 @@ from locations.hours import (
     DAYS_DE,
     DAYS_ES,
     DAYS_IT,
+    DAYS_JP,
     DAYS_PL,
+    DAYS_PT,
     DAYS_RU,
     DAYS_TR,
     DAYS_UA,
@@ -476,6 +478,32 @@ def test_add_ranges_from_string():
         CLOSED_IT,
     )
     assert o.as_opening_hours() == "Mo-Fr 09:00-13:00,15:00-19:30; Sa 09:00-19:30; Su 10:00-13:00,15:00-19:30"
+
+
+@pytest.mark.parametrize(
+    "ranges_string,kwargs,expected",
+    [
+        ("Mon, Wed, Fri 9am-5pm", {}, "Mo,We,Fr 09:00-17:00"),
+        ("Mon-Thu & Sat 10:00-18:00", {}, "Mo-Th,Sa 10:00-18:00"),
+        ("Tue and Thu 10:00-18:00", {}, "Tu,Th 10:00-18:00"),
+        ("Weekdays and Sun: 10:00-18:00; Sat: Closed", {}, "Mo-Fr,Su 10:00-18:00; Sa closed"),
+        ("Mon-Fri 9:00-17:00, Sat, Sun: Closed", {}, "Mo-Fr 09:00-17:00; Sa-Su closed"),
+        ("Mon-Fri 9am-12pm and 1pm-5pm", {}, "Mo-Fr 09:00-12:00,13:00-17:00"),
+        ("Mo., Di. und Do. 9:00-18:00", {"days": DAYS_DE}, "Mo-Tu,Th 09:00-18:00"),
+        ("Martes y Jueves 8:00 a 12:00", {"days": DAYS_ES, "delimiters": DELIMITERS_ES}, "Tu,Th 08:00-12:00"),
+        (
+            "lun, mer 9:00-13:00 e 15:00-19:00",
+            {"days": DAYS_IT, "delimiters": DELIMITERS_IT},
+            "Mo,We 09:00-13:00,15:00-19:00",
+        ),
+        ("月曜日 - 木曜日, 日曜日 10:00-20:00", {"days": DAYS_JP}, "Mo-Th,Su 10:00-20:00"),
+        ("2ª, 4ª, 6ª 9:00-17:00", {"days": DAYS_PT}, "Mo,We,Fr 09:00-17:00"),
+    ],
+)
+def test_add_ranges_from_string_day_lists(ranges_string, kwargs, expected):
+    o = OpeningHours()
+    o.add_ranges_from_string(ranges_string, **kwargs)
+    assert o.as_opening_hours() == expected
 
 
 def test_oh_as_bool():
