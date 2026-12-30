@@ -32,7 +32,7 @@ class MazdaTHSpider(JSONBlobSpider):
         if feature["ServiceTypeID"] and len(feature["ServiceTypeID"]) > 0:
             service_item = item.deepcopy()
             service_item["ref"] = service_item["ref"] + "_Service"
-            service_item["phone"] = feature.get("TelephoneService")
+            service_item["phone"] = feature["TelephoneService"].replace(",", ";")
             service_item["opening_hours"] = OpeningHours()
             hours_text = (
                 feature["ServicesBusinessHours"]
@@ -47,7 +47,7 @@ class MazdaTHSpider(JSONBlobSpider):
             yield service_item
 
         item["ref"] = item["ref"] + "_Sales"
-        item["phone"] = feature.get("TelephoneSales")
+        item["phone"] = feature["TelephoneSales"].replace(",", ";")
         item["opening_hours"] = OpeningHours()
         hours_text = (
             feature["SalesBusinessHours"]
