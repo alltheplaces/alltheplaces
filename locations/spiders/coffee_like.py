@@ -16,8 +16,8 @@ class CoffeeLikeSpider(scrapy.Spider):
             item = DictParser.parse(poi["properties"])
             item["street_address"] = item.pop("addr_full")
             item["ref"] = poi["id"]
-            item["lat"] = poi["geometry"]["coordinates"][0]
-            item["lon"] = poi["geometry"]["coordinates"][1]
+            if any(map(float, poi["geometry"]["coordinates"])):
+                item["lat"], item["lon"] = poi["geometry"]["coordinates"]
             item["image"] = poi["properties"].get("img")
             try:
                 oh = OpeningHours()
