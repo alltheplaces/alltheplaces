@@ -17,6 +17,7 @@ class WibraSpider(JSONBlobSpider):
         "https://www.wibra.nl/zoek-winkel/",
     ]
     name_is_branch = True
+    requires_proxy = True
 
     def extract_json(self, response):
         return json.JSONDecoder().raw_decode(response.text, response.text.index("var shops = ") + 12)[0]
