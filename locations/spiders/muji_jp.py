@@ -13,6 +13,8 @@ from locations.user_agents import BROWSER_DEFAULT
 
 # MUJI BASE (D017) and MUJI room (D018) are accommodation, not shops.
 ACCOMMODATION_TYPES = {"D017", "D018"}
+# Names of other types include the format, e.g. ＭＵＪＩｃｏｍ or 無印良品５００.
+BRANCH_NAME_TYPES = {"D011", "D014"}
 
 
 class MujiJPSpider(JSONBlobSpider, PlaywrightSpider):
@@ -37,6 +39,8 @@ class MujiJPSpider(JSONBlobSpider, PlaywrightSpider):
             apply_category(Categories.TOURISM_CAMP_SITE, item)
         else:
             apply_category(Categories.SHOP_VARIETY_STORE, item)
+            if store_type in BRANCH_NAME_TYPES:
+                item["branch"] = item.pop("name")
 
         yield item
 
