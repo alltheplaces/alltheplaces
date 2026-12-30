@@ -40,6 +40,8 @@ class PagueMenosBRSpider(Spider):
                 item["opening_hours"].add_range(
                     DAYS[rule["DayOfWeek"] - 1], rule["OpeningTime"], rule["ClosingTime"], time_format="%H:%M:%S"
                 )
+            if "Extrafarma" in location["friendlyName"]:
+                item["brand"], item["brand_wikidata"] = "Extrafarma", "Q20055480"
             apply_category(Categories.PHARMACY, item)
             yield item
 
