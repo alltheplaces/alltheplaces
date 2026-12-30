@@ -16,6 +16,7 @@ class DeloitteSpider(SitemapSpider, StructuredDataSpider):
         "https://www.deloitte.com/sitemap_index.xml",
     ]
     sitemap_rules = [(r"/offices/[^/]+/[^/]+\.html$", "parse_sd")]
+    drop_attributes = {"image"}
 
     def sitemap_filter(self, entries: Iterable[dict[str, Any]]) -> Iterable[dict[str, Any]]:
         for entry in entries:
