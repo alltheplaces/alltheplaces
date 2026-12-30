@@ -43,8 +43,8 @@ class VanSchaikBWNAZASpider(JSONBlobSpider):
         else:
             item["country"] = "ZA"
 
-        if item["phone"] is not None and "/" in item["phone"]:
-            phones = [phone.strip() for phone in item["phone"].split("/")]
+        if item["phone"] is not None:
+            phones = [phone.strip() for phone in item["phone"].replace("|", "/").split("/")]
             item["phone"] = phones[0]
             for phone in phones[1:]:
                 if len(phone) <= 4:
