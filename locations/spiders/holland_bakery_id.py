@@ -8,7 +8,7 @@ from locations.items import Feature
 
 class HollandBakeryIDSpider(Spider):
     name = "holland_bakery_id"
-    item_attributes = {"branch": "Holland Bakery", "brand_wikidata": "Q19726345"}
+    item_attributes = {"brand": "Holland Bakery", "brand_wikidata": "Q19726345"}
 
     async def start(self) -> AsyncIterator[JsonRequest]:
         yield JsonRequest(
@@ -22,7 +22,7 @@ class HollandBakeryIDSpider(Spider):
                     continue
                 item = Feature()
                 item["ref"] = location["id"]
-                item["branch"] = location["name"]
+                item["branch"] = location["name"].removeprefix("Holland Bakery ")
                 item["lat"] = location["latitude"]
                 item["lon"] = location["longitude"]
                 item["phone"] = location["no_telp1"]
