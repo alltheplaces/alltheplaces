@@ -49,6 +49,9 @@ class TokyoTreesJPSpider(Spider):
 
     def parse_tama(self, response: Response) -> Iterable[Feature]:
         for row in DictReader(StringIO(response.body.decode("utf-8-sig"))):
+            # A few rows repeat the latitude in the longitude column
+            if row["longitude"].startswith("35."):
+                row["longitude"] = row["latitude"] = None
             yield self.parse_tree(
                 species=row["name"],
                 height=row["height"],
