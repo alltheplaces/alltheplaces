@@ -24,10 +24,9 @@ class HappysPizzaUSSpider(SitemapSpider, StructuredDataSpider):
         (r"/locations/[^/]+/contact$", "parse_sd"),
     ]
     wanted_types = ["Restaurant"]
+    search_for_facebook = False
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        if response.url.endswith("/locations/flint-fenton-rd"):
-            return
         item["branch"] = item.pop("name").removeprefix("Happy's Pizza").strip("- ")
         item["lat"] = response.xpath('//div[contains(@class, "inlineMap")]/@data-lat').get()
         item["lon"] = response.xpath('//div[contains(@class, "inlineMap")]/@data-lng').get()
