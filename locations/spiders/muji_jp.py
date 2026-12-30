@@ -32,7 +32,9 @@ class MujiJPSpider(JSONBlobSpider, PlaywrightSpider):
         item["website"] = f"https://www.muji.com/jp/ja/special-feature/store-top/shop/detail/?code={feature['code']}"
         item["opening_hours"] = self.parse_hours(feature)
 
-        if store_type.startswith("D007") or "Ｃａｆｅ" in item["name"]:
+        if "Ｄｉｎｅｒ" in item["name"]:
+            apply_category(Categories.RESTAURANT, item)
+        elif store_type.startswith("D007") or "Ｃａｆｅ" in item["name"]:
             apply_category(Categories.CAFE, item)
         elif "キャンプ場" in item["name"]:
             apply_category(Categories.TOURISM_CAMP_SITE, item)
