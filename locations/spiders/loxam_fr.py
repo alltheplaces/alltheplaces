@@ -3,6 +3,7 @@ from html import unescape
 from scrapy.spiders import SitemapSpider
 
 from locations.structured_data_spider import StructuredDataSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class LoxamFRSpider(SitemapSpider, StructuredDataSpider):
@@ -12,7 +13,7 @@ class LoxamFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://agence.loxam.fr/robots.txt"]
     sitemap_follow = ["locationsitemap"]
     sitemap_rules = [("", "parse_sd")]
-    requires_proxy = True
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item.pop("image", None)
