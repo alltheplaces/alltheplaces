@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Iterable
 
 from scrapy import Spider
@@ -39,11 +40,12 @@ class JerniaNOSpider(Spider):
                 item["street_address"] = f"{item['street_address']} {item.pop('housenumber')}"
             if item.get("city"):
                 item["city"] = item["city"].title()
+            item["phone"] = re.sub(r"\s{2,}", "; ", item["phone"])
 
             oh = OpeningHours()
             for day in DAYS_FULL:
                 day_hours = store["openingHours"][day.lower()]
-                if day_hours is None:
+                if day_hours is None or day_hours["from"] == day_hours["to"]:
                     oh.set_closed(day)
                 else:
                     oh.add_range(
