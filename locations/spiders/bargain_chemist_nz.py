@@ -1,6 +1,4 @@
-import html
 import json
-import re
 from typing import Iterable
 
 from scrapy import Spider
@@ -26,9 +24,6 @@ class BargainChemistNZSpider(Spider):
             item["street_address"] = merge_address_lines([store["store_address_1"], store["store_address_2"]])
             item["phone"] = store["phone"]
             item["email"] = store["email"]
-            item["lon"], item["lat"] = re.search(
-                r"!2d(-?[\d.]+)!3d(-?[\d.]+)", html.unescape(store["map_embed"])
-            ).groups()
 
             hours = OpeningHours()
             for day_name, times in store["hours"].items():
