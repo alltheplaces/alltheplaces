@@ -12,8 +12,8 @@ from locations.json_blob_spider import JSONBlobSpider
 class JacobAndCompanySpider(JSONBlobSpider):
     name = "jacob_and_company"
     item_attributes = {"brand": "Jacob & Co", "brand_wikidata": "Q18153652", "name": "Jacob & Co"}
-    # Page 2 also holds page 1
-    start_urls = ["https://jacobandco.com/stores?page=2"]
+    # Each page includes all earlier ones, 100 stores per page
+    start_urls = ["https://jacobandco.com/stores?page=10"]
     name_is_branch = True
 
     def extract_json(self, response: Response) -> list[dict]:
