@@ -1,6 +1,7 @@
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
+from locations.categories import Categories, apply_category
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -20,3 +21,7 @@ class CarreBlancSpider(CrawlSpider, StructuredDataSpider):
         ),
     ]
     drop_attributes = {"image"}
+
+    def post_process_item(self, item, response, ld_data, **kwargs):
+        apply_category(Categories.SHOP_HOUSEHOLD_LINEN, item)
+        yield item
