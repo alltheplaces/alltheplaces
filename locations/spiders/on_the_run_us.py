@@ -23,7 +23,7 @@ class OnTheRunUSSpider(Spider):
             item["lat"] = location.group(2)
             item["lon"] = location.group(3)
             yield Request(
-                url=response.urljoin(f"store?storenum={item['ref']}"),
+                url=response.urljoin(f"store/?storenum={item['ref']}"),
                 callback=self.parse_store,
                 cb_kwargs={"item": item},
             )
@@ -32,6 +32,7 @@ class OnTheRunUSSpider(Spider):
         address = response.css("h1::text").getall()
         item["street_address"] = address[0]
         item["city"], item["state"], item["postcode"] = address[1].split(", ")
+        item["postcode"] = item["postcode"].zfill(5)
         item["phone"] = response.css(".phone-number::text").get()
         item["website"] = response.url
 
