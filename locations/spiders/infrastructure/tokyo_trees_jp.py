@@ -15,7 +15,7 @@ class TokyoTreesJPSpider(Spider):
         "operator": "Tokyo Metropolitan Government",
         "operator_wikidata": "Q1074185",
         "nsi_id": "N/A",
-        "state": "Tokyo",
+        "state": "東京都",
     }
     dataset_attributes = {
         "license": "Creative Commons Attribution 4.0 International",
@@ -66,7 +66,8 @@ class TokyoTreesJPSpider(Spider):
     ) -> Feature:
         item = Feature(lat=lat, lon=lon, street=street, city=city)
         apply_category(Categories.NATURAL_TREE, item)
-        item["extras"]["taxon:ja"] = species
+        if species != "不明":
+            item["extras"]["taxon:ja"] = species
         if height and height != "0":
             item["extras"]["height"] = f"{height} m"
         if crown and crown != "0":

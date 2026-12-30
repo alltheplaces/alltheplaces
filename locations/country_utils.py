@@ -12,6 +12,8 @@ def strip_accents(s):
 class CountryUtils:
     def __init__(self):
         self.gc = geonamescache.GeonamesCache()
+        # get_countries() re-reads its JSON file on every call unless this is set
+        self.gc.countries = self.gc.get_countries()
 
     # All keys in this dict should be lower case. The idea is also that we
     # only place totally non contentious common mappings here.
