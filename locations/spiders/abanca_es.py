@@ -9,6 +9,7 @@ class AbancaESSpider(SitemapSpider, StructuredDataSpider):
     item_attributes = {"brand": "Abanca", "brand_wikidata": "Q9598744"}
     sitemap_urls = ["https://www.abanca.com/sitemap.xml"]
     sitemap_rules = [(r"\/es\/oficinas\/oficina\/\d+\/$", "parse_sd")]
+    search_for_twitter = False
 
     def post_process_item(self, item, response, ld_data):
         item["lon"], item["lat"] = response.xpath("//@data-coordinates").get().strip("[]").split(",", 1)
