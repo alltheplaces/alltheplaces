@@ -1,4 +1,5 @@
 import re
+from base64 import b64decode
 from typing import Iterable
 
 from scrapy.http import Response
@@ -23,6 +24,10 @@ class HyundaiBWNAZASpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["website"] = response.urljoin("/dealers/" + feature["slug"])
+
+        if (phone := feature["phone"]) and phone.startswith("obf:"):
+            # The API publishes phone numbers reversed and base64 encoded.
+            item["phone"] = b64decode(phone.removeprefix("obf:")).decode()[::-1]
 
         if hours := feature.get("operating_hours"):
             # Day labels run on from the preceding closing time, e.g. "Mon to Fri: 07:00-17:30Sat: 08:30-13:00".
