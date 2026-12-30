@@ -27,6 +27,8 @@ class RenmansBESpider(JSONBlobSpider):
         yield response.follow(item["website"], callback=self.parse_store, cb_kwargs={"item": item})
 
     def parse_store(self, response, item):
+        item["extras"]["website:fr"] = item["website"]
+        item["extras"]["website:nl"] = response.xpath('//link[@rel="alternate"][@hreflang="nl"]/@href').get()
         item["phone"] = response.xpath('//div[@class="phone"]/a/@href').get()
 
         item["opening_hours"] = OpeningHours()
