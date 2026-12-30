@@ -28,7 +28,8 @@ class ScotmidGBSpider(SitemapSpider):
         extract_phone(item, response)
 
         for css_class in response.xpath('//main[@id="content"]/@class').get().split(" "):
-            if css_class.startswith("wpsl_store_category-"):
+            # Stores with parcel lockers list those categories before their own.
+            if css_class.startswith("wpsl_store_category-") and not css_class.endswith("-lockers"):
                 store_type = css_class.removeprefix("wpsl_store_category-")
                 break
         else:

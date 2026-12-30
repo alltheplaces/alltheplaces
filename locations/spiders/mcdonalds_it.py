@@ -27,7 +27,7 @@ class McdonaldsITSpider(PlaywrightSpider):
             for opening_hours in store["opening_hours"]:
                 if opening_hours["name"] == "mccafe":
                     mccafe = item.deepcopy()
-                    item["ref"] = "{}-mccafe".format(item["ref"])
+                    mccafe["ref"] = "{}-mccafe".format(item["ref"])
                     mccafe["brand"] = "McCafé"
                     mccafe["brand_wikidata"] = "Q3114287"
                     apply_category(Categories.CAFE, mccafe)

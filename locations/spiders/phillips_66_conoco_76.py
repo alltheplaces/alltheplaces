@@ -68,6 +68,7 @@ class Phillips66Conoco76Spider(Spider):
             apply_yes_no(Fuel.DIESEL, item, station["Diesel"])
             apply_yes_no(Fuel.BIODIESEL, item, station["rd"])
             apply_yes_no(Extras.ATM, item, station["ATM"])
+            apply_yes_no(Extras.CAR_WASH, item, station["CarWash"])
             apply_yes_no("shop=yes", item, station["CStore"] or station["Snacks"])
 
             yield item

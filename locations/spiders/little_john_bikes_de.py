@@ -8,6 +8,7 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_DE, OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
+from locations.spiders.chiquito_gb import decode_email
 
 
 class LittleJohnBikesDESpider(SitemapSpider):
@@ -27,7 +28,7 @@ class LittleJohnBikesDESpider(SitemapSpider):
                 response.xpath('//p[text()="Adresse"]/following-sibling::p/span/text()').getall()
             ),
             "phone": response.xpath('//span[text()="Telefon"]/following-sibling::span/text()').get(),
-            "email": response.xpath('//p[text()="Mail"]/following-sibling::a/@href').get().removeprefix("mailto:"),
+            "email": decode_email(response.xpath('//p[text()="Mail"]/following-sibling::a/@href').get().split("#")[1]),
             "website": response.url,
             "opening_hours": OpeningHours(),
         }

@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator, Iterable
 
 import chompjs
@@ -8,6 +9,25 @@ from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.linked_data_parser import LinkedDataParser
 from locations.pipelines.address_clean_up import merge_address_lines
+
+# French overseas numbers are sometimes listed with +33 on the locator;
+# map their national prefixes to the proper country calling code.
+OVERSEAS_COUNTRY_CODES = {
+    "590": "+590",  # Guadeloupe, Saint-Martin, Saint-Barthelemy
+    "596": "+596",  # Martinique
+    "594": "+594",  # French Guiana
+    "262": "+262",  # Reunion
+    "269": "+262",  # Mayotte
+    "508": "+508",  # Saint-Pierre-et-Miquelon
+    "690": "+590",
+    "691": "+590",
+    "696": "+596",
+    "697": "+596",
+    "694": "+594",
+    "692": "+262",
+    "693": "+262",
+    "639": "+262",
+}
 
 
 class HomeDesignSchmidtSpider(Spider):
@@ -48,10 +68,10 @@ class HomeDesignSchmidtSpider(Spider):
         )
         item["city"] = store["City"]
         item["postcode"] = store["PostalCode"]
-        item["phone"] = store.get("PhoneNumber")
+        item["country"] = locator_url.split("/")[3].split("-")[1].upper()
+        item["phone"] = self.normalize_phone(store.get("PhoneNumber"), item["country"])
         item["email"] = store.get("StoreMail")
         item["website"] = response.url
-        item["country"] = locator_url.split("/")[3].split("-")[1].upper()
         for ld_data in LinkedDataParser.iter_linked_data(response):
             opening_hours = LinkedDataParser.parse_opening_hours(ld_data)
             if opening_hours.day_hours:
@@ -59,3 +79,24 @@ class HomeDesignSchmidtSpider(Spider):
                 break
         apply_category(Categories.SHOP_KITCHEN, item)
         yield item
+
+    @staticmethod
+    def normalize_phone(phone: str | None, country: str) -> str | None:
+        if not phone:
+            return None
+        phone = phone.strip()
+        digits = re.sub(r"\D", "", phone)
+        if phone.startswith("+33"):
+            digits = digits[2:]
+        elif phone.startswith("0033"):
+            digits = digits[4:]
+        elif country != "FR":
+            return phone
+        if len(digits) == 10 and digits.startswith("0"):
+            digits = digits[1:]
+        if len(digits) != 9:
+            return phone
+        country_code = OVERSEAS_COUNTRY_CODES.get(digits[:3])
+        if not country_code:
+            return phone
+        return f"{country_code} {digits[:3]} {digits[3:5]} {digits[5:7]} {digits[7:9]}"

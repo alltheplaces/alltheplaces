@@ -15,9 +15,10 @@ class FinishlineSpider(CrawlSpider, StructuredDataSpider):
         Rule(LinkExtractor(r"com/\w\w/[^/]+/[^/]+.html$"), "parse"),
     ]
     wanted_types = ["ShoeStore"]
+    search_for_twitter = False
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         item["name"] = None
-        item["branch"] = response.xpath("normalize-space(//h2/text())").get()
+        item["branch"] = response.xpath('normalize-space(//ul[contains(@class, "breadcrumbs")]/li[last()])').get()
 
         yield item

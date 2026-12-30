@@ -8,6 +8,27 @@ from locations.json_blob_spider import JSONBlobSpider
 from locations.spiders.bjs_wholesale import BjsWholesaleSpider
 from locations.spiders.walgreens import WalgreensSpider
 
+CANADIAN_PROVINCE_BY_POSTCODE_FIRST_LETTER = {
+    "A": "NL",
+    "B": "NS",
+    "C": "PE",
+    "E": "NB",
+    "G": "QC",
+    "H": "QC",
+    "J": "QC",
+    "K": "ON",
+    "L": "ON",
+    "M": "ON",
+    "N": "ON",
+    "P": "ON",
+    "R": "MB",
+    "S": "SK",
+    "T": "AB",
+    "V": "BC",
+    "Y": "YT",
+}
+CANADIAN_PROVINCES = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
+
 
 class TdBankSpider(JSONBlobSpider):
     name = "td_bank"
@@ -48,6 +69,16 @@ class TdBankSpider(JSONBlobSpider):
         if location["coun"] == "ca":
             item["brand"] = "TD"
             item["brand_wikidata"] = "Q1080670"
+            if address := location.get("address"):
+                parts = [part.strip() for part in address.split(",")]
+                if len(parts) >= 2 and parts[-2] == "PQ":
+                    parts[-2] = "QC"
+                    item["addr_full"] = ", ".join(parts)
+                province = CANADIAN_PROVINCE_BY_POSTCODE_FIRST_LETTER.get(parts[-1][:1].upper())
+                if province is None and len(parts) >= 2 and parts[-2] in CANADIAN_PROVINCES:
+                    province = parts[-2]
+                if province:
+                    item["state"] = province
         if item.get("isshutdown") == "Y":
             set_closed(item)
 

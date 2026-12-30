@@ -3,6 +3,7 @@ from typing import AsyncIterator
 from scrapy import Spider
 from scrapy.http import JsonRequest
 
+from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 
 AUCHAN_DRIVE = {"brand": "Auchan Drive", "brand_wikidata": "Q2870659"}
@@ -39,5 +40,6 @@ class AuchanLUSpider(Spider):
             elif store["type"] == "5":
                 item.update(MY_AUCHAN)
                 item["branch"] = item.pop("name").removeprefix("MyAuchan ").removeprefix("My Auchan ")
+                apply_category(Categories.SHOP_CONVENIENCE, item)
 
             yield item

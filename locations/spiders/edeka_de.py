@@ -85,3 +85,4 @@ class EdekaDESpider(SitemapSpider, StructuredDataSpider):
             apply_category(Categories.SHOP_SUPERMARKET, item)
         else:
             self.logger.info(f"Unknown store: {item['name']}")
+            apply_category(Categories.SHOP_SUPERMARKET, item)

@@ -10,6 +10,7 @@ class OldWildWestSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [("/it/ristoranti/", "parse_sd")]
     skip_auto_cc_domain = True
     name_is_branch = True
+    search_for_twitter = False
 
     def post_process_item(self, item, response, ld_data, **kwargs):
         if item.get("country") == "Italia":

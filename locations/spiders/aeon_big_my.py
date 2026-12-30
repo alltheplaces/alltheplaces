@@ -1,4 +1,3 @@
-import html
 from typing import Any
 
 from scrapy.http import Response
@@ -24,7 +23,6 @@ class AeonBigMYSpider(Spider):
                 address = location.xpath('.//div[contains(@class,"p-5")]')
                 item["state"] = address.xpath('./p[contains(@class,"inline-block")]/text()').get()
                 item["addr_full"] = address.xpath('./p[contains(@class,"text-slate")]/text()').get()
-                item["image"] = html.unescape(location.xpath(".//img/@src").get(""))
                 item["phone"] = location.xpath('.//*[contains(text(),"Telephone")]/following-sibling::p/text()').get()
                 item["opening_hours"] = OpeningHours()
                 item["opening_hours"].add_ranges_from_string(

@@ -11,6 +11,7 @@ from locations.json_blob_spider import JSONBlobSpider
 class CinemexMXSpider(JSONBlobSpider):
     name = "cinemex_mx"
     item_attributes = {"brand": "Cinemex", "brand_wikidata": "Q3333072"}
+    drop_attributes = {"phone"}  # Every cinema lists the national call centre
     start_urls = ["https://www.cinemex.com/"]
 
     def extract_json(self, response: Response) -> dict | list[dict]:

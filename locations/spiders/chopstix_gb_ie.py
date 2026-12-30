@@ -54,7 +54,9 @@ class ChopstixGBIESpider(JSONBlobSpider):
         )
         item["opening_hours"] = oh
 
-        item["phone"] = response.xpath('//h4[contains(text(), "STORE NUMBER")]/following-sibling::p/text()').get()
+        item["phone"] = response.xpath(
+            '//h4[contains(text(), "STORE NUMBER")]/following-sibling::*[1][self::p]/text()'
+        ).get()
         item["addr_full"] = merge_address_lines(
             response.xpath('//h4[contains(text(), "ADDRESS")]/following-sibling::p[1]/text()').getall()
         )

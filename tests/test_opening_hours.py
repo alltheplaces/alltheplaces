@@ -2,6 +2,7 @@ import time
 
 import pytest
 
+from locations import hours
 from locations.hours import (
     CLOSED_IT,
     DAYS,
@@ -11,7 +12,9 @@ from locations.hours import (
     DAYS_IT,
     DAYS_JP,
     DAYS_PL,
+    DAYS_PT,
     DAYS_RU,
+    DAYS_TR,
     DAYS_UA,
     DELIMITERS_ES,
     DELIMITERS_IT,
@@ -297,6 +300,27 @@ def test_sanitise_days():
     assert sanitise_day("середа", DAYS_UA) == "We"
 
 
+DAY_MAPPERS = {
+    name: value for name, value in vars(hours).items() if isinstance(value, dict) and name.startswith("DAYS_")
+}
+
+
+@pytest.mark.parametrize("days", DAY_MAPPERS.values(), ids=DAY_MAPPERS.keys())
+def test_day_names_in_any_case(days):
+    for name, day in days.items():
+        for text in (name, name.lower(), name.upper()):
+            assert sanitise_day(text, days) == day, text
+            o = OpeningHours()
+            o.add_ranges_from_string(f"{text}: 09:00-17:00", days=days)
+            assert o.as_opening_hours() == f"{day} 09:00-17:00", text
+
+
+def test_day_names_in_turkish_capitals():
+    o = OpeningHours()
+    o.add_ranges_from_string("PAZARTESİ-CUMARTESİ: 09:00-17:00", days=DAYS_TR)
+    assert o.as_opening_hours() == "Mo-Sa 09:00-17:00"
+
+
 def test_opening_hours_closed():
     oh = OpeningHours()
     oh.set_closed("Su")
@@ -473,6 +497,7 @@ def test_add_ranges_from_string():
             "Mo,We 09:00-13:00,15:00-19:00",
         ),
         ("月曜日 - 木曜日, 日曜日 10:00-20:00", {"days": DAYS_JP}, "Mo-Th,Su 10:00-20:00"),
+        ("2ª, 4ª, 6ª 9:00-17:00", {"days": DAYS_PT}, "Mo,We,Fr 09:00-17:00"),
     ],
 )
 def test_add_ranges_from_string_day_lists(ranges_string, kwargs, expected):

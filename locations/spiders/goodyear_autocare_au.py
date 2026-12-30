@@ -25,7 +25,7 @@ class GoodyearAutocareAUSpider(SitemapSpider):
                 response.xpath('//p[contains(@class, "address-container")]//text()').getall()
             ),
             "phone": response.xpath('//div[contains(@class, "store-phone-custom")]/a/@href').get(),
-            "email": response.xpath('//div[contains(@class, "store-email-custom")]/a/@href').get(),
+            "email": response.xpath('//div[contains(@class, "store-email-custom")]/a/@href').get("").split("?")[0],
             "website": response.url,
             "opening_hours": OpeningHours(),
         }

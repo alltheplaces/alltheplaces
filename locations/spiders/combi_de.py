@@ -22,6 +22,7 @@ class CombiDESpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         item["street_address"] = item.pop("street")
         item["website"] = response.urljoin(item["website"])
+        item["phone"] = feature["phone"].replace("/", " ")
         item["name"] = None
         item["branch"] = feature["shortName"]
         oh = OpeningHours()
