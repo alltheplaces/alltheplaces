@@ -30,5 +30,5 @@ class PpgPaintsSpider(scrapy.Spider):
         for location in response.json():
             location.update(location.pop("location"))
             item = DictParser.parse(location)
-            item["street_address"] = merge_address_lines([location])
+            item["street_address"] = merge_address_lines([location["address1"], location["address2"]])
             yield item
