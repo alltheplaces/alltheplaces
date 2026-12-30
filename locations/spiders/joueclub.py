@@ -9,6 +9,7 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FULL, OpeningHours
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 # Metropolitan France + French overseas departments only. The storefinder also
 # lists franchise stores in BE/CH/IT/LB that don't share the JouéClub brand
@@ -22,6 +23,7 @@ class JoueclubSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.joueclub.fr/robots.txt"]
     sitemap_follow = ["Store"]
     wanted_types = ["ToyStore"]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
         # .get(), not [], and a name check: LinkedDataParser only sets "country"
