@@ -383,6 +383,7 @@ class Categories(Enum):
     DOG_BOWL_FOUNTAIN = {"amenity": "drinking_water", "fountain": "dog_bowl"}
     DOG_TOILET = {"amenity": "dog_toilet"}
     EMERGENCY_WARD = {"emergency": "emergency_ward_entrance"}
+    EMERGENCY_WATER_TANK = {"emergency": "water_tank"}
     EVENTS_VENUE = {"amenity": "events_venue"}
     FAST_FOOD = {"amenity": "fast_food"}
     FERRY_TERMINAL = {"amenity": "ferry_terminal"}
