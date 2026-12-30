@@ -4,12 +4,14 @@ import scrapy
 from scrapy.spiders import Spider
 
 from locations.dict_parser import DictParser
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class BelkSpider(Spider):
     name = "belk"
     item_attributes = {"brand": "Belk", "brand_wikidata": "Q127428"}
     start_urls = ["https://www.belk.com/stores/"]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def parse(self, response):
         src_link = response.xpath('//*[contains(@src,"/_next/static/chunks/")][48]/@src').get()
