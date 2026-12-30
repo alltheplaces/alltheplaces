@@ -23,7 +23,8 @@ class PostnetZASpider(Spider):
             item["city"] = location["town"]
             item["state"] = location["region"]
             item["postcode"] = location["postal_code"]
-            item["phone"] = location["telephone"]
+            # A second number is either complete or just the last digits, as in "021 982 2880/1".
+            item["phone"] = "; ".join(phone for phone in location["telephone"].split("/") if len(phone.strip()) > 9)
             item["email"] = location["email"]
             item["website"] = "https://www.postnet.co.za/stores/{}/{}".format(location["tag_name"], location["code"])
 
