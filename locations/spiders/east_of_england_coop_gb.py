@@ -22,7 +22,7 @@ class EastOfEnglandCoopGBSpider(SitemapSpider):
         item["street_address"] = response.xpath('//*[@class="flex flex-col gap-1"]/span/text()').get()
         item["city"] = response.xpath('//*[@class="flex flex-col gap-1"]/span[2]/text()').get()
         item["postcode"] = response.xpath('//*[@class="flex flex-col gap-1"]/span[3]/text()').get()
-        item["phone"] = response.xpath('//*[contains(@href, "tel:")]/text()').get()
+        item["phone"] = response.xpath('//*[contains(@href, "tel:") and not(contains(text(), "areline"))]/text()').get()
         item["ref"] = item["website"] = response.url
 
         extract_google_position(item, response)
