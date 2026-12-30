@@ -35,7 +35,11 @@ class HdfcBankINSpider(Spider):
             slug = location.get("pagePath").split("/branch-locator/")[-1].removesuffix(".html")
             item["website"] = f"https://www.hdfc.bank.in/branch-locator/{slug}"
 
-            if "ATM" in location.get("type", ""):
+            if location["typeOfBranch"] not in ("Branch", "ATM"):
+                # Loan offices reuse the code of the bank branch they sit in.
+                item["ref"] = f'{location["branchCode"]}-{location["typeOfBranch"]}'
+                apply_category(Categories.OFFICE_FINANCIAL, item)
+            elif "ATM" in location.get("type", ""):
                 item["name"] = "HDFC Bank ATM"
                 apply_category(Categories.ATM, item)
             else:
