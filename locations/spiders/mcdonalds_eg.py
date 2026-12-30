@@ -2,7 +2,7 @@ import re
 
 import scrapy
 
-from locations.categories import Extras, apply_yes_no
+from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.spiders.mcdonalds import McdonaldsSpider
@@ -57,6 +57,7 @@ class McdonaldsEGSpider(scrapy.Spider):
 
             item["opening_hours"] = self.parse_hours(data.get("store_trading_hour", []))
 
+            apply_category(Categories.FAST_FOOD, item)
             facilities = [f.get("name") for f in data.get("store_filter", []) if f]
             for facility in facilities:
                 if match := FACILITIES_MAPPING.get(facility):
