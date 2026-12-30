@@ -1,4 +1,5 @@
 import csv
+import io
 
 from scrapy import Spider
 
@@ -22,7 +23,7 @@ class OsakaPrefectureToiletsJPSpider(Spider):
     ]
 
     def parse(self, response):
-        for row in csv.DictReader(response.text.lstrip("\ufeff").splitlines()):
+        for row in csv.DictReader(io.StringIO(response.text.lstrip("\ufeff"))):
             item = Feature(
                 ref=row["ID"],
                 name=row["名称"],
