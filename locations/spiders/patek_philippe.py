@@ -28,6 +28,7 @@ class PatekPhilippeSpider(StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> Iterable[Feature]:
         item["ref"] = response.meta["ref"]
+        item["lat"] = item["lon"] = None  # Stored with a Google place ID, so they are Google place data
         item["branch"] = item["branch"].removeprefix("Patek Philippe ").removeprefix("Boutique ")
         if "/297517/" in (item.get("image") or ""):  # Placeholder shared by several boutiques
             item["image"] = None
