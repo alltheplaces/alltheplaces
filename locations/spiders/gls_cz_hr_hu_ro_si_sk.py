@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 from scrapy import Spider
@@ -20,6 +21,9 @@ class GlsCZHRHUROSISKSpider(Spider):
         for location in response.json()["items"]:
             # Lockers of other networks that also accept GLS parcels: 2 is AlzaBox, 5 is DPD.
             if location.get("parcelLockerExternalProvider") in (2, 5):
+                continue
+            # Uninstalled lockers and test entries.
+            if location.get("description") == "ODINSTALOVÁNO" or re.search(r"\btest\b", location["name"], re.I):
                 continue
             item = Feature()
             item["ref"] = location["id"]
