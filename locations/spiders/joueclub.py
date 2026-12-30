@@ -23,7 +23,7 @@ class JoueclubSpider(SitemapSpider, StructuredDataSpider):
     sitemap_urls = ["https://www.joueclub.fr/robots.txt"]
     sitemap_follow = ["Store"]
     wanted_types = ["ToyStore"]
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT, "ROBOTSTXT_OBEY": False}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
 
