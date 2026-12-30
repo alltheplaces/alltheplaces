@@ -393,6 +393,24 @@ DAYS_LT: Final[_DAYS_MAPPER] = {
     "Vii": "Su",
 }
 
+DAYS_LV: Final[_DAYS_MAPPER] = {
+    "pirmdiena": "Mo",
+    "otrdiena": "Tu",
+    "trešdiena": "We",
+    "ceturtdiena": "Th",
+    "piektdiena": "Fr",
+    "sestdiena": "Sa",
+    "svētdiena": "Su",
+    "P": "Mo",
+    "O": "Tu",
+    "T": "We",
+    "C": "Th",
+    "Pk": "Fr",
+    "Se": "Sa",
+    "S": "Sa",
+    "Sv": "Su",
+}
+
 DAYS_SE: Final[_DAYS_MAPPER] = {
     "Måndagar": "Mo",
     "Måndag": "Mo",
