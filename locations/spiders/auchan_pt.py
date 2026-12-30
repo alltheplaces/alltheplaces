@@ -45,6 +45,10 @@ class AuchanPTSpider(CrawlSpider, StructuredDataSpider):
                 item["branch"] = item.pop("name").removeprefix("Auchan ")
                 item.update(AUCHAN)
                 apply_category(Categories.SHOP_SUPERMARKET, item)
+            elif item["name"].startswith("Mais Perto byAuchan "):
+                item["branch"] = item["name"].removeprefix("Mais Perto byAuchan ")
+                item["name"] = "Mais Perto byAuchan"
+                apply_category(Categories.SHOP_CONVENIENCE, item)
         elif store_type == "GasStation":
             item["branch"] = item.pop("name").removeprefix("Gasolineira ")
             item["opening_hours"] = "24/7"
