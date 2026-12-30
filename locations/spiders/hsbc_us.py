@@ -14,7 +14,7 @@ class HsbcUSSpider(CrawlSpider):
     name = "hsbc_us"
     item_attributes = HsbcSpider.item_attributes
     start_urls = ["https://www.us.hsbc.com/wealth-center/list/"]
-    rules = [Rule(LinkExtractor(allow=r"/wealth-center/list/"), callback="parse")]
+    rules = [Rule(LinkExtractor(allow=r"/wealth-center/list/\w"), callback="parse")]
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         raw_data = json.loads(response.xpath('//*[@type= "application/ld+json"]/text()').get())
