@@ -13,7 +13,7 @@ from locations.items import Feature
 class FpJourneSpider(Spider):
     name = "fp_journe"
     item_attributes = {"brand": "F.P.Journe", "brand_wikidata": "Q21820596", "name": "F.P.Journe"}
-    drop_attributes = {"email"}
+    drop_attributes = {"email", "postcode"}
     start_urls = ["https://www.fpjourne.com/boutiques"]
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
