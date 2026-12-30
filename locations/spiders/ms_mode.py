@@ -7,7 +7,7 @@ from locations.pipelines.address_clean_up import merge_address_lines
 class MsModeSpider(JSONBlobSpider):
     name = "ms_mode"
     item_attributes = {"name": "MS Mode", "brand": "MS Mode", "brand_wikidata": "Q6718117"}
-    start_urls = ["https://www.msmode.be/on/demandware.store/Sites-MSMode-Site/nl_BE/Stores-FindStores"]
+    start_urls = ["https://www.msmode.nl/on/demandware.store/Sites-MSMode-Site/nl_NL/Stores-FindStores"]
     locations_key = "stores"
     name_is_branch = True
 
