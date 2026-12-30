@@ -7,6 +7,23 @@ from locations.google_url import extract_google_position
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
+# Logos, maps and stock art which are not photos of an office
+GENERIC_IMAGES = (
+    "/Deloitte-1:",
+    "/green-progress-circles:",
+    "/GettyImages-",
+    "/ch-offices-promo:",
+    "/office-3:",
+    "/city2-preview:",
+    "/deloitte-backdrop-",
+    "/gx-dttl-wef-map-",
+    "/me_map_",
+    "/gx-fsi-",
+    "/gx_finance_",
+    "/gx_risk_",
+    "_1x1_noexp:",
+)
+
 
 class DeloitteSpider(SitemapSpider, StructuredDataSpider):
     name = "deloitte"
@@ -16,7 +33,6 @@ class DeloitteSpider(SitemapSpider, StructuredDataSpider):
         "https://www.deloitte.com/sitemap_index.xml",
     ]
     sitemap_rules = [(r"/offices/[^/]+/[^/]+\.html$", "parse_sd")]
-    drop_attributes = {"image"}
 
     def sitemap_filter(self, entries: Iterable[dict[str, Any]]) -> Iterable[dict[str, Any]]:
         for entry in entries:
@@ -45,6 +61,8 @@ class DeloitteSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         if ld_data.get("address").get("streetAddress"):
             item["website"] = response.url
+            if (image := item.get("image")) and (image.startswith(":") or any(g in image for g in GENERIC_IMAGES)):
+                item["image"] = None
             try:
                 if not ld_data.get("geo"):
                     extract_google_position(item, response)
