@@ -80,8 +80,8 @@ class OkFoodsSpider(Spider):
                 + location["brand"].replace(" ", "%20")
             )
 
-            if location["brand"] in OK_FOODS_BRANDS:
-                item.update(OK_FOODS_BRANDS[location["brand"]])
+            if location["brand"].upper() in OK_FOODS_BRANDS:
+                item.update(OK_FOODS_BRANDS[location["brand"].upper()])
                 item["name"] = item["brand"]
             else:
                 self.crawler.stats.inc_value(f"atp/{self.name}/unknown_brand/{location['brand']}")
