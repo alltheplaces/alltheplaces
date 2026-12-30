@@ -40,18 +40,15 @@ class OnTheRunUSSpider(Spider):
             row.css(".day-name::text").get(): row.xpath("./div[2]/text()").get()
             for row in response.css(".hours-block .day")
         }
-        if set(hours.values()) == {"24 Hours"}:
-            item["opening_hours"] = "24/7"
-        else:
-            item["opening_hours"] = OpeningHours()
-            for day, value in hours.items():
-                if value == "24 Hours":
-                    item["opening_hours"].add_range(day, "00:00", "23:59")
-                elif value == "Closed":
-                    item["opening_hours"].set_closed(day)
-                else:
-                    open_time, close_time = value.split(" - ")
-                    item["opening_hours"].add_range(day, open_time, close_time, time_format=["%I:%M%p", "%I:%M %p"])
+        item["opening_hours"] = OpeningHours()
+        for day, value in hours.items():
+            if value == "24 Hours":
+                item["opening_hours"].add_range(day, "00:00", "23:59")
+            elif value == "Closed":
+                item["opening_hours"].set_closed(day)
+            else:
+                open_time, close_time = value.split(" - ")
+                item["opening_hours"].add_range(day, open_time, close_time, time_format=["%I:%M%p", "%I:%M %p"])
 
         services = {text.strip() for text in response.css(".service_list .service::text").getall()}
         apply_yes_no(Extras.ATM, item, "Atm" in services)
