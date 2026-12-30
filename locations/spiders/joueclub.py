@@ -26,31 +26,16 @@ class JoueclubSpider(SitemapSpider, StructuredDataSpider):
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs) -> Iterable[Feature]:
-        # .get(), not [], and a name check: LinkedDataParser only sets "country"
-        # for recognised addressCountry shapes, and "name" can be None.
+
         if item.get("country") not in ALLOWED_COUNTRIES or not item.get("name"):
             return
 
-        # Monaco's JSON-LD reports addressCountry "FR" even though it isn't part
-        # of France; its postcode (980xx) is a more reliable marker than the
-        # locality name to exclude it.
         if (item.get("postcode") or "").startswith("980"):
             return
 
-        # NSI doesn't resolve locationSet for French overseas departments, so set
-        # this explicitly rather than relying on it (single unambiguous NSI
-        # entry for this brand, so no risk of miscategorising).
         apply_category(Categories.SHOP_TOYS, item)
 
-        # One store ("Jouéclub BESANCON") has a lowercase typo in the source data.
         item["branch"] = re.sub(r"(?i)^jouéclub\s+", "", item.pop("name")).strip()
-
-        # The JSON-LD's flat streetAddress omits the house number, and its
-        # openingHoursSpecification has no dayOfWeek (every entry is `false`) so
-        # it can't be parsed into valid opening_hours. A richer per-store JS blob
-        # elsewhere on the page has both properly split. If that blob is ever
-        # missing, fall back to what StructuredDataSpider already got from the
-        # JSON-LD rather than losing the item entirely.
         store_data_js = response.xpath("//script[contains(text(), 'storeData')]/text()").get()
         if store_data_js:
             store = chompjs.parse_js_object(store_data_js.split("window.__change['2'] = ", 1)[1])["storeData"]
@@ -68,7 +53,6 @@ class JoueclubSpider(SitemapSpider, StructuredDataSpider):
                 if not any((am_begin, am_end, pm_begin, pm_end)):
                     item["opening_hours"].set_closed(weekday)
                 elif am_begin and pm_end and not am_end and not pm_begin:
-                    # Open continuously through midday, e.g. Saturdays at some stores.
                     item["opening_hours"].add_range(weekday, am_begin, pm_end)
                 else:
                     item["opening_hours"].add_range(weekday, am_begin, am_end)
