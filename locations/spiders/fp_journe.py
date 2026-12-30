@@ -21,13 +21,10 @@ class FpJourneSpider(Spider):
         for shop in json.loads(script.split("=", 1)[1].rstrip(";\n"))["props"]["shops"]:
             if shop["type"] != "Shop":
                 continue
-            # Merged so that the clean geocoded parts win over the hand-typed contact ones
-            item = DictParser.parse(
-                shop["contact"] | (shop["location"].get("components") or {}) | shop["location"]["coordinates"]
-            )
+            # shop["location"] is Google place data
+            item = DictParser.parse(shop["contact"])
             item["ref"] = shop["slug"]
             item["branch"] = shop["name"]
-            item["postcode"] = (shop["location"].get("components") or {}).get("postalCode")
             item["street_address"] = shop["contact"]["address"]
             item["addr_full"] = None
             item["website"] = response.urljoin(f"/boutiques/{shop['slug']}")
