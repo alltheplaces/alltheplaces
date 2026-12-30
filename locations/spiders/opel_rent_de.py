@@ -1,6 +1,7 @@
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
+from locations.hours import DAYS_DE, OpeningHours
 from locations.structured_data_spider import StructuredDataSpider
 
 
@@ -12,7 +13,11 @@ class OpelRentDESpider(SitemapSpider, StructuredDataSpider):
     wanted_types = ["AutoRental"]
 
     def post_process_item(self, item, response, ld_data, **kwargs):
-        item["name"], item["branch"] = item.pop("name").split(" - ", 1)
+        item["name"] = None
+
+        item["opening_hours"] = OpeningHours()
+        for rule in ld_data.get("openingHours", []):
+            item["opening_hours"].add_ranges_from_string(rule, days=DAYS_DE)
 
         apply_category(Categories.CAR_RENTAL, item)
 
