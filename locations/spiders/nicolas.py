@@ -9,6 +9,19 @@ from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 from locations.user_agents import BROWSER_DEFAULT
 
+COUNTRIES = {
+    "Belgique": "BE",
+    "Bulgarie": "BG",
+    "Espagne": "ES",
+    "Guyane-Française": "GF",
+    "Ile Maurice": "MU",
+    "Liban": "LB",
+    "Maroc": "MA",
+    "Roumanie": "RO",
+    "Royaume-Uni": "GB",
+    "Suisse": "CH",
+}
+
 
 class NicolasSpider(SitemapSpider, StructuredDataSpider):
     name = "nicolas"
@@ -20,5 +33,6 @@ class NicolasSpider(SitemapSpider, StructuredDataSpider):
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         if branch := item.pop("name"):
             item["branch"] = re.sub(r"(?i)^nicolas[\s\-]+", "", branch).strip()
+        item["country"] = COUNTRIES.get(item["country"], item["country"])
         apply_category(Categories.SHOP_ALCOHOL, item)
         yield item
