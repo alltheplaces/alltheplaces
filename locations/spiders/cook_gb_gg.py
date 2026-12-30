@@ -55,6 +55,8 @@ class CookGBGGSpider(SitemapSpider):
                 day_name, most_common_day_hours[0], most_common_day_hours[1], "%H:%M:%S"
             )
 
+        properties["country"] = "GG" if " GY" in properties["addr_full"] else "GB"
+
         apply_category(Categories.SHOP_FROZEN_FOOD, properties)
 
         yield Feature(**properties)
