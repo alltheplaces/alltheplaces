@@ -31,6 +31,8 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
                 item["extras"]["ref:google:place_id"] = link.split("place_id:")[1]
                 # Coordinates of shops linked to a Google place appear to be Google's
                 item["lat"] = item["lon"] = None
+        if "flower-delivery-in-france" in item.get("image", ""):
+            item["image"] = None
         item["extras"]["website:orders"] = item["website"]
         for link in response.xpath('//link[@rel="alternate"][@hreflang!="fr"]'):
             item["extras"]["website:" + link.attrib["hreflang"]] = link.attrib["href"]
