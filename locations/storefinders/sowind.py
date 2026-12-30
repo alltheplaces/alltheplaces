@@ -1,4 +1,3 @@
-import json
 from typing import Any, Iterable
 
 import chompjs
@@ -7,7 +6,6 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
-from locations.hours import DAYS_FROM_SUNDAY, OpeningHours
 from locations.items import Feature
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.react_server_components import parse_rsc
@@ -33,27 +31,10 @@ class SowindSpider(Spider):
             ):
                 continue
             item = DictParser.parse(store)
+            # Stored with a Google place ID, so they are Google place data, as are the opening hours
+            item["lat"] = item["lon"] = item["postcode"] = item["country"] = None
             item["ref"] = store["store_uid"]
             item["branch"] = item.pop("name").removeprefix(brand).split("Boutique", 1)[1].strip(" -") or None
             item["street_address"] = merge_address_lines([store["street1"], store["street2"]])
-            if item["postcode"] in ("00000", "999078"):
-                item["postcode"] = None
-            if store["periods"]:
-                item["opening_hours"] = self.parse_opening_hours(json.loads(store["periods"]))
             apply_category(Categories.SHOP_WATCHES, item)
-            yield from self.post_process_item(item, response, store)
-
-    def parse_opening_hours(self, periods: list[dict]) -> OpeningHours:
-        oh = OpeningHours()
-        for period in periods:
-            if close := period.get("close"):
-                start = period["open"]
-                oh.add_range(
-                    DAYS_FROM_SUNDAY[start["day"]],
-                    f'{start["hour"]:02}:{start["minute"]:02}',
-                    f'{close["hour"]:02}:{close["minute"]:02}',
-                )
-        return oh
-
-    def post_process_item(self, item: Feature, response: Response, store: dict) -> Iterable[Feature]:
-        yield item
+            yield item
