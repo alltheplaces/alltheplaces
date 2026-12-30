@@ -24,6 +24,8 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["ref"] = response.url.split("/")[-2]
+        if item["ref"].startswith("votre-studio-floral"):
+            return  # Delivery-only listings, not physical shops
         for link in ld_data.get("sameAs", []):
             if "instagram.com" in link:
                 set_social_media(item, SocialMedia.INSTAGRAM, link)
