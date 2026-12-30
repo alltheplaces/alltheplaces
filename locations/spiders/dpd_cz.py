@@ -25,7 +25,8 @@ class DpdCZSpider(Spider):
             item["ref"] = location["id"]
             item["lat"], item["lon"] = location["latitude"], location["longitude"]
             item["street"] = location["street"]
-            item["housenumber"] = location["house_number"]
+            if location["house_number"].strip() not in ("0", "-", "_"):
+                item["housenumber"] = location["house_number"]
             item["postcode"] = location["postcode"]
             item["city"] = location["city"]
 
@@ -41,7 +42,7 @@ class DpdCZSpider(Spider):
                 item["brand"], item["brand_wikidata"] = "DPD Pickup Box", "Q114273730"
                 apply_category(Categories.PARCEL_LOCKER, item)
             else:
-                item["name"] = location["company"]
+                item["name"] = location["company"].removeprefix("DPD Parcel Shop ")
                 apply_yes_no(PaymentMethods.CARDS, item, location["cardpayment_allowed"] == 1)
                 apply_category(Categories.GENERIC_POI, item)
                 item["extras"]["post_office"] = "post_partner"
