@@ -34,7 +34,8 @@ class MeestUASpider(Spider):
             item["housenumber"] = branch["house"]
             item["city"] = branch["city_name_ua"]
             item["postcode"] = branch["index"]
-            item["phone"] = branch["phone"]
+            if branch["phone"]:
+                item["phone"] = branch["phone"].replace(",", "; ").replace("  ", "; ")
 
             if branch["branch_type"] == "АПТ":
                 item.update(MEEST)
