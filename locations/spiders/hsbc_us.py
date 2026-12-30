@@ -6,7 +6,7 @@ from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
+from locations.linked_data_parser import LinkedDataParser
 from locations.spiders.hsbc import HsbcSpider
 
 
@@ -18,7 +18,8 @@ class HsbcUSSpider(CrawlSpider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         raw_data = json.loads(response.xpath('//*[@type= "application/ld+json"]/text()').get())
-        item = DictParser.parse(raw_data)
+        item = LinkedDataParser.parse_ld(raw_data, time_format="%I%p")
+        item["phone"] = raw_data["contactPoint"][0]["telephone"]
         item["ref"] = item["website"] = response.url
         apply_category(Categories.BANK, item)
         yield item
