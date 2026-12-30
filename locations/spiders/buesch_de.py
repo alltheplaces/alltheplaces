@@ -22,10 +22,10 @@ class BueschDESpider(JSONBlobSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
         name = item.pop("name")
-        if name.startswith("bei "):
+        if name.startswith("bei ") and name != "bei Holz Dammers":  # Timber merchant, so a host shop
             item["operator"] = name.removeprefix("bei ")
         elif name != "Bäckerei Büsch":
-            item["located_in"] = re.sub(r".*\bim ", "", name, flags=re.IGNORECASE)
+            item["located_in"] = re.sub(r".*\b(?:im|bei) ", "", name, flags=re.IGNORECASE)
         hours = re.sub(r"So\s*-?/\s*Feiertag", "So", feature["opening_hours"])
         hours = re.sub(r"(\d:\d\d)\s+:\s+(\d)", r"\1-\2", hours)
         if ":" in hours:
