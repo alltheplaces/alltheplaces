@@ -33,6 +33,8 @@ class CredicoopARSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for branch in response.json()["filiales"]:
             item = DictParser.parse(branch)  # maps nombre (-> name), telefono (-> phone)
+            # Further numbers after a slash lack the area code.
+            item["phone"] = branch["telefono"].split("/")[0]
             item["ref"] = branch["id_filial"]
             item["branch"] = item.pop("name")
             item["street_address"] = branch["domicilio"]
