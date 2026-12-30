@@ -11,5 +11,7 @@ class LaforetImmobilierFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [("/agence-immobiliere/", "parse_sd")]
 
     def post_process_item(self, item, response, ld_data, **kwargs):
+        if item.get("email") == "reclamations@stpierreassurances.com":  # Insurer's complaints address
+            item["email"] = None
         apply_category(Categories.OFFICE_ESTATE_AGENT, item)
         yield item
