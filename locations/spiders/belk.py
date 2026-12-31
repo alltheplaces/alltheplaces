@@ -15,18 +15,14 @@ class BelkSpider(PlaywrightSpider):
     custom_settings = {"USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
 
     def parse(self, response):
-        src_link = response.xpath('//*[contains(@src,"/_next/static/chunks/")][48]/@src').get()
-        yield scrapy.Request(response.urljoin(src_link), callback=self.parse_states)
-
-    def parse_states(self, response):
-        for state_code in re.findall(r'value:"([^"]+)"', response.text):
+        for state_code in "AL AR FL GA KY LA MD MO MS NC OK SC TN TX VA WV".split():
             yield scrapy.FormRequest(
                 url="https://www.belk.com/stores-near-you",
                 formdata={
                     "dwfrm_storelocator_countryCode": "US",
                     "dwfrm_storelocator_distanceUnit": "mi",
                     "dwfrm_storelocator_postalCode": "",
-                    "dwfrm_storelocator_state": f"{state_code}",
+                    "dwfrm_storelocator_state": state_code,
                     "dwfrm_storelocator_findbystate": "Search",
                 },
                 callback=self.parse_details,
