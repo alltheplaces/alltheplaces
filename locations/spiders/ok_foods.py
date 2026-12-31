@@ -8,13 +8,16 @@ from locations.dict_parser import DictParser
 from locations.hours import DAYS_FULL, OpeningHours
 
 OK_FOODS_BRANDS = {
+    "BUYING PARTNER": {"brand": None, "brand_wikidata": None, "extras": Categories.SHOP_SUPERMARKET.value},
     # Only 1 store at time of writing. Doesn't look like a regular 7-11
     "FR SEVENELEVEN": {"brand": None, "brand_wikidata": None, "extras": Categories.SHOP_CONVENIENCE.value},
+    "LEBOKASI": {"brand": None, "brand_wikidata": None, "extras": Categories.SHOP_SUPERMARKET.value},
     "MEGASAVE": {"brand": "Megasave", "brand_wikidata": "Q116520541", "extras": Categories.SHOP_WHOLESALE.value},
     "OK EXPRESS": {"brand": "OK Express", "brand_wikidata": "Q116520407", "extras": Categories.SHOP_CONVENIENCE.value},
     "OK FOODS": {"brand": "OK Foods", "brand_wikidata": "Q116520377", "extras": Categories.SHOP_SUPERMARKET.value},
     "OK GROCER": {"brand": "OK Grocer", "brand_wikidata": "Q116520377", "extras": Categories.SHOP_SUPERMARKET.value},
     "OK LIQUOR": {"brand": "OK Liquor", "brand_wikidata": "Q116520424", "extras": Categories.SHOP_ALCOHOL.value},
+    "OK MEGASAVE": {"brand": "Megasave", "brand_wikidata": "Q116520541", "extras": Categories.SHOP_WHOLESALE.value},
     "OK MINIMARK": {
         "brand": "OK Minimark",
         "brand_wikidata": "Q116520457",
