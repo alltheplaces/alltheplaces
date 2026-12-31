@@ -7,7 +7,6 @@ from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, apply_category
-from locations.google_url import extract_google_position
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
@@ -30,7 +29,6 @@ class LoftJPSpider(CrawlSpider):
         item["phone"] = info.xpath('.//span[@class="pc-Phone"]/text()').get().split("（")[0]
         item["postcode"] = info.xpath('./p[starts-with(., "〒")]/text()').get().removeprefix("〒")
         item["addr_full"] = info.xpath('./p[starts-with(., "〒")]/following-sibling::p[1]/text()').get()
-        extract_google_position(item, response)
 
         # Only hours that are the same on every day. The rest is free text.
         hours = unicodedata.normalize("NFKC", info.xpath("./p[1]/text()").get())
