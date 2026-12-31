@@ -11,7 +11,6 @@ class SpitzZASpider(JSONBlobSpider):
     allowed_domains = ["www.spitz.co.za"]
     item_attributes = {"brand": "Spitz", "brand_wikidata": "Q116620967"}
     locations_key = ["data", "nearest"]
-    requires_proxy = True
 
     async def start(self) -> AsyncIterator[JsonRequest | Request]:
         yield JsonRequest(
