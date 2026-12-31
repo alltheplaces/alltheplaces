@@ -1,3 +1,4 @@
+import re
 from typing import AsyncIterator, Iterable
 
 from scrapy.downloadermiddlewares.retry import get_retry_request
@@ -96,6 +97,86 @@ BRANDS_IN_ADDRESS = {
     "Whole Foods Market": "Q1809448",
 }
 
+_UNIT = re.compile(
+    r"(?:#|\b(?:apt|apartment|fl|floor|lot|po box|rm|room|ste|suite|unit)\b\.?)\s*#?\s*[\w-]+",
+    re.IGNORECASE,
+)
+_HOUSE_NUMBER_AT_EDGE = re.compile(r"^\W*\d+[a-z]?\b|\b\d+[a-z]?\W*$", re.IGNORECASE)
+_STREET_WORD = re.compile(
+    # English
+    r"\b(?:st|street|rd|road|ave?|avenue|blvd|boulevard|dr|drive|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|"
+    r"pkwy|parkway|ter|terrace|trl|trail|rte?|route|loop|pike|turnpike|sq|square|pde|parade|cres|crescent|close|quay|"
+    r"broadway|"
+    # French
+    r"rue|chemin|all[ée]e|impasse|quai|cours|chauss[ée]e|"
+    # Spanish and Portuguese
+    r"calle|avda|avenida|carretera|ctra|paseo|plaza|calzada|camino|ronda|rua|estrada|pra[çc]a|travessa|alameda|rodovia|"
+    # Italian
+    r"via|viale|piazza|piazzale|corso|largo|strada|vicolo|"
+    # Czech
+    r"ulice|ul|t[řr][íi]da|n[áa]m[ěe]st[íi]|n[áa]m|n[áa]b[řr]e[žz][íi])\b" r"|\bc/"
+    # German and Dutch, usually compounded with the street name
+    r"|(?:straße|strasse|str|straat|laan|weg|gasse|platz|plein|gracht|kade|dijk|allee|damm|ufer|ring)\b",
+    re.IGNORECASE,
+)
+_EMBEDDED_ADDRESS_SEPARATOR = re.compile(r"\s+[-\u2013\u2014]\s+")
+_TRAILING_SEPARATOR = re.compile(r"[\W_]+$")
+
+
+def _clean_address_part(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    return " ".join(value.replace("\xa0", " ").split())
+
+
+def _leading_house_number(value: str) -> str:
+    match = re.match(r"^\d[\w-]*", value)
+    if not match:
+        return ""
+    return re.sub(r"[^0-9a-z]", "", match.group(0).casefold())
+
+
+def _strip_address_suffix(text: str, suffix: str) -> str | None:
+    parts = suffix.split()
+    if not parts:
+        return None
+    pattern = r"(?<!\w)" + r"[\W_]*".join(re.escape(part) for part in parts)
+    match = re.search(pattern + r"[\W_]*$", text, re.IGNORECASE)
+    if not match:
+        return None
+    return _TRAILING_SEPARATOR.sub("", text[: match.start()])
+
+
+def _is_street_address(value: str) -> bool:
+    value = _UNIT.sub("", value)
+    return bool(_STREET_WORD.search(value)) and any(_HOUSE_NUMBER_AT_EDGE.search(part) for part in value.split(","))
+
+
+def split_host_name(address_line1: object, address_line2: object) -> str:
+    """Return the host business/building name from addressLine1, if any.
+
+    Amazon often puts the name of the business hosting a locker in addressLine1
+    and the street address in addressLine2. Anything ambiguous is left in place.
+    """
+    line1 = _clean_address_part(address_line1)
+    line2 = _clean_address_part(address_line2)
+    if not line1 or not _is_street_address(line2):
+        return ""
+    host = _strip_address_suffix(line1, line2)
+    street_number = _leading_house_number(line2)
+    if host is None:
+        host = line1
+        if street_number:
+            parts = _EMBEDDED_ADDRESS_SEPARATOR.split(line1)
+            if len(parts) > 1 and _leading_house_number(parts[-1]) == street_number:
+                host = _TRAILING_SEPARATOR.sub("", " - ".join(parts[:-1]))
+    host = _TRAILING_SEPARATOR.sub("", host)
+    if not host or not re.search(r"[A-Za-z]", host):
+        return ""
+    if _UNIT.match(host) or _HOUSE_NUMBER_AT_EDGE.search(host) or _STREET_WORD.search(host):
+        return ""
+    return host
+
 
 class AmazonLockerSpider(JSONBlobSpider):
     allowed_domains: list[str] = []
@@ -134,18 +215,24 @@ class AmazonLockerSpider(JSONBlobSpider):
         if feature["accessPointType"] != "LOCKER":
             return
 
-        if feature["addressLine1"] in BRANDS_IN_ADDRESS:
+        address_line1 = feature.get("addressLine1")
+        address_line2 = feature.get("addressLine2")
+        address_line3 = feature.get("addressLine3")
+        if address_line1 in BRANDS_IN_ADDRESS:
             # addressLine1 is frequently the name of the business it's in.
-            # But not always, so only remove it if it's a known brand.
-            located_in = feature.pop("addressLine1")
-            item["located_in"] = located_in
-            item["located_in_wikidata"] = BRANDS_IN_ADDRESS[located_in]
+            # Prefer the known brand name and its wikidata item when possible.
+            item["located_in"] = address_line1
+            item["located_in_wikidata"] = BRANDS_IN_ADDRESS[address_line1]
+            address_line1 = None
+        else:
+            host_name = split_host_name(address_line1, address_line2)
+            if host_name:
+                item["located_in"] = host_name
+                address_line1 = None
         if feature["storeType"]:
             item.update(STORE_TYPES[feature["storeType"]])
 
-        item["street_address"] = merge_address_lines(
-            [feature.get("addressLine1"), feature.get("addressLine2"), feature.get("addressLine3")]
-        )
+        item["street_address"] = merge_address_lines([address_line1, address_line2, address_line3])
         item["state"] = feature["stateOrRegion"]
 
         if feature["isRestricted"]:
