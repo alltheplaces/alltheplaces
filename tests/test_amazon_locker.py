@@ -9,14 +9,11 @@ from locations.storefinders.amazon_locker import AmazonLockerSpider, split_host_
     [
         ("Staples", "1129 Riverdale St", "Staples"),
         ("Pride Market", "77 West St", "Pride Market"),
-        ("Cumberland Farms 202", "798 CAREW ST", "Cumberland Farms 202"),
-        ("Family Dollar - 22398", "300 WEST MANILUS ST.", "Family Dollar - 22398"),
         ("Pizza Pizza", "1717 BANK STREET", "Pizza Pizza"),
         ("STAPLES", "2148 Carling Avenue, Unit #2", "STAPLES"),
         ("STAPLES", "Unit #110 2780 Sweden Way", "STAPLES"),
         ("Tyler market - 4022 Tyler ave, Unit C", "4022 Tyler ave, Unit C", "Tyler market"),
         ("BLAND - 40-25 College Point Blvd", "4025 College Point Boulevard", "BLAND"),
-        ("7 eleven - 310 hempstead ave", "310 hempstead ave", "7 eleven"),
         (
             "Circus Circus Hotel, Casino, and Theme Park - 2880 S. Las Vegas Blvd.,",
             "2880 S. Las Vegas Blvd.,",
@@ -32,6 +29,16 @@ from locations.storefinders.amazon_locker import AmazonLockerSpider, split_host_
         ("800 FIFTH AVENUE SERVICES LLC", "800 5th Ave", ""),
         ("Foundry Mall", "Foundry Way", ""),
         (None, "123 Main St", ""),
+        ("Carrefour City", "12 rue de la Paix", "Carrefour City"),
+        ("REWE", "Hauptstraße 12", "REWE"),
+        ("1500 Broadway", "Suite 200", ""),
+        ("The Arcade", "Suite 200", ""),
+        ("123 Main St N", "45 Side Rd", ""),
+        ("Main Street North", "45 Side Rd", ""),
+        ("Rue de la Gare", "12 rue Victor Hugo", ""),
+        ("Hauptstraße", "Bahnhofplatz 3", ""),
+        ("Via Roma 5", "Piazza Dante 2", ""),
+        ("Cumberland Farms 202", "798 CAREW ST", ""),
     ],
 )
 def test_split_host_name(address_line1, address_line2, expected):

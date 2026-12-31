@@ -97,13 +97,26 @@ BRANDS_IN_ADDRESS = {
     "Whole Foods Market": "Q1809448",
 }
 
-_UNIT_ADDRESS_LINE = re.compile(
-    r"^(?:#|(?:apt|apartment|fl|floor|lot|po box|rm|room|ste|suite|unit)\b)",
+_UNIT = re.compile(
+    r"(?:#|\b(?:apt|apartment|fl|floor|lot|po box|rm|room|ste|suite|unit)\b\.?)\s*#?\s*[\w-]+",
     re.IGNORECASE,
 )
-_STREET_ADDRESS_ONLY = re.compile(
-    r"^\d+\s+.*\b(?:ave|avenue|blvd|boulevard|cir|circle|ct|court|dr|drive|hwy|highway|ln|lane|loop|pkwy|parkway|"
-    r"pl|place|rd|road|rte|route|rt|st|street|ter|terrace|trail|trl|way)\b\.?$",
+_HOUSE_NUMBER_AT_EDGE = re.compile(r"^\W*\d+[a-z]?\b|\b\d+[a-z]?\W*$", re.IGNORECASE)
+_STREET_WORD = re.compile(
+    # English
+    r"\b(?:st|street|rd|road|ave?|avenue|blvd|boulevard|dr|drive|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|"
+    r"pkwy|parkway|ter|terrace|trl|trail|rte?|route|loop|pike|turnpike|sq|square|pde|parade|cres|crescent|close|quay|"
+    r"broadway|"
+    # French
+    r"rue|chemin|all[ée]e|impasse|quai|cours|chauss[ée]e|"
+    # Spanish and Portuguese
+    r"calle|avda|avenida|carretera|ctra|paseo|plaza|calzada|camino|ronda|rua|estrada|pra[çc]a|travessa|alameda|rodovia|"
+    # Italian
+    r"via|viale|piazza|piazzale|corso|largo|strada|vicolo|"
+    # Czech
+    r"ulice|ul|t[řr][íi]da|n[áa]m[ěe]st[íi]|n[áa]m|n[áa]b[řr]e[žz][íi])\b" r"|\bc/"
+    # German and Dutch, usually compounded with the street name
+    r"|(?:straße|strasse|str|straat|laan|weg|gasse|platz|plein|gracht|kade|dijk|allee|damm|ufer|ring)\b",
     re.IGNORECASE,
 )
 _EMBEDDED_ADDRESS_SEPARATOR = re.compile(r"\s+[-\u2013\u2014]\s+")
@@ -134,18 +147,20 @@ def _strip_address_suffix(text: str, suffix: str) -> str | None:
     return _TRAILING_SEPARATOR.sub("", text[: match.start()])
 
 
+def _is_street_address(value: str) -> bool:
+    value = _UNIT.sub("", value)
+    return bool(_STREET_WORD.search(value)) and any(_HOUSE_NUMBER_AT_EDGE.search(part) for part in value.split(","))
+
+
 def split_host_name(address_line1: object, address_line2: object) -> str:
     """Return the host business/building name from addressLine1, if any.
 
-    Amazon puts the name of the business hosting a locker (for example
-    "Staples" or "Cumberland Farms 202") in addressLine1 and the street
-    address in addressLine2. Store names can contain digits, so a house
-    number in addressLine2 is used to distinguish a host name from a street
-    address in addressLine1.
+    Amazon often puts the name of the business hosting a locker in addressLine1
+    and the street address in addressLine2. Anything ambiguous is left in place.
     """
     line1 = _clean_address_part(address_line1)
     line2 = _clean_address_part(address_line2)
-    if not line1 or not line2 or not re.search(r"\d", line2):
+    if not line1 or not _is_street_address(line2):
         return ""
     host = _strip_address_suffix(line1, line2)
     street_number = _leading_house_number(line2)
@@ -158,12 +173,7 @@ def split_host_name(address_line1: object, address_line2: object) -> str:
     host = _TRAILING_SEPARATOR.sub("", host)
     if not host or not re.search(r"[A-Za-z]", host):
         return ""
-    if _UNIT_ADDRESS_LINE.match(host):
-        return ""
-    host_number = _leading_house_number(host)
-    if host_number and host_number == street_number:
-        return ""
-    if _STREET_ADDRESS_ONLY.match(host):
+    if _UNIT.match(host) or _HOUSE_NUMBER_AT_EDGE.search(host) or _STREET_WORD.search(host):
         return ""
     return host
 
