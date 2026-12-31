@@ -15,5 +15,10 @@ class NineRoundSpider(SitemapSpider, StructuredDataSpider):
     name_is_branch = True
 
     def post_process_item(self, item: Feature, response, ld_data: dict, **kwargs):
+        # The source has stray U+202A (left-to-right embedding) characters
+        item["branch"] = item["branch"].split("-", 1)[-1].replace("\u202a", "").strip()
+        item["street_address"] = item["street_address"].replace("\u202a", "")
+        if item.get("facebook") == "https://www.facebook.com/9RoundOfficial":
+            del item["facebook"]
         apply_category(Categories.GYM, item)
         yield item
