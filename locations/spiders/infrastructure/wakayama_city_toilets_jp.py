@@ -6,7 +6,7 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
-from locations.hours import DAYS_WEEKDAY, OpeningHours
+from locations.hours import DAYS, DAYS_WEEKDAY, DAYS_WEEKEND, OpeningHours
 from locations.items import Feature
 
 
@@ -39,10 +39,12 @@ class WakayamaCityToiletsJPSpider(Spider):
             item["state"] = row["所在地_都道府県"]
             # Most other notes describe office hours or closing days in free text.
             if row["利用可能時間特記事項"] == "終日":
-                item["opening_hours"] = "24/7"
+                item["opening_hours"] = OpeningHours()
+                item["opening_hours"].add_days_range(DAYS, "00:00", "23:59")
             elif row["利用可能時間特記事項"] == "土、日、祝、12/29～1/3利用不可":
                 item["opening_hours"] = OpeningHours()
                 item["opening_hours"].add_days_range(DAYS_WEEKDAY, row["利用開始時間"], row["利用終了時間"])
+                item["opening_hours"].set_closed(DAYS_WEEKEND)
 
             apply_category(Categories.TOILETS, item)
             # An empty value means unknown.
