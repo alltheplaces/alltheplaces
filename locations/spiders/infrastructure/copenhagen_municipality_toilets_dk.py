@@ -29,6 +29,8 @@ class CopenhagenMunicipalityToiletsDKSpider(JSONBlobSpider):
         # Not in service yet
         if feature["status"] == "IkkeSatIDriftEndnu":
             return
+        # "id" looks like a row number in an aggregated view; coordinates should be more stable.
+        item["ref"] = "{},{}".format(*feature["geometry"]["coordinates"])
         # Several units at one place are merged into one record, with their values joined by ";".
         item["street_address"] = feature["vejnavn_husnummer"].split(";")[0]
         item["postcode"], item["city"] = feature["postnummer"].split(";")[0].split(" ", 1)
