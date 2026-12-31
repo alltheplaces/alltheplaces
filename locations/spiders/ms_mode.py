@@ -12,7 +12,7 @@ class MsModeSpider(JSONBlobSpider):
     name_is_branch = True
 
     def post_process_item(self, item, response, feature):
-        item["street_address"] = merge_address_lines([feature["address1"], feature["address2"]])
+        item["street_address"] = merge_address_lines([feature["address1"].removeprefix(". "), feature["address2"]])
         if "storeHours" in feature:
             item["opening_hours"] = OpeningHours()
             item["opening_hours"].add_ranges_from_string(feature["storeHours"].replace("<br>", ";"), days=DAYS_NL)
