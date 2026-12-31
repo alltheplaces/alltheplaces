@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 from scrapy.http import JsonRequest, Response
@@ -27,6 +28,9 @@ class HdfcBankINSpider(Spider):
             if not location:
                 continue
             item = DictParser.parse(location)
+            if not re.fullmatch(r"\d\d(\.\d+)?,\d\d(\.\d+)?", f'{location["latitude"]},{location["longitude"]}'):
+                # Most ATMs have "No" instead of coordinates, and a few offices have typos like "17.3576.41".
+                item["lat"] = item["lon"] = None
             item["branch"] = item.pop("name").replace("_", " ").removesuffix(" ATM")
             item["state"] = location.get("geographicalState").replace("_", " ")
             item["city"] = item["city"].replace("_", " ")
