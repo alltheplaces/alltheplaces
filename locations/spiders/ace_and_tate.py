@@ -19,5 +19,7 @@ class AceAndTateSpider(SitemapSpider, StructuredDataSpider):
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
         item["website"] = response.url
+        # JSON-LD streetAddress omits the house number
+        item["street_address"] = response.xpath('//p/a[contains(@href, "maps.google.com")]/text()').get()
         apply_category(Categories.SHOP_OPTICIAN, item)
         yield item
