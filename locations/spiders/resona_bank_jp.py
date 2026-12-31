@@ -56,6 +56,8 @@ class ResonaBankJPSpider(Spider):
             # View Altte ATMs (storeType 8) are run by another operator.
             if store_type == 8:
                 continue
+            if "廃止済" in store["name"]:
+                continue
 
             bank = BANKS[store["type"]]
             item = Feature()
