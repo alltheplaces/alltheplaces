@@ -34,7 +34,8 @@ class Frp2iFRSpider(SitemapSpider):
                 oh.set_closed(sanitise_day(day_fr, DAYS_FR))
             else:
                 oh.add_ranges_from_string(f"{day_fr} {' '.join(cells)}", DAYS_FR)
-        item["opening_hours"] = oh
+        if oh.day_hours:  # all days "fermé" is an unfilled default on the site
+            item["opening_hours"] = oh
 
         apply_category(Categories.SHOP_COMPUTER, item)
         # Only the store's own "Nos spécialités" pictograms; the affiliate carousel lists other businesses.
