@@ -25,7 +25,7 @@ class UberallSpider(Spider):
         yield JsonRequest(url=f"https://uberall.com/api/storefinders/{self.key}/locations/all")
 
     def parse(self, response: TextResponse) -> Iterable[Feature]:
-        if response.json()["status"] != "SUCCESS":
+        if response.json()["status"].upper() != "SUCCESS":
             self.logger.warning("Request failed")
 
         for feature in response.json()["response"]["locations"]:
