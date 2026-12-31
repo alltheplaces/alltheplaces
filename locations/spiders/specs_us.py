@@ -1,6 +1,6 @@
 from typing import Iterable
 
-from chompjs import chompjs
+import chompjs
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
 
@@ -42,17 +42,18 @@ class SpecsUSSpider(SitemapSpider):
         item["email"] = address["email"]
         item["website"] = response.url
         item["extras"]["ref:google:place_id"] = address["googlePlaceId"]
-        item["opening_hours"] = self.parse_hours(store["hours"])
-        apply_category(Categories.SHOP_ALCOHOL, item)
-        yield item
-
-    @staticmethod
-    def parse_hours(hours: dict) -> OpeningHours:
         oh = OpeningHours()
         for day, key in zip(DAYS, DAYS_FULL):
             key = key.lower()
-            if hours[f"{key}Closed"]:
+            if store["hours"][f"{key}Closed"]:
                 oh.set_closed(day)
-            else:
-                oh.add_range(day, hours[f"{key}OpeningHours"][11:16], hours[f"{key}ClosingHours"][11:16], "%H:%M")
-        return oh
+                continue
+            opens = store["hours"][f"{key}OpeningHours"][11:16]
+            closes = store["hours"][f"{key}ClosingHours"][11:16]
+            if opens > closes:  # Source typo, e.g. 22:00-21:00; partial hours would read as closed
+                break
+            oh.add_range(day, opens, closes)
+        else:
+            item["opening_hours"] = oh
+        apply_category(Categories.SHOP_ALCOHOL, item)
+        yield item
