@@ -19,8 +19,9 @@ class PistaHouseINSpider(Spider):
         panels = {}
         for panel in response.css("div.js-tab-panel"):
             handle = panel.attrib["id"].removeprefix("store-selector-tab-")
-            text = " ".join(" ".join(panel.css(".rte *::text").getall()).split())
-            panels[handle] = text
+            # Skip the "Pista House <branch>" heading above the address
+            lines = panel.css(".rte").xpath('.//text()[not(parent::strong[starts-with(., "Pista ")])]').getall()
+            panels[handle] = " ".join(" ".join(lines).split())
 
         for marker in response.css("li[data-latitude]"):
             if not marker.attrib.get("data-name"):
@@ -37,19 +38,6 @@ class PistaHouseINSpider(Spider):
                 if not any(char.isdigit() for char in address[: match.start()]):
                     address = address[match.end() :]
             address = re.split(r",?\s*Mobile( Number)?\s*[:\-]?\s*\d{10}", address)[0]
-            if address.lower().startswith("pista house"):
-                first, _, rest = address.partition(",")
-                if any(char.isdigit() for char in first):
-                    address = re.sub(r"^pista house\s*-?\s*", "", address, flags=re.IGNORECASE)
-                    first, _, rest = address.partition(",")
-                    if item["branch"].lower() in first.lower():
-                        cut = first.lower().find(item["branch"].lower()) + len(item["branch"])
-                        tail = first[cut:].strip(" :-")
-                        address = tail + (f",{rest}" if rest else "") if tail else rest
-                    else:
-                        address = re.sub(rf"^{re.escape(item['branch'])}\s*:?\s*", "", address, flags=re.IGNORECASE)
-                else:
-                    address = rest
             if match := re.search(rf",\s*({'|'.join(STATES)})\s+(\d{{6}})", address):
                 item["state"] = match.group(1)
                 item["postcode"] = match.group(2)
