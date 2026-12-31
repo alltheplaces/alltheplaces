@@ -56,7 +56,8 @@ class PistaHouseINSpider(Spider):
                 before = [part.strip() for part in address[: match.start()].split(",") if part.strip()]
                 if before:
                     item["city"] = before[-1]
-            item["street_address"] = address.strip(" ,.")
+            item["addr_full"] = address.strip(" ,.")
+            item["branch"] = re.sub(r"^pista house\s*[-|]?\s*", "", item["branch"], flags=re.IGNORECASE)
 
             apply_category(Categories.SHOP_BAKERY, item)
             yield item
