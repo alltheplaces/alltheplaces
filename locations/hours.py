@@ -1031,6 +1031,32 @@ NAMED_DAY_RANGES_KR: Final[_NAMED_DAYS_MAPPER] = {
     "연중": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
 }
 
+# Between two days these always mean a range, unlike "and" or ",".
+DAY_RANGE_DELIMITERS = [
+    "-",
+    "–",
+    "—",
+    "―",
+    "‒",
+    "−",
+    "~",
+    "to",
+    "thru",
+    "through",
+    "until",
+    "bis",
+    "a",
+    "al",
+    "fino al",
+    "au",
+    "à",
+    "do",
+    "по",
+    "до",
+    "έως",
+    "至",
+]
+
 DELIMITERS_EN = [
     "-",
     "–",
@@ -1479,6 +1505,18 @@ class OpeningHours:
             end_days.append("|".join(day_synonyms[DAYS[j]]))
         end_days_string = r"(?<!\w)(" + r"|".join(end_days) + r")(?!\w)"
         days_regex_parts.append(start_day_string + OpeningHours.delimiters_regex(delimiters) + end_days_string)
+
+        # Other ranges can also wrap around the end of the week, for
+        # example "Thursday to Monday", but "Fri and Mon" is two days.
+        range_delimiters = [delimiter for delimiter in delimiters if delimiter.strip() in DAY_RANGE_DELIMITERS]
+        if range_delimiters:
+            for i in range(1, 6, 1):
+                start_day_string = r"(?<!\w)(" + r"|".join(day_synonyms[DAYS[i]]) + r")(?!\w)"
+                end_days = ["|".join(day_synonyms[day]) for day in DAYS[:i]]
+                end_days_string = r"(?<!\w)(" + r"|".join(end_days) + r")(?!\w)"
+                days_regex_parts.append(
+                    start_day_string + OpeningHours.delimiters_regex(range_delimiters) + end_days_string
+                )
 
         return days_regex_parts
 

@@ -14,6 +14,7 @@ from locations.hours import (
     DAYS_RU,
     DAYS_TR,
     DAYS_UA,
+    DELIMITERS_DE,
     DELIMITERS_ES,
     DELIMITERS_IT,
     DELIMITERS_RU,
@@ -490,6 +491,38 @@ def test_oh_as_bool():
     o = OpeningHours()
     o.set_closed("Mo")
     assert o
+
+
+@pytest.mark.parametrize(
+    "ranges_string,kwargs,expected",
+    [
+        ("Thursday to Monday 10:00-17:00", {}, "Mo,Th-Su 10:00-17:00"),
+        ("Fri-Mon 9am-12pm, 1pm-5pm", {}, "Mo,Fr-Su 09:00-12:00,13:00-17:00"),
+        ("Wed-Fri 9:00-17:00, Sat - Tue: Closed", {}, "Mo-Tu,Sa-Su closed; We-Fr 09:00-17:00"),
+        ("Do bis Mo 9:00-17:00", {"days": DAYS_DE, "delimiters": DELIMITERS_DE}, "Mo,Th-Su 09:00-17:00"),
+        ("Jueves a Lunes 9:00 a 17:00", {"days": DAYS_ES, "delimiters": DELIMITERS_ES}, "Mo,Th-Su 09:00-17:00"),
+    ],
+)
+def test_add_ranges_from_string_wrapping_around_the_week(ranges_string, kwargs, expected):
+    o = OpeningHours()
+    o.add_ranges_from_string(ranges_string, **kwargs)
+    assert o.as_opening_hours() == expected
+
+
+@pytest.mark.parametrize(
+    "ranges_string,kwargs",
+    [
+        ("Fri and Mon 9:00-17:00", {}),
+        ("Viernes y Lunes 9:00 a 17:00", {"days": DAYS_ES, "delimiters": DELIMITERS_ES}),
+        ("ven, lun 9:00-17:00", {"days": DAYS_IT, "delimiters": DELIMITERS_IT}),
+    ],
+)
+def test_add_ranges_from_string_two_days_do_not_wrap_around_the_week(ranges_string, kwargs):
+    o = OpeningHours()
+    o.add_ranges_from_string(ranges_string, **kwargs)
+    assert o.day_hours["Mo"]
+    assert not o.day_hours["Sa"]
+    assert not o.day_hours["Su"]
 
 
 def test_alternating_days_are_grouped():
