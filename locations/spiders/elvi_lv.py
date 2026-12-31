@@ -43,7 +43,7 @@ class ElviLVSpider(Spider):
 
         if hours := fields.get("Darba laiks"):
             if "Maijs" not in hours and "Sept" not in hours:  # one store publishes seasonal hours only
-                hours = re.sub(r"(\w)\.-", r"\1-", hours)
+                hours = re.sub(r"(\w)\.\s*-\s*", r"\1-", hours)
                 hours = re.sub(r"\b(Pk|Se|Sv|P|O|T|C|S)\.?, (Pk|Se|Sv|P|O|T|C|S)\b", r"\1-\2", hours)
                 if not re.search(r"P|Pk|Se|Sv", hours):
                     hours = "P-Sv " + hours
