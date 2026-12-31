@@ -1,5 +1,7 @@
 import json
+from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from scrapy import Spider
 from scrapy.http import Response
@@ -42,16 +44,7 @@ class HalfordsGBSpider(Spider):
                 item["street_address"] = merge_address_lines([item.pop("street_address"), data.get("address2")])
                 item["website"] = "https://www.halfords.com/locations/" + data["storeDetailsLink"]
 
-                oh = OpeningHours()
-                for day_time in data["storeHours"]["workingHours"]:
-                    for day, time in day_time.items():
-                        for open_close_time in time:
-                            if open_close_time in [{}, {"isToday": True}]:
-                                continue
-                            open_time = open_close_time.get("Start").strip()
-                            close_time = open_close_time.get("Finish").strip()
-                            oh.add_range(day=day, open_time=open_time, close_time=close_time)
-                item["opening_hours"] = oh
+                item["opening_hours"] = self.parse_hours(data["storeHours"])
 
                 if data["storePrefix"] == "Halfords Autocentre":
                     item.update(HALFORDS_AUTOCENTRE)
@@ -70,3 +63,21 @@ class HalfordsGBSpider(Spider):
                     item.update(HALFORDS_AUTOCENTRE)
                     apply_category(Categories.SHOP_CAR_REPAIR, item)
                 yield item
+
+    @staticmethod
+    def parse_hours(store_hours: dict) -> OpeningHours | None:
+        # The source gives the hours of the current week, with holiday hours in place of the
+        # usual ones. The usual hours are not known in a week with a holiday.
+        today = datetime.now(ZoneInfo("Europe/London")).date()
+        for holiday in store_hours.get("holidaysRaw") or []:
+            holiday_date = date(int(holiday["year"]), int(holiday["month"]), int(holiday["day"]))
+            if abs((holiday_date - today).days) < 7:
+                return None
+
+        oh = OpeningHours()
+        for day_time in store_hours["workingHours"]:
+            for day, times in day_time.items():
+                for time in times:
+                    if time.get("Start") and time.get("Finish"):
+                        oh.add_range(day, time["Start"].strip(), time["Finish"].strip())
+        return oh
