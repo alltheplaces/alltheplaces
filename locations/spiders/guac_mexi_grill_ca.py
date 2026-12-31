@@ -18,14 +18,14 @@ class GuacMexiGrillCASpider(Spider):
         for card in response.css("div.loc-card"):
             item = Feature()
             item["ref"] = card.css(".loc-num::text").get()
-            item["branch"] = city = card.css(".loc-city::text").get()
-            item["city"] = city
+            item["branch"] = card.css(".loc-city::text").get()
+            item["city"] = item["branch"].split(" — ")[0]
             item["state"] = card.attrib["data-prov"]
             item["country"] = "CA"
             item["lat"] = card.attrib["data-lat"]
             item["lon"] = card.attrib["data-lng"]
             address = " ".join(card.css(".loc-addr ::text").getall()).strip()
-            item["street_address"] = address
+            item["addr_full"] = address
             if match := re.search(r"[A-Z]\d[A-Z] ?\d[A-Z]\d", address):
                 item["postcode"] = match.group()
             item["phone"] = card.css(".loc-phone::text").get()
@@ -41,7 +41,9 @@ class GuacMexiGrillCASpider(Spider):
                     oh = OpeningHours()
                     try:
                         for segment in hours_text.split(" · "):
-                            oh.add_ranges_from_string(segment)
+                            days, times = segment.split(": ")
+                            for day in days.split(", "):
+                                oh.add_ranges_from_string(f"{day}: {times}")
                         item["opening_hours"] = oh
                     except Exception:
                         pass
