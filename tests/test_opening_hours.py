@@ -8,7 +8,9 @@ from locations.hours import (
     DAYS,
     DAYS_BG,
     DAYS_DE,
+    DAYS_DK,
     DAYS_ES,
+    DAYS_HU,
     DAYS_IT,
     DAYS_PL,
     DAYS_RU,
@@ -18,6 +20,7 @@ from locations.hours import (
     DELIMITERS_ES,
     DELIMITERS_IT,
     DELIMITERS_RU,
+    NAMED_DAY_RANGES_DK,
     NAMED_DAY_RANGES_IT,
     NAMED_DAY_RANGES_RU,
     NAMED_TIMES_IT,
@@ -477,6 +480,18 @@ def test_add_ranges_from_string():
         CLOSED_IT,
     )
     assert o.as_opening_hours() == "Mo-Fr 09:00-13:00,15:00-19:30; Sa 09:00-19:30; Su 10:00-13:00,15:00-19:30"
+
+
+def test_add_ranges_from_string_danish_weekdays():
+    o = OpeningHours()
+    o.add_ranges_from_string("Hverdage 10:00-18:00 Lørdag 10:00-16:00", DAYS_DK, NAMED_DAY_RANGES_DK)
+    assert o.as_opening_hours() == "Mo-Fr 10:00-18:00; Sa 10:00-16:00"
+
+
+def test_add_ranges_from_string_hungarian_sunday():
+    o = OpeningHours()
+    o.add_ranges_from_string("Hé-Pé 9:00-18:00 Szo 9:00-13:00 Va 10:00-12:00", DAYS_HU)
+    assert o.as_opening_hours() == "Mo-Fr 09:00-18:00; Sa 09:00-13:00; Su 10:00-12:00"
 
 
 def test_oh_as_bool():

@@ -339,7 +339,7 @@ DAYS_HU: Final[_DAYS_MAPPER] = {
     "Szombat": "Sa",
     "Szo": "Sa",
     # "Sz": "Sa",
-    "Va": "Sa",
+    "Va": "Su",
     "V": "Su",
     "Vasárnap": "Su",
     "Vasarnap": "Su",
@@ -991,7 +991,7 @@ DAYS_BY_FREQUENCY: Final[list[_DAYS_MAPPER]] = [
 ]
 
 NAMED_DAY_RANGES_DK: Final[_NAMED_DAYS_MAPPER] = {
-    "Hverdage": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],  # Weekdays
+    "Hverdage": ["Mo", "Tu", "We", "Th", "Fr"],  # Weekdays
 }
 
 NAMED_DAY_RANGES_SE: Final[_NAMED_DAYS_MAPPER] = {
