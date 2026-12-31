@@ -1,3 +1,4 @@
+import re
 from math import ceil
 from typing import Any, AsyncIterator
 
@@ -9,6 +10,8 @@ from locations.hours import DAYS_UA, OpeningHours
 from locations.items import Feature
 
 MEEST = {"brand": "Meest", "brand_wikidata": "Q25432124"}
+# Numbers are separated by almost anything, including single spaces, but can also be spaced or dashed inside
+PHONE = re.compile(r"\+?(?:3[ -]?8[ -]?)?0(?:[ -]?\d){9}(?!\d)|\+?\d{9,12}")
 
 
 class MeestUASpider(Spider):
@@ -35,7 +38,7 @@ class MeestUASpider(Spider):
             item["city"] = branch["city_name_ua"]
             item["postcode"] = branch["index"]
             if branch["phone"]:
-                item["phone"] = branch["phone"].replace(",", "; ").replace("  ", "; ")
+                item["phone"] = "; ".join(PHONE.findall(branch["phone"]))
 
             if branch["branch_type"] == "АПТ":
                 item.update(MEEST)
