@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any, Iterable
 
 from scrapy.http import Response
@@ -22,7 +23,16 @@ class AudemarsPiguetSpider(SitemapSpider):
             return
         item = DictParser.parse(store)
         item["ref"] = store["meta"]["id"]
-        item["branch"] = item.pop("name").removeprefix("Audemars Piguet ").removeprefix("Boutique ")
+        branch = " ".join(item.pop("name").split()).removeprefix("Audemars Piguet ").removeprefix("Boutique ")
+        branch = branch.removesuffix(" by Platinum Sands").removesuffix(" Boutique")
+        item["branch"] = "AP " + branch if branch.startswith("House ") else branch
+        if item["city"] == "Mexico":
+            item["city"] = "Mexico City"
+        street_address = item["street_address"].removeprefix("0, ")
+        # Drop a leading number which is repeated later in the line, e.g. "535, 535 E Hyman Ave"
+        street_address = re.sub(r"^(\d+), (?=.*\b\1[A-E]?\b)", "", street_address)
+        # Cut off a trailing city, state and country
+        item["street_address"] = re.split(rf", (?:{item['city']}|Miami Beach|Bal Harbour)(?=,|$)", street_address)[0]
         item["website"] = response.url
         item["email"] = store["emails"][0]
         item["opening_hours"] = YextAnswersSpider.parse_opening_hours(store["hours"])
