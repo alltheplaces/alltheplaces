@@ -31,6 +31,9 @@ class TopsAtSparSpider(Spider):
             location["Url"] = f'https://www.topsatspar.co.za/{location["Url"]}'
 
             item = DictParser.parse(location)
+            if not (-35 < location["GPSLat"] < -15 and 10 < location["GPSLong"] < 41):
+                # Missing (0), swapped or mistyped coordinates, all outside southern Africa.
+                item["lat"] = item["lon"] = None
             item["branch"] = re.sub(r"(?i)^tops(?:\s+at|\s*@)?\s+|\s+tops\b", "", item.pop("name"))
             apply_category(Categories.SHOP_ALCOHOL, item)
             yield item
