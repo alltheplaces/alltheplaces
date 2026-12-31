@@ -1,5 +1,6 @@
 import json
 import re
+from datetime import date
 
 import scrapy
 
@@ -30,6 +31,9 @@ class JohnstonAndMurphyUSSpider(scrapy.Spider):
                 store_id = re.search(r'data-store-id="(\d+)"', entry["infoWindowHtml"]).group(1)
                 coords[store_id] = (entry["latitude"], entry["longitude"])
 
+        # The hours are for the current week with no dates, so from Thanksgiving to New Year they aren't the regular ones.
+        holiday_season = not (1, 7) < (date.today().month, date.today().day) < (11, 19)
+
         for card in response.css("div.card-body.retailstores, div.card-body.factorystores"):
             item = Feature()
             item["ref"] = card.css("::attr(id)").get()
@@ -42,7 +46,8 @@ class JohnstonAndMurphyUSSpider(scrapy.Spider):
             item["website"] = response.urljoin(card.css("a.store-map::attr(href)").get())
             item["lat"], item["lon"] = coords[item["ref"]]
 
-            if hours := card.css(".store-hours-widget::attr(data-weekly-hours)").get():
+            hours = card.css(".store-hours-widget::attr(data-weekly-hours)").get()
+            if hours and not holiday_season:
                 oh = OpeningHours()
                 for entry in json.loads(hours):
                     if entry["open"]:
