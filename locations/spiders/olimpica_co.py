@@ -2,6 +2,7 @@ from typing import Any, AsyncIterator
 
 from scrapy import Spider
 from scrapy.http import JsonRequest, Response
+from w3lib.url import add_or_replace_parameter
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
@@ -56,3 +57,7 @@ class OlimpicaCOSpider(Spider):
             apply_category(Categories.SHOP_SUPERMARKET, item)
 
             yield item
+
+        paging = response.json()["paging"]
+        if paging["page"] < paging["pages"]:
+            yield JsonRequest(url=add_or_replace_parameter(response.url, "page", str(paging["page"] + 1)))
