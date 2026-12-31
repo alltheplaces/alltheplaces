@@ -42,7 +42,8 @@ class SaitamaPrefecturePublicWifiJPSpider(ArcGISFeatureServerSpider):
         item["ref"] = str(feature["NO"])
         item["name"] = feature["名称"].strip()
         if name_en := feature["名称_英語"]:
-            item["extras"]["name:en"] = name_en.strip()
+            # Some names have full-width spaces in them.
+            item["extras"]["name:en"] = " ".join(name_en.split())
         item["addr_full"] = feature["住所"]
         # Most links lead to the home page of the city.
         item["website"] = None
