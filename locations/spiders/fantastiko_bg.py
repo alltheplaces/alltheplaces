@@ -34,7 +34,7 @@ class FantastikoBGSpider(SitemapSpider, StructuredDataSpider):
             return item
         open_time = ":".join([time_item.zfill(2) for time_item in opening_hours[0].split(":")])
         close_time = ":".join([time_item.zfill(2) for time_item in opening_hours[1].split(":")])
-        item["opening_hours"] = f"{open_time}-{close_time}"
+        item["opening_hours"] = f"Mo-Su {open_time}-{close_time}"
 
         item["facebook"] = None
         item["phone"] = None
