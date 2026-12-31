@@ -37,7 +37,8 @@ class ElviLVSpider(Spider):
             item["addr_full"] = address
             if postcode := re.search(r"LV[-\s]*(\d{4})", address):
                 item["postcode"] = f"LV-{postcode.group(1)}"
-        item["phone"] = fields.get("Tālruņa numurs")
+        if phone := fields.get("Tālruņa numurs"):
+            item["phone"] = phone.replace(",", ";")
         item["email"] = fields.get("E-pasts")
 
         if hours := fields.get("Darba laiks"):
