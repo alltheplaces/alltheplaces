@@ -21,7 +21,7 @@ class BostonPizzaSpider(scrapy.Spider):
     def parse_restaurants(self, response):
         for store in response.json()["map"]["response"]:
             properties = {
-                "phone": store["restaurantPhoneNumber"],
+                "phone": store["restaurantPhoneNumber"].removeprefix("001"),
                 "country": store["country"],
                 "ref": store["identifier"],
                 "street_address": store["address"],
@@ -30,7 +30,7 @@ class BostonPizzaSpider(scrapy.Spider):
                 "postcode": store["postalCode"],
                 "website": response.urljoin(store["restaurantPage"]),
                 "state": store["province"],
-                "name": store["restaurantName"],
+                "branch": store["restaurantName"],
                 "lon": store["longitude"],
             }
             yield Feature(**properties)
