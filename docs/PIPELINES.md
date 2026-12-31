@@ -60,6 +60,10 @@ We attempt to extract the postcode from `Items` in Ireland or Great Britain that
 
 We apply the `https` scheme to Items with `image` that are missing a URL scheme.
 
+## `URLCleanUpPipeline`
+
+We decode Punycode-encoded (IDNA) hostnames in `website` and `image` URLs into Unicode (for example, `https://www.xn--nni-hoa.ch/` becomes `https://www.nüni.ch/`).
+
 ## `DropLogoPipeline`
 
 Items with `image` that mentions `logo` or `favicon` get dropped.

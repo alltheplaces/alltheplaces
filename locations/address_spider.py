@@ -21,6 +21,7 @@ class AddressSpider(Spider):
                 "locations.pipelines.geojson_geometry_reprojection.GeoJSONGeometryReprojectionPipeline": None,
                 "locations.pipelines.extract_gb_postcode.ExtractGBPostcodePipeline": None,
                 "locations.pipelines.assert_url_scheme.AssertURLSchemePipeline": None,
+                "locations.pipelines.url_clean_up.URLCleanUpPipeline": None,
                 "locations.pipelines.drop_logo.DropLogoPipeline": None,
                 "locations.pipelines.closed.ClosePipeline": None,
                 "locations.pipelines.apply_nsi_categories.ApplyNSICategoriesPipeline": None,
