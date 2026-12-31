@@ -12,7 +12,7 @@ class ToppersPizzaCASpider(Spider):
     item_attributes = {"brand": "Topper's Pizza", "brand_wikidata": "Q7825105"}
     allowed_domains = ["toppers.ca"]
     start_urls = ["https://orderonline.toppers.ca/"]
-    custom_settings = {"ROBOTSTXT_OBEY": False}
+    requires_proxy = "CA"
 
     def parse(self, response):
         pattern = re.compile(
@@ -28,21 +28,18 @@ class ToppersPizzaCASpider(Spider):
             ).groups()
             item["website"] = url
             item["ref"] = url.split("//", 1)[1].split(".", 1)[0]
-            for separator in (" - ", "—"):
-                if separator in name:
-                    item["branch"] = name.split(separator, 1)[1].strip()
-                    break
+            item["branch"] = re.split(" - |—", name, maxsplit=1)[-1]
             yield response.follow(url, callback=self.parse_store, meta={"item": item})
 
     def parse_store(self, response):
         item = response.meta["item"]
+        item["phone"] = response.xpath('//font[starts-with(., "Phone:")]/text()').re_first(r"Phone: (.+)")
         oh = OpeningHours()
         for row in response.css(".hrs-list li"):
             day = sanitise_day(row.css(".hrs-day::text").get().replace(":", ""))
             hours = row.css(".hrs-time::text").get()
-            if day and hours:
-                open_time, close_time = hours.split(" - ")
-                oh.add_range(day, open_time, close_time, time_format="%I:%M %p")
+            open_time, close_time = hours.split(" - ")
+            oh.add_range(day, open_time, close_time, time_format="%I:%M %p")
         item["opening_hours"] = oh
         apply_category(Categories.FAST_FOOD, item)
         yield item
