@@ -25,10 +25,6 @@ class HyundaiBWNAZASpider(JSONBlobSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["website"] = response.urljoin("/dealers/" + feature["slug"])
 
-        if feature["long"] > 180:
-            # One dealer has the longitude 4715509.18.
-            item["lat"] = item["lon"] = None
-
         for key in ("phone", "email"):
             if (value := feature[key]) and value.startswith("obf:"):
                 # The API publishes contact details reversed and base64 encoded.
