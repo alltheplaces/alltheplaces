@@ -23,7 +23,7 @@ class MazdaTWSpider(Spider):
 
         for faq in props["faqs"]:
             details = Selector(text=json.loads('"' + faq["content"] + '"'))
-            item = Feature(ref=faq["title"], branch=faq["title"], website=response.url)
+            item = Feature(ref=faq["title"], branch=faq["title"], website=self.start_urls[0])
             item["operator"] = details.xpath('substring-before(//strong, "服務電話")').get()
             item["addr_full"] = details.xpath('substring-after(//p[contains(., "地址")], "：")').get()
             item["phone"] = details.xpath('substring-after(//p[contains(., "聯絡電話")], "：")').get()
