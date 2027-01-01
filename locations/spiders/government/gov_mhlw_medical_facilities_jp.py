@@ -12,6 +12,7 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS_JP, OpeningHours
 from locations.items import Feature
 from locations.lang_utils import katakana_to_hiragana
+from locations.licenses import Licenses
 
 # The source files use one character day names as column prefixes.
 DAY_PREFIXES = [(prefix, day) for prefix, day in DAYS_JP.items() if len(prefix) == 1]
@@ -158,14 +159,11 @@ class GovMhlwMedicalFacilitiesJPSpider(Spider):
     allowed_domains = ["www.mhlw.go.jp"]
     # The clinic and dental zip files take longer than the default 15 seconds to download.
     custom_settings = {"DOWNLOAD_TIMEOUT": 60}
-    dataset_attributes = {
+    dataset_attributes = Licenses.JP_PDLv1.value | {
         "attribution": "required",
         "attribution:name:ja": "厚生労働省 医療情報ネット",
         "attribution:name:en": "Ministry of Health, Labour and Welfare",
         "attribution:website": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html",
-        "license": "Public Data License (Version 1.0)",
-        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
-        "use:commercial": "permit",
     }
     tables = {
         "01-1_hospital_facility_info": ("parse_hospital", "01-2_hospital_speciality_hours"),
