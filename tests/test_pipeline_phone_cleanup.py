@@ -124,6 +124,24 @@ def test_all_zeros():
     assert not item.get("phone")
 
 
+def test_all_zeros_after_country_code():
+    item, pipeline, spider = get_objects("+4800000000", "PL")
+    pipeline.process_item(item)
+    assert not item.get("phone")
+
+
+def test_zero_national_number_in_lists_and_extensions():
+    for raw, country, expected in [
+        ("+4800000000; +80000000000; +4800000001", None, "+800 0000 0000;+4800000001"),
+        ("+4800000000;221234567", "PL", "+4800000000;221234567"),
+        ("+4800000000;00000000", "PL", ""),
+        ("tel:+4800000000;ext=321", "PL", ""),
+    ]:
+        item, pipeline, spider = get_objects(raw, country)
+        pipeline.process_item(item)
+        assert item.get("phone") == expected, raw
+
+
 def test_french_special_rate_numbers_stay_national():
     for raw, country, expected in [
         ("0 820 123 456", "FR", "0 820 12 34 56"),
