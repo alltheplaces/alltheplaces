@@ -1,3 +1,5 @@
+import re
+
 import chompjs
 from scrapy.http import Response
 from scrapy.spiders import SitemapSpider
@@ -15,26 +17,20 @@ class SiConTeITSpider(SitemapSpider):
     sitemap_urls = ["https://www.siconte.it/sitemap.xml"]
     sitemap_follow = [r"/wpsl_stores-sitemap\.xml$"]
     sitemap_rules = [(r"/punti-vendita/[^/]+/$", "parse")]
+    requires_proxy = "IT"
 
     def parse(self, response: Response, **kwargs):
         location = chompjs.parse_js_object(response.text[response.text.index("wpslMap_0") :])["locations"][0]
         item = DictParser.parse(location)
         item["street_address"] = item.pop("addr_full")
-        item["branch"] = location["store"]
+        item["branch"] = re.sub(r"^(Market|Supermercato|Superstore) ", "", location["store"])
         item["website"] = response.url
         apply_category(Categories.SHOP_SUPERMARKET, item)
 
-        address = response.xpath("//h6[normalize-space()='INDIRIZZO']/following-sibling::p//text()")
-        postcode = address.re_first(r"\b\d{5}\b")
-        if postcode and postcode != item["postcode"]:
-            del item["postcode"]
-
-        # Porto Recanati shows the pin for Recanati.
-        if (item["ref"], item["lat"], item["lon"]) == (6037, "43.400403", "13.556149"):
-            del item["lat"], item["lon"]
-        # These stores list different numbers in the store finder.
-        if item["ref"] not in {5929, 6001, 20358, 16371, 5890}:
-            item["phone"] = response.xpath("//h6[normalize-space()='TELEFONO']/following-sibling::p[1]//text()").get()
+        item["postcode"] = response.xpath("//h6[normalize-space()='INDIRIZZO']/following-sibling::p//text()").re_first(
+            r"\b\d{5}\b", item["postcode"]
+        )
+        item["phone"] = response.xpath("//h6[normalize-space()='TELEFONO']/following-sibling::p[1]//text()").get()
 
         hours = " ".join(response.xpath("//h6[normalize-space()='ORARI']/following-sibling::p//text()").getall())
         if "Temporaneamente chiuso" in hours:
