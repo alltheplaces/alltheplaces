@@ -25,6 +25,8 @@ class GlsCZHRHUROSISKSpider(Spider):
             # Uninstalled lockers and test entries.
             if location.get("description") == "ODINSTALOVÁNO" or re.search(r"\btest\b", location["name"], re.I):
                 continue
+            if location["contact"]["address"].startswith("Testna adresa"):
+                continue
             item = Feature()
             item["ref"] = location["id"]
             item["lat"], item["lon"] = location["location"]
