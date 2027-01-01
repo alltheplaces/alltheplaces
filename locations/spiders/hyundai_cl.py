@@ -55,7 +55,8 @@ class HyundaiCLSpider(JSONBlobSpider):
             text = hours
             if service_hours:
                 text = {"ventas": hours, "servicio-tecnico": service_hours}.get(department)
-            if text:
+            # "Atención Viernes: ..." looks like a temporary or truncated notice, not the weekly hours
+            if text and not feature["times"].startswith("Atención Viernes"):
                 if "/ vie " in text:
                     text = text.replace("lunes a viernes", "lunes a jueves")
                 text = re.sub(r"(?<=\d) (?:y )?(?=\d{1,2}:)", "-", text.replace("–", "-"))
