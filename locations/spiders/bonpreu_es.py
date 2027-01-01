@@ -20,7 +20,12 @@ class BonpreuESSpider(scrapy.Spider):
         for location in json.loads(data):
             if location["ensenya"] == "BONPREU" or location["ensenya"] == "BONPREU_RAPID":
                 item = Feature()
-                item["addr_full"] = location["direccio"]
+                address = location["direccio"]
+                # The weekly parser can misread kilometre markers, s/n and junctions.
+                if not address or re.search(r"\bkm\b|s/n|\bcant\.", address, re.I):
+                    item["addr_full"] = address
+                else:
+                    item["street_address"] = address
                 item["city"] = location["poblacio"]
                 item["postcode"] = location["codiPostal"]
                 item["phone"] = location["telefon"]
