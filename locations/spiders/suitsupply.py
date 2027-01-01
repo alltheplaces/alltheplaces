@@ -1,14 +1,19 @@
+import json
+import re
 from typing import Iterable
 
 from scrapy.http import TextResponse
 from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS_FULL, OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
 
 LOCAL_LOCALES = {
+    "AT": "de-at",
+    "BE": "nl-be",
+    "CH": "de-ch",
     "CN": "en-us",
     "HK": "en-us",
     "DE": "de-de",
@@ -17,6 +22,7 @@ LOCAL_LOCALES = {
     "IT": "it-it",
     "KR": "ko-kr",
     "NL": "nl-nl",
+    "PL": "pl-pl",
     "SE": "sv-se",
 }
 
@@ -29,17 +35,27 @@ class SuitsupplySpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/en-us/stores/[^/]+$", "parse_sd")]
     wanted_types = ["ClothingStore"]
     name_is_branch = True
-    # Cloudflare returns 403 when Scrapy's default Accept-Encoding (br, zstd) is sent
-    custom_settings = {"DEFAULT_REQUEST_HEADERS": {"Accept-Encoding": "gzip, deflate"}}
+    requires_proxy = True  # Cloudflare returns 403 to CI
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        if response.xpath('//*[@data-testid="store-detail-opening-hours-trigger-button"][text()="Coming soon"]'):
+            return
+
         locale = LOCAL_LOCALES.get(item["country"], f"en-{item['country'].lower()}")
+        if "/brussels-" in response.url:
+            locale = "fr-be"
         item["website"] = response.url.replace("en-us", locale)
 
         item["opening_hours"] = OpeningHours()
-        for day in DAYS_FULL:
-            hours = response.xpath(f'//*[@data-testid="store-detail-opening-hours-time-{day.lower()}"]/text()').get()
-            item["opening_hours"].add_ranges_from_string(f"{day} {hours}")
+        hours = re.search(r'openingHours\\",\\"({.+?}})', response.text).group(1)
+        for day, rule in json.loads(hours.replace("\\", "")).items():
+            # Only the next 7 dates are listed, and "holiday" is not set on all public holidays
+            if rule["holiday"] or rule["date"].endswith(("-01-01", "-12-25")):
+                continue
+            if rule["closed"]:
+                item["opening_hours"].set_closed(sanitise_day(day))
+            else:
+                item["opening_hours"].add_range(sanitise_day(day), rule["open"], rule["close"])
 
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item
