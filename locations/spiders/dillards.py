@@ -6,6 +6,7 @@ from scrapy.spiders import SitemapSpider
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.structured_data_spider import StructuredDataSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class DillardsSpider(SitemapSpider, StructuredDataSpider):
@@ -17,6 +18,7 @@ class DillardsSpider(SitemapSpider, StructuredDataSpider):
     sitemap_rules = [(r"/stores/[^/]+/[^/]+/(\d+)$", "parse")]
     wanted_types = ["DepartmentStore"]
     requires_proxy = "US"
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         item["branch"] = item.pop("name").removeprefix("Dillard's ").split(" in ", 1)[0]
