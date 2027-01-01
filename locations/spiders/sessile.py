@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import TextResponse
@@ -28,15 +29,22 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
             return  # Delivery-only listings, not physical shops
         for link in ld_data.get("sameAs", []):
             if "instagram.com" in link and "%20" not in link:  # %20: a display name, not a handle
-                set_social_media(item, SocialMedia.INSTAGRAM, link)
+                set_social_media(item, SocialMedia.INSTAGRAM, link.replace("/@", "/"))
             elif "place_id:" in link:
                 item["extras"]["ref:google:place_id"] = link.split("place_id:")[1]
-                # Coordinates of shops linked to a Google place appear to be Google's
-                item["lat"] = item["lon"] = None
-        if "flower-delivery-in-france" in item.get("image", ""):
+        item["lat"] = item["lon"] = None  # Mostly geocoded with Google, the geocoder of the rest is unknown
+        # Stock placeholder, AI generated picture, photo shared by unrelated shops
+        if re.search(r"flower-delivery-in-france|biggiesmalnar6|sessile-img-8510-1\.", item.get("image", "")):
             item["image"] = None
-        if "%20" in item.get("facebook", ""):
-            item["facebook"] = None  # A display name typed into the link field, not a page
+        if facebook := item.get("facebook"):
+            slug = facebook.rstrip("/").split("/")[-1]
+            # A name typed into the link field, not a page; usernames have at least 5 characters
+            if "%20" in slug or slug == item["name"] or len(slug) < 5:
+                item["facebook"] = None
+        # Dutch-speaking Belgium
+        if item["country"] == "BE" and re.match(r"1[5-9]|[2389]", item["postcode"]):
+            item["extras"]["website:fr"] = item["website"]
+            item["website"] = response.xpath('//link[@rel="alternate"][@hreflang="nl"]/@href').get()
         item["extras"]["website:orders"] = item["website"]
         for link in response.xpath('//link[@rel="alternate"][@hreflang!="fr"]'):
             item["extras"]["website:" + link.attrib["hreflang"]] = link.attrib["href"]
@@ -44,8 +52,9 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
         delivery_hours = LinkedDataParser.parse_opening_hours(
             {"openingHoursSpecification": delivery.get("businessDays")}
         ).as_opening_hours()
-        item["extras"]["opening_hours:delivery"] = delivery_hours
-        if item["opening_hours"].as_opening_hours() == delivery_hours == "Mo-Su 09:00-20:00":
-            item["opening_hours"] = None  # Platform default, not the shop's hours
+        if delivery_hours not in ("Mo-Su 09:00-20:00", "Mo-Fr 09:00-20:00"):  # Platform defaults
+            item["extras"]["opening_hours:delivery"] = delivery_hours
+        elif item["opening_hours"].as_opening_hours() == delivery_hours:
+            item["opening_hours"] = None
         apply_category(Categories.SHOP_FLORIST, item)
         yield item
