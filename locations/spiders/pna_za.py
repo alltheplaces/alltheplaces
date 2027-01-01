@@ -18,6 +18,7 @@ class PnaZASpider(CamoufoxSpider):
     handle_httpstatus_list = [403]
     captcha_type = "cloudflare_turnstile"
     captcha_selector_indicating_success = '//*[@class="goreview-store-grid"]'
+    requires_proxy = True
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         for store in response.xpath('//*[@class="goreview-store-card"]'):
@@ -29,7 +30,7 @@ class PnaZASpider(CamoufoxSpider):
             item["city"] = store.xpath('.//*[@class="goreview-store-city"]/text()').get()
             item["ref"] = f'{name}, {item["city"]}'
             item["addr_full"] = store.xpath('.//*[@class="goreview-store-address"]/text()').get()
-            item["state"] = store.xpath("./@data-province").get().title()
+            item["state"] = store.xpath("./@data-province").get().title().replace("Kwazulu", "KwaZulu")
             item["phone"] = store.xpath('.//a[contains(@href, "tel:")]/@href').get()
             if email := store.xpath(".//@data-cfemail").get():
                 item["email"] = decode_email(email)
