@@ -13,7 +13,6 @@ from locations.spiders.hyundai_kr import HYUNDAI_SHARED_ATTRIBUTES
 class HyundaiPESpider(JSONBlobSpider):
     name = "hyundai_pe"
     item_attributes = {**HYUNDAI_SHARED_ATTRIBUTES, "name": "Hyundai"}
-    name_is_branch = True
     start_urls = ["https://hyundai.pe/red-de-atencion/"]
 
     def extract_json(self, response):
@@ -32,9 +31,14 @@ class HyundaiPESpider(JSONBlobSpider):
             "Repuestos": Categories.SHOP_CAR_PARTS,
         }
         apply_category(categories[feature["type"]["name"]], item)
+        item["operator"] = item.pop("name")
         item["addr_full"], _, details = feature["content"].replace("<br>", "\n").partition("\n")
         matches = phonenumbers.PhoneNumberMatcher(details, "PE", leniency=phonenumbers.Leniency.POSSIBLE)
-        phones = "; ".join(match.raw_string for match in matches if phonenumbers.is_valid_number(match.number))
+        phones = "; ".join(
+            phonenumbers.format_number(match.number, phonenumbers.PhoneNumberFormat.E164)
+            for match in matches
+            if phonenumbers.is_valid_number(match.number)
+        )
         if "Solo WhatsApp" in details:
             set_social_media(item, SocialMedia.WHATSAPP, phones)
         else:
