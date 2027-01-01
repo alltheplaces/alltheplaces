@@ -21,7 +21,7 @@ class CargoFRSpider(SitemapSpider):
 
         item = Feature()
         item["ref"] = response.css("#LocationId::attr(value)").get()
-        item["branch"] = response.xpath("//title/text()").re_first(r"utilitaire (?:CarGo )?(.+?) \(")
+        item["branch"] = response.xpath("//title/text()").re_first(r"utilitaire (?:CarGo )?(.+?) \(").title()
         item["addr_full"] = response.css("span.address::text").get()
         item["phone"] = response.xpath('//div[contains(text(), "Téléphone :")]/text()').re_first(r":(.+)")
         item["lat"] = response.css(".latlong::attr(data-lat)").get()
