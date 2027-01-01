@@ -6,6 +6,7 @@ from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class CanacCASpider(JSONBlobSpider):
@@ -14,6 +15,7 @@ class CanacCASpider(JSONBlobSpider):
     start_urls = ["https://apisapcc.canac.ca/occ/v2/canac/stores?fields=FULL&pageSize=100&lang=en"]
     locations_key = "stores"
     needs_json_request = True
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def pre_process_data(self, feature: dict) -> None:
         feature.update(feature.pop("address"))
@@ -23,17 +25,9 @@ class CanacCASpider(JSONBlobSpider):
         item["branch"] = feature["displayName"]
         item["state"] = feature["region"]["isocodeShort"]
 
-        item["opening_hours"] = OpeningHours()
-        for day in feature["openingHours"]["weekDayOpeningList"]:
-            if day["closed"]:
-                item["opening_hours"].set_closed(day["weekDay"])
-            else:
-                item["opening_hours"].add_range(
-                    day["weekDay"],
-                    day["openingTime"]["formattedHour"],
-                    day["closingTime"]["formattedHour"],
-                    "%I:%M %p",
-                )
+        oh = OpeningHours()
+        oh.add_ranges_from_sap_dict(feature)
+        item["opening_hours"] = oh
 
         apply_category(Categories.SHOP_HARDWARE, item)
         yield item
