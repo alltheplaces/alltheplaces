@@ -493,6 +493,7 @@ class Categories(Enum):
     MILITARY_BUNKER = {"military": "bunker"}
     CULVERT = {"tunnel": "culvert"}
     FIRE_HYDRANT = {"emergency": "fire_hydrant"}
+    SUCTION_POINT = {"emergency": "suction_point"}
     KERB_GRATE = {
         "man_made": "manhole",
         "manhole": "drain",
