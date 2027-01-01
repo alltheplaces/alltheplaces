@@ -47,16 +47,28 @@ class WatsonsSpider(Spider):
             item["branch"] = item.pop("name")
             item["street_address"] = address["line1"]
             item["street"] = item["housenumber"] = None
+            # "0" and "." are the source's placeholders for an empty line2
+            item["addr_full"] = item["addr_full"].replace(", 0, ", ", ").replace(", ., ", ", ")
+            # Central hotline rather than a store number
+            if item["phone"] and item["phone"].endswith("79199999"):
+                item["phone"] = None
+            # Drop out of range source coordinates
+            if abs(float(item.get("lat") or 0)) > 90 or abs(float(item.get("lon") or 0)) > 180:
+                item["lat"] = item["lon"] = None
             if item["country"] in ("HK", "MO"):
                 item["brand"] = item["name"] = "屈臣氏 Watsons"
             if item["country"] == "MY":
                 item["state"], item["city"] = item["city"], None
             elif item["country"] == "SG":
                 item["state"] = item["city"] = None
-            elif item["country"] == "TH":
+            elif item["country"] in ("HK", "TH"):
                 item["city"] = None
+            elif item["country"] in ("TR", "TW"):
+                item["state"] = None
             elif "~" in item["city"]:
                 item["state"], item["city"] = item["city"].split("~")
+            if item["country"] == "PH":
+                item["state"] = item["state"].replace("_", " ")
             if item["city"] == item["state"]:
                 item["city"] = None
             item["website"] = response.urljoin(location["url"].split("?")[0]).replace("//api.", "//www.")
@@ -73,9 +85,10 @@ class WatsonsSpider(Spider):
     def parse_hours(opening_hours: dict) -> OpeningHours:
         oh = OpeningHours()
         for rule in opening_hours.get("weekDayOpeningList") or []:
-            if rule["closed"]:
-                continue
             day = DAYS[(rule["weekDayNum"] - 1) % 7] if "weekDayNum" in rule else DAYS_EN[rule["shortenedWeekDay"]]
+            if rule["closed"]:
+                oh.set_closed(day)
+                continue
             opening, closing = rule["openingTime"], rule["closingTime"]
             if opening == closing:
                 continue
