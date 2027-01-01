@@ -9,12 +9,13 @@ from locations.storefinders.storeify import StoreifySpider
 
 class KhoslaElectronicsINSpider(StoreifySpider):
     name = "khosla_electronics_in"
-    item_attributes = {"brand": "Khosla Electronics", "brand_wikidata": "Q142449914"}
+    item_attributes = {"name": "Khosla Electronics", "brand": "Khosla Electronics"}
     api_key = "nw80wu-pj.myshopify.com"
     domain = "https://www.khoslaonline.com"
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name")
+        item.pop("city", None)
         if feature["properties"]["id"] == 4888856:
             # Tobin Road: the source publishes coordinates in the USA for this Kolkata store
             item["lat"] = None
