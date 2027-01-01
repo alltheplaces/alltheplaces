@@ -501,6 +501,19 @@ def test_ld_lat_lon():
     assert i["lon"] == -73.98
 
 
+def test_ld_nested_location_coordinates():
+    i = LinkedDataParser.parse_ld({"Location": {"Geo": {"latitude": 40.75, "longitude": -73.98}}})
+    assert i["lat"] == 40.75
+    assert i["lon"] == -73.98
+
+
+def test_ld_text_location():
+    i = LinkedDataParser.parse_ld({"name": "Central Library", "location": "Main Street"})
+    assert i["name"] == "Central Library"
+    assert i.get("lat") is None
+    assert i.get("lon") is None
+
+
 def test_ld_zero_coordinates():
     i = LinkedDataParser.parse_ld({"geo": {"Latitude": 1, "latitude": 0, "longitude": 109.3333}})
     assert i["lat"] == 0
