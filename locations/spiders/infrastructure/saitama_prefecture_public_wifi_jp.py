@@ -57,7 +57,7 @@ class SaitamaPrefecturePublicWifiJPSpider(ArcGISFeatureServerSpider):
             item["operator"], item["operator_wikidata"] = feature["設置者"], wikidata
         apply_category(Categories.ANTENNA, item)
         apply_yes_no(Extras.WIFI, item, True)
-        # One record holds a password note instead of an SSID.
-        if "SecurityPassword" not in feature["SSID"]:
-            item["extras"]["internet_access:ssid"] = feature["SSID"]
+        # FREESPOT's SSID is really 'freespot'=SecurityPassword(AES), but the source loses the leading quote.
+        ssid = feature["SSID"]
+        item["extras"]["internet_access:ssid"] = f"'{ssid}" if ssid.startswith("freespot'=") else ssid
         yield item
