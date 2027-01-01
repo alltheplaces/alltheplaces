@@ -23,5 +23,8 @@ class MatasDKSpider(CrawlSpider, StructuredDataSpider):
         item["ref"] = response.url.rstrip("/").rsplit("/", 1)[-1]
         if item["phone"].startswith("00298"):
             item["country"] = "FO"
+        # Only a rolling week is published, so holiday hours would pass as regular ones
+        if '"holidayName":"' in response.text:
+            item["opening_hours"] = None
         apply_category(Categories.SHOP_CHEMIST, item)
         yield item
