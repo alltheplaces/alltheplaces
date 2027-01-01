@@ -6,7 +6,6 @@ from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class CanacCASpider(JSONBlobSpider):
@@ -15,7 +14,7 @@ class CanacCASpider(JSONBlobSpider):
     start_urls = ["https://apisapcc.canac.ca/occ/v2/canac/stores?fields=FULL&pageSize=100&lang=en"]
     locations_key = "stores"
     needs_json_request = True
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True  # Cloudflare returns 403 to CI
 
     def pre_process_data(self, feature: dict) -> None:
         feature.update(feature.pop("address"))
