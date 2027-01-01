@@ -2,18 +2,18 @@ import re
 import unicodedata
 from typing import Iterable
 
-from scrapy import Spider
-from scrapy.http import Request, Response
+from scrapy.http import Response
+from scrapy.linkextractors import LinkExtractor
+from scrapy.spiders import CrawlSpider, Rule
 
 from locations.categories import Categories, Extras, PaymentMethods, apply_category, apply_yes_no
 from locations.hours import DAYS, DAYS_JP, OpeningHours, day_range
 from locations.items import Feature
 
 LATLNG_RE = re.compile(r"LatLng\('([\d.]+)',\s*'([\d.]+)'\)")
-REGION_LINK_RE = re.compile(r"result\.php\?areaid=[a-z]+")
 
 
-class WendysFirstKitchenJPSpider(Spider):
+class WendysFirstKitchenJPSpider(CrawlSpider):
     name = "wendys_first_kitchen_jp"
     item_attributes = {
         "brand": "ウェンディーズ・ファーストキッチン",
@@ -23,18 +23,12 @@ class WendysFirstKitchenJPSpider(Spider):
             "brand:ja": "ウェンディーズ・ファーストキッチン",
         },
     }
+    allowed_domains = ["wendys-firstkitchen.co.jp"]
     start_urls = ["https://wendys-firstkitchen.co.jp/shop/"]
-
-    def parse(self, response: Response) -> Iterable[Request]:
-        seen: set[str] = set()
-        for href in response.xpath("//a[contains(@href, 'result.php?areaid=')]/@href").getall():
-            if (link := REGION_LINK_RE.search(href)) and link.group(0) not in seen:
-                seen.add(link.group(0))
-                yield response.follow(link.group(0), callback=self.parse_region)
-
-    def parse_region(self, response: Response) -> Iterable[Request]:
-        for detail_url in response.xpath("//a[contains(@class, 'tomap')]/@href").getall():
-            yield response.follow(detail_url, callback=self.parse_store)
+    rules = [
+        Rule(LinkExtractor(restrict_css="ul.area", allow=r"/shop/result\.php\?areaid=[a-z]+$"), follow=True),
+        Rule(LinkExtractor(restrict_css="a.tomap"), callback="parse_store"),
+    ]
 
     def parse_store(self, response: Response) -> Iterable[Feature]:
         item = Feature()
