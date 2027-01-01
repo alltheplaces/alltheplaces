@@ -180,7 +180,7 @@ class WPStoreLocatorSpider(Spider):
                     )
 
     def parse(self, response: TextResponse) -> Iterable[Feature]:
-        if response.text.strip() not in ("", "0"):
+        if response.text.strip() not in ("", '""', "0"):
             features = response.json()
         else:
             # Empty pages or "0" are sometimes returned when there are
