@@ -12,10 +12,7 @@ from locations.items import Feature
 class WakayamaCityWaterTanksJPSpider(Spider):
     name = "wakayama_city_water_tanks_jp"
     item_attributes = {"operator": "和歌山市", "operator_wikidata": "Q200747", "nsi_id": "N/A"}
-    dataset_attributes = {
-        "license": "Public Data License (Version 1.0)",
-        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
-        "attribution": "required",
+    dataset_attributes = Licenses.JP_PDLv1.value | {
         "attribution:name:ja": "和歌山市",
         "attribution:name:en": "Wakayama City",
         "attribution:website": "https://data.bodik.jp/dataset/302015_fire_hydrant",
