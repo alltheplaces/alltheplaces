@@ -41,5 +41,9 @@ class MotelOneSpider(scrapy.Spider):
         item["lat"] = lat
         item["lon"] = lon
         item["branch"] = item.pop("name").removeprefix("Motel One ")
+        if item.get("country") == "FR":
+            fr_url = response.xpath('//link[@rel="alternate"][@hreflang="fr"]/@href').get()
+            if fr_url:
+                item["website"] = fr_url
         apply_category(Categories.HOTEL, item)
         yield item
