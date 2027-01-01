@@ -20,16 +20,15 @@ class AktioJPSpider(Spider):
 
     def parse(self, response: TextResponse) -> Iterable[Request]:
         for spot in response.json():
-            # Group companies are listed on separate brand websites.
-            if spot["icon"] == "グループ会社":
+            # Other icons are head/regional offices, internal divisions, factories and group companies.
+            if spot["icon"] != "営業所・出張所":
                 continue
-            # RS南九州センター and RS南九州営業所 share one detail page.
-            yield response.follow(spot["url"], callback=self.parse_store, cb_kwargs={"spot": spot}, dont_filter=True)
+            yield response.follow(spot["url"], callback=self.parse_store, cb_kwargs={"spot": spot})
 
     def parse_store(self, response: TextResponse, spot: dict[str, str]) -> Iterable[Feature]:
         item = Feature()
         item["ref"] = spot["id"]
-        item["branch"] = spot["name"]
+        item["branch"] = spot["name"].split("【")[0]
         item["lat"] = spot["lat"]
         item["lon"] = spot["lng"]
         item["postcode"] = spot["zip"]
@@ -47,7 +46,7 @@ class AktioJPSpider(Spider):
                 oh.add_days_range(DAYS[start : end + 1], m[3], m[4])
         if oh:
             closed_line = next((line for line in lines if line.startswith("休日")), "")
-            for day_char in set(closed_line) & set("月火水木金土日"):
+            for day_char in set(re.sub("休日|祝日|曜日", "", closed_line)) & set("月火水木金土日"):
                 if sanitise_day(day_char, DAYS_JP) not in oh.day_hours and not any(
                     f"{day_char}曜" in line for line in lines
                 ):
