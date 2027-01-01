@@ -7,6 +7,7 @@ from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.licenses import Licenses
 
 # The source uses the old Tokyo Datum, which is about 450 m off from WGS 84 here.
 TOKYO_TO_WGS84 = Transformer.from_pipeline("EPSG:15484")
@@ -15,11 +16,7 @@ TOKYO_TO_WGS84 = Transformer.from_pipeline("EPSG:15484")
 class SaitamaCityFireHydrantsJPSpider(Spider):
     name = "saitama_city_fire_hydrants_jp"
     item_attributes = {"operator": "さいたま市", "operator_wikidata": "Q134635", "nsi_id": "N/A"}
-    dataset_attributes = {
-        "license": "Creative Commons Attribution 2.1 Japan",
-        "license:website": "https://creativecommons.org/licenses/by/2.1/jp/",
-        "license:wikidata": "Q26116436",
-        "attribution": "required",
+    dataset_attributes = Licenses.JP_PDLv1.value | {
         "attribution:name:ja": "さいたま市",
         "attribution:name:en": "Saitama City",
         "attribution:website": "https://www.city.saitama.lg.jp/006/013/014/002/008/p121267.html",
