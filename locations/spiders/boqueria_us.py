@@ -25,7 +25,13 @@ class BoqueriaUSSpider(Spider):
             item = DictParser.parse(location)
             item["street_address"] = item.pop("street")
             item["branch"] = item.pop("name").removeprefix("Boqueria ")
-            item["addr_full"] = merge_address_lines([item["street_address"], location.get("csz")])
+            csz = location.get("csz")
+            if isinstance(csz, str) and (
+                match := re.fullmatch(r"([A-Za-z]+(?: [A-Za-z]+)*), ([A-Z]{2}) ([0-9]{5})", csz)
+            ):
+                item["city"], item["state"], item["postcode"] = match.groups()
+            else:
+                item["addr_full"] = merge_address_lines([item["street_address"], csz])
             item["ref"] = location.get("key")
             apply_category(Categories.RESTAURANT, item)
             yield item
