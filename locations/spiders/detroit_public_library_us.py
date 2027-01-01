@@ -8,12 +8,15 @@ from locations.categories import Categories, apply_category
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 
-CITY_STATE_POSTCODE_REGEX = re.compile(r"(.+?),+\s*(?:MI|Michigan)\s+(\d{5})")
-
 
 class DetroitPublicLibraryUSSpider(Spider):
     name = "detroit_public_library_us"
-    item_attributes = {"operator": "Detroit Public Library", "operator_wikidata": "Q5265986", "state": "MI"}
+    item_attributes = {
+        "operator": "Detroit Public Library",
+        "operator_wikidata": "Q5265986",
+        "city": "Detroit",
+        "state": "MI",
+    }
     start_urls = ["https://detroitpubliclibrary.org/locations"]
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Request]:
@@ -24,13 +27,10 @@ class DetroitPublicLibraryUSSpider(Spider):
             yield Request(
                 url,
                 callback=self.parse_location,
-                cb_kwargs={
-                    "address_lines": card.attrib["data-search-terms"].splitlines(),
-                    "status": card.attrib["data-location-status"],
-                },
+                cb_kwargs={"status": card.attrib["data-location-status"]},
             )
 
-    def parse_location(self, response: Response, address_lines: list[str], status: str) -> Iterable[Feature]:
+    def parse_location(self, response: Response, status: str) -> Iterable[Feature]:
         item = Feature()
         item["ref"] = response.url.rstrip("/").rsplit("/", 1)[1]
         item["website"] = response.url
@@ -44,16 +44,15 @@ class DetroitPublicLibraryUSSpider(Spider):
             item["name"] = f"{label} Branch Library"
             item["branch"] = label
 
-        item["street_address"] = address_lines[0].strip()
-        if match := CITY_STATE_POSTCODE_REGEX.fullmatch(address_lines[1].strip()):
-            item["city"], item["postcode"] = match.groups()
-
-        if center := re.search(r"var center = \[\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]", response.text):
-            item["lon"], item["lat"] = center.groups()
+        if lat := re.search(r'var lat = Number\("(-?[\d.]+)"\)', response.text):
+            item["lat"] = lat.group(1)
+        if lon := re.search(r'var lng = Number\("(-?[\d.]+)"\)', response.text):
+            item["lon"] = lon.group(1)
 
         # The page header carries the system's main number, so only read the
         # contact links in the location overview.
         overview = response.css('section[data-block-type="location-overview"]')
+        item["street_address"] = overview.css("h2::text").get()
         item["phone"] = overview.css('nav a[href^="tel:"]::attr(href)').get("")
         item["email"] = overview.css('nav a[href^="mailto:"]::attr(href)').get("")
 
