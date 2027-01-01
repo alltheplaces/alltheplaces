@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import Response
@@ -10,7 +11,7 @@ from locations.storefinders.arcgis_feature_server import ArcGISFeatureServerSpid
 class SaitamaPrefecturePublicWifiJPSpider(ArcGISFeatureServerSpider):
     name = "saitama_prefecture_public_wifi_jp"
     item_attributes = {"state": "埼玉県", "nsi_id": "N/A"}
-    dataset_attributes = {
+    dataset_attributes = ArcGISFeatureServerSpider.dataset_attributes | {
         "license": "Public Data License (Version 1.0)",
         "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
         "attribution": "required",
@@ -40,20 +41,23 @@ class SaitamaPrefecturePublicWifiJPSpider(ArcGISFeatureServerSpider):
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["ref"] = str(feature["NO"])
-        item["name"] = feature["名称"].strip()
+        item["name"] = feature["名称"]
         if name_en := feature["名称_英語"]:
             # Some names have full-width spaces in them.
             item["extras"]["name:en"] = " ".join(name_en.split())
         item["addr_full"] = feature["住所"]
-        # Most links lead to the home page of the city.
-        item["website"] = None
+        # Home pages of a city, town or city library system say nothing about the access point.
+        if (url := feature["URL"]) and re.fullmatch(r"https?://[^/]+\.(lg|saitama)\.jp/?", url):
+            item["website"] = None
+        elif url and url.startswith("www."):
+            item["website"] = f"https://{url}"
         item["city"] = feature["市区町村名"]
-        if phone := feature["電話番号"]:
-            # Ranzan's number is written without its first hyphen.
-            item["phone"] = phone.replace("049362-", "0493-62-")
+        item["phone"] = feature["電話番号"]
         if wikidata := self.operators.get(feature["設置者"]):
             item["operator"], item["operator_wikidata"] = feature["設置者"], wikidata
         apply_category(Categories.ANTENNA, item)
         apply_yes_no(Extras.WIFI, item, True)
-        item["extras"]["internet_access:ssid"] = feature["SSID"]
+        # One record holds a password note instead of an SSID.
+        if "SecurityPassword" not in feature["SSID"]:
+            item["extras"]["internet_access:ssid"] = feature["SSID"]
         yield item
