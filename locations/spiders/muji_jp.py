@@ -1,105 +1,56 @@
-import json
 import re
-from typing import AsyncIterator, Iterable
+from typing import Iterable
 
-from scrapy import Spider
-from scrapy.http import Request, Response
+from scrapy.http import TextResponse
 
 from locations.categories import Categories, apply_category
-from locations.geo import bbox_split
-from locations.hours import DAYS, OpeningHours
+from locations.hours import DAYS_3_LETTERS, OpeningHours
 from locations.items import Feature
+from locations.json_blob_spider import JSONBlobSpider
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.user_agents import BROWSER_DEFAULT
 
-# Bounding box comfortably covering all of Japan, including Okinawa.
-JAPAN_BBOX = ((46.0, 122.0), (20.0, 150.0))
-
-# The searchBounds API silently truncates results to 100 per request, so
-# any tile returning 100 results must be split further and re-queried.
-RESULT_CAP = 100
+# IDÉE Shop (D016) is a separate brand; MUJI BASE (D017) and MUJI room (D018) are accommodation.
+SKIPPED_TYPES = {"D016", "D017", "D018"}
+# Names of other types include the format, e.g. ＭＵＪＩｃｏｍ or 無印良品５００.
+BRANCH_NAME_TYPES = {"D011", "D014"}
 
 
-class MujiJPSpider(Spider):
+class MujiJPSpider(JSONBlobSpider, PlaywrightSpider):
     name = "muji_jp"
     item_attributes = {"brand": "無印良品", "brand_wikidata": "Q708789"}
-    zyte_meta = {"zyte_api": {"httpResponseBody": True, "httpResponseHeaders": True, "geolocation": "JP"}}
+    start_urls = ["https://www.muji.com/jp/ja/special-feature/store-top/shop/assets/js/stores-detail.json"]
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {"USER_AGENT": BROWSER_DEFAULT}
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.crawled_shop_cds: set[str] = set()
+    def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
+        store_type = feature["storeType"]
 
-    async def start(self) -> AsyncIterator[Request]:
-        for bbox in bbox_split(JAPAN_BBOX, lat_parts=4, lon_parts=4):
-            yield self.make_request(bbox)
-
-    def make_request(self, bbox: tuple[tuple[float, float], tuple[float, float]]) -> Request:
-        (nw_lat, nw_lon), (se_lat, se_lon) = bbox
-        url = (
-            "https://www.muji.com/jp/ja/shop/api/searchBounds"
-            f"?swLat={se_lat}&swLng={nw_lon}&neLat={nw_lat}&neLng={se_lon}&lang=ja"
-        )
-        return Request(url, callback=self.parse, cb_kwargs={"bbox": bbox}, meta=self.zyte_meta)
-
-    def parse(
-        self, response: Response, bbox: tuple[tuple[float, float], tuple[float, float]]
-    ) -> Iterable[Feature | Request]:
-        try:
-            stores = response.json()
-        except json.JSONDecodeError:
-            self.logger.warning("Failed to decode JSON for bbox %s", bbox)
+        if store_type in SKIPPED_TYPES:
             return
 
-        if len(stores) >= RESULT_CAP:
-            for sub_bbox in bbox_split(bbox, lat_parts=2, lon_parts=2):
-                yield self.make_request(sub_bbox)
-            return
+        item["website"] = f"https://www.muji.com/jp/ja/special-feature/store-top/shop/detail/?code={feature['code']}"
+        item["opening_hours"] = self.parse_hours(feature)
 
-        for store in stores:
-            yield from self.parse_store(store)
-
-    def parse_store(self, store: dict) -> Iterable[Feature]:
-        shop_cd = store.get("shop_cd")
-        if not shop_cd or shop_cd in self.crawled_shop_cds:
-            return
-        shopname = store.get("shopname") or ""
-        # 【閉】 = closed; MUJI BASE = accommodation
-        if "【閉】" in shopname or "ＭＵＪＩ　ＢＡＳＥ" in shopname:
-            return
-        self.crawled_shop_cds.add(shop_cd)
-
-        item = Feature()
-        item["ref"] = shop_cd
-        item["name"] = store.get("shopname")
-        item["addr_full"] = store.get("shopaddress")
-        item["lat"] = store.get("latitude")
-        item["lon"] = store.get("longitude")
-        item["phone"] = store.get("tel")
-        item["website"] = f"https://www.muji.com/jp/ja/shop/detail/{shop_cd}"
-
-        if zipcode := store.get("zipcode"):
-            zipcode = re.sub(r"\D", "", zipcode)
-            if len(zipcode) == 7:
-                item["postcode"] = f"{zipcode[:3]}-{zipcode[3:]}"
-
-        if hours := self.parse_hours(store.get("weekday_business_time")):
-            item["opening_hours"] = hours
-
-        if "Ｃａｆｅ" in shopname:
+        if "Ｄｉｎｅｒ" in item["name"]:
+            apply_category(Categories.RESTAURANT, item)
+        elif store_type.startswith("D007") or "Ｃａｆｅ" in item["name"]:
             apply_category(Categories.CAFE, item)
-        elif "キャンプ場" in shopname:
+        elif "キャンプ場" in item["name"]:
             apply_category(Categories.TOURISM_CAMP_SITE, item)
         else:
             apply_category(Categories.SHOP_VARIETY_STORE, item)
+            if store_type in BRANCH_NAME_TYPES:
+                item["branch"] = item.pop("name")
 
         yield item
 
-    @staticmethod
-    def parse_hours(raw: str | None) -> OpeningHours | None:
-        if not raw:
-            return None
-        m = re.match(r"^(\d{1,2}:\d{2})[~～](\d{1,2}:\d{2})$", raw.strip())
-        if not m:
-            return None
+    def parse_hours(self, feature: dict) -> OpeningHours:
         oh = OpeningHours()
-        for day in DAYS:
-            oh.add_range(day, m.group(1), m.group(2))
+        for day in DAYS_3_LETTERS:
+            hours = feature[f"hours{day}"]
+            if hours == "ー~ー":
+                oh.set_closed(day)
+            elif hours_match := re.search(r"(\d{1,2}:\d{2})\s*[~～]\s*(\d{1,2}:\d{2})", hours):
+                oh.add_range(day, *hours_match.groups())
         return oh
