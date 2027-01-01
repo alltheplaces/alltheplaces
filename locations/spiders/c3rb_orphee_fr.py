@@ -16,17 +16,15 @@ from collections.abc import AsyncIterator, Iterable
 from datetime import datetime
 from functools import partial
 from html import unescape
+from zoneinfo import ZoneInfo
 
 from scrapy import Spider
 from scrapy.exceptions import CannotResolveHostError
 from scrapy.http import Request, Response
 from scrapy.settings import default_settings
-from scrapy.utils.defer import maybe_deferred_to_future
-from twisted.internet import reactor
-from twisted.internet.task import deferLater
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS_FR, OpeningHours, sanitise_day
+from locations.hours import DAYS_FR, OpeningHours, day_range, sanitise_day
 from locations.items import Feature, set_temporarily_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 
@@ -53,6 +51,8 @@ EXCLUDED_BRANCH_RE = re.compile(
 DAY_TOKEN = r"(?:lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedi|dimanche|lun|mar|mer|jeu|ven|sam|dim)\.?"
 DAY_NAME_RE = re.compile(rf"\b{DAY_TOKEN}(?![a-zà-ÿ])", re.IGNORECASE)
 DAY_LINE_RE = re.compile(rf"^\s*[-•]?\s*{DAY_TOKEN}(?![a-zà-ÿ])", re.IGNORECASE)
+# Text between two day names that makes them a range ("mardi au samedi")
+DAY_RANGE_RE = re.compile(r"\s*(?:au|à|[-–—])\s*", re.IGNORECASE)
 ABBREV_DAYS = {
     "lun": "lundi",
     "mar": "mardi",
@@ -87,7 +87,7 @@ DATED_RE = re.compile(
 SCOLAIRE_RE = re.compile(r"vacances|congés\s+scolaires", re.IGNORECASE)
 # Weekly closing day ("Lundi Fermé"). A digit before "fermé" means a dated
 # exceptional closure ("jeudi 24 décembre 2026 ... boîte de retour fermée").
-CLOSED_LINE_RE = re.compile(rf"^\s*[-•]?\s*({DAY_TOKEN})(?![a-zà-ÿ])[^0-9]*ferm", re.IGNORECASE)
+CLOSED_LINE_RE = re.compile(rf"^\s*(?:[-•]|du)?\s*{DAY_TOKEN}(?![a-zà-ÿ])[^0-9]*ferm", re.IGNORECASE)
 # A real schedule header, unlike "Médiathèque X : Lundi ..." (another
 # branch's sub-header).
 HEADER_RE = re.compile(r"^\s*(horaires?|ouvertures?)\b", re.IGNORECASE)
@@ -121,6 +121,15 @@ def iter_active_branches(bibs_xml: str) -> Iterable[dict]:
 def _day_from_token(token: str) -> str | None:
     token = token.lower().rstrip(".")
     return sanitise_day(ABBREV_DAYS.get(token, token).rstrip("s"), DAYS_FR)
+
+
+def _append_day(days: list, day: str | None, gap: str) -> None:
+    if not day:
+        return
+    if days and DAY_RANGE_RE.fullmatch(gap):
+        days.extend(day_range(days[-1], day)[1:])
+    else:
+        days.append(day)
 
 
 def _valid_range(groups) -> bool:
@@ -158,14 +167,13 @@ def _apply_tokens(oh: OpeningHours, day_matches: list, ranges: list) -> tuple[li
         if kind == "d":
             day = _day_from_token(match.group(0))
             # consecutive day names form a group ("Mercredi et Vendredi")
-            if prev == "d":
-                if day and day not in days:
-                    days.append(day)
+            if prev and prev[0] == "d":
+                _append_day(days, day, match.string[prev[1].end() : match.start()])
             else:
                 days = [day] if day else []
         elif _apply_ranges(oh, days, [match]):
             found = True
-        prev = kind
+        prev = (kind, match)
     return days, found
 
 
@@ -174,14 +182,15 @@ def _set_closed(oh: OpeningHours, line: str) -> bool:
     ferm = None if match else FERM_LIST_RE.match(line)
     if not (match or ferm) or SCOLAIRE_RE.search(line):
         return False
-    tokens = [match.group(1)] if match else DAY_NAME_RE.findall(ferm.group(1))
-    found = False
-    for token in tokens:
-        day = _day_from_token(token)
-        if day:
-            oh.set_closed(day)
-            found = True
-    return found
+    text = line[: line.lower().index("ferm")] if match else ferm.group(1)
+    days = []
+    end = 0
+    for token in DAY_NAME_RE.finditer(text):
+        _append_day(days, _day_from_token(token.group(0)), text[end : token.start()])
+        end = token.end()
+    for day in days:
+        oh.set_closed(day)
+    return bool(days)
 
 
 class C3rbOrpheeFRSpider(Spider):
@@ -192,6 +201,10 @@ class C3rbOrpheeFRSpider(Spider):
     # them only wastes time and can push the run into the CI timeout.
     custom_settings = {
         "ROBOTSTXT_OBEY": False,
+        # Finish each network's request chain first, so items arrive early. The
+        # default queue balances by domain, which ignores priority across networks.
+        "DEPTH_PRIORITY": -1,
+        "SCHEDULER_PRIORITY_QUEUE": "scrapy.pqueues.ScrapyPriorityQueue",
         "RETRY_EXCEPTIONS": tuple(e for e in default_settings.RETRY_EXCEPTIONS if e is not CannotResolveHostError),
     }
 
@@ -223,22 +236,11 @@ class C3rbOrpheeFRSpider(Spider):
 
     async def start(self) -> AsyncIterator[Request]:
         # Central directory uses a daily password: sha1("mabibli" + dd/mm/yyyy + "orphee")
-        date = datetime.now().strftime("%d/%m/%Y")
+        date = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y")
         password = hashlib.sha1(f"mabibli{date}orphee".encode()).hexdigest()
-        # The central directory intermittently answers 500 for minutes at a
-        # time; without the network list the whole run produces nothing, so
-        # retry with pauses instead of the default quick retries.
-        for _ in range(5):
-            request = self.soap(CENTRAL_URL, NS_CENTRAL, "getJsonByKey", "<key>ws</key>", self.parse_networks)
-            request.headers["Authorization"] = "Basic " + base64.b64encode(f"bib3000:{password}".encode()).decode()
-            response = await self.crawler.engine.download_async(request)
-            if response.status not in REDIRECT_STATUSES and response.status != 500:
-                break
-            await maybe_deferred_to_future(deferLater(reactor, 20, lambda: None))
-        else:
-            return
-        for request in self.handle_soap(response):
-            yield request
+        request = self.soap(CENTRAL_URL, NS_CENTRAL, "getJsonByKey", "<key>ws</key>", self.parse_networks)
+        request.headers["Authorization"] = "Basic " + base64.b64encode(f"bib3000:{password}".encode()).decode()
+        yield request
 
     def handle_soap(self, response: Response) -> Iterable:
         # ASP.NET answers POST with a redirect to the canonical URL; keep POSTing.
