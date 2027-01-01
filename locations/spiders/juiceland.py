@@ -1,54 +1,34 @@
-import re
-
-import scrapy
+from scrapy.http import TextResponse
 
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.structured_data_spider import StructuredDataSpider
 
 
-class JuicelandSpider(scrapy.Spider):
+class JuicelandSpider(StructuredDataSpider):
     name = "juiceland"
-    item_attributes = {"brand": "JuiceLand", "brand_wikidata": "Q123022671"}
+    item_attributes = {"name": "JuiceLand", "brand": "JuiceLand", "brand_wikidata": "Q123022671", "country": "US"}
     allowed_domains = ["juiceland.com"]
-    start_urls = [
-        "https://www.juiceland.com/all-locations/",
-    ]
+    start_urls = ["https://www.juiceland.com/all-locations/"]
+    wanted_types = ["FoodEstablishment"]
+    name_is_branch = True
+    search_for_phone = False
+    search_for_facebook = False
+    search_for_twitter = False
+    drop_attributes = {"image"}
 
-    def parse_hours(self, hours):
-        opening_hours = OpeningHours()
+    def parse(self, response: TextResponse, **kwargs):
+        yield from response.follow_all(css="span.store-info > a", callback=self.parse_sd)
 
-        for hour in hours:
-            try:
-                day, open_time, close_time = re.search(r"([A-Za-z]{2})\s([\d:]+)-([\d:]+)", hour).groups()
-            except:
-                continue
-            opening_hours.add_range(day=day, open_time=open_time, close_time=close_time, time_format="%H:%M")
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs):
+        script = response.xpath('//script[contains(text(), "lng")]/text()')
+        item["lat"] = script.re_first(r'lat":"([\d.\-]+)"')
+        item["lon"] = script.re_first(r'lng":"([\d.\-]+)"')
+        item["postcode"] = item["postcode"].removeprefix("TX ")
 
-        return opening_hours
+        # The microdata labels Saturday "Su" and disagrees with the displayed hours on some pages
+        item["opening_hours"] = OpeningHours()
+        hours = response.css("div.single-wpsl__right-hours")[0].xpath("text()").getall()
+        item["opening_hours"].add_ranges_from_string(" ".join(hours))
 
-    def parse_store(self, response):
-        long = response.xpath('//script[contains(text(), "lng")]/text()').re_first(r'lng":"([\d\.\-]+)"')
-        lat = response.xpath('//script[contains(text(), "lng")]/text()').re_first(r'lat":"([\d\.\-]+)"')
-
-        properties = {
-            "ref": response.url,
-            "name": response.xpath('normalize-space(//*[@itemprop="name"]//text())').get(),
-            "street_address": response.xpath('normalize-space(//span[@itemprop="StreetAddress"]//text())').get(),
-            "city": response.xpath('normalize-space(//span[@itemprop="addressLocality"]//text())').get(),
-            "state": response.xpath('normalize-space(//span[@itemprop="addressRegion"]//text())').get(),
-            "postcode": response.xpath('normalize-space(//span[@itemprop="postalCode"]//text())').get(),
-            "country": "US",
-            "phone": response.xpath('normalize-space(//span[@itemprop="telephone"]//text())').get(),
-            "website": response.url,
-            "lat": lat,
-            "lon": long,
-        }
-
-        properties["opening_hours"] = self.parse_hours(
-            response.xpath('//*[@itemprop="openingHours"]/@content').getall()
-        )
-        yield Feature(**properties)
-
-    def parse(self, response):
-        for url in response.xpath('//span[@class="store-info"]/a/@href').getall():
-            yield scrapy.Request(response.urljoin(url), callback=self.parse_store)
+        yield item
