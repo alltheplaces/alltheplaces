@@ -1,3 +1,4 @@
+import re
 from typing import Iterable
 
 from scrapy.http import Response
@@ -9,11 +10,12 @@ from locations.storefinders.wp_store_locator import WPStoreLocatorSpider
 
 class GoGrillBGSpider(WPStoreLocatorSpider):
     name = "go_grill_bg"
-    item_attributes = {"name": "Go Grill", "brand": "Go Grill", "brand_wikidata": "Q122839782"}
+    item_attributes = {"name": "GO Grill", "brand": "GO Grill", "brand_wikidata": "Q137165486"}
     allowed_domains = ["gogrill.bg"]
 
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item.pop("name").removeprefix("GO GRILL • ")
+        item["city"] = re.sub(r"^(гр\.|с\.|село|к\.к\.)\s*", "", item["city"])
         item["website"] = None
 
         apply_category(Categories.RESTAURANT, item)
