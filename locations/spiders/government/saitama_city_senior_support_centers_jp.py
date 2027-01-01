@@ -8,15 +8,13 @@ from scrapy.http import Response
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_WEEKDAY, OpeningHours
 from locations.items import Feature
+from locations.licenses import Licenses
 
 
 class SaitamaCitySeniorSupportCentersJPSpider(Spider):
     name = "saitama_city_senior_support_centers_jp"
     item_attributes = {"operator": "さいたま市", "operator_wikidata": "Q134635", "nsi_id": "N/A"}
-    dataset_attributes = {
-        "license": "Public Data License (Version 1.0)",
-        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
-        "attribution": "required",
+    dataset_attributes = Licenses.JP_PDLv1.value | {
         "attribution:name:ja": "さいたま市",
         "attribution:name:en": "Saitama City",
         "attribution:website": "https://opendata.pref.saitama.lg.jp/datasets/1221",
