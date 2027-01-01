@@ -53,9 +53,20 @@ class NissanEUSpider(Spider):
             item = DictParser.parse(data)
             item["name"] = data.get("tradingName")
             item["country"] = data.get("country").upper()
-            item["website"] = data.get("contact", {}).get("website") or "https://www.nissan-europe.com/"
-            if item["website"].startswith("/"):
-                item["website"] = response.urljoin(item["website"])
+
+            # Some French Guiana dealers list short internal numbers (e.g. "322600") instead of full phone numbers.
+            if item["country"] == "GF" and item["phone"] and len(item["phone"]) < 7:
+                item["phone"] = None
+            elif item["country"] == "UA" and item["phone"]:
+                # Labelled sales/service numbers, e.g. "Салон: (044) 536 96 96. Сервіс: (044) 536 96 97."
+                for separator in ("Салон:", "Продаж:", "Сервіс:", ","):
+                    item["phone"] = item["phone"].replace(separator, ";")
+
+            if website := item["website"]:
+                if website.startswith("/"):
+                    item["website"] = response.urljoin(website)
+                elif " " in website or not website.startswith("http"):
+                    item["website"] = None
 
             services = [s["iconId"].removeprefix("icon-") for s in data.get("dealerServices", [])]
             if "car" in services:
