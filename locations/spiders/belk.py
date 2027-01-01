@@ -1,17 +1,47 @@
-from scrapy.linkextractors import LinkExtractor
-from scrapy.spiders import CrawlSpider, Rule
+import re
 
-from locations.structured_data_spider import StructuredDataSpider
+import scrapy
+
+from locations.dict_parser import DictParser
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.user_agents import BROWSER_DEFAULT
 
 
-class BelkSpider(CrawlSpider, StructuredDataSpider):
+class BelkSpider(PlaywrightSpider):
     name = "belk"
     item_attributes = {"brand": "Belk", "brand_wikidata": "Q127428"}
-    allowed_domains = ["www.belk.com"]
-    start_urls = ["https://www.belk.com/customer-service/store-directory/"]
-    rules = [Rule(LinkExtractor(allow=r"\/store\/.+\/?StoreID=\d+$"), callback="parse_sd")]
-    # source JSON is malformed, use json5
-    json_parser = "json5"
-    requires_proxy = True
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    start_urls = ["https://www.belk.com/stores/"]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT} | DEFAULT_PLAYWRIGHT_SETTINGS
+
+    def parse(self, response):
+        for state_code in "AL AR FL GA KY LA MD MO MS NC OK SC TN TX VA WV".split():
+            yield scrapy.FormRequest(
+                url="https://www.belk.com/stores-near-you",
+                formdata={
+                    "dwfrm_storelocator_countryCode": "US",
+                    "dwfrm_storelocator_distanceUnit": "mi",
+                    "dwfrm_storelocator_postalCode": "",
+                    "dwfrm_storelocator_state": state_code,
+                    "dwfrm_storelocator_findbystate": "Search",
+                },
+                callback=self.parse_details,
+            )
+
+    def parse_details(self, response):
+        for store in response.json().get("stores"):
+            item = DictParser.parse(store)
+            item["branch"] = item.pop("name")
+            item["website"] = f'https://www.belk.com{store["storeDetailUrl"]}'
+            yield scrapy.Request(
+                url=item["website"],
+                callback=self.parse_lat_lon,
+                meta={"item": item},
+            )
+
+    def parse_lat_lon(self, response):
+        item = response.meta["item"]
+        if lat_lon := re.search(r"q=(\d+\.\d+),(-?\d+\.\d+)", response.text):
+            item["lat"] = lat_lon.group(1)
+            item["lon"] = lat_lon.group(2)
+        yield item
