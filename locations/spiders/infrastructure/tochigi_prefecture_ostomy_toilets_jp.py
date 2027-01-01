@@ -7,15 +7,13 @@ from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
+from locations.licenses import Licenses
 
 
 class TochigiPrefectureOstomyToiletsJPSpider(Spider):
     name = "tochigi_prefecture_ostomy_toilets_jp"
     item_attributes = {"state": "栃木県", "nsi_id": "N/A"}
-    dataset_attributes = {
-        "license": "Public Data License (Version 1.0)",
-        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
-        "attribution": "required",
+    dataset_attributes = Licenses.JP_PDLv1.value | {
         "attribution:name:ja": "栃木県",
         "attribution:name:en": "Tochigi Prefecture",
         "attribution:website": "https://data.bodik.jp/dataset/090000_ostomatetoilet",
