@@ -2,6 +2,8 @@ from typing import Any
 
 from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
+from locations.pipelines.address_clean_up import merge_address_lines
+from locations.user_agents import BROWSER_DEFAULT
 
 
 class JumpJuiceIESpider(JSONBlobSpider):
@@ -12,12 +14,13 @@ class JumpJuiceIESpider(JSONBlobSpider):
     ]
     locations_key = "results"
     drop_attributes = {"name", "phone"}
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
 
     def pre_process_data(self, location: dict, **kwargs: Any) -> None:
         location["county"] = location.pop("country")
-        location["street_address"] = ", ".join(
-            part for part in [location.pop("street1"), location.pop("street2")] if part
-        )
+        location["street_address"] = merge_address_lines([location.pop("street1"), location.pop("street2")])
+        if location["city"] == "Dublin, D08 AC98":
+            location["city"], location["zip"] = location["city"].split(", ")
         location.pop("address")
 
     def post_process_item(self, item, response, location):
