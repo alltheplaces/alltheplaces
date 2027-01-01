@@ -1,15 +1,11 @@
 from typing import Iterable
 
-from pyproj import Transformer
 from scrapy.http import Response
 
 from locations.categories import Categories, PaymentMethods, apply_category, map_payment
 from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.storefinders.mapion import MapionSpider
-
-# Tokyo (EPSG:4301) -> WGS 84 (EPSG:4326) via EPSG:15484 (Tokyo to WGS 84 (108)).
-TOKYO_TO_WGS84 = Transformer.from_pipeline("EPSG:15484")
 
 
 class YayoikenJPSpider(MapionSpider):
@@ -22,8 +18,6 @@ class YayoikenJPSpider(MapionSpider):
     def post_process_item(self, item: Feature, data: dict, response: Response) -> Iterable[Feature]:
         if "グランドオープン" in data["name"]:  # announced in the name, not open yet
             return
-        # This group ignores dtm=wgs: the API values are latitudeTky/longitudeTky
-        item["lat"], item["lon"] = TOKYO_TO_WGS84.transform(float(data["latitude"]), float(data["longitude"]))
         item["name"] = None
         item["branch"] = data["name"].removeprefix("やよい軒").strip()
         oh = OpeningHours()
