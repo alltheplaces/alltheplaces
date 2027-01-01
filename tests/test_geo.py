@@ -95,6 +95,7 @@ def test_city_locations():
     assert len(gb_big_cities) == 1
     assert gb_big_cities[0]["name"] == "London"
     assert len(list(city_locations("US", 1000000))) > 10
+    assert min(city["population"] for city in city_locations("IT", 6799)) < 7000
 
 
 def test_postal_regions():

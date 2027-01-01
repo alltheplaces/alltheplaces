@@ -168,7 +168,9 @@ def city_locations(country_code: str, min_population: int = 0) -> Iterable[dict]
     :param min_population: minimum population to be included in result list, default zero
     :return: iterator of city names with locations
     """
-    for city in geonamescache.GeonamesCache().get_cities().values():
+    # By default GeonamesCache only loads cities with a population of at least 15000.
+    dataset = max((size for size in (500, 1000, 5000, 15000) if size <= min_population), default=15000)
+    for city in geonamescache.GeonamesCache(min_city_population=dataset).get_cities().values():
         if city["countrycode"].lower() == country_code.lower() and city["population"] >= min_population:
             yield city
 
