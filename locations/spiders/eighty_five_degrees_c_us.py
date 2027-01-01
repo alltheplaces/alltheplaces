@@ -13,8 +13,8 @@ class EightyFiveDegreesCUSSpider(WPStoreLocatorSpider):
     item_attributes = {"brand": "85°C Bakery Cafe", "brand_wikidata": "Q4644852"}
     allowed_domains = ["www.85cbakerycafe.com"]
     iseadgg_countries_list = ["US"]
-    search_radius = 24
-    max_results = 6
+    search_radius = 500
+    max_results = 100
     days = DAYS_EN
     custom_settings = {"RETRY_HTTP_CODES": [508]}
 
