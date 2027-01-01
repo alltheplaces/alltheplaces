@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 from typing import Any, AsyncIterator
 from urllib.parse import urljoin
 
@@ -39,11 +40,16 @@ class BarclaysGBSpider(Spider):
             [location_data["address"].get("line1", ""), location_data["address"].get("line2", "")]
         )
         if m := re.match(
-            r"ATM - .+? (permanently closing|this is announced to be closed) on [^,]+, ", item["street_address"]
+            r"ATM - .+? (?:permanently closing|this is announced to be closed) on (?:(\w+day) (\d+ \w+)|a date tbc), ",
+            item["street_address"],
         ):
             item["street_address"] = item["street_address"][m.end() :]
-            if m.group(1) == "permanently closing":
-                set_closed(item)
+            if weekday := m.group(1):
+                # The notice omits the year, so take the nearby one where the weekday fits
+                for year in range(datetime.now().year - 1, datetime.now().year + 2):
+                    end_date = datetime.strptime(f"{m.group(2)} {year}", "%d %B %Y")
+                    if end_date.strftime("%A") == weekday:
+                        set_closed(item, end_date)
         item["website"] = urljoin("https://www.barclays.co.uk", item.get("website", ""))
         apply_category(Categories.ATM if is_atm else Categories.BANK, item)
 
