@@ -28,7 +28,8 @@ class MizuhoBankJPSpider(MapionSpider):
         item["street_address"] = poi.get("street_address")
         item["extras"]["branch:en"] = poi.get("bk_poi_name_en")
         # The readings are in katakana
-        item["extras"]["branch:ja-Kana"] = item["extras"].pop("branch:ja-Hira", None)
+        item["extras"]["branch:ja-Kana"] = poi.get("poi_name_yomi")
+        item["extras"].pop("branch:ja-Hira", None)
 
         name = poi["name"].strip()
         if poi.get("bk_kind") == "店舗外(ATM)":
