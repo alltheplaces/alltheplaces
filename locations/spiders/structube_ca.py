@@ -52,9 +52,12 @@ class StructubeCASpider(scrapy.Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
         for location in response.json()["data"]["absoStores"]["items"]:
+            if "Distribution Cent" in location["short_name"]:
+                continue
             item = DictParser.parse(location)
             item.pop("name")
-            item["branch"] = location["short_name"]
+            # "Barrie - Georgian Mall", "Megastore Laval - Chomedey"
+            item["branch"] = location["short_name"].split(" - ", 1)[-1]
             item["street_address"] = merge_address_lines([location["address1"], location["address2"]])
             item["website"] = "https://www.structube.com/en_ca/" + location["url_key"]
             oh = OpeningHours()
