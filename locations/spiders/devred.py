@@ -26,7 +26,6 @@ class DevredSpider(Spider):
             item["city"] = store.attrib["data-store-city"]
             item["postcode"] = store.attrib["data-store-postal"]
             item["phone"] = store.attrib.get("data-store-phone")
-            item["website"] = response.urljoin(store.attrib["data-store-url"])
             item["opening_hours"] = YextAnswersSpider.parse_opening_hours(json.loads(store.attrib["data-store-hours"]))
             apply_category(Categories.SHOP_CLOTHES, item)
             yield item
