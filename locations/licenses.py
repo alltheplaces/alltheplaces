@@ -8,11 +8,6 @@ class Licenses(Enum):
         "license:wikidata": "Q6938433",
         "attribution": "optional",
     }
-    CCBY21JP = {
-        "license": "Creative Commons Attribution 2.1 Japan",
-        "license:website": "http://creativecommons.org/licenses/by/2.1/jp/",
-        "attribution": "required",
-    }
     CCBY3AU = {
         "license": "Creative Commons Attribution 3.0 Australia",
         "license:website": "https://creativecommons.org/licenses/by/3.0/au/",
