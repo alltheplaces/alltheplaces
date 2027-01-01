@@ -3,26 +3,20 @@ import re
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
+from babel import Locale
 from parsel import Selector
 from scrapy import Request
 from scrapy.http import Response
 from scrapy_playwright.page import PageMethod
 
-from locations.categories import Categories, apply_category
-from locations.hours import DAYS_FR, OpeningHours
+from locations.categories import Categories, apply_category, apply_yes_no
+from locations.hours import CLOSED_FR, DAYS_FR, OpeningHours
 from locations.items import Feature
 from locations.playwright_spider import PlaywrightSpider
 from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 
-LANGUAGES_FR = {
-    "Allemand": "de",
-    "Anglais": "en",
-    "Arabe": "ar",
-    "Espagnol": "es",
-    "Français": "fr",
-    "Italien": "it",
-    "Portugais": "pt",
-}
+LANGUAGE_CODES = {name.lower(): code for code, name in Locale("fr").languages.items()}
+FETCH = "url => fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(response => response.text())"
 
 
 async def wait_for_incapsula(page) -> None:
@@ -49,20 +43,23 @@ class NotairesFRSpider(PlaywrightSpider):
             callback=self.parse,
             meta={
                 "playwright": True,
+                "playwright_include_page": True,
                 "playwright_page_methods": [PageMethod(wait_for_incapsula)],
             },
         )
 
     def parse(self, response: Response) -> Iterator[Any]:
+        self.page = response.meta["playwright_page"]
         drupal_settings = json.loads(
             response.xpath('//script[@data-drupal-selector="drupal-settings-json"]/text()').get()
         )
         for feature in drupal_settings["leaflet"]["csn_professional_directory_map"]["features"]:
             node_id = re.search(r"/node/(\d+)/", feature["popup"]["value"]).group(1)
+            # Navigating to the popup URL is unreliable behind Incapsula, so fetch() it from the cleared page.
+            # The data: URL only queues the fetch, and deduplicates repeated map features.
             yield Request(
-                f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{node_id}/full/und",
+                f"data:,{node_id}",
                 callback=self.parse_office,
-                meta={"playwright": True},
                 cb_kwargs={
                     "ref": node_id,
                     "name": feature["title"],
@@ -71,30 +68,16 @@ class NotairesFRSpider(PlaywrightSpider):
                 },
             )
 
-    def parse_office(self, response: Response, ref, name, lat, lon) -> Iterator[Any]:
-        text = response.text.strip()
-        if text.startswith("<textarea>"):
-            text = text.removeprefix("<textarea>").removesuffix("</textarea>")
-        commands = json.loads(text)
-        html = "".join(cmd["data"] for cmd in commands if cmd.get("command") == "insert")
+    async def parse_office(self, response: Response, ref: str, name: str, lat: float, lon: float) -> AsyncIterator[Any]:
+        url = f"https://www.notaires.fr/fr/leaflet-ajax-popup/node/{ref}/full/und"
+        text = (await self.page.evaluate(FETCH, url)).strip()
+        text = text.removeprefix("<textarea>").removesuffix("</textarea>")
+        if not text.startswith("["):
+            raise ValueError(f"Expected JSON from {url}, got: {text[:500]}")
+        html = "".join(cmd["data"] for cmd in json.loads(text) if cmd.get("command") == "insert")
         sel = Selector(text=html)
 
         postcode = sel.css(".postal-code::text").get()
-
-        oh = OpeningHours()
-        for row in sel.css(".office-hours__item"):
-            day_label = row.css(".office-hours__item-label::text").get()
-            slots = row.css(".office-hours__item-slots::text").get()
-            day = DAYS_FR.get(day_label.strip()) if day_label else None
-            slots = slots.strip() if slots else None
-            if not day or not slots:
-                continue
-            if slots.lower() in ("fermé", "fermée", "ferme", "fermee"):
-                oh.set_closed(day)
-                continue
-            for slot in slots.split("/"):
-                if m := re.match(r"(\d{2}:\d{2})-(\d{2}:\d{2})", slot.strip()):
-                    oh.add_range(day, m.group(1), m.group(2))
 
         item = Feature(
             ref=ref,
@@ -108,12 +91,15 @@ class NotairesFRSpider(PlaywrightSpider):
             website=sel.css(".field--link a::attr(href)").get(),
             email=sel.css('.field--email a[href^="mailto:"]::attr(href)').get(),
         )
-        if oh.day_hours or oh.days_closed:
-            item["opening_hours"] = oh
+        item["extras"]["@source_uri"] = url
+        item["opening_hours"] = OpeningHours()
+        for row in sel.css(".office-hours__item"):
+            item["opening_hours"].add_ranges_from_string(
+                " ".join(row.css("::text").getall()), days=DAYS_FR, closed=CLOSED_FR
+            )
         if languages := sel.css(".field-spoken-languages::text").get():
-            codes = [LANGUAGES_FR.get(lang.strip()) for lang in languages.split(",")]
-            codes = [c for c in codes if c]
-            if codes and codes != ["fr"]:
-                item["extras"]["languages"] = ";".join(codes)
+            for language in languages.split(","):
+                if code := LANGUAGE_CODES.get(language.strip().lower()):
+                    apply_yes_no(f"language:{code}", item, True)
         apply_category(Categories.OFFICE_NOTARY, item)
         yield item
