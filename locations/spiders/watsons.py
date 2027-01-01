@@ -69,6 +69,7 @@ class WatsonsSpider(Spider):
                 item["state"], item["city"] = item["city"].split("~")
             if item["country"] == "PH":
                 item["state"] = item["state"].replace("_", " ")
+                item["city"] = item["city"].replace("_", " ")
             if item["city"] == item["state"]:
                 item["city"] = None
             item["website"] = response.urljoin(location["url"].split("?")[0]).replace("//api.", "//www.")
