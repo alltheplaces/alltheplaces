@@ -5,7 +5,6 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS_DE, OpeningHours, sanitise_day
 from locations.items import Feature
 
 
@@ -33,18 +32,6 @@ class AktivoptikDESpider(Spider):
         item["phone"] = response.css(".st-telefon a::text").get()
         if place_id := response.css('a[href*="placeid="]::attr(href)').get():
             item["extras"]["ref:google:place_id"] = place_id.split("placeid=")[-1]
-
-        oh = OpeningHours()
-        for row in response.css(".st-zeiten .st-tag"):
-            day = sanitise_day(row.css("dt::text").get(), DAYS_DE)
-            times = row.css("dd::text").get()
-            if times == "geschlossen":
-                oh.set_closed(day)
-            else:
-                for time_range in times.split(", "):
-                    open_time, _, close_time = time_range.partition(" - ")
-                    oh.add_range(day, open_time, close_time)
-        item["opening_hours"] = oh
 
         apply_category(Categories.SHOP_OPTICIAN, item)
         yield item
