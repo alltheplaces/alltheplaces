@@ -70,10 +70,10 @@ class MatsukiyoJPSpider(Spider):
             extras["website:pharmacy"] = pharmacy["website"]
             if phone := pharmacy["extras"].get("phone:pharmacy") or pharmacy.get("phone"):
                 extras["phone:pharmacy"] = phone
+            if fax := pharmacy["extras"].get("fax"):
+                extras["fax:pharmacy"] = fax
             if hours := pharmacy["opening_hours"]:
-                extras["opening_hours:pharmacy"] = (
-                    hours.as_opening_hours() if isinstance(hours, OpeningHours) else hours
-                )
+                extras["opening_hours:pharmacy"] = hours.as_opening_hours()
             yield chemist
 
     def parse_stores(self, response: Response):
@@ -121,11 +121,11 @@ class MatsukiyoJPSpider(Spider):
                 case 37:
                     item.update({"brand": "クスリ岩崎チェーン"})
 
+            oh = OpeningHours()
             if store["businesshours"][2] == "1":
-                item["opening_hours"] = "24/7"
+                oh.add_days_range(DAYS, "00:00", "23:59")
             else:
                 prefix = "store" if any(store[f"store_open_time_{key}"] for key in DAY_KEYS) else "dispensing"
-                oh = OpeningHours()
                 for day, key in zip(DAYS, DAY_KEYS):
                     for suffix in ("", "_2"):
                         oh.add_range(
@@ -134,7 +134,7 @@ class MatsukiyoJPSpider(Spider):
                             store.get(f"{prefix}_close_time_{key}{suffix}"),
                             time_format="%H:%M:%S",
                         )
-                item["opening_hours"] = oh
+            item["opening_hours"] = oh
 
             if store["services"][4] == "1":
                 apply_category(Categories.PHARMACY, item)
