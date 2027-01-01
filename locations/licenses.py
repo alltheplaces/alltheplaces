@@ -90,3 +90,10 @@ class Licenses(Enum):
         "attribution": "optional",
         "use:commercial": "permit",
     }
+    JP_PDLv1 = {
+        "license": "Public Data License (Version 1.0)",
+        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+        "license:wikidata": "Q129973763",
+        "attribution": "required",
+        "use:commercial": "permit",
+    }
