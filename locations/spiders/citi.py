@@ -301,9 +301,7 @@ class CitiSpider(Spider):
             )
 
             item = Feature(**properties)
-            if (name := item.get("name")) and (
-                cleaned := re.sub(r"\s*[-–—]\s*closed$", "", name, flags=re.IGNORECASE)
-            ) != name:
-                item["name"] = cleaned
+            if re.search(r"[-–—]\s*closed$", item["name"], re.IGNORECASE):
+                item["name"] = re.sub(r"\s*[-–—]\s*closed$", "", item["name"], flags=re.IGNORECASE)
                 set_closed(item)
             yield item

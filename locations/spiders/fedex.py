@@ -17,9 +17,16 @@ FEDEX = {"brand": "FedEx", "brand_wikidata": "Q459477"}
 
 # A status note the locator appends to the name, e.g. "(Coming Soon)" or "- CLOSED".
 STATUS_LABEL = re.compile(
-    r"\s*[-({[]?\s*(coming soon|opening soon|temporarily closed|permanently closed|closed)\s*[)}\]]?\s*$",
+    r"\s*[-–—({[]?\s*\b(coming soon|opening soon|temporarily closed|permanently closed|closed)\s*[)}\]]?$",
     re.IGNORECASE,
 )
+STATUS_MARKERS = {
+    "coming soon": set_planned,
+    "opening soon": set_planned,
+    "temporarily closed": set_temporarily_closed,
+    "permanently closed": set_closed,
+    "closed": set_closed,
+}
 
 
 class FedexSpider(CrawlSpider):
@@ -95,15 +102,21 @@ class FedexSpider(CrawlSpider):
             item["extras"]["fax"] = location_info.get("fax", {}).get("number")
             item["name"] = item["name"].split("(Permit to Enter)")[0].strip().replace("Centre", "Center")
 
-            # The name can carry a status note; mark the location and keep the bare name.
-            lowered = item["name"].lower()
-            if "coming soon" in lowered or "opening soon" in lowered:
-                set_planned(item)
-            elif "temporarily closed" in lowered:
-                set_temporarily_closed(item)
-            elif "closed" in lowered:
-                set_closed(item)
-            item["name"] = STATUS_LABEL.sub("", item["name"]).strip(" -()")
+            item["opening_hours"] = OpeningHours()
+            for rule in location_info.get("hours", {}).get("normalHours", []):
+                if day := sanitise_day(rule.get("day")):
+                    if rule.get("isClosed"):
+                        item["opening_hours"].set_closed(day)
+                    else:
+                        for shift in rule.get("intervals", []):
+                            if shift.get("start") and shift.get("end"):
+                                open_time = self.clean_hours(str(shift["start"]))
+                                close_time = self.clean_hours(str(shift["end"]))
+                                item["opening_hours"].add_range(day, open_time, close_time)
+
+            if match := STATUS_LABEL.search(item["name"]):
+                item["name"] = item["name"][: match.start()]
+                STATUS_MARKERS[match.group(1).lower()](item)
 
             if "FedEx Express" in item["name"]:  # e.g. FedEx Express FR, FedEx Express Poland
                 item["name"] = "FedEx Express"
@@ -125,18 +138,6 @@ class FedexSpider(CrawlSpider):
                     item["brand"] = "FedEx Express"
                 if category := self.CATEGORY_MAP.get(item["name"]):
                     apply_category(category, item)
-
-            item["opening_hours"] = OpeningHours()
-            for rule in location_info.get("hours", {}).get("normalHours", []):
-                if day := sanitise_day(rule.get("day")):
-                    if rule.get("isClosed"):
-                        item["opening_hours"].set_closed(day)
-                    else:
-                        for shift in rule.get("intervals", []):
-                            if shift.get("start") and shift.get("end"):
-                                open_time = self.clean_hours(str(shift["start"]))
-                                close_time = self.clean_hours(str(shift["end"]))
-                                item["opening_hours"].add_range(day, open_time, close_time)
 
             yield item
 
