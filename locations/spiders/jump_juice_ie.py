@@ -17,11 +17,18 @@ class JumpJuiceIESpider(JSONBlobSpider):
 
     def pre_process_data(self, location: dict, **kwargs: Any) -> None:
         location["county"] = location.pop("country")
-        location["street_address"] = merge_address_lines([location.pop("street1"), location.pop("street2")])
+        street1 = location.pop("street1")
+        street2 = location.pop("street2").strip(" ,").removesuffix(f", {location['city']}")
+        if street1.lower() in street2.lower():
+            street1 = ""
+        location["street_address"] = merge_address_lines([street1, street2])
         if location["city"] == "Dublin, D08 AC98":
             location["city"], location["zip"] = location["city"].split(", ")
+        location["city"] = location["city"].removesuffix(", Dublin 24")
         location.pop("address")
 
     def post_process_item(self, item, response, location):
-        apply_category(Categories.FAST_FOOD, item)
-        yield item
+        # 39 is a second listing of the Arthur's Quay, Limerick shop (48)
+        if location["id"] != "39":
+            apply_category(Categories.FAST_FOOD, item)
+            yield item
