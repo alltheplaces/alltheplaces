@@ -27,7 +27,7 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
         if item["ref"].startswith("votre-studio-floral"):
             return  # Delivery-only listings, not physical shops
         for link in ld_data.get("sameAs", []):
-            if "instagram.com" in link:
+            if "instagram.com" in link and "%20" not in link:  # %20: a display name, not a handle
                 set_social_media(item, SocialMedia.INSTAGRAM, link)
             elif "place_id:" in link:
                 item["extras"]["ref:google:place_id"] = link.split("place_id:")[1]
@@ -40,12 +40,12 @@ class SessileSpider(SitemapSpider, StructuredDataSpider):
         item["extras"]["website:orders"] = item["website"]
         for link in response.xpath('//link[@rel="alternate"][@hreflang!="fr"]'):
             item["extras"]["website:" + link.attrib["hreflang"]] = link.attrib["href"]
-        item["extras"]["description"] = ld_data["description"]
-        if rating := ld_data.get("aggregateRating"):
-            item["extras"]["rating"] = str(rating["ratingValue"])
         delivery = LinkedDataParser.find_linked_data(response, "ShippingDeliveryTime")
-        item["extras"]["opening_hours:delivery"] = LinkedDataParser.parse_opening_hours(
+        delivery_hours = LinkedDataParser.parse_opening_hours(
             {"openingHoursSpecification": delivery.get("businessDays")}
         ).as_opening_hours()
+        item["extras"]["opening_hours:delivery"] = delivery_hours
+        if item["opening_hours"].as_opening_hours() == delivery_hours == "Mo-Su 09:00-20:00":
+            item["opening_hours"] = None  # Platform default, not the shop's hours
         apply_category(Categories.SHOP_FLORIST, item)
         yield item
