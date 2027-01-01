@@ -5,6 +5,8 @@ from scrapy.http import TextResponse
 from locations.categories import Categories, apply_category
 from locations.items import Feature
 from locations.json_blob_spider import JSONBlobSpider
+from locations.name_suggestion_index import NSI
+from locations.pipelines.apply_nsi_categories import ApplyNSICategoriesPipeline
 
 BRANDS = {
     "ALSUPER": "Alsuper",
@@ -23,13 +25,16 @@ class AlsuperMXSpider(JSONBlobSpider):
     def pre_process_data(self, feature: dict) -> None:
         feature["id"] = feature.pop("branch_id")
         feature["lat"], feature["lon"] = feature.pop("geozone").split(", ")
-        city, _, state = feature["city"].partition(",")
+        city, _, state = feature["city"].replace("PARRALIGNACIO ZARA", "PARRAL").partition(",")
         feature["city"] = " ".join(city.split()).title()
         feature["state"] = " ".join(state.split()).title()
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
-        item["brand"] = BRANDS[feature["store_type"]]
-        item["branch"] = item.pop("name").removeprefix(item["brand"]).strip()
-        item["street_address"] = item.pop("addr_full")
+        name = BRANDS[feature["store_type"]]
+        item["branch"] = item.pop("name").removeprefix(name).strip()
+        item["name"] = name
+        # All formats share a brand QID and category, so the NSI pipeline can't pick between them
+        nsi_entry = next(e for e in NSI().iter_nsi("Q6051516") if e["tags"]["name"] == name)
+        ApplyNSICategoriesPipeline.apply_nsi_tags(nsi_entry, item)
         apply_category(Categories.SHOP_SUPERMARKET, item)
         yield item
