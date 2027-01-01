@@ -17,7 +17,6 @@ class RapidCoutureFRSpider(scrapy.Spider):
         "name": "Rapid' Couture",
         "brand": "Rapid' Couture",
         "brand_wikidata": "Q131239639",
-        "country": "FR",
     }
     start_urls = ["https://www.rapid-couture.com/les-ateliers/"]
 
@@ -39,8 +38,10 @@ class RapidCoutureFRSpider(scrapy.Spider):
             item["street_address"] = location.get("add1", "").strip()
             if add2 := location.get("add2", "").strip():
                 item["street_address"] = f"{item['street_address']}, {add2}"
-            item["postcode"] = location.get("code", "").strip()
+            item["postcode"] = location.get("code", "").replace(" ", "")
             item["city"] = location.get("ville", "").strip()
+            if "SUISSE" in item["city"]:
+                item["country"] = "CH"
             item["lat"] = location.get("latitude", "").strip(" ,")
             item["lon"] = location.get("longitute", "").strip(" ,")
             item["website"] = location.get("link", "")
@@ -86,23 +87,18 @@ class RapidCoutureFRSpider(scrapy.Spider):
             if len(parts) != 2:
                 continue
             day_str = parts[0].strip()
-            times_str = parts[1].strip().replace("&#038;", "&")
-            day = DAYS_FR.get(day_str)
-            if not day:
-                continue
-            if "fermé" in times_str.lower():
-                oh.set_closed(day)
-                found = True
-                continue
-            for time_range in re.split(r"\s*&\s*", times_str):
-                time_range = time_range.strip()
-                m = re.match(r"(\d{1,2})h(\d{2})-(\d{1,2})h(\d{2})", time_range)
-                if m:
-                    open_h, open_m, close_h, close_m = m.groups()
-                    oh.add_range(
-                        day,
-                        f"{int(open_h):02d}:{open_m}",
-                        f"{int(close_h):02d}:{close_m}",
-                    )
+            times_str = parts[1].strip()
+            for day_name in day_str.split("&"):
+                day = DAYS_FR.get(day_name.strip())
+                if not day:
+                    continue
+                if "fermé" in times_str.lower():
+                    oh.set_closed(day)
+                    found = True
+                    continue
+                for open_h, open_m, close_h, close_m in re.findall(
+                    r"(\d{1,2})h(\d{2})\s*[-–]\s*(\d{1,2})h(\d{2})", times_str, re.IGNORECASE
+                ):
+                    oh.add_range(day, f"{int(open_h):02d}:{open_m}", f"{int(close_h):02d}:{close_m}")
                     found = True
         return oh if found else None
