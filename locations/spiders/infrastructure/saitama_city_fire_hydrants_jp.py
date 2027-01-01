@@ -16,7 +16,7 @@ TOKYO_TO_WGS84 = Transformer.from_pipeline("EPSG:15484")
 class SaitamaCityFireHydrantsJPSpider(Spider):
     name = "saitama_city_fire_hydrants_jp"
     item_attributes = {"operator": "さいたま市", "operator_wikidata": "Q134635", "nsi_id": "N/A"}
-    dataset_attributes = Licenses.JP_PDLv1.value | {
+    dataset_attributes = Licenses.CCBY21JP.value | {
         "attribution:name:ja": "さいたま市",
         "attribution:name:en": "Saitama City",
         "attribution:website": "https://www.city.saitama.lg.jp/006/013/014/002/008/p121267.html",
