@@ -8,15 +8,13 @@ from scrapy.http import Response
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.hours import DAYS, DAYS_WEEKDAY, DAYS_WEEKEND, OpeningHours
 from locations.items import Feature
+from locations.licenses import Licenses
 
 
 class WakayamaCityToiletsJPSpider(Spider):
     name = "wakayama_city_toilets_jp"
     item_attributes = {"operator": "和歌山市", "operator_wikidata": "Q200747", "nsi_id": "N/A"}
-    dataset_attributes = {
-        "license": "Public Data License (Version 1.0)",
-        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
-        "attribution": "required",
+    dataset_attributes = Licenses.JP_PDLv1.value | {
         "attribution:name:ja": "和歌山市",
         "attribution:name:en": "Wakayama City",
         "attribution:website": "https://data.bodik.jp/dataset/302015_public_toilet",
