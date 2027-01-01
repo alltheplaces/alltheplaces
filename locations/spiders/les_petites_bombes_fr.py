@@ -7,7 +7,7 @@ from locations.items import Feature
 
 class LesPetitesBombesFRSpider(Spider):
     name = "les_petites_bombes_fr"
-    item_attributes = {"brand": "Les Petites Bombes", "brand_wikidata": "Q141190957"}
+    item_attributes = {"name": "Les Petites Bombes", "brand": "Les Petites Bombes"}
 
     allowed_domains = ["lespetitesbombes.com"]
 
@@ -26,9 +26,11 @@ class LesPetitesBombesFRSpider(Spider):
             item["ref"] = store.attrib.get("name")
 
             branch = store.css(".map-place-list__modal-store-name::text").get()
-            item["branch"] = branch.removeprefix("LPB ") if branch else None
+            item["branch"] = branch.split("LPB ")[-1] if branch else None
 
-            item["addr_full"] = store.css(".map-place-list__modal-address::text").get()
+            address = store.css(".map-place-list__modal-address::text").get("").strip()
+            if not address.startswith("LPB "):  # store label in place of an address
+                item["addr_full"] = address
             item["lat"] = store.attrib.get("latitude")
             item["lon"] = store.attrib.get("longitude")
 
@@ -37,6 +39,7 @@ class LesPetitesBombesFRSpider(Spider):
                 parts = city.split("\xa0")
                 if len(parts) == 2:
                     item["postcode"], item["city"] = (part.strip() for part in parts)
+                    item["city"] = item["city"].removesuffix(" CC")  # "CC" marks a shopping centre
 
             item["country"] = store.css(".map-place-list__modal-country::text").get()
 
