@@ -17,14 +17,15 @@ class KubotaJPSpider(JSONBlobSpider):
         feature.update(feature.pop("extra_fields"))
 
     def post_process_item(self, item: Feature, response: TextResponse, feature: dict) -> Iterable[Feature]:
-        # Offices, warehouses and departments of the regional Kubota sales companies
-        if "クボタ" in feature["name"] and re.search(
-            r"(事務所|物流センター|本社|支社|歴史館|部|課|\))$", feature["name"]
-        ):
+        # "-9999-" keys are independent, mostly multi-brand dealers
+        if "-9999-" in feature["key"]:
+            return
+        # Offices, warehouses, departments and support centres of the regional Kubota sales companies
+        if re.search(r"(事務所|(物流|業務|部品|整備|支援)センター|本社|支社|歴史館|部|課|\))$", feature["name"]):
             return
 
         item["ref"] = feature["key"]
-        item["postcode"] = feature["Postal code"].removeprefix("〒")
+        item["postcode"] = feature["Postal code"].lstrip("\ufeff〒")
         item["website"] = feature["Website URL"]
         item["extras"]["fax"] = feature["FAX"]
         apply_category(Categories.SHOP_TRADE, item)
