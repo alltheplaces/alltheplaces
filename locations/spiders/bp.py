@@ -34,9 +34,6 @@ class BpSpider(GeoMeSpider):
     def parse_locations(self, response: TextResponse) -> Iterable[Feature]:
         # Some sites are listed twice, a few metres apart, with the same name and address.
         data = response.json()
-        # Results stop at 50, so leave those within 100m of the edge for a later search, as a twin may be cut off.
-        radius = max(location["distance"] for location in data["locations"]) - 0.1
-        data["locations"] = [location for location in data["locations"] if location["distance"] <= radius]
         sites = []
         for location in sorted(data["locations"], key=self.site_rank):
             if location.get("inactive") or not location.get("name") or not location.get("address"):
@@ -49,10 +46,16 @@ class BpSpider(GeoMeSpider):
                 ):
                     site["facilities"] = list(dict.fromkeys(site["facilities"] + location["facilities"]))
                     site["products"] = list(dict.fromkeys(site["products"] + location["products"]))
-                    location["inactive"] = True
+                    site["distance"] = max(site["distance"], location["distance"])
+                    location["inactive"], location["site"] = True, site
                     break
             else:
                 sites.append(location)
+        # Results stop at 50, so leave sites within 100m of the edge for a later search, as a twin may be cut off.
+        radius = max(location["distance"] for location in data["locations"]) - 0.1
+        data["locations"] = [
+            location for location in data["locations"] if location.get("site", location)["distance"] <= radius
+        ]
         yield from super().parse_locations(response)
 
     @staticmethod
