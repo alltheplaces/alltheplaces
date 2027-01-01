@@ -14,6 +14,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class BuffaloGrillFRSpider(SitemapSpider, StructuredDataSpider):
     name = "buffalo_grill_fr"
     item_attributes = {"brand": "Buffalo Grill", "brand_wikidata": "Q944655"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     sitemap_urls = ["https://www.buffalo-grill.fr/sitemap.xml"]
     sitemap_rules = [(r"/nos-restaurants/([^/]+)/?$", "parse")]
     wanted_types = ["Restaurant"]

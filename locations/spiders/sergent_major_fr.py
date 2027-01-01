@@ -8,6 +8,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class SergentMajorFRSpider(CrawlSpider, StructuredDataSpider):
     name = "sergent_major_fr"
     item_attributes = {"brand": "Sergent Major", "brand_wikidata": "Q62521738"}
+    drop_attributes = {"facebook", "image"}  # national brand page and platform default image on every store page
     start_urls = ["https://boutiques.sergent-major.com/fr/france-FR/all"]
     rules = [Rule(LinkExtractor(allow=r"/details$"), callback="parse_sd")]
 

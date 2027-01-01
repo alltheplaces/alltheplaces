@@ -7,7 +7,7 @@ class AnnexxFRSpider(StructuredDataSpider):
     item_attributes = {"brand": "Annexx"}
     start_urls = ["https://www.selfstorage.fr/store/"]
     wanted_types = ["SelfStorage"]
-    drop_attributes = {"image", "twitter", "opening_hours"}
+    drop_attributes = {"facebook", "image", "twitter", "opening_hours"}
 
     def parse(self, response, **kwargs):
         for href in response.css("a.center-access::attr(href)").getall():

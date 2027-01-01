@@ -11,6 +11,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class NorautoFRSpider(SitemapSpider, StructuredDataSpider):
     name = "norauto_fr"
     item_attributes = {"brand": "Norauto", "brand_wikidata": "Q3317698"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every store page
     allowed_domains = ["centres.norauto.fr"]
     sitemap_urls = ["https://centres.norauto.fr/sitemap.xml"]
     sitemap_rules = [("", "parse_sd")]

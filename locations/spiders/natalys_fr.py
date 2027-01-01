@@ -13,6 +13,7 @@ from locations.user_agents import BROWSER_DEFAULT
 class NatalysFRSpider(SitemapSpider, StructuredDataSpider):
     name = "natalys_fr"
     item_attributes = {"brand": "Natalys", "brand_wikidata": "Q3336439"}
+    drop_attributes = {"facebook"}  # national brand page on every store page
     sitemap_urls = ["https://www.natalys.com/robots.txt"]
     sitemap_rules = [
         ("/nos-boutiques/", "parse_sd"),

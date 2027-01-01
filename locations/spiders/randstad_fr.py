@@ -13,6 +13,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class RandstadFRSpider(SitemapSpider, StructuredDataSpider):
     name = "randstad_fr"
     item_attributes = {"brand": "Randstad", "brand_wikidata": "Q267840", "name": "Randstad"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every agency page
     allowed_domains = ["www.randstad.fr"]
     sitemap_urls = ["https://www.randstad.fr/sitemap-offices.xml"]
     sitemap_rules = [("", "parse_sd")]

@@ -15,7 +15,7 @@ class ElsieSanteFRSpider(SitemapSpider, StructuredDataSpider):
     sitemap_follow = ["locationsitemap"]
     sitemap_rules = [(r"^https://pharmacie.elsie-sante.fr/(\d+)-.+$", "parse_sd")]
     wanted_types = ["LocalBusiness"]
-    drop_attributes = {"image", "facebook"}
+    drop_attributes = {"facebook", "image", "twitter"}  # twitter is a junk intent link on store pages
 
     def pre_process_data(self, feature: dict) -> None:
         if "facebook.com" in str(feature.get("url")) and feature.get("@id"):

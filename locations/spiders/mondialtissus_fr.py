@@ -19,7 +19,7 @@ class MondialtissusFRSpider(SitemapSpider, StructuredDataSpider):
         (r"^https://magasins\.mondialtissus\.fr/[\w-]+/[\w-]+/[\w-]+$", "parse"),
     ]
     custom_settings = {"DOWNLOAD_TIMEOUT": 120}
-    drop_attributes = {"facebook", "phone"}
+    drop_attributes = {"facebook", "image", "phone"}  # image is a generic brand banner, not per-store
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs: Any) -> Iterable[Feature]:
         item["branch"] = item.pop("name", "").removeprefix("Mondial Tissus ")

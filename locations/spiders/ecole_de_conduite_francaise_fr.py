@@ -15,7 +15,7 @@ class EcoleDeConduiteFrancaiseFRSpider(CrawlSpider, StructuredDataSpider):
     }
     allowed_domains = ["www.ecf.asso.fr"]
     start_urls = ["https://www.ecf.asso.fr/grand-public-carte"]
-    drop_attributes = ["image"]
+    drop_attributes = {"image", "twitter"}  # twitter is a national account / junk intent link on store pages
 
     def parse_start_url(self, response):
         data = response.xpath(

@@ -18,5 +18,8 @@ class RelayFRSpider(WPStoreLocatorSpider):
     def post_process_item(self, item: Feature, response: Response, feature: dict) -> Iterable[Feature]:
         item["branch"] = item["name"].removeprefix("Relay ")
         item.pop("name", None)
+        # National customer-service address, not per-point
+        if item.get("email") == "contact.relay@lagardere-tr.fr":
+            item["email"] = None
         apply_category(Categories.SHOP_NEWSAGENT, item)
         yield item

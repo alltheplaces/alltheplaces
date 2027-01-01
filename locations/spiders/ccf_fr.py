@@ -10,6 +10,7 @@ from locations.structured_data_spider import StructuredDataSpider
 class CcfFRSpider(SitemapSpider, StructuredDataSpider):
     name = "ccf_fr"
     item_attributes = {"brand": "CCF", "brand_wikidata": "Q3006195"}
+    drop_attributes = {"facebook", "twitter"}  # national brand accounts on every store page
     allowed_domains = ["agences.ccf.fr"]
     sitemap_urls = ["https://agences.ccf.fr/sitemap_pois.xml"]
     sitemap_rules = [("", "parse_sd")]
