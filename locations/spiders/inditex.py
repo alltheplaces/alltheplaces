@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from typing import Any, Iterable
 
@@ -53,10 +54,11 @@ class InditexSpider(PlaywrightSpider):
                 )
                 yield scrapy.http.JsonRequest(url, callback=self.parse_stores, cb_kwargs=dict(brand=brand))
 
-    def parse_stores(self, response: Response, brand: str) -> Iterable[Feature]:
+    def parse_stores(self, response: Response, brand: str) -> Iterable[Feature | scrapy.Request]:
         stores = response.json()["stores"]
         # Central customer-service numbers are shared by many stores of a brand in a country
         phone_counts = Counter((store.get("phones") or [None])[0] for store in stores)
+        oysho_stores = []
         for store in stores:
             item = DictParser.parse(store)
             if brand == "bershka":
@@ -84,4 +86,29 @@ class InditexSpider(PlaywrightSpider):
                 for time_strip in time_strips:
                     oh.add_range(DAYS[day - 1], time_strip["initHour"], time_strip["endHour"])
             item["opening_hours"] = oh
+            if brand == "oysho":
+                item["extras"]["@source_uri"] = response.url
+                oysho_stores.append(item)
+            else:
+                yield item
+
+        if oysho_stores:
+            yield scrapy.Request(
+                oysho_stores[0]["website"] + "/store-locator.html",
+                callback=self.parse_oysho_links,
+                cb_kwargs={"stores": oysho_stores},
+                errback=self.oysho_links_failed,
+            )
+
+    def parse_oysho_links(self, response: Response, stores: list[Feature]) -> Iterable[Feature]:
+        links = {
+            match[1]: response.urljoin(href)
+            for href in response.css('a[href*="store-locator/"]::attr(href)').getall()
+            if (match := re.search(r"-s(\d+)\.html", href))
+        }
+        for item in stores:
+            item["website"] = links.get(str(item["ref"]), item["website"])
             yield item
+
+    def oysho_links_failed(self, failure) -> Iterable[Feature]:
+        return failure.request.cb_kwargs["stores"]
