@@ -21,7 +21,6 @@ class NorthPacificBankJPSpider(MapionSpider):
 
         item["name"] = "北洋銀行"
         item["branch"] = data.get("name").split("（")[0]
-        item.set_tag("branch:ja-Hira", data.get("poi_name_yomi"))
 
         oh = OpeningHours()
         if data.get("kind") == "20":

@@ -1,5 +1,6 @@
 import json
 import re
+import unicodedata
 from typing import AsyncIterator, Iterable
 
 from scrapy import Spider
@@ -99,7 +100,7 @@ class MapionSpider(Spider):
         item = DictParser.parse(data)
         item["extras"]["addr:province"] = data.get("kenname")
         if ruby := data.get("poi_name_yomi"):
-            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(ruby)
+            item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(unicodedata.normalize("NFKC", ruby))
         item["website"] = website
         yield from self.post_process_item(item, data, response) or []
 
