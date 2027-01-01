@@ -13,7 +13,7 @@ from locations.items import Feature
 
 class DispensaEmiliaSpider(scrapy.Spider):
     name = "dispensa_emilia"
-    item_attributes = {"brand": "Dispensa Emilia", "brand_wikidata": "Q140867853"}
+    item_attributes = {"name": "Dispensa Emilia", "brand": "Dispensa Emilia", "brand_wikidata": "Q140867853"}
     start_urls = ["https://www.dispensaemilia.it/it/i-ristoranti.html"]
     skip_auto_cc_domain = True
 
