@@ -30,7 +30,7 @@ class Lager157Spider(JSONBlobSpider):
             oh.add_days_range(DAYS_WEEKDAY, open_time, close_time, time_format=["%H:%M", "%H"])
         for day, key in [("Sa", "openingHoursSaturday"), ("Su", "openingHoursSunday")]:
             value = location[key].strip()
-            if value.isalpha():
+            if value.lower() in ("geschlossen", "lukket"):
                 oh.set_closed(day)
             elif value:
                 open_time, close_time = [t.strip() for t in value.split("-")]
