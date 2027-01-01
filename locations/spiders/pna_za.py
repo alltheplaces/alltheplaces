@@ -2,48 +2,44 @@ from typing import Any
 
 from scrapy.http import Response
 
+from locations.camoufox_spider import CamoufoxSpider
 from locations.hours import OpeningHours
 from locations.items import Feature
-from locations.playwright_spider import PlaywrightSpider
-from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.settings import DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE
+from locations.spiders.chiquito_gb import decode_email
 
 
-class PnaZASpider(PlaywrightSpider):
+class PnaZASpider(CamoufoxSpider):
     name = "pna_za"
-    allowed_domains = ["pnastores.co.za"]
+    allowed_domains = ["www.pna.co.za"]
     start_urls = ["https://www.pna.co.za/pna-locations/"]
-    item_attributes = {
-        "brand": "PNA",
-        "brand_wikidata": "Q126911439",
-    }
-    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
-        "ROBOTSTXT_OBEY": False,
-    }
+    item_attributes = {"brand": "PNA", "brand_wikidata": "Q126911439"}
+    custom_settings = DEFAULT_CAMOUFOX_SETTINGS_FOR_CLOUDFLARE_TURNSTILE
+    handle_httpstatus_list = [403]
+    captcha_type = "cloudflare_turnstile"
+    captcha_selector_indicating_success = '//*[@class="goreview-store-grid"]'
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
-        for store in response.xpath('//*[@class="goreview-store-grid"]//*[@class="goreview-store-card"]'):
+        for store in response.xpath('//*[@class="goreview-store-card"]'):
+            name = store.xpath('.//*[@class="goreview-store-name"]/text()').get()
+            if name == "PNA Head Office":
+                continue
             item = Feature()
-            item["branch"] = item["ref"] = (
-                store.xpath('.//*[@class="goreview-store-name"]/text()').get().removeprefix("PNA ")
-            )
-            item["addr_full"] = store.xpath('.//*[@class="goreview-store-address"]/text()').get()
+            item["branch"] = name.removeprefix("PNA ")
             item["city"] = store.xpath('.//*[@class="goreview-store-city"]/text()').get()
-            item["phone"] = store.xpath('.//*[contains(@href,"tel:")]/text()').get()
-            item["email"] = store.xpath('.//*[contains(@href,"mailto:")]/text()').get()
-            item["state"] = store.xpath(".//@data-province").get()
-            item["lat"] = store.xpath(".//@data-lat").get()
-            item["lon"] = store.xpath(".//@data-lng").get()
-            try:
-                oh = OpeningHours()
-                for day_time in store.xpath('.//*[@class="goreview-store-times"]//tbody//tr'):
-                    day = day_time.xpath("./td[1]/text()").get()
-                    open_close_time = day_time.xpath("./td[2]/text()").get()
-                    if open_close_time == "Closed":
-                        oh.set_closed(day)
-                    else:
-                        open_time, close_time = open_close_time.split("-")
-                        oh.add_range(day, open_time.strip(), close_time.strip())
-                item["opening_hours"] = oh
-            except:
-                pass
+            item["ref"] = f'{name}, {item["city"]}'
+            item["addr_full"] = store.xpath('.//*[@class="goreview-store-address"]/text()').get()
+            item["state"] = store.xpath("./@data-province").get().title()
+            item["phone"] = store.xpath('.//a[contains(@href, "tel:")]/@href').get()
+            if email := store.xpath(".//@data-cfemail").get():
+                item["email"] = decode_email(email)
+            # data-lat/data-lng are not used: they come from Google Places (see the maps.google.com?cid= links).
+
+            item["opening_hours"] = OpeningHours()
+            for row in store.xpath('.//*[@class="goreview-store-times"]//tr'):
+                day, times = row.xpath("./td/text()").getall()
+                if times == "Closed":
+                    item["opening_hours"].set_closed(day)
+                else:
+                    item["opening_hours"].add_range(day, *times.split(" - "))
             yield item
