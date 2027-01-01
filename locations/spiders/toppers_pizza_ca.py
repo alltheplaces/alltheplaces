@@ -39,7 +39,11 @@ class ToppersPizzaCASpider(Spider):
             day = sanitise_day(row.css(".hrs-day::text").get().replace(":", ""))
             hours = row.css(".hrs-time::text").get()
             open_time, close_time = hours.split(" - ")
+            # Early afternoon closing times are AM/PM typos in the source, so the store's hours can't be trusted
+            if re.match(r"(12|01|02):\d\d PM", close_time):
+                break
             oh.add_range(day, open_time, close_time, time_format="%I:%M %p")
-        item["opening_hours"] = oh
+        else:
+            item["opening_hours"] = oh
         apply_category(Categories.FAST_FOOD, item)
         yield item
