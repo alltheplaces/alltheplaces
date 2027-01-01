@@ -26,6 +26,8 @@ class DevredSpider(Spider):
             item["city"] = store.attrib["data-store-city"]
             item["postcode"] = store.attrib["data-store-postal"]
             item["phone"] = store.attrib.get("data-store-phone")
+            if store.attrib.get("data-store-phone", "").startswith("+352"):
+                item["country"] = "LU"  # Reverse geocoding puts the border store Esch-Belval in FR
             item["opening_hours"] = YextAnswersSpider.parse_opening_hours(json.loads(store.attrib["data-store-hours"]))
             apply_category(Categories.SHOP_CLOTHES, item)
             yield item
