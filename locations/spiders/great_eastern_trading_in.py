@@ -10,7 +10,11 @@ from locations.json_blob_spider import JSONBlobSpider
 
 class GreatEasternTradingINSpider(JSONBlobSpider):
     name = "great_eastern_trading_in"
-    item_attributes = {"brand": "Great Eastern Trading", "brand_wikidata": "Q142449854"}
+    item_attributes = {
+        "name": "Great Eastern Trading",
+        "brand": "Great Eastern Trading",
+        "brand_wikidata": "Q142449854",
+    }
     start_urls = [
         "https://firestore.googleapis.com/v1/projects/greateasterntradingco/databases/(default)/documents/branches?pageSize=300"
     ]
