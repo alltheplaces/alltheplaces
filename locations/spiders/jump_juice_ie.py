@@ -3,7 +3,6 @@ from typing import Any
 from locations.categories import Categories, apply_category
 from locations.json_blob_spider import JSONBlobSpider
 from locations.pipelines.address_clean_up import merge_address_lines
-from locations.user_agents import BROWSER_DEFAULT
 
 
 class JumpJuiceIESpider(JSONBlobSpider):
@@ -14,7 +13,7 @@ class JumpJuiceIESpider(JSONBlobSpider):
     ]
     locations_key = "results"
     drop_attributes = {"name", "phone"}
-    custom_settings = {"USER_AGENT": BROWSER_DEFAULT}
+    requires_proxy = True
 
     def pre_process_data(self, location: dict, **kwargs: Any) -> None:
         location["county"] = location.pop("country")
