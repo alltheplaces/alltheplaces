@@ -16,7 +16,7 @@ class RapidCoutureFRSpider(scrapy.Spider):
     item_attributes = {
         "name": "Rapid' Couture",
         "brand": "Rapid' Couture",
-        "brand_wikidata": "Q120664654",
+        "brand_wikidata": "Q131239639",
         "country": "FR",
     }
     start_urls = ["https://www.rapid-couture.com/les-ateliers/"]
