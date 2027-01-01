@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from scrapy import Spider
@@ -19,7 +20,7 @@ class DevredSpider(Spider):
         for store in response.css("div.store-locator__store"):
             item = Feature()
             item["ref"] = store.attrib["data-store-id"]
-            item["branch"] = store.attrib["data-store-name"].removeprefix("Devred 1902 ")
+            item["branch"] = re.sub(r"^Devred 1902 ", "", store.attrib["data-store-name"], flags=re.I)
             item["lat"] = store.attrib["data-store-lat"]
             item["lon"] = store.attrib["data-store-lng"]
             item["street_address"] = store.attrib["data-store-address"]
