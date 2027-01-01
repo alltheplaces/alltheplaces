@@ -23,7 +23,12 @@ class JungeDESpider(Spider):
             item["branch"] = location.xpath(".//h3/text()").get()
             item["ref"] = location.xpath(".//@data-storeid").get()
             item["street_address"] = location.xpath(".//p/text()").get()
-            item["addr_full"] = merge_address_lines([item["street_address"], location.xpath(".//p[2]/text()").get()])
+            postcode_city = location.xpath(".//p[2][normalize-space()!='Momentan geschlossen']/text()").get("").strip()
+            match = re.fullmatch(r"([0-9]{5})\s+(\S.*)", postcode_city)
+            if match and match[2] == location.attrib.get("data-cityname"):
+                item["postcode"], item["city"] = match.groups()
+            elif postcode_city:
+                item["addr_full"] = merge_address_lines([item["street_address"], postcode_city])
             item["lon"], item["lat"] = re.search(
                 r"clickStore\((\d+\.\d+)\s*,\s*(\d+\.\d+)", location.xpath(".//@onclick").get()
             ).groups()
