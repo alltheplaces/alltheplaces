@@ -32,7 +32,7 @@ class MatsukiyoJPSpider(Spider):
 
     def parse(self, response: Response, **kwargs: Any) -> Any:
         branches = defaultdict(list)
-        for item in self.parse_stores(response):
+        for item, dispensing_hours in self.parse_stores(response):
             if not item.get("addr_full") or not item.get("branch"):
                 yield item
                 continue
@@ -44,11 +44,12 @@ class MatsukiyoJPSpider(Spider):
             building = building.replace("地下", "B").replace("階", "F").replace(" ", "")
             floor = re.findall(r"B?\d+F", building)
             unit = re.findall(r"(\d+(?:-\d+)*)号?$", building)
-            key = street, branch.removesuffix("店").removesuffix("薬局")
-            branches[key].append((item, floor, unit))
+            name = re.sub(r"\(.*?\)|B?\d+F|\d+(?:-\d+)*号?$", "", building).removesuffix("内")
+            key = item.get("brand"), street, name, branch.removesuffix("店").removesuffix("薬局")
+            branches[key].append((item, floor, unit, dispensing_hours))
 
         for entries in branches.values():
-            items, floors, units = zip(*entries)
+            items, floors, units, dispensing = zip(*entries)
             if len(items) != 2 or any(a and b and a != b for a, b in (floors, units)):
                 yield from items
                 continue
@@ -72,7 +73,7 @@ class MatsukiyoJPSpider(Spider):
                 extras["phone:pharmacy"] = phone
             if fax := pharmacy["extras"].get("fax"):
                 extras["fax:pharmacy"] = fax
-            if hours := pharmacy["opening_hours"]:
+            if hours := dispensing[items.index(pharmacy)] or pharmacy["opening_hours"]:
                 extras["opening_hours:pharmacy"] = hours.as_opening_hours()
             yield chemist
 
@@ -121,19 +122,12 @@ class MatsukiyoJPSpider(Spider):
                 case 37:
                     item.update({"brand": "クスリ岩崎チェーン"})
 
-            oh = OpeningHours()
             if store["businesshours"][2] == "1":
+                oh = OpeningHours()
                 oh.add_days_range(DAYS, "00:00", "23:59")
             else:
                 prefix = "store" if any(store[f"store_open_time_{key}"] for key in DAY_KEYS) else "dispensing"
-                for day, key in zip(DAYS, DAY_KEYS):
-                    for suffix in ("", "_2"):
-                        oh.add_range(
-                            day,
-                            store.get(f"{prefix}_open_time_{key}{suffix}"),
-                            store.get(f"{prefix}_close_time_{key}{suffix}"),
-                            time_format="%H:%M:%S",
-                        )
+                oh = self.parse_hours(store, prefix)
             item["opening_hours"] = oh
 
             if store["services"][4] == "1":
@@ -197,4 +191,16 @@ class MatsukiyoJPSpider(Spider):
 
             item["extras"]["start_date"] = re.search(r"^\S*", str(store["publish_start"])).group()
 
-            yield item
+            yield item, self.parse_hours(store, "dispensing")
+
+    def parse_hours(self, store: dict, prefix: str) -> OpeningHours:
+        oh = OpeningHours()
+        for day, key in zip(DAYS, DAY_KEYS):
+            for suffix in ("", "_2"):
+                oh.add_range(
+                    day,
+                    store.get(f"{prefix}_open_time_{key}{suffix}"),
+                    store.get(f"{prefix}_close_time_{key}{suffix}"),
+                    time_format="%H:%M:%S",
+                )
+        return oh
