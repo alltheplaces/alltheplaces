@@ -75,6 +75,9 @@ class PhoneCleanUpPipeline:
                 ):
                     return phonenumbers.format_number(ph, phonenumbers.PhoneNumberFormat.NATIONAL)
                 return phonenumbers.format_number(ph, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
+            # A second number after a comma or semicolon can parse as an extension.
+            if ph.national_number == 0 and not (int(ph.extension or 0) and re.search(r"[;,]\W*\d", phone)):
+                return None
         except NumberParseException:
             pass
         spider.crawler.stats.inc_value("atp/field/phone/invalid")
