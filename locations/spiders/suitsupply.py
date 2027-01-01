@@ -46,16 +46,16 @@ class SuitsupplySpider(SitemapSpider, StructuredDataSpider):
             locale = "fr-be"
         item["website"] = response.url.replace("en-us", locale)
 
-        item["opening_hours"] = OpeningHours()
         hours = re.search(r'openingHours\\",\\"({.+?}})', response.text).group(1)
-        for day, rule in json.loads(hours.replace("\\", "")).items():
-            # Only the next 7 dates are listed, and "holiday" is not set on all public holidays
-            if rule["holiday"] or rule["date"].endswith(("-01-01", "-12-25")):
-                continue
-            if rule["closed"]:
-                item["opening_hours"].set_closed(sanitise_day(day))
-            else:
-                item["opening_hours"].add_range(sanitise_day(day), rule["open"], rule["close"])
+        rules = json.loads(hours.replace("\\", ""))
+        # Only the next 7 dates are listed and "holiday" misses some, so skip hours around Christmas and New Year
+        if not any(r["holiday"] or not "01-06" < r["date"][5:] < "12-24" for r in rules.values()):
+            item["opening_hours"] = OpeningHours()
+            for day, rule in rules.items():
+                if rule["closed"]:
+                    item["opening_hours"].set_closed(sanitise_day(day))
+                else:
+                    item["opening_hours"].add_range(sanitise_day(day), rule["open"], rule["close"])
 
         apply_category(Categories.SHOP_CLOTHES, item)
         yield item
