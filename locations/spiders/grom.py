@@ -28,6 +28,7 @@ class GromSpider(Spider):
                 item["country"] = "PT"
             elif "Francia" in store["address"]:
                 item["country"] = "FR"
+                item["website"] = response.urljoin(f"/fr{store['url']}")
             elif "Cechia" in store["address"]:
                 item["country"] = "CZ"
             elif "Malta" in store["address"]:
