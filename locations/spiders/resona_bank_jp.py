@@ -8,7 +8,7 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
-from locations.hours import DAYS, DAYS_JP, OpeningHours
+from locations.hours import DAYS, DAYS_JP, OpeningHours, day_range
 from locations.items import Feature
 from locations.user_agents import BROWSER_DEFAULT
 
@@ -28,14 +28,9 @@ class ResonaBankJPSpider(Spider):
     name = "resona_bank_jp"
     allowed_domains: ClassVar[list[str]] = ["www.resonabank.co.jp"]
     start_urls: ClassVar[list[str]] = [
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_rb.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_sr.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_km.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_mb.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_rb_atm5.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_sr_atm5.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_km_atm5.json",
-        "https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_mb_atm5.json",
+        f"https://www.resonabank.co.jp/kojin/tenpo_atm/json/store_seminar_{bank}{suffix}.json"
+        for bank in ["rb", "sr", "km", "mb"]
+        for suffix in ["", "_atm5"]
     ]
     # Akamai returns 403 unless the request looks like a browser fetch.
     custom_settings: ClassVar[dict] = {
@@ -53,10 +48,8 @@ class ResonaBankJPSpider(Spider):
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
         for store in response.json():
             store_type = store["storeType"]
-            # View Altte ATMs (storeType 8) are run by another operator.
-            if store_type == 8:
-                continue
-            if "廃止済" in store["name"]:
+            # View Altte ATMs (storeType 8) are run by another operator. 廃止済 means abolished.
+            if store_type == 8 or "廃止済" in store["name"]:
                 continue
 
             bank = BANKS[store["type"]]
@@ -76,12 +69,17 @@ class ResonaBankJPSpider(Spider):
             item["postcode"] = store["postalCode"]
             item["extras"]["addr:province"] = store["addressA"]
             item["city"] = store["addressB"]
-            item["street_address"] = store["addressC"]
+            # Drop visitor notes appended to the address.
+            item["street_address"] = re.split(r"[(（]?※|＜", store["addressC"])[0]
             item["branch"] = self.clean_branch(store, bank["brand"])
             if name_hira := store.get("nameHira"):
                 item["extras"]["branch:ja-Hira"] = name_hira.strip()
-            if phone := self.get_phone(store):
-                item["phone"] = phone
+            tel = store.get("telBtnData") or {}
+            if tel.get("flag") == 1:
+                for detail in tel.get("detail", []):
+                    if detail.get("telFlag") == 1 and detail.get("telNumber") not in (None, "", "0"):
+                        item["phone"] = detail["telNumber"]
+                        break
 
             hours = store.get("businessHours") or {}
             if store_type == 5:
@@ -105,22 +103,13 @@ class ResonaBankJPSpider(Spider):
     @staticmethod
     def clean_branch(store: dict, brand: str) -> str:
         name = re.sub(r"^【[^】]*】[\s　]*", "", store["name"].strip())
+        # Notes on lunch closures, parent branches and host branches.
+        name = re.sub(r"[（(][^（()）]*(?:昼休業|母店|(?:支店|営業部)内)[^（()）]*[)）]", "", name)
         name = name.removeprefix(brand).strip(" 　")
+        name = re.sub(r"[\s　]*(?:無人)?(?:ATM|ＡＴＭ)$", "", name)
         if store["storeType"] == 5:
-            name = re.sub(r"[\s　]*無人(?:ATM|ＡＴＭ)$", "", name).strip(" 　")
-            name = name.removesuffix("出張所").strip(" 　")
-        return name
-
-    @staticmethod
-    def get_phone(store: dict) -> str | None:
-        tel = store.get("telBtnData") or {}
-        if tel.get("flag") != 1:
-            return None
-        for detail in tel.get("detail", []):
-            number = detail.get("telNumber")
-            if detail.get("telFlag") == 1 and number and number != "0":
-                return number
-        return None
+            name = name.removesuffix("出張所")
+        return name.strip(" 　")
 
     @staticmethod
     def normalize_hours_text(value: str) -> str:
@@ -141,34 +130,21 @@ class ResonaBankJPSpider(Spider):
         for part in re.split(r"[/・･、,]", label):
             # Public holidays (祝) are skipped: OpeningHours cannot express them.
             part = part.replace("祝", "").replace("祭", "").strip()
-            if not part:
-                continue
             if "平日" in part:
-                for day in DAYS[:5]:
-                    if day not in days:
-                        days.append(day)
+                days += DAYS[:5]
             elif "全日" in part:
-                for day in DAYS:
-                    if day not in days:
-                        days.append(day)
+                days += DAYS
             elif match := re.fullmatch(r"([月火水木金土日])[～~〜\-－−]([月火水木金土日])", part):
-                start = DAYS.index(DAYS_JP[match.group(1)])
-                end = DAYS.index(DAYS_JP[match.group(2)])
-                day_range = DAYS[start : end + 1] if start <= end else DAYS[start:] + DAYS[: end + 1]
-                for day in day_range:
-                    if day not in days:
-                        days.append(day)
+                days += day_range(DAYS_JP[match.group(1)], DAYS_JP[match.group(2)])
             else:
-                for char in part:
-                    if day := DAYS_JP.get(char):
-                        if day not in days:
-                            days.append(day)
+                days += [DAYS_JP[char] for char in part if char in DAYS_JP]
         return days
 
     @classmethod
     def parse_hours(cls, value: str) -> OpeningHours:
         oh = OpeningHours()
         pending_days = None
+        added = []
         for raw_line in cls.normalize_hours_text(value).split("\n"):
             line = raw_line.strip()
             if not line or line.startswith(("※", "・", "*", "毎月")):
@@ -206,9 +182,13 @@ class ResonaBankJPSpider(Spider):
                     current_days = cls.parse_days(pending_days)
                 if current_days is None:
                     current_days = []
-                if current_days:
-                    oh.add_days_range(current_days, match.group(1), match.group(2))
+                # Later overlapping ranges belong to secondary services or locations.
+                start, end = match.groups()
+                for day in current_days:
+                    if not any(d == day and start < e and s < end for d, s, e in added):
+                        added.append((day, start, end))
+                        oh.add_range(day, start, end)
                 previous_end = match.end()
-                if index == 0 and pending_days is not None:
+                if index == 0:
                     pending_days = None
         return oh
