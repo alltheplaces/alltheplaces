@@ -1,4 +1,5 @@
 import json
+import re
 
 import phonenumbers
 
@@ -39,7 +40,9 @@ class HyundaiPESpider(JSONBlobSpider):
         else:
             item["phone"] = phones
 
+        # A time range with no day names, listed above the Saturday hours, is for weekdays
+        hours = re.sub(r"^(?=\d{1,2}:\d\d\s*am)", "L-V ", details.replace("SL-V", "L-V"), flags=re.MULTILINE)
         oh = OpeningHours()
-        oh.add_ranges_from_string(details.replace("SL-V", "L-V"), days=DAYS_ES, delimiters=DELIMITERS_ES)
+        oh.add_ranges_from_string(hours, days=DAYS_ES, delimiters=DELIMITERS_ES)
         item["opening_hours"] = oh
         yield item
