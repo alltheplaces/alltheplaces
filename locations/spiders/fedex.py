@@ -9,6 +9,7 @@ from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import country_iseadgg_centroids
 from locations.hours import OpeningHours, sanitise_day
+from locations.items import set_planned
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.settings import ITEM_PIPELINES
 
@@ -87,6 +88,10 @@ class FedexSpider(CrawlSpider):
             )
             item["extras"]["fax"] = location_info.get("fax", {}).get("number")
             item["name"] = item["name"].split("(Permit to Enter)")[0].strip().replace("Centre", "Center")
+
+            if item["name"].endswith(" - Coming Soon"):
+                item["name"] = item["name"].removesuffix(" - Coming Soon")
+                set_planned(item)
 
             if "FedEx Express" in item["name"]:  # e.g. FedEx Express FR, FedEx Express Poland
                 item["name"] = "FedEx Express"
