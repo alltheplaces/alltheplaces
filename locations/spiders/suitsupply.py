@@ -1,37 +1,61 @@
+import json
+import re
 from typing import Iterable
 
-from scrapy import Request, Spider
-from scrapy.http import Response
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
 from locations.categories import Categories, apply_category
-from locations.dict_parser import DictParser
-from locations.hours import DAYS_3_LETTERS_FROM_SUNDAY, OpeningHours
+from locations.hours import OpeningHours, sanitise_day
 from locations.items import Feature
-from locations.pipelines.address_clean_up import merge_address_lines
+from locations.structured_data_spider import StructuredDataSpider
+
+LOCAL_LOCALES = {
+    "AT": "de-at",
+    "BE": "nl-be",
+    "CH": "de-ch",
+    "CN": "en-us",
+    "HK": "en-us",
+    "DE": "de-de",
+    "ES": "es-es",
+    "FR": "fr-fr",
+    "IT": "it-it",
+    "KR": "ko-kr",
+    "NL": "nl-nl",
+    "PL": "pl-pl",
+    "SE": "sv-se",
+}
 
 
-class SuitsupplySpider(Spider):
+class SuitsupplySpider(SitemapSpider, StructuredDataSpider):
     name = "suitsupply"
     item_attributes = {"brand": "Suitsupply", "brand_wikidata": "Q17149142"}
-    start_urls = ["https://suitsupply.com/on/demandware.store/Sites-INT-Site/en_NL/Stores-FindStores"]
-    custom_settings = {"ROBOTSTXT_OBEY": False, "DEFAULT_REQUEST_HEADERS": {"X-Requested-With": "XMLHttpRequest"}}
+    sitemap_urls = ["https://suitsupply.com/sitemap_index.xml"]
+    sitemap_follow = [r"/sitemap/stores/"]
+    sitemap_rules = [(r"/en-us/stores/[^/]+$", "parse_sd")]
+    wanted_types = ["ClothingStore"]
+    name_is_branch = True
+    requires_proxy = True  # Cloudflare returns 403 to CI
 
-    def parse(self, response: Response) -> Iterable[Request]:
-        for country in response.json()["countryOptions"]:
-            yield Request(f"{response.url}?country={country['id']}&showMap=false", callback=self.parse_locations)
+    def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
+        if response.xpath('//*[@data-testid="store-detail-opening-hours-trigger-button"][text()="Coming soon"]'):
+            return
 
-    def parse_locations(self, response: Response) -> Iterable[Feature]:
-        for location in response.json()["stores"]:
-            item = DictParser.parse(location)
-            item["branch"] = item.pop("name")
-            item["street_address"] = merge_address_lines([location["address1"], location["address2"]])
-            item["website"] = f"https://suitsupply.com/en-nl/stores/{item['ref'].removeprefix('stores-')}"
+        locale = LOCAL_LOCALES.get(item["country"], f"en-{item['country'].lower()}")
+        if "/brussels-" in response.url:
+            locale = "fr-be"
+        item["website"] = response.url.replace("en-us", locale)
 
-            oh = OpeningHours()
-            for data in location["storeHoursData"]:
-                if data["open"] != "--:--":
-                    oh.add_range(DAYS_3_LETTERS_FROM_SUNDAY[int(data["day"])], data["open"], data["close"])
-            item["opening_hours"] = oh
+        hours = re.search(r'openingHours\\",\\"({.+?}})', response.text).group(1)
+        rules = json.loads(hours.replace("\\", ""))
+        # Only the next 7 dates are listed and "holiday" misses some, so skip hours around Christmas and New Year
+        if not any(r["holiday"] or not "01-06" < r["date"][5:] < "12-24" for r in rules.values()):
+            item["opening_hours"] = OpeningHours()
+            for day, rule in rules.items():
+                if rule["closed"]:
+                    item["opening_hours"].set_closed(sanitise_day(day))
+                else:
+                    item["opening_hours"].add_range(sanitise_day(day), rule["open"], rule["close"])
 
-            apply_category(Categories.SHOP_CLOTHES, item)
-            yield item
+        apply_category(Categories.SHOP_CLOTHES, item)
+        yield item
