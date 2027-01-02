@@ -1,58 +1,61 @@
-import json
 import re
-from typing import AsyncIterator, Iterable
+from typing import AsyncIterator
 
-from scrapy.http import Request, TextResponse
+from scrapy import Item
+from scrapy.http import TextResponse
+from scrapy.spiders import SitemapSpider
 
-from locations.camoufox_spider import CamoufoxSpider
 from locations.categories import Categories, apply_category
-from locations.settings import DEFAULT_CAMOUFOX_SETTINGS
-from locations.structured_data_spider import StructuredDataSpider
+from locations.google_url import extract_google_position
+from locations.hours import DAYS_DE, OpeningHours, sanitise_day
+from locations.items import Feature
+from locations.pipelines.address_clean_up import merge_address_lines
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.user_agents import BROWSER_DEFAULT
 
-# Coop's "Verkaufsstellen" (points of sale) search covers every banner in
-# the Coop Group (supermarkets, Pronto convenience/fuel stations,
-# restaurants, pharmacies, Interdiscount, Christ, etc). Sibling spiders
-# already exist for some of these banners (coop_pronto_ch, coop_restaurant_ch,
-# coop_vitality_ch); this spider is scoped to "retail" only, which is the
-# flagship Coop Supermarkt banner.
 DETAIL_URL = "https://www.coop.ch/de/unternehmen/standorte-und-oeffnungszeiten/detail.html/{}/{}.html"
 
 
-class CoopCHSpider(StructuredDataSpider, CamoufoxSpider):
+class CoopCHSpider(SitemapSpider, PlaywrightSpider):
     name = "coop_ch"
     item_attributes = {"brand": "Coop", "brand_wikidata": "Q432564", "name": "Coop"}
-    # DataDome intermittently blocks even a real Camoufox browser request with
-    # a 403 (observed on the very first request of a crawl). A retry with a
-    # fresh page/context usually succeeds, so treat 403 as retryable here.
-    custom_settings = DEFAULT_CAMOUFOX_SETTINGS | {"RETRY_HTTP_CODES": [403], "RETRY_TIMES": 5}
-    # Every detail page carries the same corporate "Share on Twitter/Facebook"
-    # links in its page chrome, not a branch-specific social profile; the
-    # Twitter one isn't even a handle, just the "intent/tweet" share URL path.
     drop_attributes = {"twitter", "facebook"}
+    sitemap_urls = ["https://www.coop.ch/sitemap.xml"]
+    sitemap_rules = [("/de/standorte/", "parse")]
+    custom_settings = {
+        "USER_AGENT": BROWSER_DEFAULT,
+        "ROBOTSTXT_OBEY": False,
+        "DOWNLOAD_DELAY": 10,
+    } | DEFAULT_PLAYWRIGHT_SETTINGS
+    sitemap_follow = ["STORE-de-CHF-"]
 
-    async def start(self) -> AsyncIterator[Request]:
-        # The whole site sits behind DataDome, so even the JSON API used by
-        # the store locator widget must be requested via a real browser.
-        # A single query centred on Switzerland with a generous "end" value
-        # returns every "retail" (Coop Supermarkt) location in one response
-        # (foundVstsSize == len(vstList), i.e. nothing is truncated).
-        url = (
-            "https://www.coop.ch/de/unternehmen/standorte-und-oeffnungszeiten.getvstlist.json"
-            "?lat=46.8&lng=8.2&start=1&end=5000&filterFormat=retail&filterAttribute=&filterOpen=false&gasIndex=0"
+    def parse(self, response: TextResponse) -> AsyncIterator[Item]:
+        item = Feature()
+        item["branch"] = (
+            response.xpath('//*[@class="placeBasicInfo__title"]/text()').get().removeprefix("Coop Supermercato ")
         )
-        yield Request(url, callback=self.parse_list)
-
-    def parse_list(self, response: TextResponse) -> Iterable[Request]:
-        # Camoufox renders the raw JSON response body inside a <pre> element.
-        data = json.loads(re.search(r"<pre>(.*)</pre>", response.text, re.S).group(1))
-        for store in data["vstList"]:
-            detail_url = DETAIL_URL.format(store["betriebsNummerId"]["id"], store["prettyUrlName"])
-            yield Request(detail_url, callback=self.parse_sd)
-
-    def post_process_item(self, item, response, ld_data, **kwargs):
-        item["ref"] = re.search(r"/detail\.html/(\d+)/", response.url).group(1)
-        item["branch"] = item.pop("name", None)
-
+        item["street_address"] = merge_address_lines(
+            response.xpath('//*[@class="placeBasicInfo__market"]//text()').getall()
+        )
+        item["postcode"] = response.xpath('//*[@class="placeBasicInfo__street"]/span/text()').get()
+        item["city"] = response.xpath('//*[@class="placeBasicInfo__street"]/span[2]/text()').get()
+        item["ref"] = item["website"] = response.url
+        extract_google_position(item, response)
         apply_category(Categories.SHOP_SUPERMARKET, item)
-
+        if lat_lon := re.search(r"\|(\d+\.\d+),(\d+\.\d+)", response.text):
+            item["lat"] = lat_lon.group(1)
+            item["lon"] = lat_lon.group(2)
+        oh = OpeningHours()
+        for day_time in response.xpath('//*[contains(@class,"placeOpeningHours__row ")]'):
+            day = sanitise_day(
+                day_time.xpath('.//*[@class="placeOpeningHours__day"]/text()').get().removesuffix("."), DAYS_DE
+            )
+            open_close_time = day_time.xpath('.//*[@class="placeOpeningHours__hours"]/text()').get()
+            if open_close_time == "Geschlossen":
+                oh.set_closed(day)
+            else:
+                open_time, close_time = open_close_time.split("-")
+                oh.add_range(day=day, open_time=open_time.strip(), close_time=close_time.strip())
+        item["opening_hours"] = oh
         yield item
