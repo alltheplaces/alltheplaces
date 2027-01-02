@@ -19,6 +19,19 @@ _DAY_ALT = "|".join(re.escape(k) for k in sorted(_DAY_MAP, key=len, reverse=True
 _DAY_UNIT = rf"(?:(?:du|de|le|les|la|l['’])\s+)?({_DAY_ALT})\.?"
 _DAY_RANGE_SEP = r"(?:-|–|—|―|‒|~|\bau\b|\bà\b|\ba\b)"
 _DAY_ITEM = rf"{_DAY_UNIT}(?:\s*{_DAY_RANGE_SEP}\s*(?:le\s+)?({_DAY_ALT})\.?)?"
+_HOLIDAY = r"(?:(?:tous\s+)?les\s+)?(?:jours?\s+)?f[ée]ri[ée]s?(?!\w)"
+_HOLIDAY_RE = re.compile(rf"(?<!\w){_HOLIDAY}", re.IGNORECASE)
+# Holiday mentions which don't have times of their own.
+_HOLIDAY_ASIDE_RE = re.compile(
+    rf",?\s*(?<!\w)(?:(?:ferm[ée]e?s?|sauf|hors|y\s+compris|inclus)\s+{_HOLIDAY}|{_HOLIDAY}\s+(?:inclus|compris|et(?!\w)))",
+    re.IGNORECASE,
+)
+# "dimanche et jours fériés": the times belong to the day.
+_DAY_AND_HOLIDAY_RE = re.compile(
+    rf"(?<!\w)((?:{_DAY_ALT})\.?(?:\s*(?:&|\bet\b)|(?<=dimanche)\s*[,/]|(?<=dimanches)\s*[,/]))\s*{_HOLIDAY}",
+    re.IGNORECASE,
+)
+_EXCEPT_RE = re.compile(r"(?<!\w)(?:sauf|except[ée]|hormis|exception)(?!\w)", re.IGNORECASE)
 _ENTRE_RANGE_RE = re.compile(
     rf"(?<!\w)entre\s+(?:le\s+)?({_DAY_ALT})\.?\s+et\s+(?:le\s+)?({_DAY_ALT})\.?(?!\w)",
     re.IGNORECASE,
@@ -89,9 +102,8 @@ _Token = Union[_Key, _Val, _Closed, _Sep]
 def _clean_text(text: str) -> str:
     text = re.sub(r"<br\s*/?>", "; ", text, flags=re.IGNORECASE)
     text = text.replace("\xa0", " ").replace("\u202f", " ")
-    text = re.sub(r",?\s*\bferm[ée]e?s?\s+(?:les\s+)?jours\s+f[ée]ri[ée]s\b", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"\b(?:y\s+compris|et)\s+(?:les\s+)?jours\s+f[ée]ri[ée]s\b", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"\b(?:les\s+)?jours\s+f[ée]ri[ée]s\b", "", text, flags=re.IGNORECASE)
+    text = _HOLIDAY_ASIDE_RE.sub("", text)
+    text = _DAY_AND_HOLIDAY_RE.sub(r"\1", text)
     text = re.sub(r"\bmidi\b", "12h00", text, flags=re.IGNORECASE)
     text = re.sub(r"\bminuit\b", "00h00", text, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", text).strip()
@@ -133,6 +145,12 @@ def _tokenize(text: str) -> list[_RawToken]:
 
         if m := _24H_RE.match(text, pos):
             tokens.append(_Pair("00:00", "24:00"))
+            pos = m.end()
+            continue
+
+        # Any other holiday clause takes its times with it, as a key without days.
+        if m := _HOLIDAY_RE.match(text, pos):
+            tokens.append(_Key([]))
             pos = m.end()
             continue
 
@@ -249,7 +267,8 @@ def _is_val_first_key(tokens: list[_Token], key_idx: int, pending: list[tuple[bo
     next_tok = tokens[key_idx + 1] if key_idx + 1 < len(tokens) else None
     if next_tok is None or isinstance(next_tok, (_Key, _Sep)):
         return True
-    return not has_sep_before
+    # A holiday clause followed by its own value never claims the preceding one.
+    return bool(tokens[key_idx].days) and not has_sep_before
 
 
 def _pop_trailing_group(pending: list[tuple[bool, Union[_Val, _Closed]]]) -> list[Union[_Val, _Closed]]:
@@ -314,6 +333,9 @@ def _pair_tokens(
                 consumed = True
                 j += 1
                 break
+            if isinstance(nxt, _Sep) and not consumed:
+                j += 1
+                continue
             if isinstance(nxt, _Val):
                 explicit_open.append((days, nxt.pairs))
                 consumed = True
@@ -352,6 +374,9 @@ def extract_hours(ranges_string: str, closed_label: str = "closed") -> list[tupl
         return []
 
     cleaned = _clean_text(ranges_string)
+    # Exclusions aren't supported; return nothing rather than the inverse.
+    if _EXCEPT_RE.search(cleaned):
+        return []
     raw_tokens = _tokenize(cleaned)
     tokens = _resolve_time_tokens(raw_tokens)
     explicit_open, explicit_closed, orphan_vals = _pair_tokens(tokens)
@@ -359,17 +384,20 @@ def extract_hours(ranges_string: str, closed_label: str = "closed") -> list[tupl
     results: list[tuple[list[DAYS_t], str, str]] = []
     closed_days = {day for days in explicit_closed for day in days}
 
-    for open_time, close_time in orphan_vals:
+    # Unpaired times only cover the whole week if no open days are named.
+    if all(day in closed_days for token in tokens if isinstance(token, _Key) for day in token.days):
         open_days = [day for day in DAYS if day not in closed_days]
         if open_days:
-            results.append((open_days, open_time, close_time))
+            results.extend((open_days, open_time, close_time) for open_time, close_time in orphan_vals)
 
     for days, pairs in explicit_open:
         for open_time, close_time in pairs:
-            results.append((days, open_time, close_time))
+            if days:
+                results.append((days, open_time, close_time))
 
     for days in explicit_closed:
-        results.append((days, closed_label, closed_label))
+        if days:
+            results.append((days, closed_label, closed_label))
 
     if not results and _NON_STOP_RE.search(cleaned):
         results.append((list(DAYS), "00:00", "24:00"))

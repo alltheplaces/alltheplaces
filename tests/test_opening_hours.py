@@ -644,6 +644,23 @@ def test_parsed_midnight_to_midnight_is_ignored():
         ("Lundi : 07:30 - 18:30", "Mo 07:30-18:30"),
         ("Dimanche : fermé", "Su closed"),
         ("Lundi-Samedi 9h-19h non stop", "Mo-Sa 09:00-19:00"),
+        # J. Separator between the days and their first value
+        ("Du lundi au vendredi, de 9h à 18h", "Mo-Fr 09:00-18:00"),
+        ("Du lundi au vendredi; de 9h à 18h", "Mo-Fr 09:00-18:00"),
+        ("Du lundi au vendredi / de 9h à 18h", "Mo-Fr 09:00-18:00"),
+        ("Dimanche, fermé", "Su closed"),
+        ("Dimanche; fermé", "Su closed"),
+        ("Dimanche / fermé", "Su closed"),
+        # K. Exclusions are not supported
+        ("Tous les jours sauf le dimanche de 9h à 19h", ""),
+        ("Tous les jours sauf jours fériés de 9h à 19h", "Mo-Su 09:00-19:00"),
+        # L. Holiday clauses are dropped along with their times
+        ("Lundi au samedi 9h-19h; jours fériés 10h-12h", "Mo-Sa 09:00-19:00"),
+        ("Lundi au samedi 9h-19h et jours fériés 10h-12h", "Mo-Sa 09:00-19:00"),
+        ("9h-19h du lundi au samedi, 10h-12h les jours fériés", "Mo-Sa 09:00-19:00"),
+        ("Lundi au samedi 9h-19h; Dimanche, jours fériés : fermé", "Mo-Sa 09:00-19:00; Su closed"),
+        ("Tous les jours, jours fériés inclus, de 9h à 18h", "Mo-Su 09:00-18:00"),
+        ("9h-19h; jours fériés 10h-12h", "Mo-Su 09:00-19:00"),
     ],
 )
 def test_add_ranges_from_string_french_locale(ranges_string, expected):
