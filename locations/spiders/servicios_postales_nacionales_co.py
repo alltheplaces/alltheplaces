@@ -34,7 +34,7 @@ class ServiciosPostalesNacionalesCOSpider(Spider):
         markers, _ = json.JSONDecoder().raw_decode(response.text[start:])
         for point in markers:
             kind = point["type"]
-            if point.get("status") != "1":
+            if str(point.get("status")) != "1":
                 continue
             if kind == "Oficinas de atención al cliente":
                 # Customer-service (claims) desks; each shares its building with a "Punto de venta" listed separately.
