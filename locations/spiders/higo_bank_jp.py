@@ -15,6 +15,7 @@ class HigoBankJPSpider(LocationCloudSpider):
     api_endpoint = "https://pkg.navitime.co.jp/higobank/api/proxy2/shop/list"
     additional_args = "&category=01.02"
     website_formatter = "https://pkg.navitime.co.jp/higobank/spot/detail?code={}"
+    requires_proxy = "JP"
 
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         if not source_feature.get("categories"):
