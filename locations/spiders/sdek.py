@@ -1,7 +1,8 @@
+import math
 from typing import Any, AsyncIterator, Iterable
 
 from scrapy import Request
-from scrapy.http import Response
+from scrapy.http import JsonRequest, Response
 from scrapy_camoufox.page import PageMethod
 
 from locations.camoufox_spider import CamoufoxSpider
@@ -11,7 +12,33 @@ from locations.hours import DAYS, OpeningHours
 from locations.items import Feature
 from locations.settings import DEFAULT_CAMOUFOX_SETTINGS
 
-ALLOWED_RESOURCE_TYPES = ["document", "script", "fetch"]
+ALLOWED_RESOURCE_TYPES = ["document", "script", "fetch", "xhr"]
+
+# The API silently falls back to a page size of 25 for any limit above 100.
+PAGE_SIZE = 100
+
+API_URL = (
+    "/api-site/website/office/?locale=ru"
+    "&coords[startLat]=-90&coords[startLong]=-180&coords[endLat]=90&coords[endLong]=180"
+    "&limit=%d&page=" % PAGE_SIZE
+)
+
+# Poll the API until it answers HTTP 200, which means the anti-bot challenge has been
+# solved and the page has reloaded. A fetch made before that gets an HTTP 418.
+# The successful response is kept in window.__offices, so the page is requested only
+# once: a second identical request right after the first one can get blocked.
+FETCH_PAGE_JS = """async (page) => {
+    try {
+        const response = await fetch("%s" + page, {headers: {"Accept": "application/json"}});
+        if (!response.ok) return false;
+        window.__offices = (await response.json()).data;
+        return true;
+    } catch (e) {
+        return false; // page is mid-reload
+    }
+}""" % API_URL
+
+READ_RESULT_JS = "() => window.__offices"
 
 
 class SdekSpider(CamoufoxSpider):
@@ -19,50 +46,40 @@ class SdekSpider(CamoufoxSpider):
     allowed_domains = ["www.cdek.ru"]
     item_attributes = {"brand": "СДЭК", "brand_wikidata": "Q28665980"}
     custom_settings = DEFAULT_CAMOUFOX_SETTINGS | {
-        "CAMOUFOX_ABORT_REQUEST": lambda request: request.resource_type not in ALLOWED_RESOURCE_TYPES
+        "CAMOUFOX_ABORT_REQUEST": lambda request: request.resource_type not in ALLOWED_RESOURCE_TYPES,
+        "DOWNLOAD_DELAY": 2,
+        "CONCURRENT_REQUESTS": 1,
     }
 
-    async def start(self) -> AsyncIterator[Request]:
-        yield Request(
+    def page_request(self, page: int) -> JsonRequest:
+        return JsonRequest(
             url="https://www.cdek.ru/ru/offices/",
             meta={
+                "page": page,
+                # The navigation itself can return 418 while the challenge runs.
+                "handle_httpstatus_list": [418],
                 "camoufox_page_methods": [
-                    # Navigation returns while the challenge is still running, and
-                    # fetching before it has reloaded the page gets an HTTP 418.
-                    PageMethod("wait_for_selector", "js-challenge-loader", state="detached", timeout=60000),
-                    PageMethod(
-                        "evaluate",
-                        """async () => {
-                            // The API silently falls back to a page size of 25 for any limit above 100.
-                            const PAGE_SIZE = 100;
-                            const url = (page) => "/api-site/website/office/?locale=ru"
-                                + "&coords[startLat]=-90&coords[startLong]=-180&coords[endLat]=90&coords[endLong]=180"
-                                + "&limit=" + PAGE_SIZE + "&page=" + page;
-                            const fetchPage = async (page) => {
-                                const response = await fetch(url(page), {headers: {"Accept": "application/json"}});
-                                if (!response.ok) throw new Error(url(page) + " returned HTTP " + response.status);
-                                return (await response.json()).data;
-                            };
-
-                            const firstPage = await fetchPage(1);
-                            const offices = [...firstPage.data];
-                            const pages = Math.ceil(firstPage.amount / PAGE_SIZE);
-                            for (let page = 2; page <= pages; page++) {
-                                await new Promise((resolve) => setTimeout(resolve, 1000));
-                                offices.push(...(await fetchPage(page)).data);
-                            }
-                            return offices;
-                        }""",
-                    ),
-                ]
+                    PageMethod("wait_for_function", FETCH_PAGE_JS, arg=page, polling=3000, timeout=90000),
+                    PageMethod("evaluate", READ_RESULT_JS),
+                ],
             },
+            dont_filter=True,
         )
 
-    def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature]:
-        # Index 1 is the fetch loop, index 0 is the challenge wait above.
-        for poi in response.meta["camoufox_page_methods"][1].result:
+    async def start(self) -> AsyncIterator[JsonRequest]:
+        yield self.page_request(1)
+
+    def parse(self, response: Response, **kwargs: Any) -> Iterable[Feature | Request]:
+        # Index 1 is the read, index 0 is the fetch.
+        result = response.meta["camoufox_page_methods"][1].result
+
+        if response.meta["page"] == 1:
+            for page in range(2, math.ceil(result["amount"] / PAGE_SIZE) + 1):
+                yield self.page_request(page)
+
+        for poi in result["data"]:
             item = DictParser.parse(poi)
-            item["street_address"] = item.pop("addr_full")
+            item["street_address"] = item.pop("addr_full", None)
             item["ref"] = poi.get("code")
             item["website"] = f'https://www.cdek.ru/ru/offices/view/{item["ref"]}/'
             item["lat"] = poi.get("geoLatitude")
