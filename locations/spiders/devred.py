@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from scrapy import Spider
@@ -19,14 +20,15 @@ class DevredSpider(Spider):
         for store in response.css("div.store-locator__store"):
             item = Feature()
             item["ref"] = store.attrib["data-store-id"]
-            item["branch"] = store.attrib["data-store-name"].removeprefix("Devred 1902 ")
+            item["branch"] = re.sub(r"^Devred 1902 ", "", store.attrib["data-store-name"], flags=re.I)
             item["lat"] = store.attrib["data-store-lat"]
             item["lon"] = store.attrib["data-store-lng"]
             item["street_address"] = store.attrib["data-store-address"]
             item["city"] = store.attrib["data-store-city"]
             item["postcode"] = store.attrib["data-store-postal"]
             item["phone"] = store.attrib.get("data-store-phone")
-            item["website"] = response.urljoin(store.attrib["data-store-url"])
+            if store.attrib.get("data-store-phone", "").startswith("+352"):
+                item["country"] = "LU"  # Reverse geocoding puts the border store Esch-Belval in FR
             item["opening_hours"] = YextAnswersSpider.parse_opening_hours(json.loads(store.attrib["data-store-hours"]))
             apply_category(Categories.SHOP_CLOTHES, item)
             yield item
