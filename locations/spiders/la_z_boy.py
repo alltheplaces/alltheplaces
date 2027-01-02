@@ -1,19 +1,33 @@
 import re
-from typing import Any, Iterable
+from typing import Any, AsyncIterator, Iterable
 
-from scrapy import Request, Spider
+from scrapy import Request
 from scrapy.http import Response
+from scrapy_playwright.page import PageMethod
 
 from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
+from locations.user_agents import BROWSER_DEFAULT
 
 
-class LaZBoySpider(Spider):
+class LaZBoySpider(PlaywrightSpider):
     name = "la_z_boy"
     item_attributes = {"brand": "La-Z-Boy", "brand_wikidata": "Q6391583"}
     start_urls = ["https://www.la-z-boy.com/img/storepages.xml"]
+    custom_settings = DEFAULT_PLAYWRIGHT_SETTINGS | {
+        # The "Client Challenge" page posts its answer with fetch, then reloads.
+        "PLAYWRIGHT_ABORT_REQUEST": lambda request: request.resource_type not in ["document", "script", "fetch"],
+        "USER_AGENT": BROWSER_DEFAULT,
+    }
+    requires_proxy = True
+
+    async def start(self) -> AsyncIterator[Request]:
+        wait_for_sitemap = PageMethod("wait_for_selector", "loc", state="attached")
+        yield Request(self.start_urls[0], meta={"playwright_page_methods": [wait_for_sitemap]})
 
     def parse(self, response: Response, **kwargs: Any) -> Iterable[Request]:
         for url in response.xpath("//*[local-name()='loc']/text()").getall():
