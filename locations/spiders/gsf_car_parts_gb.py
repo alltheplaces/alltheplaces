@@ -7,16 +7,20 @@ from scrapy.spiders import SitemapSpider
 from locations.categories import Categories, apply_category
 from locations.hours import OpeningHours
 from locations.items import Feature
+from locations.playwright_spider import PlaywrightSpider
+from locations.settings import DEFAULT_PLAYWRIGHT_SETTINGS
 from locations.structured_data_spider import StructuredDataSpider
+from locations.user_agents import BROWSER_DEFAULT
 
 
-class GsfCarPartsGBSpider(SitemapSpider, StructuredDataSpider):
+class GsfCarPartsGBSpider(SitemapSpider, StructuredDataSpider, PlaywrightSpider):
     name = "gsf_car_parts_gb"
     item_attributes = {"brand": "GSF Car Parts", "brand_wikidata": "Q80963064"}
-    sitemap_urls = ["https://www.gsfcarparts.com/robots.txt"]
+    sitemap_urls = ["https://www.gsfcarparts.com/sitemap.xml"]
     sitemap_follow = ["branch-sitemap"]
-    sitemap_rules = [(r"/branches/([-\w]+)$", "parse")]
+    sitemap_rules = [("/branches/", "parse_sd")]
     wanted_types = ["Organization"]
+    custom_settings = {"USER_AGENT": BROWSER_DEFAULT, "ROBOTSTXT_OBEY": False} | DEFAULT_PLAYWRIGHT_SETTINGS
     requires_proxy = True
 
     def post_process_item(self, item: Feature, response: TextResponse, ld_data: dict, **kwargs) -> Iterable[Feature]:
