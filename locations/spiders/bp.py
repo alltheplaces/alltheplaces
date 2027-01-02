@@ -1,5 +1,7 @@
 from typing import Iterable
 
+from scrapy.http import TextResponse
+
 from locations.categories import (
     Access,
     Categories,
@@ -28,6 +30,42 @@ class BpSpider(GeoMeSpider):
         "ta_express": {"brand": "TA Express", "brand_wikidata": "Q7835892"},
         "thorntons": {"brand": "Thorntons", "brand_wikidata": "Q7796584"},
     }
+
+    def parse_locations(self, response: TextResponse) -> Iterable[Feature]:
+        # Some sites are listed twice, a few metres apart, with the same name and address.
+        data = response.json()
+        sites = []
+        for location in sorted(data["locations"], key=self.site_rank):
+            if location.get("inactive") or not location.get("name") or not location.get("address"):
+                continue
+            for site in sites:
+                if (
+                    all(location[key] == site[key] for key in ("country_code", "name", "address", "postcode"))
+                    and abs(location["lat"] - site["lat"]) < 0.0005
+                    and abs(location["lng"] - site["lng"]) < 0.0005
+                ):
+                    site["facilities"] = list(dict.fromkeys(site["facilities"] + location["facilities"]))
+                    site["products"] = list(dict.fromkeys(site["products"] + location["products"]))
+                    site["distance"] = max(site["distance"], location["distance"])
+                    location["inactive"], location["site"] = True, site
+                    break
+            else:
+                sites.append(location)
+        # Results stop at 50, so leave sites within 100m of the edge for a later search, as a twin may be cut off.
+        radius = max(location["distance"] for location in data["locations"]) - 0.1
+        data["locations"] = [
+            location for location in data["locations"] if location.get("site", location)["distance"] <= radius
+        ]
+        yield from super().parse_locations(response)
+
+    @staticmethod
+    def site_rank(location: dict) -> tuple:
+        return (
+            not (location["opening_hours"] or location["open_status"] == "twenty_four_hour"),
+            -len(location["facilities"]),
+            location["watchlist_id"] is None,
+            location["id"],
+        )
 
     def parse_item(self, item: Feature, location: dict) -> Iterable[Feature]:
         if location.get("name", "").upper().startswith("ESSO"):
