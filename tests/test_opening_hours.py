@@ -4,12 +4,14 @@ import pytest
 
 from locations import hours
 from locations.hours import (
+    CLOSED_FR,
     CLOSED_IT,
     DAYS,
     DAYS_BG,
     DAYS_DE,
     DAYS_DK,
     DAYS_ES,
+    DAYS_FR,
     DAYS_HU,
     DAYS_IT,
     DAYS_PL,
@@ -18,6 +20,7 @@ from locations.hours import (
     DAYS_UA,
     DELIMITERS_DE,
     DELIMITERS_ES,
+    DELIMITERS_FR,
     DELIMITERS_IT,
     DELIMITERS_RU,
     NAMED_DAY_RANGES_DK,
@@ -580,3 +583,106 @@ def test_parsed_midnight_to_midnight_is_ignored():
     midnight = time.strptime("00:00", "%H:%M")
     hours.add_range("Mo", midnight, midnight)
     assert hours.as_opening_hours() == ""
+
+
+@pytest.mark.parametrize(
+    "ranges_string,expected",
+    [
+        # A. `h` time notation
+        ("Du lundi au vendredi : 9h30 - 19h", "Mo-Fr 09:30-19:00"),
+        ("Du lundi au dimanche de 07h00 - 21h00", "Mo-Su 07:00-21:00"),
+        (
+            "Lu - Sa 07h00 - 20h00 / Dimanche et jours fériés 09h00 - 19h00",
+            "Mo-Sa 07:00-20:00; Su 09:00-19:00",
+        ),
+        ("Lundi 08 h 00 - 12 h 00", "Mo 08:00-12:00"),
+        ("Lundi 08 h 30 - 12 h 00 Lundi 14 h 00 - 18 h 00", "Mo 08:30-12:00,14:00-18:00"),
+        ("Lundi 11h00 - 15h00 15h00 - 22h00", "Mo 11:00-15:00,15:00-22:00"),
+        ("Lundi 12h00 - 15h00 15h00 - 00h00", "Mo 12:00-15:00,15:00-24:00"),
+        # B. Always open idioms
+        ("24h/24 7j/7", "Mo-Su 00:00-24:00"),
+        ("24h / 24 ~ 7 jours / 7", "Mo-Su 00:00-24:00"),
+        ("24/24 7/7", "Mo-Su 00:00-24:00"),
+        ("non stop", "Mo-Su 00:00-24:00"),
+        ("centre ouvert 7J/7 et 24H/24", "Mo-Su 00:00-24:00"),
+        ("24h / 24 - 7 jours / 7", "Mo-Su 00:00-24:00"),
+        # C. All-week phrase around one time span
+        ("6h-22h ~ 7 jours / 7", "Mo-Su 06:00-22:00"),
+        ("07h00-22h00 / 7 Jours sur 7", "Mo-Su 07:00-22:00"),
+        ("6h30-23h00 7J/7", "Mo-Su 06:30-23:00"),
+        ("7 jours sur 7 - 7 H-22H", "Mo-Su 07:00-22:00"),
+        ("Tous les jours de 7h à 21h", "Mo-Su 07:00-21:00"),
+        ("de 6h à 22h30 tous les jours", "Mo-Su 06:00-22:30"),
+        ("6h-22h tous les jours y compris les jours fériés", "Mo-Su 06:00-22:00"),
+        # D. Time span stated before the day range
+        ("7h-20h du lu-sa, 8h-18h dimanche et jours fériés", "Mo-Sa 07:00-20:00; Su 08:00-18:00"),
+        ("5h-21h du lu-sa, 8h-21h le dimanche, fermé les jours fériés", "Mo-Sa 05:00-21:00; Su 08:00-21:00"),
+        (
+            "7h-21h du lu-ve, 8h-19h sa, 12h-16h dimanche et jours fériés",
+            "Mo-Fr 07:00-21:00; Sa 08:00-19:00; Su 12:00-16:00",
+        ),
+        ("7h-22h du lu-sa, fermé dimanche et jours fériés", "Mo-Sa 07:00-22:00; Su closed"),
+        ("07H00 - 20H00 fermée le dimanche", "Mo-Sa 07:00-20:00; Su closed"),
+        (
+            "8h30 à 19h du lundi au samedi, 8h30-12h30 dimanches et jours fériés",
+            "Mo-Sa 08:30-19:00; Su 08:30-12:30",
+        ),
+        # E. `de X à Y`, bare `a` for `à`
+        ("du lundi au samedi de 8h a 20 h dimanche de 9h a 12h", "Mo-Sa 08:00-20:00; Su 09:00-12:00"),
+        # F. Bare time span, no day mentioned
+        ("7h-20h", "Mo-Su 07:00-20:00"),
+        ("07h00 / 22h00", "Mo-Su 07:00-22:00"),
+        # G. `et` as a day-list connector (not a range unless `entre ... et ...`)
+        ("Samedi et Dimanche : Fermé", "Sa-Su closed"),
+        ("lundi et mercredi : 9h-12h", "Mo,We 09:00-12:00"),
+        ("entre lundi et mercredi : 9h-12h", "Mo-We 09:00-12:00"),
+        # H. Bare space-separated times with no delimiter
+        ("Lundi : 13h 14h 18h 19h", "Mo 13:00-14:00,18:00-19:00"),
+        ("Lundi 12h00 23h00", "Mo 12:00-23:00"),
+        # I. Regression guards & additional edge cases
+        ("Le samedi : 10 à 20h", "Sa 10:00-20:00"),
+        ("Lundi : 07:30 - 18:30", "Mo 07:30-18:30"),
+        ("Dimanche : fermé", "Su closed"),
+        ("Lundi-Samedi 9h-19h non stop", "Mo-Sa 09:00-19:00"),
+        # J. Separator between the days and their first value
+        ("Du lundi au vendredi, de 9h à 18h", "Mo-Fr 09:00-18:00"),
+        ("Du lundi au vendredi; de 9h à 18h", "Mo-Fr 09:00-18:00"),
+        ("Du lundi au vendredi / de 9h à 18h", "Mo-Fr 09:00-18:00"),
+        ("Dimanche, fermé", "Su closed"),
+        ("Dimanche; fermé", "Su closed"),
+        ("Dimanche / fermé", "Su closed"),
+        # K. Exclusions are not supported
+        ("Tous les jours sauf le dimanche de 9h à 19h", ""),
+        ("Tous les jours sauf jours fériés de 9h à 19h", "Mo-Su 09:00-19:00"),
+        # L. Holiday clauses are dropped along with their times
+        ("Lundi au samedi 9h-19h; jours fériés 10h-12h", "Mo-Sa 09:00-19:00"),
+        ("Lundi au samedi 9h-19h et jours fériés 10h-12h", "Mo-Sa 09:00-19:00"),
+        ("9h-19h du lundi au samedi, 10h-12h les jours fériés", "Mo-Sa 09:00-19:00"),
+        ("Lundi au samedi 9h-19h; Dimanche, jours fériés : fermé", "Mo-Sa 09:00-19:00; Su closed"),
+        ("Tous les jours, jours fériés inclus, de 9h à 18h", "Mo-Su 09:00-18:00"),
+        ("9h-19h; jours fériés 10h-12h", "Mo-Su 09:00-19:00"),
+    ],
+)
+def test_add_ranges_from_string_french_locale(ranges_string, expected):
+    o = OpeningHours()
+    o.add_ranges_from_string(ranges_string, locale="fr")
+    assert o.as_opening_hours() == expected
+
+
+def test_add_ranges_from_string_french_locale_with_explicit_kwargs():
+    o = OpeningHours()
+    o.add_ranges_from_string(
+        "Samedi et Dimanche : Fermé",
+        days=DAYS_FR,
+        named_day_ranges={},
+        delimiters=DELIMITERS_FR,
+        closed=CLOSED_FR,
+        locale="fr_FR",
+    )
+    assert o.as_opening_hours() == "Sa-Su closed"
+
+
+def test_add_ranges_from_string_unknown_locale_raises():
+    o = OpeningHours()
+    with pytest.raises(ValueError):
+        o.add_ranges_from_string("Monday 09:00-17:00", locale="xx")

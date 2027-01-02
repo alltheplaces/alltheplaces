@@ -1749,6 +1749,7 @@ class OpeningHours:
         named_times: dict[str, list[str]] = NAMED_TIMES_EN,
         delimiters: list[str] = DELIMITERS_EN,
         closed: list[str] = CLOSED_EN,
+        locale: str | None = None,
     ) -> list[tuple]:
         """
         Extracts opening time information from a localised string.
@@ -1775,7 +1776,36 @@ class OpeningHours:
                   closing time in 24h notation.
         :param closed: list of strings representing
                            localised meaning of "closed"
+        :param locale: optional BCP-47/POSIX locale code (e.g. "fr") to use a
+                       locale-specific parser instead of the generic regexes.
         """
+        if locale is not None:
+            from locations.hours.localized import extract_hours_for_locale
+
+            return extract_hours_for_locale(
+                locale,
+                ranges_string,
+                closed_label=closed[0] if closed else "closed",
+            )
+
+        return OpeningHours._extract_hours_from_string(
+            ranges_string=ranges_string,
+            days=days,
+            named_day_ranges=named_day_ranges,
+            named_times=named_times,
+            delimiters=delimiters,
+            closed=closed,
+        )
+
+    @staticmethod
+    def _extract_hours_from_string(
+        ranges_string: str,
+        days: _DAYS_MAPPER = DAYS_EN,
+        named_day_ranges: _NAMED_DAYS_MAPPER = NAMED_DAY_RANGES_EN,
+        named_times: dict[str, list[str]] = NAMED_TIMES_EN,
+        delimiters: list[str] = DELIMITERS_EN,
+        closed: list[str] = CLOSED_EN,
+    ) -> list[tuple]:
         # Create regular expressions for extracting opening time information from a string.
         hours_extraction_regex_24h = OpeningHours.hours_extraction_regex(
             time_24h=True,
@@ -1923,6 +1953,7 @@ class OpeningHours:
         named_times: dict[str, list[str]] = NAMED_TIMES_EN,
         delimiters: list[str] = DELIMITERS_EN,
         closed: list[str] = CLOSED_EN,
+        locale: str | None = None,
     ) -> None:
         """
         Adds opening hour information from a localised string.
@@ -1941,6 +1972,8 @@ class OpeningHours:
                            expression.
         :param closed: list of strings representing
                            localised meaning of "closed"
+        :param locale: optional BCP-47/POSIX locale code (e.g. "fr") to use a
+                       locale-specific parser instead of the generic regexes.
         """
         # Extract opening time information from localised string.
         results = OpeningHours.extract_hours_from_string(
@@ -1950,6 +1983,7 @@ class OpeningHours:
             named_times=named_times,
             delimiters=delimiters,
             closed=closed,
+            locale=locale,
         )
 
         # Add ranges to OpeningHours object.
