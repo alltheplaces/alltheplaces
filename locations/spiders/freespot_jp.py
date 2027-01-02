@@ -6,12 +6,17 @@ from scrapy import Spider
 from scrapy.http import Response
 
 from locations.categories import Categories, apply_category
-from locations.hours import DAYS, DAYS_JP, OpeningHours, sanitise_day
+from locations.hours import DAYS, DAYS_JP, OpeningHours
 from locations.items import Feature
 
 TOKYO_TO_WGS84 = Transformer.from_pipeline("EPSG:15484")
 MAPFAN_RE = re.compile(r"MAP=E(\d+)\.(\d+)\.(\d+)\.(\d+)N(\d+)\.(\d+)\.(\d+)\.(\d+)")
 TIME_RE = re.compile(r"(\d{1,2}:\d{2})[~〜～](\d{1,2}:\d{2})")
+# The source's default point, used when a venue has no real location
+MAPFAN_DEFAULT = "MAP=E138.00.11.2N36.59.49.0"
+# Dates and holidays, whose 月/日 characters are not weekdays
+DATE = r"(?:翌年?)?(?:\d+月|\d+/)\d+日?"
+NOT_WEEKDAYS_RE = re.compile(rf"{DATE}(?:\s*(?:[〜～~\-]|から)\s*(?:{DATE}|\d+日?))?(?:まで)?|年末年始|祝日|元[日旦]")
 
 
 def dms_to_deg(deg: str, minutes: str, sec: str, frac: str) -> float:
@@ -61,7 +66,7 @@ class FreespotJPSpider(Spider):
                 item["extras"]["socket:nema_1_15"] = "yes"
 
             mapfan = row.xpath(".//a[contains(@href, 'mapfan.com')]/@href").get("")
-            if m := MAPFAN_RE.search(mapfan):
+            if MAPFAN_DEFAULT not in mapfan and (m := MAPFAN_RE.search(mapfan)):
                 lon = dms_to_deg(*m.group(1, 2, 3, 4))
                 lat = dms_to_deg(*m.group(5, 6, 7, 8))
                 item["lat"], item["lon"] = TOKYO_TO_WGS84.transform(lat, lon)
@@ -104,10 +109,12 @@ class FreespotJPSpider(Spider):
             return oh
 
         closed_days = set()
-        for char in closed_text:
-            if day := sanitise_day(char, DAYS_JP):
-                closed_days.add(day)
-        if not closed_days or any(c in closed_text for c in ["第", "不定", "その他", "母体", "決め"]):
+        for token in filter(None, re.split(r"[、,，・（）()\s]+", NOT_WEEKDAYS_RE.sub("", closed_text))):
+            if day := re.fullmatch(r"(?:毎週)?([月火水木金土日])(?:曜日?)?", token):
+                closed_days.add(DAYS_JP[day.group(1)])
+            else:
+                return None
+        if not closed_days:
             return None
         oh = OpeningHours()
         for day in DAYS:
