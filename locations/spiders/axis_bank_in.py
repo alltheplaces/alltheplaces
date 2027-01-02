@@ -31,8 +31,9 @@ class AxisBankINSpider(SitemapSpider):
 
             oh = OpeningHours()
             for days, key in [(DAYS_WEEKDAY, "weekdays"), (["Sa"], "saturday"), (["Su"], "sunday")]:
-                if location["hours"].get(key, "$undefined") != "$undefined":
-                    oh.add_days_range(days, *location["hours"][key].split(" – "), time_format="%I:%M %p")
+                # Unknown hours are "$undefined" or a lone dash.
+                if " – " in (hours := location["hours"].get(key) or ""):
+                    oh.add_days_range(days, *hours.split(" – "), time_format="%I:%M %p")
             item["opening_hours"] = oh
 
             name = item.pop("name")
