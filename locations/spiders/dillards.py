@@ -16,6 +16,8 @@ class DillardsSpider(SitemapSpider, StructuredDataSpider):
     sitemap_follow = ["sitemap_storeLocator_"]
     sitemap_rules = [(r"/stores/[^/]+/[^/]+/(\d+)$", "parse")]
     wanted_types = ["DepartmentStore"]
+    requires_proxy = "US"
+    custom_settings = {"USER_AGENT": None}
 
     def post_process_item(self, item: Feature, response: Response, ld_data: dict, **kwargs):
         item["branch"] = item.pop("name").removeprefix("Dillard's ").split(" in ", 1)[0]
