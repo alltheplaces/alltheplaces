@@ -22,8 +22,6 @@ class FreespotJPSpider(Spider):
     name = "freespot_jp"
     allowed_domains = ["www.freespot.com"]
     item_attributes = {
-        "brand": "FREESPOT",
-        "brand_wikidata": "Q11199744",
         "extras": {
             "internet_access": "wlan",
             "internet_access:operator": "FREESPOT",
