@@ -7,6 +7,7 @@ from scrapy.http import JsonRequest, Response
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS, DAYS_3_LETTERS, OpeningHours
 from locations.items import Feature
+from locations.user_agents import FIREFOX_LATEST
 
 
 class MultiEcubeJPSpider(Spider):
@@ -14,6 +15,7 @@ class MultiEcubeJPSpider(Spider):
     item_attributes = {
         "brand": "Multi-Ecube",
     }
+    custom_settings = {"USER_AGENT": FIREFOX_LATEST}
     LIMIT = 20
 
     async def start(self) -> AsyncIterator[JsonRequest]:
