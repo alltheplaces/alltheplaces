@@ -36,6 +36,8 @@ class WorldcatSpider(JSONBlobSpider):
         self.crawler.stats.inc_value(f"atp/{self.name}/type/{institution_type}")
         if institution_type in ("LIBRARY_NETWORK_GROUP", "OTHER"):
             return  # Member organisations, not library buildings
+        if location.get("country") == "FI":
+            return  # Covered by kirkanta_fi
 
         apply_category(Categories.LIBRARY, item)
 
