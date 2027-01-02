@@ -2,6 +2,7 @@ from typing import Iterable
 
 from locations.categories import Categories, apply_category
 from locations.items import Feature
+from locations.lang_utils import katakana_to_hiragana
 from locations.storefinders.location_cloud import LocationCloudSpider
 
 
@@ -23,7 +24,7 @@ class AeonHokkaidoJPSpider(LocationCloudSpider):
     def post_process_feature(self, item: Feature, source_feature: dict, **kwargs) -> Iterable[Feature]:
         item["phone"] = source_feature.get("phone")
         item["website"] = source_feature.get("external_url")
-        item["extras"]["branch:ja-Hira"] = source_feature.get("ruby")
+        item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(source_feature.get("ruby"))
 
         categories = source_feature.get("categories", [])
         cat_code = categories[0]["code"] if categories else None
