@@ -5,20 +5,22 @@ from scrapy.http import Response
 
 from locations.categories import Categories, Extras, apply_category, apply_yes_no
 from locations.items import Feature
+from locations.licenses import Licenses
 from locations.storefinders.arcgis_feature_server import ArcGISFeatureServerSpider
 
 
 class SaitamaPrefecturePublicWifiJPSpider(ArcGISFeatureServerSpider):
     name = "saitama_prefecture_public_wifi_jp"
     item_attributes = {"state": "埼玉県", "nsi_id": "N/A"}
-    dataset_attributes = ArcGISFeatureServerSpider.dataset_attributes | {
-        "license": "Public Data License (Version 1.0)",
-        "license:website": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
-        "attribution": "required",
-        "attribution:name:ja": "埼玉県",
-        "attribution:name:en": "Saitama Prefecture",
-        "attribution:website": "https://opendata.pref.saitama.lg.jp/datasets/674",
-    }
+    dataset_attributes = (
+        ArcGISFeatureServerSpider.dataset_attributes
+        | Licenses.JP_PDLv1.value
+        | {
+            "attribution:name:ja": "埼玉県",
+            "attribution:name:en": "Saitama Prefecture",
+            "attribution:website": "https://opendata.pref.saitama.lg.jp/datasets/674",
+        }
+    )
     host = "services9.arcgis.com"
     context_path = "n65w8AXGaYPTqFYI/ArcGIS"
     service_id = "公衆無線LANアクセスポイント一覧"
