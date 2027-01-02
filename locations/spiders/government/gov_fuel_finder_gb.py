@@ -63,7 +63,11 @@ class GovFuelFinderGBSpider(CSVFeedSpider):
         item["lat"] = row["forecourts.location.latitude"]
         item["lon"] = row["forecourts.location.longitude"]
 
-        if brand := BRAND_MAP.get(row["forecourts.brand_name"]):
+        brand_name = row["forecourts.brand_name"]
+        if brand_name.upper().startswith("COSTCO"):
+            # Costco brand names include the town ("COSTCO WHOLESALE ABERDEEN").
+            brand_name = "COSTCO WHOLESALE"
+        if brand := BRAND_MAP.get(brand_name):
             item.update(brand)
         else:
             item["name"] = row["forecourts.trading_name"]
