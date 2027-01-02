@@ -51,13 +51,22 @@ class RioSeoSpider(Spider):
         )
 
     def parse_autocomplete(self, response: TextResponse, **kwargs: Any) -> Iterable[JsonRequest]:
-        yield JsonRequest(
-            f"{self.end_point}/api/getAsyncLocations?template={self.template}&level={self.template}&search={response.json()['data'][0]}&radius={self.radius}&limit={self.limit}"
+        # A place in a country without stores can return nothing, whatever the radius
+        yield self.make_search_request(response.json()["data"][:5])
+
+    def make_search_request(self, places: list[str]) -> JsonRequest:
+        return JsonRequest(
+            f"{self.end_point}/api/getAsyncLocations?template={self.template}&level={self.template}&search={places[0]}&radius={self.radius}&limit={self.limit}",
+            cb_kwargs={"next_places": places[1:]},
         )
 
-    def parse(self, response: TextResponse, **kwargs) -> Iterable[Feature]:
+    def parse(
+        self, response: TextResponse, next_places: list[str] | None = None, **kwargs
+    ) -> Iterable[Feature | JsonRequest]:
         map_list = response.json()["maplist"]
         if map_list == "":
+            if next_places:
+                yield self.make_search_request(next_places)
             return
         map_list = map_list.removeprefix('<div class="tlsmap_list">')
         map_list = map_list.removesuffix(",</div>")
