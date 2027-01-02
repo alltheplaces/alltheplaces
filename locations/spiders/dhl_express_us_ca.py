@@ -14,7 +14,7 @@ class DhlExpressUSCASpider(SitemapSpider, StructuredDataSpider):
         "https://locations.us.express.dhl.com/sitemap.xml",
         "https://locations.ca.express.dhl.com/sitemap.xml",
     ]
-    sitemap_rules = [(r"/[0-9]+", "parse_sd")]
+    sitemap_rules = [(r"\.com/(?!es/|fr/).+/[0-9]+", "parse_sd")]
     wanted_types = ["Store"]
 
     def post_process_item(self, item, response, ld_data):
