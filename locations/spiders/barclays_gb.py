@@ -1,3 +1,5 @@
+import re
+from datetime import datetime
 from typing import Any, AsyncIterator
 from urllib.parse import urljoin
 
@@ -8,7 +10,7 @@ from locations.categories import Categories, apply_category
 from locations.dict_parser import DictParser
 from locations.geo import city_locations
 from locations.hours import OpeningHours
-from locations.items import Feature
+from locations.items import Feature, set_closed
 from locations.pipelines.address_clean_up import merge_address_lines
 from locations.spiders.lloyds_bank_gb import BANKING_HUB
 
@@ -37,6 +39,17 @@ class BarclaysGBSpider(Spider):
         item["street_address"] = merge_address_lines(
             [location_data["address"].get("line1", ""), location_data["address"].get("line2", "")]
         )
+        if m := re.match(
+            r"ATM - .+? (?:permanently closing|this is announced to be closed) on (?:(\w+day) (\d+ \w+)|a date tbc), ",
+            item["street_address"],
+        ):
+            item["street_address"] = item["street_address"][m.end() :]
+            if weekday := m.group(1):
+                # The notice omits the year, so take the nearby one where the weekday fits
+                for year in range(datetime.now().year - 1, datetime.now().year + 2):
+                    end_date = datetime.strptime(f"{m.group(2)} {year}", "%d %B %Y")
+                    if end_date.strftime("%A") == weekday:
+                        set_closed(item, end_date)
         item["website"] = urljoin("https://www.barclays.co.uk", item.get("website", ""))
         apply_category(Categories.ATM if is_atm else Categories.BANK, item)
 
